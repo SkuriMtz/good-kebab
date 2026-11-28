@@ -74,7 +74,7 @@ export const en: Diccionario = {
     locale: "en_US",
     tituloInicio: "Atendel — Your AI partner for serving your business",
     descripcionInicio:
-      "Atendel sees what's happening in your business, sorts it out with its team and keeps you posted on WhatsApp: Aura takes your WhatsApp and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away and keeps you posted.",
+      "Atendel sees what's happening in your business and sorts it out with its team: Aura runs your appointments (and soon your WhatsApp), Altair your email, Rigel your clients and Mira the office. It works even when you're away and keeps you posted on your phone.",
     agentes: ["Agents", "Atendel and its team: Aura, Altair, Rigel and Mira. What each one does and how they work together."],
     precios: ["Pricing", "Atendel Free is free and comes with the whole team to try it out. One and Max are for your day to day; Max, with 5 times the usage of One."],
     preguntas: [
@@ -444,6 +444,8 @@ export const en: Diccionario = {
     suPagina: "Their page",
     todoLoQueHace: "Everything they do",
     vieneEn: "Included in",
+    /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
+    whatsappPronto: "For now it drafts the messages. On WhatsApp, coming soon.",
     conversacionCon: (nombre: string) => `Sample conversation with ${nombre}`,
   },
 
@@ -612,7 +614,7 @@ export const en: Diccionario = {
       agentes: {
         nombre: "The agents",
         preguntas: [
-          { p: "What are the agents?", r: "They're your AI assistants. Each one has its own job: Aura handles your WhatsApp and appointments, Altair handles your email, Rigel brings your clients back and Mira takes care of the office." },
+          { p: "What are the agents?", r: "They're your AI assistants. Each one has its own job: Aura handles your appointments and, soon, your WhatsApp; Altair handles your email, Rigel brings your clients back and Mira takes care of the office." },
           { p: "How do they work?", r: "A message comes in or you ask Atendel for something. Atendel hands it to the right agent, who gets it done and lets you know. Anything you haven't allowed it to do on its own, it asks you first." },
           {
             p: "Do I have to tell it which agent should do it?",
@@ -959,6 +961,9 @@ export const en: Diccionario = {
     titulo: "Atendel works with the apps you already use.",
     intro: (n: number) => `${n} apps available. Connect your account and Atendel works in them, always with your permission.`,
     pronto: "Coming soon",
+    /** Qué hace Atendel en cada app: la lee, o la lee y hace cosas (mandar, agendar, crear tareas). */
+    lee: "Reads",
+    hace: "Reads and acts",
     marcas:
       "Brands and logos belong to their owners; here they only show what Atendel connects with. Some apps need to approve Atendel before it works with any account.",
     cierreTitulo: "Connect your apps in minutes",

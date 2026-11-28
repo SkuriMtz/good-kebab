@@ -7,7 +7,7 @@ import { contenidoMezcla } from "@/components/inicio-mezcla/textos";
 import { t } from "@/i18n";
 import { idiomaServidor } from "@/i18n/servidor";
 import { IDS_AGENTES } from "@/lib/agentes";
-import { CATALOGO } from "@/lib/conexiones/catalogo";
+import { CATALOGO, estadoPublico } from "@/lib/conexiones/catalogo";
 import type { CategoriaApp, IdApp } from "@/lib/nucleo-tipos";
 import { metadatosDe } from "@/lib/seo";
 import "./apps.css";
@@ -24,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * /apps: las apps que se conectan con Atendel, en una tarjeta de color por tipo (correo,
  * mensajes, agenda…), un poco ladeadas, que se recorren con las flechas; arriba, los tipos como
- * botones. Cada tarjeta dice qué hace Atendel en ese tipo, sus apps con su logo (las que todavía
- * no tienen conexión pública, «En camino»), quién del equipo las usa y un pedido de ejemplo.
+ * botones. Cada tarjeta dice qué hace Atendel en ese tipo, sus apps con su logo (la que también hace
+ * cosas dice «Lee y hace»; las que esperan al proveedor, «Muy pronto»), quién del equipo las usa y un pedido de ejemplo.
  */
 export default async function Apps() {
   const idioma = await idiomaServidor();
@@ -36,7 +36,9 @@ export default async function Apps() {
   const conectables = CATALOGO.filter((a) => a.fase === 1).length;
 
   const tipos: TipoApps[] = ORDEN.flatMap((id, k) => {
-    const apps = CATALOGO.filter((a) => a.categoria === id).sort((a, b) => a.fase - b.fase);
+    // Primero las que ya funcionan; al final, las que vienen muy pronto
+    const peso = (a: (typeof CATALOGO)[number]) => (estadoPublico(a) === "pronto" ? 1 : 0);
+    const apps = CATALOGO.filter((a) => a.categoria === id).sort((a, b) => peso(a) - peso(b));
     if (!apps.length) return [];
     const usan = new Set(apps.flatMap((a) => a.agentes));
     return [
@@ -46,7 +48,7 @@ export default async function Apps() {
         texto: A.tipos[id],
         color: COLORES[k % COLORES.length],
         agentes: IDS_AGENTES.filter((ag) => usan.has(ag)),
-        apps: apps.map((a) => ({ id: a.id, nombre: nombres[a.id] ?? a.nombre, pronto: a.fase !== 1 })),
+        apps: apps.map((a) => ({ id: a.id, nombre: nombres[a.id] ?? a.nombre, estado: estadoPublico(a) })),
         pide: ejemplos[id],
       },
     ];
@@ -63,7 +65,7 @@ export default async function Apps() {
       </header>
 
       <div className="contenedor apps-pagina">
-        <CarruselTipos tipos={tipos} t={{ anterior: A.anterior, siguiente: A.siguiente, probar: A.probar, pidele: A.pidele, pronto: T.pronto }} />
+        <CarruselTipos tipos={tipos} t={{ anterior: A.anterior, siguiente: A.siguiente, probar: A.probar, pidele: A.pidele, pronto: T.pronto, hace: T.hace }} />
         <p className="apps-pagina__nota">{T.marcas}</p>
       </div>
     </Sitio>

@@ -70,7 +70,7 @@ export const it: Diccionario = {
     locale: "it_IT",
     tituloInicio: "Atendel — Il tuo socio di intelligenza artificiale per servire la tua attività",
     descripcionInicio:
-      "Atendel vede cosa succede nella tua attività, lo risolve con il suo team e ti avvisa su WhatsApp: Aura gestisce il tuo WhatsApp e gli appuntamenti, Altair la tua email, Rigel i tuoi clienti e Mira l'ufficio. Lavora anche quando non ci sei e ti tiene aggiornato.",
+      "Atendel vede cosa succede nella tua attività e lo risolve con il suo team: Aura gestisce i tuoi appuntamenti (e a breve il tuo WhatsApp), Altair la tua email, Rigel i tuoi clienti e Mira l'ufficio. Lavora anche quando non ci sei e ti avvisa sul telefono.",
     agentes: ["Agenti", "Atendel e il suo team: Aura, Altair, Rigel e Mira. Cosa fa ciascuno e come lavorano insieme."],
     precios: ["Prezzi", "Atendel Free è gratuito e include tutto il team per provarlo. One e Max sono per il tuo lavoro di ogni giorno; Max, con 5 volte l'uso di One."],
     preguntas: [
@@ -440,6 +440,8 @@ export const it: Diccionario = {
     suPagina: "La sua pagina",
     todoLoQueHace: "Tutto quello che fa",
     vieneEn: "Incluso in",
+    /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
+    whatsappPronto: "Per ora prepara i messaggi. Su WhatsApp, a breve.",
     conversacionCon: (nombre: string) => `Conversazione di esempio con ${nombre}`,
   },
 
@@ -608,7 +610,7 @@ export const it: Diccionario = {
       agentes: {
         nombre: "Gli agenti",
         preguntas: [
-          { p: "Cosa sono gli agenti?", r: "Sono i tuoi assistenti di IA. Ognuno ha il suo lavoro: Aura gestisce il tuo WhatsApp e gli appuntamenti, Altair la tua email, Rigel fa tornare i tuoi clienti e Mira si occupa dell'ufficio." },
+          { p: "Cosa sono gli agenti?", r: "Sono i tuoi assistenti di IA. Ognuno ha il suo lavoro: Aura gestisce gli appuntamenti e, a breve, il tuo WhatsApp; Altair la tua email, Rigel fa tornare i tuoi clienti e Mira si occupa dell'ufficio." },
           { p: "Come funzionano?", r: "Arriva un messaggio o chiedi qualcosa ad Atendel. Atendel lo passa all'agente giusto, che lo risolve e ti avvisa. Quello che non gli hai permesso di fare da solo, te lo chiede prima." },
           {
             p: "Devo dirgli quale agente deve occuparsene?",
@@ -954,7 +956,10 @@ export const it: Diccionario = {
     etiqueta: "App",
     titulo: "Atendel lavora con le app che già usi.",
     intro: (n: number) => `Collega le tue e il team lavora con quello che hai già. ${n} app si collegano oggi; tutto ciò che riguarda i soldi aspetta sempre il tuo OK.`,
-    pronto: "Prossimamente",
+    pronto: "In arrivo",
+    /** Qué hace Atendel en cada app: la lee, o la lee y hace cosas (mandar, agendar, crear tareas). */
+    lee: "Legge",
+    hace: "Legge e agisce",
     marcas:
       "I marchi e i loghi appartengono ai rispettivi proprietari; qui servono solo a mostrare con cosa si collega Atendel. Alcune app devono approvare Atendel prima che funzioni con qualsiasi account.",
     cierreTitulo: "Collega le tue app in pochi minuti",

@@ -343,6 +343,23 @@
   font-size: 13px;
   font-weight: 600;
 }
+/* «Muy pronto»: necesita WhatsApp o buscar en internet (todavía no para todos) */
+.idea-pq__pronto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.idea-pq__pronto::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
 
 /* El chat de ejemplo */
 .chat-pq {

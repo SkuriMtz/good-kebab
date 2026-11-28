@@ -1036,6 +1036,20 @@ button.pc-tarjeta {
 .pc-aviso-demo--movil {
   display: none;
 }
+/* «WhatsApp: muy pronto» (punto ámbar), también en la barra del celular */
+.pc-aviso-demo__pronto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.pc-aviso-demo__pronto::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2b84b;
+}
 
 /* ---------- El contenido ---------- */
 .pc-principal {
@@ -2818,7 +2832,9 @@ a.pc-correo__accion:hover {
     padding: 0;
     border: 0;
   }
+  /* En la barra de arriba solo cabe «Datos de ejemplo»; lo demás (y «WhatsApp: muy pronto») va en el menú */
   .pc-aviso-demo--movil .pc-aviso-demo__texto,
+  .pc-aviso-demo--movil .pc-aviso-demo__pronto,
   .pc-aviso-demo--movil a {
     display: none;
   }

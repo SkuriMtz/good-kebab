@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Personaje } from "@/components/agentes/Personaje";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
 import { LOGO_APP } from "@/lib/conexiones/logos";
+import type { EstadoPublico } from "@/lib/conexiones/catalogo";
 import type { CategoriaApp, IdApp } from "@/lib/nucleo-tipos";
 
 export type TipoApps = {
@@ -13,7 +14,7 @@ export type TipoApps = {
   texto: string;
   color: string;
   agentes: IdAgente[];
-  apps: { id: IdApp; nombre: string; pronto: boolean }[];
+  apps: { id: IdApp; nombre: string; estado: EstadoPublico }[];
   pide: string;
 };
 
@@ -26,7 +27,7 @@ const giro = (k: number) => [-1.6, 1.2, -0.8, 1.6, -1.2][k % 5];
  * toques trae su tarjeta. Cada tarjeta dice qué hace Atendel en ese tipo, sus apps (con logo),
  * quién del equipo las usa y un pedido de ejemplo que abre el chat de prueba.
  */
-export function CarruselTipos({ tipos, t }: { tipos: TipoApps[]; t: { anterior: string; siguiente: string; probar: string; pidele: string; pronto: string } }) {
+export function CarruselTipos({ tipos, t }: { tipos: TipoApps[]; t: { anterior: string; siguiente: string; probar: string; pidele: string; pronto: string; hace: string } }) {
   const pista = useRef<HTMLUListElement>(null);
   const [actual, setActual] = useState(0);
 
@@ -79,10 +80,11 @@ export function CarruselTipos({ tipos, t }: { tipos: TipoApps[]; t: { anterior: 
             <p className="tipo-carta__texto">{tp.texto}</p>
             <ul className="tipo-carta__apps">
               {tp.apps.map((a) => (
-                <li key={a.id} data-pronto={a.pronto ? "" : undefined} title={a.pronto ? `${a.nombre} · ${t.pronto}` : a.nombre}>
+                <li key={a.id} data-estado={a.estado}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo */}
                   <img src={LOGO_APP[a.id]} alt="" width={18} height={18} loading="lazy" decoding="async" />
                   {a.nombre}
+                  {a.estado !== "lee" ? <small className="tipo-carta__estado">{a.estado === "hace" ? t.hace : t.pronto}</small> : null}
                 </li>
               ))}
             </ul>

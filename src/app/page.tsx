@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Sitio } from "@/components/Sitio";
 import { BotonLista } from "@/components/inicio-dala/BotonLista";
 import { APPS_CONECTABLES, appsConLogo } from "@/components/inicio-dala/AppsMarquesina";
+import { estadoPublico } from "@/lib/conexiones/catalogo";
 import { TextoDala } from "@/components/inicio-dala/TextoDala";
 import { EquipoPortada } from "@/components/inicio-mezcla/EquipoPortada";
 import { AppsBarra, Etiqueta, Permisos, type AppBarra } from "@/components/inicio-mezcla/Piezas";
@@ -52,12 +53,18 @@ export default async function Inicio() {
       puede: idioma === "es" ? a.puede : pa.categorias[a.categoria].texto,
       agentes: a.agentes,
       pide: m.apps.ejemplos[a.categoria],
+      estado: estadoPublico(a),
     }));
   return (
     <Sitio fondo="inicio">
       {/* 1. Portada */}
       <section className="ini-bloque ini-portada mz-portada" data-escena="portada" aria-labelledby="portada-titulo">
         <div className="ini-col ini-col--izq ini-portada__texto">
+          {/* Lo que todavía no está listo, dicho arriba del título (sin prometer de más) */}
+          <p className="mz-pronto">
+            <i className="mz-pronto__punto" aria-hidden="true" />
+            {m.portadaPronto}
+          </p>
           <TextoDala como="h1" tipo="titulo" id="portada-titulo" className="ini-display">
             {d.portada.titulo}
           </TextoDala>
@@ -126,6 +133,7 @@ export default async function Inicio() {
           texto={m.apps.texto(APPS_CONECTABLES)}
           que={m.apps.que}
           usa={m.apps.usa}
+          estados={{ lee: pa.lee, hace: pa.hace, pronto: pa.pronto }}
         />
       </section>
 

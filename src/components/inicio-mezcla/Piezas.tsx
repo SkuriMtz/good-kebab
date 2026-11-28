@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { EnlaceFicha } from "@/components/agentes/BotonFicha";
 import { Personaje } from "@/components/agentes/Personaje";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
+import type { EstadoPublico } from "@/lib/conexiones/catalogo";
 import { LOGO_APP } from "@/lib/conexiones/logos";
 import type { IdApp } from "@/lib/nucleo-tipos";
 import { PERSONAJES } from "@/lib/personajes";
@@ -23,7 +24,7 @@ const pedir = (texto: string) => `/pruebalo?pide=${encodeURIComponent(texto)}`;
 const colorDe = (agente: IdAgente) => ({ "--mz-c": PERSONAJES[agente].color }) as CSSProperties;
 
 /** Una app de la barra, ya con sus textos en el idioma de la página. */
-export type AppBarra = { id: IdApp; nombre: string; categoria: string; puede: string; agentes: IdAgente[]; pide: string };
+export type AppBarra = { id: IdApp; nombre: string; categoria: string; puede: string; agentes: IdAgente[]; pide: string; estado: EstadoPublico };
 
 /** true cuando el elemento entra en pantalla (una vez, o cada vez con `siempre`). */
 function useAparece<T extends HTMLElement>(margen = "-12%", siempre = false) {
@@ -147,6 +148,7 @@ export function AppsBarra({
   texto,
   que,
   usa,
+  estados,
 }: {
   apps: AppBarra[];
   etiqueta: string;
@@ -154,6 +156,8 @@ export function AppsBarra({
   texto: string;
   que: string;
   usa: string;
+  /** «Lee», «Lee y hace» o «Muy pronto». */
+  estados: Record<EstadoPublico, string>;
 }) {
   const [activa, setActiva] = useState(0);
   const app = apps[activa];
@@ -172,7 +176,7 @@ export function AppsBarra({
           <ul>
             {g.apps.map(({ a, k }) => (
               <li key={a.id}>
-                <button type="button" className="mz-barra__app" aria-pressed={copia ? undefined : k === activa} tabIndex={copia ? -1 : undefined} onClick={() => setActiva(k)}>
+                <button type="button" className="mz-barra__app" data-pronto={a.estado === "pronto" || undefined} aria-pressed={copia ? undefined : k === activa} tabIndex={copia ? -1 : undefined} onClick={() => setActiva(k)}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo */}
                   <img src={LOGO_APP[a.id]} alt="" width={22} height={22} loading="lazy" decoding="async" />
                   <span>{a.nombre}</span>
@@ -206,6 +210,9 @@ export function AppsBarra({
             <img src={LOGO_APP[app.id]} alt="" width={36} height={36} />
             <p className="mz-barra__nombre">{app.nombre}</p>
             <span className="mz-barra__categoria">{app.categoria}</span>
+            <span className="mz-barra__estado" data-estado={app.estado}>
+              {estados[app.estado]}
+            </span>
           </div>
           <ul className="mz-barra__puntos">
             <li style={{ "--k": 0 } as CSSProperties}>

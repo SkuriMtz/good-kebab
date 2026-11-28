@@ -13,7 +13,7 @@ import { BotonFicha } from "@/components/agentes/BotonFicha";
 import { ConversacionAtendel } from "@/components/agentes/ConversacionAtendel";
 import { Personaje } from "@/components/agentes/Personaje";
 import { PlanesDelAgente } from "@/components/agentes/piezas";
-import { esIdAgente } from "@/lib/agentes";
+import { AGENTES_WHATSAPP, esIdAgente } from "@/lib/agentes";
 import { agenteDe, agentesDe, planesDe, planMinimoDe, t } from "@/i18n";
 import { idiomaServidor } from "@/i18n/servidor";
 import { metadatosDe } from "@/lib/seo";
@@ -74,6 +74,12 @@ export default async function PaginaAgente(props: { params: Promise<{ agente: st
                 {a.nombre}
               </h1>
               <p className="t-intro">{a.lema}</p>
+              {AGENTES_WHATSAPP.includes(id) ? (
+                <p className="pronto-wa">
+                  <i aria-hidden="true" />
+                  {d.paginaAgentes.whatsappPronto}
+                </p>
+              ) : null}
               <PlanesDelAgente agente={id} idioma={idioma} />
               <div className="agente-heroe__acciones">
                 <Boton href={`/pruebalo?con=${id}`}>{P.hablale(a.nombre)}</Boton>

@@ -15,13 +15,13 @@ import { PERSONAJES } from "@/lib/personajes";
  * - Entra después del título (mezcla.css; sin movimiento si se pide reducirlo).
  */
 const TEXTOS: Record<string, { equipo: string; roles: Record<IdAgente, string> }> = {
-  es: { equipo: "Tu equipo de IA, en línea", roles: { lola: "Contesta tu WhatsApp y agenda citas", clara: "Lleva tu correo", victor: "Trae de vuelta a tus clientes", iris: "Hace el papeleo" } },
-  en: { equipo: "Your AI team, online", roles: { lola: "Answers your WhatsApp and books appointments", clara: "Handles your email", victor: "Brings your clients back", iris: "Does the paperwork" } },
-  pt: { equipo: "Sua equipe de IA, online", roles: { lola: "Responde seu WhatsApp e marca horários", clara: "Cuida do seu e-mail", victor: "Traz seus clientes de volta", iris: "Faz a papelada" } },
-  fr: { equipo: "Votre équipe IA, en ligne", roles: { lola: "Répond sur WhatsApp et prend les rendez-vous", clara: "Gère vos e-mails", victor: "Fait revenir vos clients", iris: "S'occupe de la paperasse" } },
-  de: { equipo: "Dein KI-Team, online", roles: { lola: "Beantwortet dein WhatsApp und vereinbart Termine", clara: "Kümmert sich um deine E-Mails", victor: "Holt deine Kunden zurück", iris: "Erledigt den Papierkram" } },
-  it: { equipo: "Il tuo team di IA, online", roles: { lola: "Risponde su WhatsApp e fissa gli appuntamenti", clara: "Gestisce la tua email", victor: "Fa tornare i tuoi clienti", iris: "Si occupa delle scartoffie" } },
-  zh: { equipo: "你的 AI 团队，随时在线", roles: { lola: "回复 WhatsApp，安排预约", clara: "处理你的邮件", victor: "让老客人回来", iris: "处理文书工作" } },
+  es: { equipo: "Tu equipo de IA, en línea", roles: { lola: "Lleva tu agenda y, muy pronto, tu WhatsApp", clara: "Lleva tu correo", victor: "Trae de vuelta a tus clientes", iris: "Hace el papeleo" } },
+  en: { equipo: "Your AI team, online", roles: { lola: "Runs your calendar, and soon your WhatsApp", clara: "Handles your email", victor: "Brings your clients back", iris: "Does the paperwork" } },
+  pt: { equipo: "Sua equipe de IA, online", roles: { lola: "Cuida da sua agenda e, em breve, do seu WhatsApp", clara: "Cuida do seu e-mail", victor: "Traz seus clientes de volta", iris: "Faz a papelada" } },
+  fr: { equipo: "Votre équipe IA, en ligne", roles: { lola: "Gère votre agenda et, bientôt, votre WhatsApp", clara: "Gère vos e-mails", victor: "Fait revenir vos clients", iris: "S'occupe de la paperasse" } },
+  de: { equipo: "Dein KI-Team, online", roles: { lola: "Führt deinen Kalender und bald dein WhatsApp", clara: "Kümmert sich um deine E-Mails", victor: "Holt deine Kunden zurück", iris: "Erledigt den Papierkram" } },
+  it: { equipo: "Il tuo team di IA, online", roles: { lola: "Gestisce la tua agenda e, a breve, il tuo WhatsApp", clara: "Gestisce la tua email", victor: "Fa tornare i tuoi clienti", iris: "Si occupa delle scartoffie" } },
+  zh: { equipo: "你的 AI 团队，随时在线", roles: { lola: "管理你的日程，WhatsApp 即将推出", clara: "处理你的邮件", victor: "让老客人回来", iris: "处理文书工作" } },
 };
 
 export function EquipoPortada({ idioma }: { idioma: Idioma }) {

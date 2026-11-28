@@ -7,7 +7,7 @@ import { ConversacionAtendel } from "./ConversacionAtendel";
 import { Personaje } from "./Personaje";
 import { CATALOGO } from "@/lib/conexiones/catalogo";
 import { LOGO_APP } from "@/lib/conexiones/logos";
-import type { IdAgente } from "@/lib/agentes";
+import { AGENTES_WHATSAPP, type IdAgente } from "@/lib/agentes";
 import { PERSONAJES } from "@/lib/personajes";
 import { agentesDe, t, type Idioma } from "@/i18n";
 
@@ -61,6 +61,12 @@ function TextoAgente({ a, idioma }: { a: ReturnType<typeof agentesDe>[number]; i
         {a.nombre} · {a.area}
       </span>
       <h2 className="recorrido__titulo">{a.lema}</h2>
+      {AGENTES_WHATSAPP.includes(a.id) ? (
+        <p className="pronto-wa">
+          <i aria-hidden="true" />
+          {d.paginaAgentes.whatsappPronto}
+        </p>
+      ) : null}
       {apps.length ? (
         <div className="recorrido__apps">
           <span className="recorrido__trabaja">{d.conversacion.trabajaCon}</span>

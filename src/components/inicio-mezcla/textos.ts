@@ -12,6 +12,8 @@ export type Caso = { agente: IdAgente; corto: string; titulo: string; texto: str
 
 type Contenido = {
   /** Las escenas de siempre, en corto. */
+  /** La etiqueta chica arriba del título de la portada: lo que todavía no está listo. */
+  portadaPronto: string;
   /** La segunda pantalla: qué es Atendel en una frase (las cuatro cosas que hace). */
   decisionesTitulo: string;
   decisionesTexto: string;
@@ -29,17 +31,18 @@ type Contenido = {
 };
 
 const ES: Contenido = {
+  portadaPronto: "WhatsApp: muy pronto",
   decisionesTitulo: "Tu negocio necesita más que un asistente.",
-  decisionesTexto: "Atendel consigue oportunidades, responde a tus clientes, revisa tus costos y cobros, y automatiza tus procesos. Todo en un solo asistente.",
+  decisionesTexto: "Atendel contesta y ordena tu correo, lleva tu agenda, te avisa de cobros y facturas, y prepara a quién darle seguimiento. Todo en un solo asistente.",
   caosTextos: ["Así es tu día hoy: mensajes, correos, citas y pendientes por todos lados.", "Respondes tarde, se pasa una cita y un cliente ya no regresa.", "Y el papeleo se acumula para la noche."],
-  focoTextos: ["Tú lo pides, Atendel se encarga.", "Cada agente se encarga de un área. Aura:\u00a0WhatsApp y agenda. Altair:\u00a0correo. Rigel:\u00a0clientes. Mira:\u00a0documentos, reportes y pagos.", "Tiene memoria y cumple a la hora que le digas."],
+  focoTextos: ["Tú lo pides, Atendel se encarga.", "Cada agente se encarga de un área. Aura:\u00a0agenda y, muy pronto, WhatsApp. Altair:\u00a0correo. Rigel:\u00a0clientes. Mira:\u00a0documentos, reportes y pagos.", "Tiene memoria y cumple a la hora que le digas."],
   globoTexto: "Entra con tu correo, sin contraseña, desde tu celular o computadora.",
   equipoSub: "Cuatro agentes, cada uno con su especialidad.",
   planesTexto: "Empieza gratis con todo el equipo.",
   cuandoTexto: "Free ya está disponible. One y Max se abrirán por etapas.",
   garantias: [
     { titulo: "Solo tu cuenta", texto: "Tu información solo la ve tu negocio." },
-    { titulo: "Con tu permiso", texto: "Tú decides qué hace solo y qué te consulta antes. Los pagos siempre esperan tu aprobación." },
+    { titulo: "Con tu permiso", texto: "Tú decides qué hace solo y qué te consulta antes. Atendel no cobra ni mueve dinero: solo ve tus cobros y facturas." },
     { titulo: "Cifrado", texto: "Toda tu información viaja cifrada." },
   ],
   casos: {
@@ -84,17 +87,18 @@ const ES: Contenido = {
 };
 
 const EN: Contenido = {
+  portadaPronto: "WhatsApp: coming soon",
   decisionesTitulo: "Your business needs more than an assistant.",
-  decisionesTexto: "Atendel wins opportunities, answers your clients, reviews your costs and payments, and automates your processes. All in one assistant.",
+  decisionesTexto: "Atendel answers and sorts your email, runs your calendar, flags payments and invoices, and lines up who to follow up with. All in one assistant.",
   caosTextos: ["This is your day today: messages, emails, appointments and to-dos everywhere.", "You reply late, an appointment slips and a client doesn't come back.", "And the paperwork piles up for the evening."],
-  focoTextos: ["You ask, Atendel takes care of it.", "Each agent handles one area. Aura:\u00a0WhatsApp and calendar. Altair:\u00a0email. Rigel:\u00a0clients. Mira:\u00a0documents, reports and payments.", "It has memory and gets things done when you say."],
+  focoTextos: ["You ask, Atendel takes care of it.", "Each agent handles one area. Aura:\u00a0calendar and, soon, WhatsApp. Altair:\u00a0email. Rigel:\u00a0clients. Mira:\u00a0documents, reports and payments.", "It has memory and gets things done when you say."],
   globoTexto: "Sign in with your email, no password, from your phone or computer.",
   equipoSub: "Four agents, each with their own specialty.",
   planesTexto: "Start free with the whole team.",
   cuandoTexto: "Free is available now. One and Max will open in stages.",
   garantias: [
     { titulo: "Only your account", texto: "Only your business can see your information." },
-    { titulo: "With your permission", texto: "You decide what it does on its own and what it checks with you first. Payments always wait for your approval." },
+    { titulo: "With your permission", texto: "You decide what it does on its own and what it checks with you first. Atendel never charges or moves money: it only sees your payments and invoices." },
     { titulo: "Encrypted", texto: "All your information travels encrypted." },
   ],
   casos: {
@@ -139,17 +143,18 @@ const EN: Contenido = {
 };
 
 const PT: Contenido = {
+  portadaPronto: "WhatsApp: em breve",
   decisionesTitulo: "Seu negócio precisa de mais que um assistente.",
-  decisionesTexto: "O Atendel conquista oportunidades, responde seus clientes, revisa seus custos e cobranças e automatiza seus processos. Tudo em um só assistente.",
+  decisionesTexto: "O Atendel responde e organiza seu e-mail, cuida da sua agenda, avisa sobre cobranças e faturas e separa quem precisa de acompanhamento. Tudo em um só assistente.",
   caosTextos: ["Assim é o seu dia hoje: mensagens, e-mails, horários e pendências por todo lado.", "Você responde tarde, um horário escapa e um cliente não volta.", "E a papelada se acumula para a noite."],
-  focoTextos: ["Você pede, o Atendel resolve.", "Cada agente cuida de uma área. Aura:\u00a0WhatsApp e agenda. Altair:\u00a0e-mail. Rigel:\u00a0clientes. Mira:\u00a0documentos, relatórios e pagamentos.", "Tem memória e cumpre na hora que você disser."],
+  focoTextos: ["Você pede, o Atendel resolve.", "Cada agente cuida de uma área. Aura:\u00a0agenda e, em breve, WhatsApp. Altair:\u00a0e-mail. Rigel:\u00a0clientes. Mira:\u00a0documentos, relatórios e pagamentos.", "Tem memória e cumpre na hora que você disser."],
   globoTexto: "Entre com o seu e-mail, sem senha, pelo celular ou pelo computador.",
   equipoSub: "Quatro agentes, cada um com a sua especialidade.",
   planesTexto: "Comece grátis com a equipe toda.",
   cuandoTexto: "O Free já está disponível. One e Max vão abrir por etapas.",
   garantias: [
     { titulo: "Só a sua conta", texto: "Suas informações, só o seu negócio vê." },
-    { titulo: "Com a sua permissão", texto: "Você decide o que ele faz sozinho e o que consulta antes. Pagamentos sempre esperam a sua aprovação." },
+    { titulo: "Com a sua permissão", texto: "Você decide o que ele faz sozinho e o que consulta antes. O Atendel não cobra nem movimenta dinheiro: só vê suas cobranças e faturas." },
     { titulo: "Criptografado", texto: "Todas as suas informações trafegam criptografadas." },
   ],
   casos: {
@@ -194,17 +199,18 @@ const PT: Contenido = {
 };
 
 const FR: Contenido = {
+  portadaPronto: "WhatsApp\u00a0: bientôt",
   decisionesTitulo: "Votre activité a besoin de plus qu'un assistant.",
-  decisionesTexto: "Atendel trouve des opportunités, répond à vos clients, suit vos coûts et paiements et automatise vos processus. Tout dans un seul assistant.",
+  decisionesTexto: "Atendel répond à vos e-mails et les trie, gère votre agenda, vous signale paiements et factures, et prépare les clients à relancer. Tout dans un seul assistant.",
   caosTextos: ["Voici votre journée aujourd'hui : messages, e-mails, rendez-vous et tâches de tous les côtés.", "Vous répondez tard, un rendez-vous vous échappe et un client ne revient pas.", "Et la paperasse s'accumule pour le soir."],
-  focoTextos: ["Vous demandez, Atendel s'en occupe.", "Chaque agent s'occupe d'un domaine. Aura\u00a0:\u00a0WhatsApp et agenda. Altair\u00a0:\u00a0e-mails. Rigel\u00a0:\u00a0clients. Mira\u00a0:\u00a0documents, rapports et paiements.", "Il a de la mémoire et respecte l'heure que vous lui donnez."],
+  focoTextos: ["Vous demandez, Atendel s'en occupe.", "Chaque agent s'occupe d'un domaine. Aura\u00a0:\u00a0agenda et, bientôt, WhatsApp. Altair\u00a0:\u00a0e-mails. Rigel\u00a0:\u00a0clients. Mira\u00a0:\u00a0documents, rapports et paiements.", "Il a de la mémoire et respecte l'heure que vous lui donnez."],
   globoTexto: "Connectez-vous avec votre e-mail, sans mot de passe, depuis votre téléphone ou votre ordinateur.",
   equipoSub: "Quatre agents, chacun avec sa spécialité.",
   planesTexto: "Commencez gratuitement avec toute l'équipe.",
   cuandoTexto: "Free est déjà disponible. One et Max ouvriront par étapes.",
   garantias: [
     { titulo: "Votre compte uniquement", texto: "Seule votre entreprise voit vos informations." },
-    { titulo: "Avec votre accord", texto: "Vous décidez ce qu'il fait seul et ce qu'il vous demande avant. Les paiements attendent toujours votre accord." },
+    { titulo: "Avec votre accord", texto: "Vous décidez ce qu'il fait seul et ce qu'il vous demande avant. Atendel n'encaisse rien et ne déplace pas d'argent\u00a0: il voit seulement vos paiements et factures." },
     { titulo: "Chiffré", texto: "Toutes vos informations circulent chiffrées." },
   ],
   casos: {
@@ -249,17 +255,18 @@ const FR: Contenido = {
 };
 
 const DE: Contenido = {
+  portadaPronto: "WhatsApp: bald verfügbar",
   decisionesTitulo: "Dein Geschäft braucht mehr als einen Assistenten.",
-  decisionesTexto: "Atendel gewinnt Chancen, antwortet deinen Kunden, prüft Kosten und Zahlungen und automatisiert deine Abläufe. Alles in einem Assistenten.",
+  decisionesTexto: "Atendel beantwortet und sortiert deine E-Mails, führt deinen Kalender, meldet Zahlungen und Rechnungen und zeigt dir, bei wem du nachfassen solltest. Alles in einem Assistenten.",
   caosTextos: ["So sieht dein Tag heute aus: Nachrichten, E-Mails, Termine und Aufgaben überall.", "Du antwortest spät, ein Termin geht unter und ein Kunde kommt nicht wieder.", "Und der Papierkram stapelt sich bis zum Abend."],
-  focoTextos: ["Du fragst, Atendel kümmert sich.", "Jeder Agent kümmert sich um einen Bereich. Aura:\u00a0WhatsApp und Kalender. Altair:\u00a0E-Mails. Rigel:\u00a0Kunden. Mira:\u00a0Dokumente, Berichte und Zahlungen.", "Es hat ein Gedächtnis und liefert pünktlich, wann du willst."],
+  focoTextos: ["Du fragst, Atendel kümmert sich.", "Jeder Agent kümmert sich um einen Bereich. Aura:\u00a0Kalender und bald WhatsApp. Altair:\u00a0E-Mails. Rigel:\u00a0Kunden. Mira:\u00a0Dokumente, Berichte und Zahlungen.", "Es hat ein Gedächtnis und liefert pünktlich, wann du willst."],
   globoTexto: "Melde dich mit deiner E-Mail an, ohne Passwort, am Handy oder am Computer.",
   equipoSub: "Vier Agenten, jeder mit eigenem Fachgebiet.",
   planesTexto: "Starte kostenlos mit dem ganzen Team.",
   cuandoTexto: "Free ist schon verfügbar. One und Max öffnen in Etappen.",
   garantias: [
     { titulo: "Nur dein Konto", texto: "Deine Daten sieht nur dein Geschäft." },
-    { titulo: "Mit deiner Erlaubnis", texto: "Du entscheidest, was es allein erledigt und was es vorher mit dir abspricht. Zahlungen warten immer auf deine Freigabe." },
+    { titulo: "Mit deiner Erlaubnis", texto: "Du entscheidest, was es allein erledigt und was es vorher mit dir abspricht. Atendel kassiert nichts und bewegt kein Geld: Es sieht nur deine Zahlungen und Rechnungen." },
     { titulo: "Verschlüsselt", texto: "Alle deine Daten werden verschlüsselt übertragen." },
   ],
   casos: {
@@ -304,17 +311,18 @@ const DE: Contenido = {
 };
 
 const IT: Contenido = {
+  portadaPronto: "WhatsApp: in arrivo",
   decisionesTitulo: "La tua attività ha bisogno di più di un assistente.",
-  decisionesTexto: "Atendel trova opportunità, risponde ai tuoi clienti, controlla costi e incassi e automatizza i tuoi processi. Tutto in un solo assistente.",
+  decisionesTexto: "Atendel risponde e ordina la tua email, gestisce la tua agenda, ti avvisa di incassi e fatture e prepara i clienti da ricontattare. Tutto in un solo assistente.",
   caosTextos: ["Ecco la tua giornata oggi: messaggi, email, appuntamenti e cose da fare ovunque.", "Rispondi tardi, salta un appuntamento e un cliente non torna più.", "E le scartoffie si accumulano per la sera."],
-  focoTextos: ["Tu chiedi, Atendel se ne occupa.", "Ogni agente si occupa di un'area. Aura:\u00a0WhatsApp e agenda. Altair:\u00a0email. Rigel:\u00a0clienti. Mira:\u00a0documenti, report e pagamenti.", "Ha memoria e rispetta l'orario che gli dai."],
+  focoTextos: ["Tu chiedi, Atendel se ne occupa.", "Ogni agente si occupa di un'area. Aura:\u00a0agenda e, a breve, WhatsApp. Altair:\u00a0email. Rigel:\u00a0clienti. Mira:\u00a0documenti, report e pagamenti.", "Ha memoria e rispetta l'orario che gli dai."],
   globoTexto: "Entra con la tua email, senza password, dal telefono o dal computer.",
   equipoSub: "Quattro agenti, ognuno con la sua specialità.",
   planesTexto: "Inizia gratis con tutto il team.",
   cuandoTexto: "Free è già disponibile. One e Max apriranno a tappe.",
   garantias: [
     { titulo: "Solo il tuo account", texto: "Le tue informazioni le vede solo la tua attività." },
-    { titulo: "Con il tuo permesso", texto: "Decidi tu cosa fa da solo e cosa ti chiede prima. I pagamenti aspettano sempre la tua approvazione." },
+    { titulo: "Con il tuo permesso", texto: "Decidi tu cosa fa da solo e cosa ti chiede prima. Atendel non incassa e non muove denaro: vede solo incassi e fatture." },
     { titulo: "Cifrato", texto: "Tutte le tue informazioni viaggiano cifrate." },
   ],
   casos: {
@@ -359,17 +367,18 @@ const IT: Contenido = {
 };
 
 const ZH: Contenido = {
+  portadaPronto: "WhatsApp：即将推出",
   decisionesTitulo: "你的生意需要的不只是一个助手。",
-  decisionesTexto: "Atendel 帮你争取机会、回复客户、查看成本和收款，并让流程自动化。全部交给一个助手。",
+  decisionesTexto: "Atendel 帮你回复和整理邮件、管理日程、提醒收款和发票，并整理出该跟进的客户。全部交给一个助手。",
   caosTextos: ["这就是你今天的一天：消息、邮件、预约和待办事项到处都是。", "回复晚了，错过一个预约，一位客人就不再回来。", "文书工作还要堆到晚上处理。"],
-  focoTextos: ["你开口，Atendel 来办。", "每个智能体负责一块。Aura：WhatsApp 和日程。Altair：邮件。Rigel：客户。Mira：文档、报告和付款。", "它有记忆，按你说的时间准时完成。"],
+  focoTextos: ["你开口，Atendel 来办。", "每个智能体负责一块。Aura：日程，WhatsApp 即将推出。Altair：邮件。Rigel：客户。Mira：文档、报告和付款。", "它有记忆，按你说的时间准时完成。"],
   globoTexto: "用邮箱登录，不需要密码，手机或电脑都可以。",
   equipoSub: "四个智能体，各有专长。",
   planesTexto: "免费开始，整个团队都能用。",
   cuandoTexto: "Free 现已开放。One 和 Max 将分阶段开放。",
   garantias: [
     { titulo: "只属于你的账户", texto: "你的信息只有你的生意能看到。" },
-    { titulo: "需要你的许可", texto: "由你决定哪些事它自己做，哪些事先问你。付款永远要等你批准。" },
+    { titulo: "需要你的许可", texto: "由你决定哪些事它自己做，哪些事先问你。Atendel 不收款、不动钱：只查看你的收款和发票。" },
     { titulo: "加密", texto: "你的所有信息都以加密方式传输。" },
   ],
   casos: {

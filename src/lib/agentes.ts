@@ -5,6 +5,8 @@
 
 export const IDS_AGENTES = ["lola", "clara", "victor", "iris"] as const;
 export type IdAgente = (typeof IDS_AGENTES)[number];
+/** Los que le escriben a tus clientes por WhatsApp (todavía en camino): hoy preparan los mensajes. */
+export const AGENTES_WHATSAPP: readonly IdAgente[] = ["lola", "victor"];
 
 export type AgenteInfo = {
   id: IdAgente;

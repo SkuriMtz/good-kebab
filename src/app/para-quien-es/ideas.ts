@@ -8,42 +8,43 @@ import type { IdAgente } from "@/lib/agentes";
  */
 export type IdCaso = "citas" | "mensajes" | "regresan" | "oficina" | "ventas" | "cobros" | "proveedores";
 
-const IDEAS: { id: string; caso: IdCaso; agente: IdAgente }[] = [
-  { id: "c1", caso: "citas", agente: "lola" },
+/** `pronto`: necesita WhatsApp o buscar en internet, que todavía no están para todos («Muy pronto»). */
+const IDEAS: { id: string; caso: IdCaso; agente: IdAgente; pronto?: true }[] = [
+  { id: "c1", caso: "citas", agente: "lola", pronto: true },
   { id: "c2", caso: "citas", agente: "lola" },
-  { id: "c3", caso: "citas", agente: "lola" },
+  { id: "c3", caso: "citas", agente: "lola", pronto: true },
   { id: "c4", caso: "citas", agente: "iris" },
-  { id: "m1", caso: "mensajes", agente: "lola" },
-  { id: "m2", caso: "mensajes", agente: "lola" },
-  { id: "m3", caso: "mensajes", agente: "lola" },
+  { id: "m1", caso: "mensajes", agente: "lola", pronto: true },
+  { id: "m2", caso: "mensajes", agente: "lola", pronto: true },
+  { id: "m3", caso: "mensajes", agente: "lola", pronto: true },
   { id: "m4", caso: "mensajes", agente: "clara" },
   { id: "r1", caso: "regresan", agente: "victor" },
   { id: "r2", caso: "regresan", agente: "victor" },
-  { id: "r3", caso: "regresan", agente: "victor" },
-  { id: "r4", caso: "regresan", agente: "victor" },
+  { id: "r3", caso: "regresan", agente: "victor", pronto: true },
+  { id: "r4", caso: "regresan", agente: "victor", pronto: true },
   { id: "o1", caso: "oficina", agente: "iris" },
   { id: "o2", caso: "oficina", agente: "iris" },
   { id: "o3", caso: "oficina", agente: "iris" },
   { id: "o4", caso: "oficina", agente: "clara" },
   { id: "v1", caso: "ventas", agente: "iris" },
-  { id: "v2", caso: "ventas", agente: "victor" },
-  { id: "v3", caso: "ventas", agente: "lola" },
+  { id: "v2", caso: "ventas", agente: "victor", pronto: true },
+  { id: "v3", caso: "ventas", agente: "lola", pronto: true },
   { id: "v4", caso: "ventas", agente: "clara" },
   { id: "f1", caso: "cobros", agente: "clara" },
   { id: "f2", caso: "cobros", agente: "iris" },
   { id: "f3", caso: "cobros", agente: "clara" },
-  { id: "f4", caso: "cobros", agente: "lola" },
-  { id: "p1", caso: "proveedores", agente: "iris" },
+  { id: "f4", caso: "cobros", agente: "lola", pronto: true },
+  { id: "p1", caso: "proveedores", agente: "iris", pronto: true },
   { id: "p2", caso: "proveedores", agente: "clara" },
-  { id: "p3", caso: "proveedores", agente: "iris" },
+  { id: "p3", caso: "proveedores", agente: "iris", pronto: true },
   { id: "p4", caso: "proveedores", agente: "victor" },
 ];
 
-type Ui = { subtitulo: string; todas: string; ver: string; ejemplo: string; ficticio: string; cerrar: string; tu: string };
+type Ui = { subtitulo: string; todas: string; ver: string; ejemplo: string; ficticio: string; cerrar: string; tu: string; pronto: string };
 type Textos = { ui: Ui; ideas: [string, string][] };
 
 const ES: Textos = {
-  ui: { subtitulo: "Toca una idea y mira cómo la resuelve Atendel.", todas: "Todas", ver: "Ver", ejemplo: "Conversación de ejemplo", ficticio: "Nombres y datos de ejemplo.", cerrar: "Cerrar", tu: "Tú" },
+  ui: { subtitulo: "Toca una idea y mira cómo la resuelve Atendel.", todas: "Todas", ver: "Ver", ejemplo: "Conversación de ejemplo", ficticio: "Nombres y datos de ejemplo.", cerrar: "Cerrar", tu: "Tú", pronto: "Muy pronto" },
   ideas: [
     ["Confirma las citas de mañana", "Listo: les escribí a las 6 personas con cita mañana. Ya confirmaron 4; te aviso cuando contesten las otras 2."],
     ["¿Qué horarios tengo libres el viernes?", "El viernes tienes libre de 10:00 a 12:00 y de 16:00 a 18:00. ¿Se los ofrezco a quien pregunte?"],
@@ -59,7 +60,7 @@ const ES: Textos = {
     ["¿Qué dicen mis reseñas nuevas?", "Tienes 3: dos de 5 estrellas y una de 3 que menciona la espera. Te propongo una respuesta para cada una."],
     ["Resume este contrato", "Lo importante: vence en marzo y pide aviso con 30 días de anticipación para renovarlo."],
     ["Redacta un aviso para mis clientes", "Te dejé un borrador en la Oficina. Revísalo y dime si cambio el tono."],
-    ["Pasa estos datos a una hoja de cálculo", "Listo: armé la tabla con nombre, teléfono y fecha. La tienes en la Oficina."],
+    ["Pasa estos datos a una hoja de cálculo", "Listo: armé la tabla con nombre, teléfono y fecha. Cópiala y pégala en tu hoja de cálculo."],
     ["¿Qué correos necesitan respuesta hoy?", "Cuatro: dos de clientes, uno de un proveedor y uno de tu contador. Las respuestas están listas para revisar."],
     ["¿Cuánto vendí esta semana?", "Esta semana: $18,400 en 37 pedidos. Lo que más se vendió fue el kit básico."],
     ["Escríbele a quien preguntó y no compró", "Encontré a 6 personas que preguntaron esta semana sin comprar. Preparé un mensaje para cada una."],
@@ -77,7 +78,7 @@ const ES: Textos = {
 };
 
 const EN: Textos = {
-  ui: { subtitulo: "Tap an idea to see how Atendel handles it.", todas: "All", ver: "View", ejemplo: "Example conversation", ficticio: "Sample names and data.", cerrar: "Close", tu: "You" },
+  ui: { subtitulo: "Tap an idea to see how Atendel handles it.", todas: "All", ver: "View", ejemplo: "Example conversation", ficticio: "Sample names and data.", cerrar: "Close", tu: "You", pronto: "Coming soon" },
   ideas: [
     ["Confirm tomorrow's appointments", "Done: I messaged the 6 people booked for tomorrow. 4 have confirmed; I'll let you know when the other 2 reply."],
     ["What times are free on Friday?", "On Friday you're free from 10:00 to 12:00 and from 16:00 to 18:00. Shall I offer them to whoever asks?"],
@@ -93,7 +94,7 @@ const EN: Textos = {
     ["What do my new reviews say?", "You have 3: two 5-star ones and one 3-star that mentions the wait. I suggest a reply for each."],
     ["Summarize this contract", "The key points: it expires in March and requires 30 days' notice to renew."],
     ["Write a notice for my clients", "I left a draft in your Office. Take a look and tell me if I should change the tone."],
-    ["Put this data in a spreadsheet", "Done: I built the table with name, phone and date. It's in your Office."],
+    ["Put this data in a spreadsheet", "Done: I built the table with name, phone and date. Copy it and paste it into your spreadsheet."],
     ["Which emails need a reply today?", "Four: two from clients, one from a supplier and one from your accountant. The replies are ready to review."],
     ["How much did I sell this week?", "This week: $18,400 across 37 orders. The best seller was the basic kit."],
     ["Write to whoever asked and didn't buy", "I found 6 people who asked this week without buying. I drafted a message for each one."],
@@ -111,7 +112,7 @@ const EN: Textos = {
 };
 
 const PT: Textos = {
-  ui: { subtitulo: "Toque em uma ideia e veja como o Atendel resolve.", todas: "Todas", ver: "Ver", ejemplo: "Conversa de exemplo", ficticio: "Nomes e dados de exemplo.", cerrar: "Fechar", tu: "Você" },
+  ui: { subtitulo: "Toque em uma ideia e veja como o Atendel resolve.", todas: "Todas", ver: "Ver", ejemplo: "Conversa de exemplo", ficticio: "Nomes e dados de exemplo.", cerrar: "Fechar", tu: "Você", pronto: "Em breve" },
   ideas: [
     ["Confirme os horários de amanhã", "Pronto: escrevi para as 6 pessoas com horário amanhã. 4 já confirmaram; aviso quando as outras 2 responderem."],
     ["Quais horários tenho livres na sexta?", "Na sexta você tem livre das 10:00 às 12:00 e das 16:00 às 18:00. Ofereço para quem perguntar?"],
@@ -127,7 +128,7 @@ const PT: Textos = {
     ["O que dizem minhas avaliações novas?", "Você tem 3: duas de 5 estrelas e uma de 3 que fala da espera. Sugiro uma resposta para cada uma."],
     ["Resuma este contrato", "O importante: vence em março e pede aviso com 30 dias de antecedência para renovar."],
     ["Escreva um aviso para meus clientes", "Deixei um rascunho no seu Escritório. Revise e me diga se mudo o tom."],
-    ["Passe estes dados para uma planilha", "Pronto: montei a tabela com nome, telefone e data. Está no seu Escritório."],
+    ["Passe estes dados para uma planilha", "Pronto: montei a tabela com nome, telefone e data. É só copiar e colar na sua planilha."],
     ["Quais e-mails precisam de resposta hoje?", "Quatro: dois de clientes, um de fornecedor e um do seu contador. As respostas estão prontas para revisar."],
     ["Quanto vendi esta semana?", "Esta semana: $18.400 em 37 pedidos. O mais vendido foi o kit básico."],
     ["Escreva para quem perguntou e não comprou", "Encontrei 6 pessoas que perguntaram esta semana sem comprar. Preparei uma mensagem para cada uma."],
@@ -145,7 +146,7 @@ const PT: Textos = {
 };
 
 const FR: Textos = {
-  ui: { subtitulo: "Touchez une idée pour voir comment Atendel s'en occupe.", todas: "Toutes", ver: "Voir", ejemplo: "Conversation d'exemple", ficticio: "Noms et données d'exemple.", cerrar: "Fermer", tu: "Vous" },
+  ui: { subtitulo: "Touchez une idée pour voir comment Atendel s'en occupe.", todas: "Toutes", ver: "Voir", ejemplo: "Conversation d'exemple", ficticio: "Noms et données d'exemple.", cerrar: "Fermer", tu: "Vous", pronto: "Bientôt" },
   ideas: [
     ["Confirme les rendez-vous de demain", "C'est fait : j'ai écrit aux 6 personnes qui ont rendez-vous demain. 4 ont confirmé ; je vous préviens dès que les 2 autres répondent."],
     ["Quels créneaux ai-je de libres vendredi ?", "Vendredi, vous êtes libre de 10:00 à 12:00 et de 16:00 à 18:00. Je les propose à ceux qui demandent ?"],
@@ -161,7 +162,7 @@ const FR: Textos = {
     ["Que disent mes nouveaux avis ?", "Vous en avez 3 : deux à 5 étoiles et un à 3 qui parle de l'attente. Je propose une réponse pour chacun."],
     ["Résume ce contrat", "L'essentiel : il expire en mars et demande un préavis de 30 jours pour le renouveler."],
     ["Rédige un avis pour mes clients", "J'ai laissé un brouillon dans votre Bureau. Relisez-le et dites-moi si je change le ton."],
-    ["Mets ces données dans un tableur", "C'est fait : j'ai créé le tableau avec nom, téléphone et date. Il est dans votre Bureau."],
+    ["Mets ces données dans un tableur", "C'est fait : j'ai créé le tableau avec nom, téléphone et date. Copiez-le dans votre tableur."],
     ["Quels e-mails attendent une réponse aujourd'hui ?", "Quatre : deux de clients, un d'un fournisseur et un de votre comptable. Les réponses sont prêtes à relire."],
     ["Combien ai-je vendu cette semaine ?", "Cette semaine : 18 400 $ en 37 commandes. Le plus vendu a été le kit de base."],
     ["Écris à ceux qui ont demandé sans acheter", "J'ai trouvé 6 personnes qui ont demandé cette semaine sans acheter. J'ai préparé un message pour chacune."],
@@ -179,7 +180,7 @@ const FR: Textos = {
 };
 
 const DE: Textos = {
-  ui: { subtitulo: "Tippe auf eine Idee und sieh, wie Atendel sie erledigt.", todas: "Alle", ver: "Ansehen", ejemplo: "Beispielgespräch", ficticio: "Beispielnamen und -daten.", cerrar: "Schließen", tu: "Du" },
+  ui: { subtitulo: "Tippe auf eine Idee und sieh, wie Atendel sie erledigt.", todas: "Alle", ver: "Ansehen", ejemplo: "Beispielgespräch", ficticio: "Beispielnamen und -daten.", cerrar: "Schließen", tu: "Du", pronto: "Bald verfügbar" },
   ideas: [
     ["Bestätige die Termine für morgen", "Erledigt: Ich habe den 6 Personen mit Termin morgen geschrieben. 4 haben bestätigt; ich sage dir Bescheid, wenn die anderen 2 antworten."],
     ["Welche Zeiten sind am Freitag frei?", "Am Freitag bist du von 10:00 bis 12:00 und von 16:00 bis 18:00 frei. Soll ich sie Anfragenden anbieten?"],
@@ -195,7 +196,7 @@ const DE: Textos = {
     ["Was sagen meine neuen Bewertungen?", "Du hast 3: zwei mit 5 Sternen und eine mit 3, die die Wartezeit erwähnt. Ich schlage für jede eine Antwort vor."],
     ["Fasse diesen Vertrag zusammen", "Das Wichtigste: Er läuft im März aus und muss 30 Tage vorher verlängert werden."],
     ["Schreib eine Mitteilung für meine Kunden", "Ich habe dir einen Entwurf ins Büro gelegt. Schau ihn dir an und sag mir, ob ich den Ton ändern soll."],
-    ["Übertrage diese Daten in eine Tabelle", "Erledigt: Die Tabelle mit Name, Telefon und Datum liegt in deinem Büro."],
+    ["Übertrage diese Daten in eine Tabelle", "Erledigt: Die Tabelle mit Name, Telefon und Datum ist fertig. Kopiere sie einfach in deine Tabelle."],
     ["Welche E-Mails brauchen heute eine Antwort?", "Vier: zwei von Kunden, eine von einem Lieferanten und eine von deinem Steuerberater. Die Antworten sind fertig zum Prüfen."],
     ["Wie viel habe ich diese Woche verkauft?", "Diese Woche: 18.400 $ aus 37 Bestellungen. Am besten lief das Basis-Set."],
     ["Schreib allen, die gefragt und nicht gekauft haben", "Ich habe 6 Personen gefunden, die diese Woche gefragt und nicht gekauft haben, und für jede eine Nachricht vorbereitet."],
@@ -213,7 +214,7 @@ const DE: Textos = {
 };
 
 const IT: Textos = {
-  ui: { subtitulo: "Tocca un'idea e guarda come la risolve Atendel.", todas: "Tutte", ver: "Vedi", ejemplo: "Conversazione di esempio", ficticio: "Nomi e dati di esempio.", cerrar: "Chiudi", tu: "Tu" },
+  ui: { subtitulo: "Tocca un'idea e guarda come la risolve Atendel.", todas: "Tutte", ver: "Vedi", ejemplo: "Conversazione di esempio", ficticio: "Nomi e dati di esempio.", cerrar: "Chiudi", tu: "Tu", pronto: "In arrivo" },
   ideas: [
     ["Conferma gli appuntamenti di domani", "Fatto: ho scritto alle 6 persone con appuntamento domani. 4 hanno confermato; ti avviso quando rispondono le altre 2."],
     ["Che orari ho liberi venerdì?", "Venerdì sei libero dalle 10:00 alle 12:00 e dalle 16:00 alle 18:00. Li propongo a chi chiede?"],
@@ -229,7 +230,7 @@ const IT: Textos = {
     ["Cosa dicono le mie nuove recensioni?", "Ne hai 3: due da 5 stelle e una da 3 che parla dell'attesa. Ti propongo una risposta per ciascuna."],
     ["Riassumi questo contratto", "L'essenziale: scade a marzo e chiede un preavviso di 30 giorni per rinnovarlo."],
     ["Scrivi un avviso per i miei clienti", "Ti ho lasciato una bozza nell'Ufficio. Rileggila e dimmi se cambio il tono."],
-    ["Metti questi dati in un foglio di calcolo", "Fatto: ho creato la tabella con nome, telefono e data. È nel tuo Ufficio."],
+    ["Metti questi dati in un foglio di calcolo", "Fatto: ho creato la tabella con nome, telefono e data. Copiala e incollala nel tuo foglio di calcolo."],
     ["Quali email richiedono una risposta oggi?", "Quattro: due di clienti, una di un fornitore e una del tuo commercialista. Le risposte sono pronte da rivedere."],
     ["Quanto ho venduto questa settimana?", "Questa settimana: 18.400 $ in 37 ordini. Il più venduto è stato il kit base."],
     ["Scrivi a chi ha chiesto e non ha comprato", "Ho trovato 6 persone che hanno chiesto questa settimana senza comprare e ho preparato un messaggio per ognuna."],
@@ -247,7 +248,7 @@ const IT: Textos = {
 };
 
 const ZH: Textos = {
-  ui: { subtitulo: "点一个想法，看看 Atendel 怎么处理。", todas: "全部", ver: "查看", ejemplo: "示例对话", ficticio: "名字和数据均为示例。", cerrar: "关闭", tu: "你" },
+  ui: { subtitulo: "点一个想法，看看 Atendel 怎么处理。", todas: "全部", ver: "查看", ejemplo: "示例对话", ficticio: "名字和数据均为示例。", cerrar: "关闭", tu: "你", pronto: "即将推出" },
   ideas: [
     ["确认明天的预约", "好了：我给明天有预约的 6 位客人发了消息。已有 4 位确认，另外 2 位回复后我会告诉你。"],
     ["周五我哪些时间有空？", "周五你在 10:00–12:00 和 16:00–18:00 有空。要我把这些时间提供给来问的客人吗？"],
@@ -263,7 +264,7 @@ const ZH: Textos = {
     ["我的新评价说了什么？", "有 3 条：两条 5 星，一条 3 星提到等待时间。我为每条都拟了回复。"],
     ["总结这份合同", "重点：合同 3 月到期，续约需提前 30 天通知。"],
     ["给我的客人写一份通知", "我在你的办公室里放了一份草稿。看看是否需要调整语气。"],
-    ["把这些数据整理成表格", "好了：表格包含姓名、电话和日期，放在你的办公室里。"],
+    ["把这些数据整理成表格", "好了：表格包含姓名、电话和日期，复制后粘贴到你的表格里就行。"],
     ["今天哪些邮件需要回复？", "四封：两封来自客人，一封来自供应商，一封来自你的会计。回复已准备好，等你查看。"],
     ["我这周卖了多少？", "本周：37 个订单，共 $18,400。卖得最好的是基础套装。"],
     ["联系问过但没买的人", "我找到本周问过但没下单的 6 个人，并为每人准备了一条消息。"],
@@ -282,7 +283,7 @@ const ZH: Textos = {
 
 const POR_IDIOMA: Record<string, Textos> = { es: ES, en: EN, pt: PT, fr: FR, de: DE, it: IT, zh: ZH };
 
-export type Idea = { id: string; caso: IdCaso; agente: IdAgente; pide: string; responde: string };
+export type Idea = { id: string; caso: IdCaso; agente: IdAgente; pronto?: true; pide: string; responde: string };
 
 /** Las ideas del idioma pedido; en «Todas» se intercalan los tipos (una de cada uno, y así). */
 export function ideasDe(idioma: string): { ui: Ui; ideas: Idea[] } {
@@ -292,5 +293,7 @@ export function ideasDe(idioma: string): { ui: Ui; ideas: Idea[] } {
   const porCaso = casos.map((c) => ideas.filter((x) => x.caso === c));
   const mezcladas: Idea[] = [];
   for (let i = 0; i < Math.max(...porCaso.map((l) => l.length)); i++) for (const l of porCaso) if (l[i]) mezcladas.push(l[i]);
+  // Las que vienen muy pronto, al final (el orden de lo demás no cambia)
+  mezcladas.sort((a, b) => Number(!!a.pronto) - Number(!!b.pronto));
   return { ui: T.ui, ideas: mezcladas };
 }

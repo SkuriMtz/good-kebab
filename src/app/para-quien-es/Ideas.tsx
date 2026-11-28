@@ -8,7 +8,7 @@ import { PERSONAJES } from "@/lib/personajes";
 import type { Idea, IdCaso } from "./ideas";
 
 type IdeaVista = Idea & { nombre: string; area: string };
-type Textos = { subtitulo: string; todas: string; ver: string; ejemplo: string; ficticio: string; cerrar: string; tu: string; probar: string };
+type Textos = { subtitulo: string; todas: string; ver: string; ejemplo: string; ficticio: string; cerrar: string; tu: string; probar: string; pronto: string };
 
 const color = (id: IdAgente) => ({ "--c": PERSONAJES[id].color }) as CSSProperties;
 
@@ -60,6 +60,7 @@ export function Ideas({ ideas, casos, t }: { ideas: IdeaVista[]; casos: { id: Id
                 <span className="idea-pq__cara" aria-hidden="true">
                   <Personaje agente={x.agente} avatar />
                 </span>
+                {x.pronto ? <span className="idea-pq__pronto">{t.pronto}</span> : null}
                 <span className="idea-pq__ver">{t.ver}</span>
               </span>
             </button>

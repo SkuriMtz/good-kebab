@@ -122,6 +122,18 @@ export const APP_POR_ID = Object.fromEntries(CATALOGO.map((a) => [a.id, a])) as 
 
 export const esIdApp = (v: unknown): v is IdApp => typeof v === "string" && Object.prototype.hasOwnProperty.call(APP_POR_ID, v);
 
+/**
+ * Las apps donde Atendel también HACE cosas (mandar correos; crear, mover y cancelar citas;
+ * crear y completar tareas, tarjetas y registros), según «Qué hace solo». Las demás solo se leen.
+ * Si se agrega una acción nueva en conexiones/proveedores, va aquí también.
+ */
+export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable"];
+
+/** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
+export type EstadoPublico = "lee" | "hace" | "pronto";
+export const estadoPublico = (a: AppConectable): EstadoPublico =>
+  a.fase !== 1 || a.requiereAprobacion || !a.proveedor ? "pronto" : APPS_QUE_HACEN.includes(a.id) ? "hace" : "lee";
+
 /** Los proveedores del contrato (en el orden de Proveedor). */
 export const PROVEEDORES: readonly Proveedor[] = [
   "google",

@@ -70,7 +70,7 @@ export const zh: Diccionario = {
     locale: "zh_CN",
     tituloInicio: "Atendel — 帮你服务客人的 AI 伙伴",
     descripcionInicio:
-      "Atendel 会看到你生意里发生的事，和团队一起处理好，并通过 WhatsApp 告诉你：Aura 负责你的 WhatsApp 和预约，Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在的时候它也在工作，并随时告诉你进展。",
+      "Atendel 会看到你生意里发生的事，并和团队一起处理好：Aura 负责你的预约（WhatsApp 即将推出），Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在的时候它也在工作，并在手机上通知你。",
     agentes: ["智能体", "Atendel 和它的团队：Aura、Altair、Rigel 和 Mira。每个人做什么，以及他们如何协作。"],
     precios: ["价格", "Atendel Free 免费，包含整个团队，可以先试用。One 和 Max 适合日常使用；Max 的用量是 One 的 5 倍。"],
     preguntas: [
@@ -440,6 +440,8 @@ export const zh: Diccionario = {
     suPagina: "他们的页面",
     todoLoQueHace: "他们做的所有事",
     vieneEn: "包含在",
+    /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
+    whatsappPronto: "目前先帮你写好消息，WhatsApp 即将推出。",
     conversacionCon: (nombre: string) => `与 ${nombre} 的对话示例`,
   },
 
@@ -608,7 +610,7 @@ export const zh: Diccionario = {
       agentes: {
         nombre: "智能体",
         preguntas: [
-          { p: "智能体是什么？", r: "它们是你的 AI 助手，每个都有自己的工作：Aura 负责 WhatsApp 和预约，Altair 负责邮件，Rigel 让老客人回来，Mira 负责办公室的事务。" },
+          { p: "智能体是什么？", r: "它们是你的 AI 助手，每个都有自己的工作：Aura 负责预约（WhatsApp 即将推出），Altair 负责邮件，Rigel 让老客人回来，Mira 负责办公室的事务。" },
           { p: "它们怎么工作？", r: "收到一条消息，或者你向 Atendel 提出需求。Atendel 把它交给合适的智能体，处理好后通知你。你没有允许它自己做的事，它都会先问你。" },
           {
             p: "我需要指定由哪位智能体来做吗？",
@@ -955,6 +957,9 @@ export const zh: Diccionario = {
     titulo: "Atendel 与你已在使用的应用配合。",
     intro: (n: number) => `连接你的应用，团队就能用你已有的东西工作。目前可连接 ${n} 个应用；凡是涉及钱的事，一定会等你同意。`,
     pronto: "即将推出",
+    /** Qué hace Atendel en cada app: la lee, o la lee y hace cosas (mandar, agendar, crear tareas). */
+    lee: "可读取",
+    hace: "可读取和操作",
     marcas:
       "品牌和标志归各自所有者所有；这里只用来说明 Atendel 能连接哪些应用。有些应用需要先批准 Atendel，才能与任何账户配合使用。",
     cierreTitulo: "几分钟就能连接你的应用",

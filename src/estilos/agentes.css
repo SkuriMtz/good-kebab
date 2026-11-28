@@ -1751,6 +1751,24 @@
   flex-direction: column;
   gap: 10px;
 }
+/* «Hoy prepara los mensajes. Por WhatsApp, muy pronto.» (Aura y Rigel, en /agentes y en su página) */
+.pronto-wa {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  color: var(--c-tenue);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.pronto-wa > i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #f2b84b;
+  transform: translateY(-1px);
+}
 .recorrido__trabaja {
   color: var(--c-tenue);
   font-size: 0.85rem;

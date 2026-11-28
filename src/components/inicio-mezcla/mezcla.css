@@ -465,6 +465,37 @@
   text-wrap: balance;
 }
 
+/* «WhatsApp: muy pronto»: una etiqueta chica arriba del título (punto ámbar = viene en camino) */
+.mz-pronto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 clamp(16px, 1.8vw, 26px);
+  padding: 6px 13px 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--ini-texto) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ini-texto) 4%, transparent);
+  color: var(--ini-gris);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.mz-pronto__punto {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #f2b84b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mz-pronto {
+    animation: mz-cara-entra 700ms cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+}
+
 /* Las caras del equipo: encimadas, con un aro del color del fondo; la que tocas sube */
 .mz-equipo-portada {
   display: flex;
@@ -679,7 +710,7 @@
 }
 .mz-barra__cabeza {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 2px 16px;
   margin-bottom: clamp(16px, 2vw, 26px);
@@ -699,9 +730,44 @@
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
+.mz-barra__nombre,
+.mz-barra__categoria {
+  grid-column: 2;
+}
 .mz-barra__categoria {
   color: var(--ini-gris);
   font-size: 13px;
+}
+/* Qué hace Atendel en la app: «Lee», «Lee y hace» (verde) o «Muy pronto» (ámbar) */
+.mz-barra__estado {
+  display: inline-flex;
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid color-mix(in srgb, var(--ini-texto) 16%, transparent);
+  border-radius: 999px;
+  color: var(--ini-texto);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mz-barra__estado::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ini-gris);
+}
+.mz-barra__estado[data-estado="hace"]::before {
+  background: #3fd6b8;
+}
+.mz-barra__estado[data-estado="pronto"]::before {
+  background: #f2b84b;
+}
+.mz-barra__app[data-pronto]:not([aria-pressed="true"]) {
+  opacity: 0.6;
 }
 .mz-barra__puntos {
   display: flex;

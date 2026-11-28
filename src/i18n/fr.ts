@@ -70,7 +70,7 @@ export const fr: Diccionario = {
     locale: "fr_FR",
     tituloInicio: "Atendel — Votre partenaire IA pour s'occuper de votre activité",
     descripcionInicio:
-      "Atendel voit ce qui se passe dans votre commerce, s'en occupe avec son équipe et vous prévient sur WhatsApp : Aura s'occupe de votre WhatsApp et de vos rendez-vous, Altair de vos e-mails, Rigel de vos clients et Mira du bureau. Il travaille même quand vous n'êtes pas là et vous tient au courant.",
+      "Atendel voit ce qui se passe dans votre commerce et s'en occupe avec son équipe : Aura gère vos rendez-vous (et bientôt votre WhatsApp), Altair vos e-mails, Rigel vos clients et Mira le bureau. Il travaille même quand vous n'êtes pas là et vous prévient sur votre téléphone.",
     agentes: ["Agents", "Atendel et son équipe : Aura, Altair, Rigel et Mira. Ce que fait chacun et comment ils travaillent ensemble."],
     precios: ["Tarifs", "Atendel Free est gratuit et inclut toute l'équipe pour l'essayer. One et Max sont pour votre quotidien ; Max, avec 5 fois l'utilisation de One."],
     preguntas: [
@@ -440,6 +440,8 @@ export const fr: Diccionario = {
     suPagina: "Sa page",
     todoLoQueHace: "Tout ce qu'il fait",
     vieneEn: "Inclus dans",
+    /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
+    whatsappPronto: "Pour l'instant, il prépare les messages. Sur WhatsApp, bientôt.",
     conversacionCon: (nombre: string) => `Exemple de conversation avec ${nombre}`,
   },
 
@@ -608,7 +610,7 @@ export const fr: Diccionario = {
       agentes: {
         nombre: "Les agents",
         preguntas: [
-          { p: "Que sont les agents ?", r: "Ce sont vos assistants IA. Chacun a son travail : Aura gère votre WhatsApp et vos rendez-vous, Altair vos e-mails, Rigel fait revenir vos clients et Mira s'occupe du bureau." },
+          { p: "Que sont les agents ?", r: "Ce sont vos assistants IA. Chacun a son travail : Aura gère vos rendez-vous et, bientôt, votre WhatsApp ; Altair vos e-mails, Rigel fait revenir vos clients et Mira s'occupe du bureau." },
           { p: "Comment fonctionnent-ils ?", r: "Un message arrive ou vous demandez quelque chose à Atendel. Atendel le confie au bon agent, qui s'en occupe et vous prévient. Ce que vous ne l'avez pas autorisé à faire seul, il vous le demande avant." },
           {
             p: "Dois-je dire quel agent doit s'en occuper ?",
@@ -955,6 +957,9 @@ export const fr: Diccionario = {
     titulo: "Atendel travaille avec les applications que vous utilisez déjà.",
     intro: (n: number) => `Connectez les vôtres et l'équipe travaille avec ce que vous avez déjà. ${n} applications se connectent aujourd'hui ; tout ce qui touche à l'argent attend toujours votre accord.`,
     pronto: "Bientôt",
+    /** Qué hace Atendel en cada app: la lee, o la lee y hace cosas (mandar, agendar, crear tareas). */
+    lee: "Lit",
+    hace: "Lit et agit",
     marcas:
       "Les marques et logos appartiennent à leurs propriétaires ; ils servent ici uniquement à montrer ce à quoi Atendel se connecte. Certaines applications doivent approuver Atendel avant qu'il travaille avec un compte.",
     cierreTitulo: "Connectez vos applications en quelques minutes",

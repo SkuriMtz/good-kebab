@@ -46,7 +46,7 @@ export const es = {
     locale: "es_MX",
     tituloInicio: "Atendel — Tu socio de IA para atender tu negocio",
     descripcionInicio:
-      "Atendel ve lo que pasa en tu negocio, lo resuelve con su equipo y te avisa por WhatsApp: Aura atiende tu WhatsApp y tus citas, Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés y te avisa de todo.",
+      "Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo: Aura lleva tus citas (y muy pronto tu WhatsApp), Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés y te avisa en tu celular.",
     agentes: ["Agentes", "Atendel y su equipo: Aura, Altair, Rigel y Mira. Qué hace cada uno y cómo trabajan juntos."],
     precios: ["Precios", "Atendel Free es gratis y trae a todo el equipo para probarlo. One y Max son para el día a día; Max, con 5 veces el uso de One."],
     preguntas: [
@@ -268,6 +268,8 @@ export const es = {
     suPagina: "Su página",
     todoLoQueHace: "Todo lo que hace",
     vieneEn: "Viene en",
+    /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
+    whatsappPronto: "Hoy prepara los mensajes. Por WhatsApp, muy pronto.",
     conversacionCon: (nombre: string) => `Conversación de ejemplo con ${nombre}`,
   },
 
@@ -401,7 +403,7 @@ export const es = {
       agentes: {
         nombre: "Los agentes",
         preguntas: [
-          { p: "¿Qué son los agentes?", r: "Son tus asistentes de IA. Cada uno tiene su trabajo: Aura atiende tu WhatsApp y tus citas, Altair lleva tu correo, Rigel trae de vuelta a tus clientes y Mira se encarga de la oficina." },
+          { p: "¿Qué son los agentes?", r: "Son tus asistentes de IA. Cada uno tiene su trabajo: Aura lleva tus citas y, muy pronto, tu WhatsApp; Altair lleva tu correo, Rigel trae de vuelta a tus clientes y Mira se encarga de la oficina." },
           { p: "¿Cómo funcionan?", r: "Llega un mensaje o tú le pides algo a Atendel. Atendel se lo pasa al agente indicado, que lo resuelve y te avisa. Lo que no le hayas dejado hacer solo, te lo pregunta antes." },
           {
             p: "¿Tengo que decirle a qué agente le toca?",
@@ -702,7 +704,10 @@ export const es = {
     etiqueta: "Apps",
     titulo: "Atendel trabaja con las apps que ya usas.",
     intro: (n: number) => `${n} apps disponibles. Conecta tu cuenta y Atendel trabaja en ellas, siempre con tu permiso.`,
-    pronto: "En camino",
+    pronto: "Muy pronto",
+    /** Qué hace Atendel en cada app: la lee, o la lee y hace cosas (mandar, agendar, crear tareas). */
+    lee: "Lee",
+    hace: "Lee y hace",
     marcas:
       "Las marcas y logos son de sus dueños; aquí solo dicen con qué se conecta Atendel. Algunas apps piden aprobar a Atendel antes de funcionar con cualquier cuenta.",
     cierreTitulo: "Conecta tus apps en minutos",

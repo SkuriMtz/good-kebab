@@ -426,6 +426,8 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
           <>
             <span className="pc-estado pc-estado--neutro">Datos de ejemplo</span>
             <span className="pc-aviso-demo__texto">Estudio Luna · con IA de verdad</span>
+            {/* En el ejemplo Aura ya contesta WhatsApp: se dice que eso todavía no está para todos */}
+            <span className="pc-aviso-demo__pronto">WhatsApp: muy pronto</span>
             <Enlace href="/entrar" className="pc-enlace">
               Crear mi cuenta
             </Enlace>
