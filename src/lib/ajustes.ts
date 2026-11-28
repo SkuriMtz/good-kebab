@@ -63,21 +63,50 @@ export const REVISIONES = ["activa", "apagada"] as const;
 export type RevisionDiaria = (typeof REVISIONES)[number];
 /**
  * Atendel es tu socio: qué hace SOLO (y te avisa después) y qué te pregunta
- * antes. Lo de dinero y lo que tus Reglas no cubren empieza preguntando.
+ * antes. En Ajustes se ven 5 que tú eliges y 2 con candado:
+ * - `fijo`: SIEMPRE te pregunta y no se puede cambiar (lo de dinero y lo que
+ *   tus Reglas no cubren). limpiarAjustes lo fuerza, aunque llegue otra cosa.
+ * - `con`: no sale en Ajustes; va con otra (los precios y promociones, con
+ *   «Contestar a clientes»). Si alguna de las dos estaba en «Te pregunta», se
+ *   quedan las dos así (lo más cuidadoso).
+ * El seguimiento empieza preguntando: le escribe a gente que no lo pidió.
  */
 export const AUTONOMIA = [
-  { id: "preguntas", titulo: "Contestar preguntas de clientes", texto: "Con los datos de tus Reglas y tu perfil.", inicio: "solo" },
-  { id: "citas", titulo: "Confirmar, recordar y reagendar citas", texto: "Dentro de tu horario.", inicio: "solo" },
-  { id: "seguimiento", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "solo" },
-  { id: "precios", titulo: "Mensajes con precios o promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo" },
-  { id: "dinero", titulo: "Cobros, descuentos, reembolsos y cancelaciones", texto: "Lo que mueve dinero o no se puede deshacer.", inicio: "pregunta" },
-  { id: "correos", titulo: "Mandar correos por ti", texto: "Respuestas y avisos desde tu Gmail u Outlook.", inicio: "pregunta" },
-  { id: "apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo" },
-  { id: "nuevo", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta" },
+  { id: "preguntas", titulo: "Contestar a clientes", texto: "Sus preguntas, y precios o promociones solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, con: null },
+  { id: "citas", titulo: "Confirmar, recordar y reagendar citas", texto: "Dentro de tu horario.", inicio: "solo", fijo: false, con: null },
+  { id: "seguimiento", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, con: null },
+  { id: "precios", titulo: "Mensajes con precios o promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, con: "preguntas" },
+  { id: "dinero", titulo: "Dinero: cobros, descuentos, reembolsos y cancelaciones", texto: "Lo que mueve dinero o no se puede deshacer.", inicio: "pregunta", fijo: true, con: null },
+  { id: "correos", titulo: "Mandar correos por ti", texto: "Respuestas y avisos desde tu Gmail u Outlook.", inicio: "pregunta", fijo: false, con: null },
+  { id: "apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, con: null },
+  { id: "nuevo", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, con: null },
 ] as const;
 export type IdAutonomia = (typeof AUTONOMIA)[number]["id"];
 export const MODOS_AUTONOMIA = ["solo", "pregunta"] as const;
 export type ModoAutonomia = (typeof MODOS_AUTONOMIA)[number];
+/** Las que tú eliges en Ajustes (5). */
+export const AUTONOMIA_ELEGIBLE = AUTONOMIA.filter((x) => !x.fijo && !x.con);
+/** Las que siempre te preguntan, con candado (2). */
+export const AUTONOMIA_FIJA = AUTONOMIA.filter((x) => x.fijo);
+
+/** Cambiar una: también cambian las que van con ella (`con`). */
+export function cambiarAutonomia(actual: Record<IdAutonomia, ModoAutonomia>, id: IdAutonomia, modo: ModoAutonomia): Record<IdAutonomia, ModoAutonomia> {
+  const r = { ...actual, [id]: modo };
+  for (const x of AUTONOMIA) if (x.con === id) r[x.id] = modo;
+  return r;
+}
+
+/** Lo guardado → autonomía válida: las fijas siempre preguntan y las que van juntas quedan iguales. */
+function limpiarAutonomia(a: Record<string, unknown>, base: Record<IdAutonomia, ModoAutonomia>): Record<IdAutonomia, ModoAutonomia> {
+  const r = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.fijo ? "pregunta" : uno(a[x.id], MODOS_AUTONOMIA, base[x.id])])) as Record<IdAutonomia, ModoAutonomia>;
+  for (const x of AUTONOMIA) {
+    if (!x.con) continue;
+    const modo: ModoAutonomia = r[x.id] === "pregunta" || r[x.con] === "pregunta" ? "pregunta" : "solo";
+    r[x.id] = modo;
+    r[x.con] = modo;
+  }
+  return r;
+}
 
 export const HORAS_REVISION = ["06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"] as const;
 export type HoraRevision = (typeof HORAS_REVISION)[number];
@@ -347,7 +376,7 @@ export function limpiarAjustes(entrada: unknown): AjustesCuenta {
     revisionDiaria: uno(a.revisionDiaria, REVISIONES, b.revisionDiaria),
     horaRevision: uno(a.horaRevision, HORAS_REVISION, b.horaRevision),
     trabajoAutonomo: uno(a.trabajoAutonomo, REVISIONES, b.trabajoAutonomo),
-    autonomia: Object.fromEntries(AUTONOMIA.map((x) => [x.id, uno(obj(a.autonomia)[x.id], MODOS_AUTONOMIA, b.autonomia[x.id])])) as Record<IdAutonomia, ModoAutonomia>,
+    autonomia: limpiarAutonomia(obj(a.autonomia), b.autonomia),
     acento: uno(a.acento, ACENTOS, b.acento),
     letra: uno(a.letra, LETRAS, b.letra),
     fuente: uno(a.fuente, FUENTES, b.fuente),

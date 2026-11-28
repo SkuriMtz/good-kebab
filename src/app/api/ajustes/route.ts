@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AUTONOMIA, limpiarAjustes } from "@/lib/ajustes";
+import { AUTONOMIA_ELEGIBLE, limpiarAjustes } from "@/lib/ajustes";
 import { aparatoDe } from "@/lib/aparato";
 import { notificar } from "@/lib/notificar";
 import { limpiarOrganizacion } from "@/lib/organizacion-chats";
@@ -41,7 +41,8 @@ export async function PUT(request: NextRequest) {
   // «Qué hace solo» es de lo más importante de tu cuenta: si cambió, queda en el chat de Avisos
   // y sale una notificación a tus otros aparatos (máximo una cada 30 minutos), por si no fuiste tú
   const antes = limpiarAjustes(previos).autonomia;
-  const cambios = AUTONOMIA.filter((x) => antes[x.id] !== datos.autonomia[x.id]);
+  // Solo las que se eligen en Ajustes: las fijas no cambian y las que van con otra (`con`) cambian junto con ella
+  const cambios = AUTONOMIA_ELEGIBLE.filter((x) => antes[x.id] !== datos.autonomia[x.id]);
   const admin = cambios.length ? clienteServicio() : null;
   if (admin) {
     const lista = cambios.map((x) => `- «${x.titulo}»: ${datos.autonomia[x.id] === "solo" ? "ahora lo hago solo" : "ahora te pregunto antes"}`).join("\n");

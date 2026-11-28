@@ -20,7 +20,9 @@ import {
   USOS_CFDI,
   ZONAS_HORARIAS,
   HORAS_REVISION,
-  AUTONOMIA,
+  AUTONOMIA_ELEGIBLE,
+  AUTONOMIA_FIJA,
+  cambiarAutonomia,
   type HoraRevision,
   type ModoAutonomia,
   rfcValido,
@@ -1311,7 +1313,7 @@ export function VentanaAjustes({
     contenido = (
       <>
         <Grupo titulo="Qué hace solo" texto="Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques, te lo pregunta antes.">
-          {AUTONOMIA.map((x) => (
+          {AUTONOMIA_ELEGIBLE.map((x) => (
             <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
               <Segmentos<ModoAutonomia>
                 etiqueta={x.titulo}
@@ -1320,8 +1322,18 @@ export function VentanaAjustes({
                   { id: "pregunta", etiqueta: "Te pregunta" },
                 ]}
                 activa={ajustes.autonomia[x.id]}
-                alElegir={(v) => cambiar("autonomia", { ...ajustes.autonomia, [x.id]: v })}
+                alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
               />
+            </Fila>
+          ))}
+        </Grupo>
+        <Grupo titulo="Siempre te pregunta" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">
+          {AUTONOMIA_FIJA.map((x) => (
+            <Fila key={x.id} titulo={x.titulo} texto={x.texto}>
+              <span className="pc-aj-fijo">
+                <Icono nombre="candado" tam={13} />
+                Te pregunta
+              </span>
             </Fila>
           ))}
         </Grupo>
@@ -1475,7 +1487,8 @@ export function VentanaAjustes({
     );
   } else if (seccion === "permisos") {
     const tuyas = [...new Set([...(datos.gmail ? ["gmail"] : []), ...datos.conectadas])].filter((id): id is IdApp => esIdApp(id));
-    const solos = AUTONOMIA.filter((x) => ajustes.autonomia[x.id] === "solo").length;
+    const solos = AUTONOMIA_ELEGIBLE.filter((x) => ajustes.autonomia[x.id] === "solo").length;
+    const preguntas = AUTONOMIA_ELEGIBLE.length - solos;
     contenido = (
       <>
         <Grupo titulo="En tus apps" texto="Atendel solo entra a las apps que tú conectas. Al conectarlas puede leer; para hacer cosas por ti (mandar, agendar) te pide permiso aparte, una sola vez.">
@@ -1518,7 +1531,10 @@ export function VentanaAjustes({
           </Fila>
         </Grupo>
         <Grupo titulo="Lo que hace sin preguntarte">
-          <Fila titulo="Autonomía" texto={`De ${AUTONOMIA.length} tipos de cosas, ${solos === 1 ? "1 la hace solo" : `${solos} las hace solo`} y ${AUTONOMIA.length - solos === 1 ? "1 te la pregunta" : `${AUTONOMIA.length - solos} te las pregunta`} antes.`}>
+          <Fila
+            titulo="Autonomía"
+            texto={`De las ${AUTONOMIA_ELEGIBLE.length} cosas que eliges, ${solos === 1 ? "1 la hace solo" : `${solos} las hace solo`} y ${preguntas === 1 ? "1 te la pregunta" : `${preguntas} te las pregunta`} antes. Lo de dinero y lo que tus Reglas no cubren siempre te lo pregunta.`}
+          >
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
               Cambiar
             </button>
