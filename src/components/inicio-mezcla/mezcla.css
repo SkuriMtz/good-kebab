@@ -465,37 +465,6 @@
   text-wrap: balance;
 }
 
-/* «WhatsApp: muy pronto»: una etiqueta chica arriba del título (punto ámbar = viene en camino) */
-.mz-pronto {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 clamp(16px, 1.8vw, 26px);
-  padding: 6px 13px 6px 11px;
-  border: 1px solid color-mix(in srgb, var(--ini-texto) 16%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ini-texto) 4%, transparent);
-  color: var(--ini-gris);
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.mz-pronto__punto {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: #f2b84b;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mz-pronto {
-    animation: mz-cara-entra 700ms cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-  }
-}
-
 /* Las caras del equipo: encimadas, con un aro del color del fondo; la que tocas sube */
 .mz-equipo-portada {
   display: flex;
@@ -849,9 +818,37 @@
 /* =====================================================================
    Celular y tablet (< 900 px): todo en una columna
    ===================================================================== */
+/* Sin vidrio difuminado en los paneles grandes del celular (y de las pantallas táctiles): en el
+   iPhone, difuminar encima de un fondo que se mueve se recalcula en cada cuadro y el scroll se
+   traba. Las tarjetas quedan casi opacas, así que se leen igual. */
+@media (max-width: 899px), (hover: none) {
+  .mz-tarjeta,
+  .mz-casos,
+  .mz-casos__platica,
+  .mz-barra__panel,
+  .sitio--inicio .planes--inicio,
+  .sitio--inicio .planes--inicio .plan {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* Más especificidad que donde se define (inicio.css), sin depender del orden de las hojas */
+  :root:not([data-tema="claro"]) body .sitio--inicio {
+    --ini-tarjeta: rgb(10 10 10 / 0.9);
+  }
+  :root[data-tema="claro"] body .sitio--inicio {
+    --ini-tarjeta: rgb(255 255 255 / 0.94);
+  }
+}
 @media (max-width: 899px) {
   .mz-bloque {
     padding: 72px 20px;
+  }
+  /* Qué hace Atendel en la app («Lee y hace»): abajo del tipo de app, para no taparle el nombre */
+  .mz-barra__estado {
+    grid-row: 3;
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
   }
   .mz-cabeza {
     max-width: none;

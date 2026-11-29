@@ -12,8 +12,6 @@ export type Caso = { agente: IdAgente; corto: string; titulo: string; texto: str
 
 type Contenido = {
   /** Las escenas de siempre, en corto. */
-  /** La etiqueta chica arriba del título de la portada: lo que todavía no está listo. */
-  portadaPronto: string;
   /** La segunda pantalla: qué es Atendel en una frase (las cuatro cosas que hace). */
   decisionesTitulo: string;
   decisionesTexto: string;
@@ -31,7 +29,6 @@ type Contenido = {
 };
 
 const ES: Contenido = {
-  portadaPronto: "WhatsApp: muy pronto",
   decisionesTitulo: "Tu negocio necesita más que un asistente.",
   decisionesTexto: "Atendel contesta y ordena tu correo, lleva tu agenda, te avisa de cobros y facturas, y prepara a quién darle seguimiento. Todo en un solo asistente.",
   caosTextos: ["Así es tu día hoy: mensajes, correos, citas y pendientes por todos lados.", "Respondes tarde, se pasa una cita y un cliente ya no regresa.", "Y el papeleo se acumula para la noche."],
@@ -87,7 +84,6 @@ const ES: Contenido = {
 };
 
 const EN: Contenido = {
-  portadaPronto: "WhatsApp: coming soon",
   decisionesTitulo: "Your business needs more than an assistant.",
   decisionesTexto: "Atendel answers and sorts your email, runs your calendar, flags payments and invoices, and lines up who to follow up with. All in one assistant.",
   caosTextos: ["This is your day today: messages, emails, appointments and to-dos everywhere.", "You reply late, an appointment slips and a client doesn't come back.", "And the paperwork piles up for the evening."],
@@ -143,7 +139,6 @@ const EN: Contenido = {
 };
 
 const PT: Contenido = {
-  portadaPronto: "WhatsApp: em breve",
   decisionesTitulo: "Seu negócio precisa de mais que um assistente.",
   decisionesTexto: "O Atendel responde e organiza seu e-mail, cuida da sua agenda, avisa sobre cobranças e faturas e separa quem precisa de acompanhamento. Tudo em um só assistente.",
   caosTextos: ["Assim é o seu dia hoje: mensagens, e-mails, horários e pendências por todo lado.", "Você responde tarde, um horário escapa e um cliente não volta.", "E a papelada se acumula para a noite."],
@@ -199,7 +194,6 @@ const PT: Contenido = {
 };
 
 const FR: Contenido = {
-  portadaPronto: "WhatsApp\u00a0: bientôt",
   decisionesTitulo: "Votre activité a besoin de plus qu'un assistant.",
   decisionesTexto: "Atendel répond à vos e-mails et les trie, gère votre agenda, vous signale paiements et factures, et prépare les clients à relancer. Tout dans un seul assistant.",
   caosTextos: ["Voici votre journée aujourd'hui : messages, e-mails, rendez-vous et tâches de tous les côtés.", "Vous répondez tard, un rendez-vous vous échappe et un client ne revient pas.", "Et la paperasse s'accumule pour le soir."],
@@ -255,7 +249,6 @@ const FR: Contenido = {
 };
 
 const DE: Contenido = {
-  portadaPronto: "WhatsApp: bald verfügbar",
   decisionesTitulo: "Dein Geschäft braucht mehr als einen Assistenten.",
   decisionesTexto: "Atendel beantwortet und sortiert deine E-Mails, führt deinen Kalender, meldet Zahlungen und Rechnungen und zeigt dir, bei wem du nachfassen solltest. Alles in einem Assistenten.",
   caosTextos: ["So sieht dein Tag heute aus: Nachrichten, E-Mails, Termine und Aufgaben überall.", "Du antwortest spät, ein Termin geht unter und ein Kunde kommt nicht wieder.", "Und der Papierkram stapelt sich bis zum Abend."],
@@ -311,7 +304,6 @@ const DE: Contenido = {
 };
 
 const IT: Contenido = {
-  portadaPronto: "WhatsApp: in arrivo",
   decisionesTitulo: "La tua attività ha bisogno di più di un assistente.",
   decisionesTexto: "Atendel risponde e ordina la tua email, gestisce la tua agenda, ti avvisa di incassi e fatture e prepara i clienti da ricontattare. Tutto in un solo assistente.",
   caosTextos: ["Ecco la tua giornata oggi: messaggi, email, appuntamenti e cose da fare ovunque.", "Rispondi tardi, salta un appuntamento e un cliente non torna più.", "E le scartoffie si accumulano per la sera."],
@@ -367,7 +359,6 @@ const IT: Contenido = {
 };
 
 const ZH: Contenido = {
-  portadaPronto: "WhatsApp：即将推出",
   decisionesTitulo: "你的生意需要的不只是一个助手。",
   decisionesTexto: "Atendel 帮你回复和整理邮件、管理日程、提醒收款和发票，并整理出该跟进的客户。全部交给一个助手。",
   caosTextos: ["这就是你今天的一天：消息、邮件、预约和待办事项到处都是。", "回复晚了，错过一个预约，一位客人就不再回来。", "文书工作还要堆到晚上处理。"],

@@ -60,11 +60,6 @@ export default async function Inicio() {
       {/* 1. Portada */}
       <section className="ini-bloque ini-portada mz-portada" data-escena="portada" aria-labelledby="portada-titulo">
         <div className="ini-col ini-col--izq ini-portada__texto">
-          {/* Lo que todavía no está listo, dicho arriba del título (sin prometer de más) */}
-          <p className="mz-pronto">
-            <i className="mz-pronto__punto" aria-hidden="true" />
-            {m.portadaPronto}
-          </p>
           <TextoDala como="h1" tipo="titulo" id="portada-titulo" className="ini-display">
             {d.portada.titulo}
           </TextoDala>
