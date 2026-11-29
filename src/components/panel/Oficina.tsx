@@ -172,9 +172,12 @@ export function Oficina({
   hrefChat,
   demo = false,
   arriba,
+  encabezado,
 }: {
   /** Arriba de los archivos: la revisión diaria de tu equipo. */
   arriba?: ReactNode;
+  /** En lugar del título «Oficina» (en la Bandeja: su título y sus pestañas). */
+  encabezado?: ReactNode;
   items: ItemOficina[];
   ahora: number;
   /** Devuelve un error o null. */
@@ -219,7 +222,7 @@ export function Oficina({
 
   return (
     <Seccion>
-      <TituloSeccion titulo="Oficina" texto="Todo lo que te espera, en un solo lugar: lo que necesita tu OK, la revisión del día y lo que Atendel te dejó." />
+      {encabezado ?? <TituloSeccion titulo="Oficina" texto="Todo lo que te espera, en un solo lugar: lo que necesita tu OK, la revisión del día y lo que Atendel te dejó." />}
       {arriba}
       <h2 className="pc-oficina__titulo">Archivos</h2>
       <div className="pc-filtros" role="group" aria-label="Qué ver">
@@ -370,9 +373,12 @@ export function OficinaReal({
   activa,
   zona,
   porAprobar,
+  encabezado,
 }: {
   /** "Necesita tu OK": lo que espera tu visto bueno (va arriba de todo). */
   porAprobar?: ReactNode;
+  /** En lugar del título «Oficina» (en la Bandeja: su título y sus pestañas). */
+  encabezado?: ReactNode;
   zona: string;
   items: ItemOficina[];
   ahora: number;
@@ -401,6 +407,7 @@ export function OficinaReal({
       items={lista}
       ahora={ahora}
       hrefChat="/panel?vista=chat"
+      encabezado={encabezado}
       arriba={
         <>
           {porAprobar}

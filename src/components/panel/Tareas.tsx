@@ -311,7 +311,7 @@ export function TareasVista({
               {t.ultima ? (
                 <p className="pc-tareas__ultima">
                   Última vez ({cuandoEnPalabras(t.ultima, t.zona)}): {t.ultimo_resultado ?? "hecha."}{" "}
-                  <Enlace href={`${base}?vista=oficina`}>Ver en la Oficina</Enlace>
+                  <Enlace href={`${base}?vista=pendientes&tab=revisar`}>Ver en tu Bandeja</Enlace>
                 </p>
               ) : null}
             </li>

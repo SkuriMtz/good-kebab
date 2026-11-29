@@ -7,7 +7,7 @@ import { Hoy } from "@/components/panel/Hoy";
 import { OficinaReal, type ItemOficina, type Revision, type TipoArchivo } from "@/components/panel/Oficina";
 import { partesDe } from "@/components/panel/revision";
 import { TareasVista } from "@/components/panel/Tareas";
-import { PorAprobar } from "@/components/panel/PorAprobar";
+import { EncabezadoBandeja } from "@/components/panel/Bandeja";
 import { limpiarAjustes } from "@/lib/ajustes";
 import { TEMA_AVISOS } from "@/lib/avisos";
 import { armarHecho } from "@/lib/hecho";
@@ -44,15 +44,16 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  * - /panel: el chat con Atendel (lo primero al entrar; el Tablero se quitó para que sea simple).
  * - /panel?vista=chat (&pide=texto, &area=citas): la Oficina: el saludo y la caja (un chat nuevo).
  * - /panel?c=ID: esa conversación, en el mismo lugar.
- * - ?vista=pendientes (&tipo=correos|pasos, &de=remitente, &accion=…): el tablero.
+ * - ?vista=pendientes: la Bandeja, con tres pestañas:
+ *   - Para aprobar (&tipo=correos|pasos, &de=remitente, &accion=…): lo que espera tu OK.
+ *   - &tab=revisar: la revisión del día, archivos e informes (antes, la Oficina).
+ *   - &tab=hecho (o ?vista=hecho): lo que el equipo ya terminó.
  * - ?vista=citas (&de=cliente, &dia=AAAA-MM-DD): la agenda de Aura (vacía hasta conectar WhatsApp).
  * - ?vista=negocio (&tab=perfil|documentos|apps; al regresar del permiso &conectada=app o &error=código&app=app): Tu negocio.
  * - ?vista=estadisticas (&periodo=7d|30d|mes): cómo va el negocio (VistaNegocio, del trabajador B).
- * - ?vista=pendientes&tab=hecho (o ?vista=hecho): la pestaña Hecho de Pendientes, lo que el
- *   equipo ya terminó (pedidos con respuesta y correos resumidos).
  * - ?vista=actividad (&hora=10 o &dia=AAAA-MM-DD): lo que pasó (se llega desde Estadísticas).
  * - ?vista=correo (&de=remitente): Correo con Altair (modo de prueba, Gmail e historial).
- * - ?vista=oficina: lo que Atendel te dejó (archivos e informes) para revisar, aprobar o pedir cambios.
+ * - ?vista=oficina: lleva a Bandeja > Para revisar (los enlaces viejos y los avisos siguen sirviendo).
  * - ?vista=tareas: Tareas: arriba Te necesita, Lo que viene y Lo que ya hizo; abajo lo que Atendel hace solo, a su hora.
  * - ?vista=equipo: Tu equipo: los cuatro empleados, en qué está cada uno y qué hizo hoy.
  * - ?vista=ajustes: el Inicio con la ventana de Ajustes abierta (la abre el armazón).
@@ -101,7 +102,10 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  if (searchParams.vista === "oficina") {
+  // La Oficina ahora es Bandeja > Para revisar: los enlaces viejos (y los avisos ya mandados) llevan ahí
+  if (searchParams.vista === "oficina") redirect("/panel?vista=pendientes&tab=revisar");
+
+  if (searchParams.vista === "pendientes" && searchParams.tab === "revisar") {
     const [{ data }, { data: rev }, { data: filaAjustes }, { data: hechos }] = await Promise.all([
       supabase.from("archivos").select("id, nombre, tipo, agente, conversacion_id, creado_en, revision").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(100),
       // La revisión diaria más reciente (la arma la base de datos sola, migración 0015)
@@ -112,17 +116,6 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     ]);
     const aj = limpiarAjustes(filaAjustes?.datos);
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: aj.zonaHoraria }).format(new Date());
-    // "Necesita tu OK": lo de Pendientes, arriba de la Oficina (todo lo que te espera en un solo lugar)
-    const cuentaOficina = await cargarCuenta(supabase, user.id);
-    const pend = await cargarPendientes(user.id, opcionesPendientes(cuentaOficina.plan.id, conGmail, cuentaOficina.activos), 5);
-    const quien = (d: { nombre: string }[]) => d.map((x) => x.nombre).join(", ");
-    const itemsOk = [
-      ...pend.acciones.map((a) => ({ id: `a-${a.id}`, titulo: a.resumen.slice(0, 140), detalle: a.motivo ? `Te pregunto porque ${a.motivo}.`.slice(0, 160) : undefined })),
-      ...pend.whatsapp.map((w) => ({ id: `w-${w.id}`, titulo: `Contestarle a ${w.nombre || `+${w.telefono}`} por WhatsApp`, detalle: w.texto.slice(0, 120) })),
-      ...pend.envios.map((e) => ({ id: `e-${e.id}`, titulo: `Mensaje para ${quien(e.destinatarios) || "tu equipo"}`, detalle: e.mensaje.slice(0, 120) })),
-      ...pend.lista.map((c) => ({ id: `c-${c.id}`, titulo: `Contestar a ${c.remitente || "un correo"}${c.asunto ? `: ${c.asunto}` : ""}`.slice(0, 140), detalle: c.accion_sugerida.slice(0, 120) })),
-      ...pend.pasos.filter((p) => !p.listo).map((p) => ({ id: `p-${p.id}`, titulo: p.titulo, detalle: p.detalle })),
-    ];
     const TIPOS: TipoArchivo[] = ["pptx", "xlsx", "docx", "pdf"];
     const REVISIONES: Revision[] = ["revisar", "aprobado", "cambios"];
     const items: ItemOficina[] = (data ?? []).map((a) => ({
@@ -162,7 +155,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
         hoy={hoy}
         hora={aj.horaRevision}
         zona={aj.zonaHoraria}
-        porAprobar={<PorAprobar total={pend.total ?? itemsOk.length} items={itemsOk} href="/panel?vista=pendientes" />}
+        encabezado={<EncabezadoBandeja base="/panel?vista=pendientes" activa="revisar" />}
         activa={aj.revisionDiaria === "activa"}
         revision={
           rev

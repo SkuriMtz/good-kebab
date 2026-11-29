@@ -11,7 +11,7 @@ import { Icono } from "@/components/base/Iconos";
 import { Enlace, Pildoras, TituloSeccion, Vacio, claseBoton } from "./Piezas";
 import { Seccion, Tablero, type ItemTablero } from "./Secciones";
 import { enlacePide } from "@/lib/datos-fuera";
-import { PestanasPendientes } from "./Hecho";
+import { EncabezadoBandeja } from "./Bandeja";
 import { AccionesAccion, AccionesEnvio, AccionesWhatsapp } from "./Envios";
 import { nombreRemitente } from "./remitente";
 
@@ -136,8 +136,7 @@ export function PendientesReal({
 
   return (
     <Seccion ancha>
-      <TituloSeccion titulo="Necesita tu OK" texto="Lo que tu equipo dejó listo y espera tu OK: mensajes para mandar, correos que piden algo y pasos por hacer." />
-      <PestanasPendientes base="/panel?vista=pendientes" activa="revisar" porRevisar={(totalCorreos ?? 0) + pasos.length + envios.length} />
+      <EncabezadoBandeja base="/panel?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y espera tu OK: mensajes para mandar, correos que piden algo y pasos por hacer." />
       <div className="pc-filtros">
         <Pildoras
           etiqueta="Filtrar pendientes"

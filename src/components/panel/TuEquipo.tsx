@@ -44,12 +44,12 @@ export function escritoriosDe(base: "/panel" | "/pruebalo"): Record<IdAgente, Es
   return {
     lola: [
       { etiqueta: "Citas", href: v("citas") },
-      { etiqueta: "Necesita tu OK", href: v("pendientes") },
+      { etiqueta: "Para aprobar", href: v("pendientes") },
     ],
     clara: [{ etiqueta: "Correo", href: v("correo") }],
     victor: [{ etiqueta: "Cómo va tu negocio", href: v("estadisticas") }],
     iris: [
-      { etiqueta: "Oficina", href: v("oficina"), oficina: true },
+      { etiqueta: "Para revisar", href: v("pendientes&tab=revisar"), oficina: true },
       { etiqueta: "Tareas", href: v("tareas") },
     ],
   };

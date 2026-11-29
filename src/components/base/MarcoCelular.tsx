@@ -21,7 +21,7 @@ import { t, type Idioma } from "@/i18n";
  */
 
 /** En la laptop, el menú de la izquierda del panel (Atendel, Bandeja, Agenda, Correo, Tu negocio). */
-const RIEL: NombreIcono[] = ["mensaje", "archivar", "calendario", "correo", "negocio"];
+const RIEL: NombreIcono[] = ["mensaje", "bandeja", "calendario", "correo", "negocio"];
 /** La laptop a tamaño normal (agentes.css, .celular--compu): la base mide 456 de ancho y todo, 314 de alto. */
 const COMPU = { ancho: 456, alto: 314 };
 const CELULAR = "(max-width: 899px)";

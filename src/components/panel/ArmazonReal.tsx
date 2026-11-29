@@ -253,10 +253,10 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
   const indice: ResultadoBusqueda[] = [
     { id: "s-inicio", grupo: "Secciones", titulo: "Chat con Atendel", detalle: "Platica con Atendel y pídele cosas", icono: "documento", claves: "chat nueva conversacion pedir escribir", href: "/panel?vista=chat" },
     { id: "s-equipo", grupo: "Secciones", titulo: "Tu equipo", detalle: "Aura, Altair, Rigel y Mira: qué hace cada uno", icono: "usuarios", claves: "equipo empleados agentes aura altair rigel mira trabajando", href: "/panel?vista=equipo" },
-    { id: "s-oficina", grupo: "Secciones", titulo: "Oficina", detalle: "Archivos e informes que te dejó Atendel", icono: "documento", claves: "archivos excel presentacion informe reporte aprobar revisar", href: "/panel?vista=oficina" },
     { id: "s-tareas", grupo: "Secciones", titulo: "Tareas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "tareas automatizaciones programar cada semana mes recordatorio", href: "/panel?vista=tareas" },
-    { id: "s-pendientes", grupo: "Secciones", titulo: "Necesita tu OK", detalle: "Lo que espera tu visto bueno", icono: "check-circulo", href: "/panel?vista=pendientes" },
-    { id: "s-hecho", grupo: "Secciones", titulo: "Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/panel?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
+    { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que espera tu OK", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/panel?vista=pendientes" },
+    { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/panel?vista=pendientes&tab=revisar" },
+    { id: "s-hecho", grupo: "Secciones", titulo: "Bandeja · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/panel?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
     { id: "s-citas", grupo: "Secciones", titulo: "Citas", detalle: "Tu agenda de citas", icono: "calendario", href: "/panel?vista=citas" },
     { id: "s-negocio", grupo: "Secciones", titulo: "Tu negocio", detalle: "Perfil, documentos y apps conectadas", icono: "negocio", claves: "perfil documentos apps gmail calendar drive conectar subir", href: "/panel?vista=negocio" },
     { id: "s-estadisticas", grupo: "Secciones", titulo: "Estadísticas", detalle: "Cómo va tu negocio", icono: "grafica", href: "/panel?vista=estadisticas" },
@@ -333,7 +333,7 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
         hrefs={{
           inicio: "/panel?vista=chat",
           equipo: "/panel?vista=equipo",
-          oficina: "/panel?vista=oficina",
+          oficina: "/panel?vista=pendientes&tab=revisar",
           correo: "/panel?vista=correo",
           apps: "/panel?vista=negocio&tab=apps",
           tareas: "/panel?vista=tareas",

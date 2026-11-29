@@ -67,7 +67,8 @@ export type NombreIcono =
   | "subir"
   | "enlace"
   | "carpeta"
-  | "archivar";
+  | "archivar"
+  | "bandeja";
 
 const TRAZOS: Record<NombreIcono, ReactNode> = {
   chevron: <path d="m6 9 6 6 6-6" />,
@@ -319,6 +320,12 @@ const TRAZOS: Record<NombreIcono, ReactNode> = {
     <>
       <rect x="3.5" y="4.5" width="17" height="4" rx="1" />
       <path d="M5 8.5v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9M10 12.5h4" />
+    </>
+  ),
+  bandeja: (
+    <>
+      <path d="M3.5 13.5h4.3l1.4 2.5h5.6l1.4-2.5h4.3" />
+      <path d="M6.4 5.5h11.2a1 1 0 0 1 .95.68l1.95 5.82v5.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V12l1.95-5.82a1 1 0 0 1 .95-.68z" />
     </>
   ),
 };

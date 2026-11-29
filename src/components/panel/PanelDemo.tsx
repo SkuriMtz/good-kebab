@@ -22,7 +22,7 @@ import { RevisionDiaria } from "./RevisionDiaria";
 import { TareasVista, tareasDeEjemplo } from "./Tareas";
 import { Hoy, haceTexto } from "./Hoy";
 import { cuandoEnPalabras } from "@/lib/tareas-tiempo";
-import { PorAprobar } from "./PorAprobar";
+import { EncabezadoBandeja } from "./Bandeja";
 import { hechoDeEjemplo } from "@/lib/hecho";
 import { Armazon, type ChatMenu, type ElementoCuenta, type IdSeccion, type ResultadoBusqueda } from "./Armazon";
 import { ConversacionDemo, EVENTO_PENDIENTE_DEMO, InicioDemo, useGuion, type ConvGuion } from "./ChatGuion";
@@ -174,7 +174,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
 
   // Pendientes, Hecho y Oficina cuelgan de «Hoy» (ya no están en el menú)
   const activa: IdSeccion =
-    valida === "actividad" ? "estadisticas" : valida === "hecho" ? "pendientes" : valida === "negocio" && params.get("tab") === "apps" ? "apps" : valida ? (valida as IdSeccion) : conv ? "chat" : "inicio";
+    valida === "actividad" ? "estadisticas" : valida === "hecho" || valida === "oficina" ? "pendientes" : valida === "negocio" && params.get("tab") === "apps" ? "apps" : valida ? (valida as IdSeccion) : conv ? "chat" : "inicio";
 
   const cuenta: ElementoCuenta[] = [
     { id: "plan", etiqueta: "Mi plan y uso", detalle: PLAN.nombre, icono: "facturacion", href: "/pruebalo?vista=ajustes&seccion=uso" },
@@ -187,10 +187,10 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
     () => [
       { id: "s-inicio", grupo: "Secciones", titulo: "Oficina", detalle: "Lo que te necesita y lo que ya hice", icono: "documento", claves: "inicio nueva conversacion pedir escribir", href: "/pruebalo" },
       { id: "s-equipo", grupo: "Secciones", titulo: "Tu equipo", detalle: "Aura, Altair, Rigel y Mira: qué hace cada uno", icono: "usuarios", claves: "equipo empleados agentes aura altair rigel mira trabajando", href: "/pruebalo?vista=equipo" },
-      { id: "s-oficina", grupo: "Secciones", titulo: "Oficina", detalle: "Archivos e informes que te dejó Atendel", icono: "documento", claves: "archivos excel presentacion informe reporte aprobar revisar", href: "/pruebalo?vista=oficina" },
       { id: "s-tareas", grupo: "Secciones", titulo: "Tareas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "tareas automatizaciones programar cada semana mes recordatorio", href: "/pruebalo?vista=tareas" },
-      { id: "s-pendientes", grupo: "Secciones", titulo: "Necesita tu OK", detalle: "Lo que espera tu visto bueno", icono: "check-circulo", href: "/pruebalo?vista=pendientes" },
-      { id: "s-hecho", grupo: "Secciones", titulo: "Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/pruebalo?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
+      { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que espera tu OK", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/pruebalo?vista=pendientes" },
+      { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/pruebalo?vista=pendientes&tab=revisar" },
+      { id: "s-hecho", grupo: "Secciones", titulo: "Bandeja · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/pruebalo?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
       { id: "s-citas", grupo: "Secciones", titulo: "Citas", detalle: "La agenda de mañana", icono: "calendario", href: "/pruebalo?vista=citas" },
       { id: "s-negocio", grupo: "Secciones", titulo: "Tu negocio", detalle: "Perfil, documentos y apps de Estudio Luna", icono: "negocio", claves: "perfil documentos apps gmail calendar drive conectar subir", href: "/pruebalo?vista=negocio" },
       { id: "s-estadisticas", grupo: "Secciones", titulo: "Estadísticas", detalle: "Cómo va Estudio Luna", icono: "grafica", href: "/pruebalo?vista=estadisticas" },
@@ -282,7 +282,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         }
       />
     );
-  } else if (valida === "oficina") {
+  } else if (valida === "oficina" || (valida === "pendientes" && params.get("tab") === "revisar")) {
     const marcar = (id: string, revision: ItemOficina["revision"]) => {
       setOficina((l) => l.map((x) => (x.id === id ? { ...x, revision } : x)));
       return null;
@@ -294,22 +294,14 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         ahora={ahora}
         hrefChat="/pruebalo"
         demo
-        arriba={
-          <>
-            <PorAprobar
-              total={porRevisar}
-              items={tablero.filter((i) => i.columna === "revisar").map((i) => ({ id: i.id, titulo: i.titulo, detalle: i.para }))}
-              href="/pruebalo?vista=pendientes"
-            />
-            <RevisionDiaria revision={revision} hoy={revision.fecha} hora="08:00" activa zona="America/Mexico_City" hrefAjustes="/pruebalo?vista=ajustes&seccion=capacidades" alRevisar={() => null} />
-          </>
-        }
+        encabezado={<EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="revisar" />}
+        arriba={<RevisionDiaria revision={revision} hoy={revision.fecha} hora="08:00" activa zona="America/Mexico_City" hrefAjustes="/pruebalo?vista=ajustes&seccion=capacidades" alRevisar={() => null} />}
         alAprobar={(id) => marcar(id, "aprobado")}
         alPedirCambios={(item) => marcar(item.id, "cambios")}
       />
     );
   } else if (valida === "hecho" || (valida === "pendientes" && params.get("tab") === "hecho")) {
-    contenido = <Hecho items={hechoDeEjemplo(ahora)} ahora={ahora} base="/pruebalo?vista=pendientes" porRevisar={porRevisar} demo />;
+    contenido = <Hecho items={hechoDeEjemplo(ahora)} ahora={ahora} base="/pruebalo?vista=pendientes" demo />;
   } else if (valida === "pendientes") {
     const area = params.get("area");
     contenido = (
@@ -383,7 +375,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         hrefs={{
           inicio: "/pruebalo",
           equipo: "/pruebalo?vista=equipo",
-          oficina: "/pruebalo?vista=oficina",
+          oficina: "/pruebalo?vista=pendientes&tab=revisar",
           correo: "/pruebalo?vista=correo",
           apps: "/pruebalo?vista=negocio&tab=apps",
           tareas: "/pruebalo?vista=tareas",

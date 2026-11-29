@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/iconos/icono-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Necesita tu OK", url: "/panel?vista=pendientes", icons: [{ src: "/iconos/icono-192.png", sizes: "192x192", type: "image/png" }] },
+      { name: "Bandeja", url: "/panel?vista=pendientes", icons: [{ src: "/iconos/icono-192.png", sizes: "192x192", type: "image/png" }] },
       { name: "Avisos", url: "/panel?avisos=1", icons: [{ src: "/iconos/icono-192.png", sizes: "192x192", type: "image/png" }] },
     ],
   };

@@ -8,7 +8,7 @@ import { DEMO_CORREOS, DEMO_ESTADOS, DEMO_SEMANA_AGENTE, type CorreoDemo } from 
 import { diaLocal, sumarDias } from "@/lib/estadisticas";
 import { AREAS, AREA_DE_AGENTE, type IdArea } from "./pedidos";
 import { Enlace, Modal, Odometro, Pildoras, Tarjeta, TituloSeccion, Vacio, claseBoton, retrasoEscalon } from "./Piezas";
-import { PestanasPendientes } from "./Hecho";
+import { EncabezadoBandeja } from "./Bandeja";
 import { ListaCitas, ListaCorreos, Seccion, Tablero, TarjetaAgente, type ColumnaTablero, type FilaCitaDatos, type ItemTablero } from "./Secciones";
 
 /* =====================================================================
@@ -135,8 +135,7 @@ export function PendientesDemo({
   const cuenta = (a: IdArea) => items.filter((i) => i.columna === "revisar" && (a === "todo" || (i.agente && AREA_DE_AGENTE[i.agente] === a))).length;
   return (
     <Seccion ancha>
-      <TituloSeccion titulo="Necesita tu OK" texto="Lo que tu equipo dejó listo y espera tu OK. Apruébalo con el botón o arrástralo a Aprobado." />
-      <PestanasPendientes base="/pruebalo?vista=pendientes" activa="revisar" porRevisar={items.filter((i) => i.columna === "revisar").length} />
+      <EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y espera tu OK. Apruébalo con el botón o arrástralo a Aprobado." />
       <div className="pc-filtros">
         <Pildoras
           etiqueta="Filtrar por área"

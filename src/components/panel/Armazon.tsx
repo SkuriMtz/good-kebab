@@ -51,7 +51,7 @@ type Props = {
   /** La conversación abierta (se marca en Fijados o Recientes). */
   chatActual?: string | null;
   hrefs: { inicio: string; equipo: string; tareas: string; pendientes: string; citas: string; negocio: string; estadisticas: string; ajustes: string; oficina?: string; correo?: string; apps?: string };
-  /** Lo que Atendel dejó en la Oficina para revisar (el número junto a «Oficina»). */
+  /** Lo que Atendel dejó para revisar (Bandeja > Para revisar; se suma al número de la Bandeja). */
   porRevisar?: number | null;
   /** Lo que espera algo de ti (null: no se pudo leer). */
   pendientes: number | null;
@@ -86,7 +86,7 @@ const CLAVE_INFO = "atendel-panel-info";
 const CLAVE_TAB = "atendel-panel-info-tab";
 const CELULAR = "(max-width: 859px)";
 /** Los escritorios: la sección donde trabaja cada empleado (se llega desde «Tu equipo»). */
-const ESCRITORIO: Partial<Record<IdSeccion, IdAgente>> = { citas: "lola", correo: "clara", oficina: "iris", tareas: "iris" };
+const ESCRITORIO: Partial<Record<IdSeccion, IdAgente>> = { citas: "lola", correo: "clara", tareas: "iris" };
 /** Lo que vive dentro de «Tu negocio». */
 const DE_NEGOCIO: IdSeccion[] = ["negocio", "apps", "estadisticas"];
 
@@ -460,6 +460,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
   // El menú tiene 4 secciones: lo demás es el escritorio de un empleado (Tu equipo) o parte de Tu negocio
   const deQuien = ESCRITORIO[activa];
+  /** El número de la Bandeja: lo que espera tu OK y lo que hay que revisar. */
+  const enBandeja = (pendientes ?? 0) + (porRevisar ?? 0);
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
   const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => (
     <Enlace href={href} className="pc-menu__item" aria-current={seccion === id ? "page" : undefined} title={oculto ? etiqueta : undefined}>
@@ -527,11 +529,12 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           </div>
 
           <nav className="pc-menu__nav" aria-label="Secciones">
-            {/* Como ChatGPT: pocas secciones arriba y tus pláticas abajo. Citas, Correo, Oficina y Tareas son
-                el escritorio de cada empleado (en «Tu equipo»); Estadísticas y Apps, parte de «Tu negocio» */}
+            {/* Como ChatGPT: pocas secciones arriba y tus pláticas abajo. Citas, Correo y Tareas son el
+                escritorio de cada empleado (en «Tu equipo»); Estadísticas y Apps, parte de «Tu negocio».
+                La Bandeja junta lo que espera tu OK, lo que hay que revisar y lo hecho (un solo número) */}
             {item("inicio", "Atendel", "conversaciones", hrefs.inicio)}
-            {item("equipo", "Tu equipo", "usuarios", hrefs.equipo, porRevisar ? <span className="pc-menu__cuenta" aria-label={`${porRevisar} por revisar en la Oficina`}>{porRevisar}</span> : null)}
-            {item("pendientes", "Necesita tu OK", "check-circulo", hrefs.pendientes, pendientes ? <span className="pc-menu__cuenta" aria-label={`${pendientes} por ver`}>{pendientes}</span> : null)}
+            {item("equipo", "Tu equipo", "usuarios", hrefs.equipo)}
+            {item("pendientes", "Bandeja", "bandeja", hrefs.pendientes, enBandeja ? <span className="pc-menu__cuenta" aria-label={`${enBandeja} en tu Bandeja`}>{enBandeja > 99 ? "99+" : enBandeja}</span> : null)}
             {item("negocio", "Tu negocio", "negocio", hrefs.negocio)}
             <button type="button" className="pc-menu__item pc-menu__buscar" onClick={() => setBuscar({ instantaneo: false })} aria-keyshortcuts="Meta+K Control+K" title={oculto ? "Buscar (⌘K)" : undefined}>
               <Icono nombre="buscar" tam={20} />

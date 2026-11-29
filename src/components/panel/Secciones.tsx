@@ -30,7 +30,7 @@ export function Seccion({ children, ancha = false, buscador = false }: { childre
 
 export type ColumnaTablero = "revisar" | "aprobado" | "enviado";
 export const COLUMNAS: { id: ColumnaTablero; titulo: string }[] = [
-  { id: "revisar", titulo: "Por revisar" },
+  { id: "revisar", titulo: "Por aprobar" },
   { id: "aprobado", titulo: "Aprobado" },
   { id: "enviado", titulo: "Enviado" },
 ];
@@ -55,7 +55,7 @@ export type ItemTablero = {
 const reducido = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Tablero Por revisar → Aprobado → Enviado. Siempre con botones (Aprobar,
+ * Tablero Por aprobar → Aprobado → Enviado. Siempre con botones (Aprobar,
  * Cambiar algo), que también funcionan con teclado; arrastrar es opcional.
  * Al moverse, cada tarjeta viaja a su lugar nuevo con FLIP (WAAPI, 220ms) y
  * la que se levanta crece a 1.02 con sombra (150ms).
@@ -71,7 +71,7 @@ export function Tablero({
   alMover?: (id: string, columna: ColumnaTablero) => void;
   alCambiar?: (id: string) => void;
   vacios: Record<ColumnaTablero, string>;
-  /** Con "Por revisar" vacío: un grupito de fragmentos quietos con este agente. */
+  /** Con "Por aprobar" vacío: un grupito de fragmentos quietos con este agente. */
   agenteVacio?: IdAgente;
 }) {
   const nodos = useRef(new Map<string, HTMLElement>());
