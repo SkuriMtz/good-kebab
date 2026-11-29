@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Icono } from "./base/Iconos";
 
 /**
- * Los planes en el celular (menos de 1024 px): uno a la vez. Arriba, una flecha a cada lado y los
- * nombres (Free · One · Max) con una píldora que se desliza al que está a la vista; las tarjetas se
- * deslizan de lado (las que salen se achican y se apagan un poco). Solo con los botones, no con el
- * dedo. En compu se ven los tres juntos y los controles no aparecen.
+ * Los planes en el celular (menos de 1024 px): uno a la vez. Arriba, los nombres (Free · One · Max)
+ * con una píldora que se desliza al que está a la vista (sin flechas a los lados: así lo pidió el
+ * dueño); las tarjetas se deslizan de lado (las que salen se achican y se apagan un poco). Solo con
+ * los nombres, no con el dedo. En compu se ven los tres juntos y los controles no aparecen.
  * Las tarjetas que no están a la vista quedan `inert` (no se llega a ellas con el teclado ni con
  * el lector de pantalla). Con «reducir movimiento», cambian sin animación (planes en conversion.css).
  */
@@ -54,9 +53,6 @@ export function CarruselPlanes({
       aria-label={textos.region}
     >
       <div className="planes-carrusel__controles">
-        <button type="button" className="planes-carrusel__flecha planes-carrusel__flecha--atras" onClick={() => ir(actual - 1)} disabled={actual === 0} aria-label={textos.anterior}>
-          <Icono nombre="flecha" tam={18} />
-        </button>
         <div className="planes-carrusel__nombres">
           {nombres.map((n, k) => (
             <button key={n} type="button" className="planes-carrusel__nombre" aria-pressed={k === actual} onClick={() => ir(k)}>
@@ -64,9 +60,6 @@ export function CarruselPlanes({
             </button>
           ))}
         </div>
-        <button type="button" className="planes-carrusel__flecha" onClick={() => ir(actual + 1)} disabled={actual === nombres.length - 1} aria-label={textos.siguiente}>
-          <Icono nombre="flecha" tam={18} />
-        </button>
       </div>
       <div className="planes-carrusel__ventana">{children}</div>
     </div>

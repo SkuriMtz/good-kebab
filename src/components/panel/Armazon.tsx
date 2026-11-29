@@ -76,6 +76,8 @@ type Props = {
   ajustes: DatosAjustes;
   /** Piezas que flotan sobre todo (ej. «¿Te aviso en este aparato?»): van dentro de .pc para tomar sus colores y sus botones. */
   flotantes?: ReactNode;
+  /** "tablero": el menú con el estilo del tablero nuevo (la muestra de /pruebalo?vista=tablero). */
+  estilo?: "tablero";
   children: ReactNode;
 };
 
@@ -129,7 +131,7 @@ function enfocarCaja() {
  * tu cuenta y el engrane de Ajustes (una ventana). En celular, el menú es un cajón (foco adentro y Esc
  * lo cierra). ⌘K abre el buscador.
  */
-export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, chats, organizacion, acciones, usuario, cuenta, indice, aviso, alCapturarClic, info, ajustes, flotantes, children }: Props) {
+export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, chats, organizacion, acciones, usuario, cuenta, indice, aviso, alCapturarClic, info, ajustes, flotantes, estilo, children }: Props) {
   const [cajon, setCajon] = useState(false);
   const [oculto, setOculto] = useState(false);
   const [infoAbierta, setInfoAbierta] = useState(false);
@@ -475,6 +477,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
     <div
       className={`pc ${serifPanel.variable} ${clasesFuentesApariencia}`}
       data-menu={oculto ? "oculto" : undefined}
+      data-estilo={estilo}
       data-cajon={cajon ? "abierto" : undefined}
       data-info={info ? (infoAbierta ? "abierta" : "cerrada") : undefined}
       data-listo={listo ? "" : undefined}

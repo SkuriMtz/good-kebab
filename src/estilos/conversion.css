@@ -209,7 +209,7 @@
 .plan__accion .t-caption {
   text-align: center;
 }
-/* ---------- Los planes en el celular: uno a la vez, con flechas (CarruselPlanes.tsx) ----------
+/* ---------- Los planes en el celular: uno a la vez, con los nombres arriba (CarruselPlanes.tsx) ----------
    En compu no cambia nada: los controles no se ven y la ventana no recorta. */
 .planes-carrusel__controles {
   display: none;
@@ -218,35 +218,9 @@
   .planes-carrusel__controles {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
     margin-bottom: 18px;
   }
-  .planes-carrusel__flecha {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--c-borde);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--c-texto) 5%, transparent);
-    color: var(--c-texto);
-    transition:
-      transform 160ms ease-out,
-      opacity 250ms ease,
-      background-color 200ms ease;
-  }
-  .planes-carrusel__flecha--atras .icono {
-    transform: rotate(180deg);
-  }
-  .planes-carrusel__flecha:active:not(:disabled) {
-    transform: scale(0.9);
-  }
-  .planes-carrusel__flecha:disabled {
-    opacity: 0.28;
-  }
-  .planes-carrusel__flecha:focus-visible,
   .planes-carrusel__nombre:focus-visible {
     outline: 2px solid var(--c-foco);
     outline-offset: 2px;
@@ -256,7 +230,7 @@
     position: relative;
     display: grid;
     flex: 1;
-    max-width: 280px;
+    max-width: 320px;
     grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
     padding: 4px;
     border: 1px solid var(--c-borde);

@@ -1,0 +1,603 @@
+/* =====================================================================
+   El tablero del inicio (TableroInicio.tsx), en los colores de Atendel:
+   lienzo casi negro con un brillo muy tenue de los 4 agentes en las
+   esquinas (coral, azul, verde y amarillo, como el logo) y tarjetas de
+   vidrio encima. En claro, el mismo lienzo en gris cálido. El azul de
+   Atendel solo en el botón principal, la gráfica y el elemento activo.
+   En el celular (y sin mouse), el vidrio no desenfoca: así no se traba.
+   ===================================================================== */
+
+.tab {
+  --tab-lienzo: #111113;
+  --tab-vidrio: rgb(255 255 255 / 0.045);
+  --tab-vidrio-hover: rgb(255 255 255 / 0.07);
+  --tab-vidrio-borde: rgb(255 255 255 / 0.09);
+  --tab-vidrio-luz: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --tab-brillo: 0.11;
+  --tab-icono: rgb(255 255 255 / 0.07);
+  --tab-raya: rgb(255 255 255 / 0.07);
+  --tab-barra: var(--pc-enlace);
+  --tab-barra-tenue: 0.5;
+  --tab-sube: #5fd09f;
+  --tab-sube-fondo: rgb(95 208 159 / 0.14);
+  --tab-baja: #ff8a80;
+  --tab-baja-fondo: rgb(255 138 128 / 0.14);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 20px 40px;
+}
+:root[data-tema="claro"] .tab {
+  --tab-lienzo: #f3f3f5;
+  --tab-vidrio: rgb(255 255 255 / 0.62);
+  --tab-vidrio-hover: rgb(255 255 255 / 0.8);
+  --tab-vidrio-borde: rgb(255 255 255 / 0.9);
+  --tab-vidrio-luz: 0 1px 2px rgb(16 16 24 / 0.05), 0 8px 24px rgb(16 16 24 / 0.05);
+  --tab-brillo: 0.22;
+  --tab-icono: rgb(0 0 0 / 0.05);
+  --tab-raya: rgb(0 0 0 / 0.07);
+  --tab-barra: var(--pc-acento);
+  --tab-barra-tenue: 0.62;
+  --tab-sube: #15703f;
+  --tab-sube-fondo: rgb(21 112 63 / 0.1);
+  --tab-baja: #c62828;
+  --tab-baja-fondo: rgb(198 40 40 / 0.08);
+}
+
+/* ---------- Arriba: el buscador ---------- */
+.tab-arriba {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.tab-buscar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 520px);
+  height: 40px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--pc-borde-suave);
+  border-radius: 999px;
+  background: var(--pc-tarjeta);
+  color: var(--pc-texto-2);
+  font: 400 14px/1 var(--pc-sans);
+  text-align: left;
+  cursor: text;
+}
+.tab-buscar > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab-buscar__atajo {
+  padding: 4px 7px;
+  border: 1px solid var(--pc-borde);
+  border-radius: 6px;
+  font: 500 11px/1 var(--pc-sans);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab-buscar {
+    transition: border-color var(--pc-micro) ease;
+  }
+  .tab-buscar:hover {
+    border-color: var(--pc-borde);
+  }
+}
+
+/* ---------- El lienzo con el brillo de los 4 agentes ---------- */
+.tab-lienzo {
+  position: relative;
+  padding: 28px;
+  overflow: hidden;
+  border: 1px solid var(--tab-vidrio-borde);
+  border-radius: 28px;
+  background: var(--tab-lienzo);
+  isolation: isolate;
+}
+.tab-lienzo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--tab-brillo);
+  background:
+    radial-gradient(48% 55% at 0% 0%, #ff8a6b, transparent 70%),
+    radial-gradient(45% 50% at 100% 0%, #7fb2ff, transparent 70%),
+    radial-gradient(48% 50% at 0% 100%, #5fd09f, transparent 70%),
+    radial-gradient(45% 50% at 100% 100%, #f6c64a, transparent 70%);
+  pointer-events: none;
+}
+
+.tab-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+.tab-saludo {
+  margin: 0;
+  color: var(--pc-texto);
+  font: 400 clamp(28px, 2.4vw, 36px) / 1.15 var(--pc-serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.tab-subtitulo {
+  margin: 6px 0 0;
+  color: var(--pc-texto-2);
+  font: 400 14px/1.45 var(--pc-sans);
+}
+.tab-subtitulo__fecha::first-letter {
+  text-transform: uppercase;
+}
+.tab-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tab-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--pc-borde);
+  border-radius: 999px;
+  background: var(--tab-vidrio);
+  color: var(--pc-texto);
+  font: 500 14px/1 var(--pc-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--pc-micro) var(--pc-sale);
+}
+.tab-boton:active {
+  transform: scale(0.97);
+}
+.tab-boton--principal {
+  border-color: transparent;
+  background: var(--pc-acento);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab-boton {
+    transition:
+      transform var(--pc-micro) var(--pc-sale),
+      background-color var(--pc-micro) ease;
+  }
+  .tab-boton:hover {
+    background: var(--tab-vidrio-hover);
+  }
+  .tab-boton--principal:hover {
+    background: var(--pc-acento-hover);
+  }
+}
+
+/* ---------- Las tarjetas de vidrio ---------- */
+.tab-enlace {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.tab-vidrio {
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--tab-vidrio-borde);
+  border-radius: 20px;
+  background: var(--tab-vidrio);
+  box-shadow: var(--tab-vidrio-luz);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab-vidrio {
+    transition: background-color 200ms ease;
+  }
+  .tab-enlace:hover .tab-vidrio,
+  .tab-grafica:hover {
+    background: var(--tab-vidrio-hover);
+  }
+}
+.tab-tarjeta__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tab-tarjeta__titulo {
+  margin: 0;
+  color: var(--pc-texto);
+  font: 600 15px/1.3 var(--pc-sans);
+}
+.tab-tarjeta__texto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--pc-texto-2);
+  font: 400 13px/1.4 var(--pc-sans);
+}
+.tab-tarjeta__ir {
+  color: var(--pc-texto-2);
+}
+
+.tab-cambio {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--tab-sube-fondo);
+  color: var(--tab-sube);
+  font: 600 12px/1 var(--pc-sans);
+  font-variant-numeric: tabular-nums;
+}
+.tab-cambio--baja {
+  background: var(--tab-baja-fondo);
+  color: var(--tab-baja);
+}
+
+/* ---------- Fila: la gráfica (2/3) y la dona (1/3) ---------- */
+.tab-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tab-periodos {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--tab-vidrio-borde);
+  border-radius: 999px;
+  background: var(--tab-icono);
+}
+.tab-periodos__boton {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pc-texto-2);
+  font: 500 13px/1 var(--pc-sans);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.tab-periodos__boton[aria-checked="true"] {
+  background: var(--pc-pildora-llena);
+  color: var(--pc-pildora-llena-texto);
+}
+
+.tab-barras {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  height: 220px;
+  margin-top: 20px;
+}
+.tab-barras__rayas {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  color: var(--pc-texto-2);
+  font: 400 11px/1 var(--pc-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tab-barras__lista {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(2px, 0.6vw, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(var(--tab-raya), var(--tab-raya)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--tab-raya), var(--tab-raya)) 0 calc(50% - 11px) / 100% 1px no-repeat,
+    linear-gradient(var(--tab-raya), var(--tab-raya)) 0 calc(100% - 22px) / 100% 1px no-repeat;
+}
+.tab-barras__dia {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 22px;
+  height: 100%;
+  min-width: 0;
+}
+.tab-barras__barra {
+  position: relative;
+  align-self: end;
+  height: 100%;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--tab-barra);
+  opacity: var(--tab-barra-tenue);
+  transform: scaleY(var(--alto));
+  transform-origin: bottom;
+  transition:
+    transform 520ms var(--pc-sale),
+    opacity 160ms ease;
+}
+.tab-barras__dia[data-hoy] .tab-barras__barra {
+  opacity: 1;
+}
+.tab-barras__valor {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--pc-flota);
+  color: var(--pc-texto);
+  font: 600 11px/1 var(--pc-sans);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) scaleY(calc(1 / max(var(--alto), 0.01)));
+  transform-origin: bottom;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab-barras__dia:hover .tab-barras__barra {
+    opacity: 1;
+  }
+  .tab-barras__dia:hover .tab-barras__valor {
+    opacity: 1;
+  }
+}
+.tab-barras__etiqueta {
+  align-self: end;
+  overflow: hidden;
+  color: var(--pc-texto-2);
+  font: 400 11px/1 var(--pc-sans);
+  text-align: center;
+  white-space: nowrap;
+}
+.tab-grafica__vacia {
+  height: 220px;
+  margin-top: 20px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(to top, var(--tab-raya) 0 1px, transparent 1px 55px);
+}
+
+/* La dona */
+.tab-agentes {
+  display: flex;
+  flex-direction: column;
+}
+.tab-dona {
+  position: relative;
+  width: 168px;
+  margin: 16px auto 18px;
+}
+.tab-dona__svg {
+  display: block;
+  width: 100%;
+  transform: rotate(-90deg);
+}
+.tab-dona__fondo {
+  fill: none;
+  stroke: var(--tab-raya);
+  stroke-width: 12;
+}
+.tab-dona__parte {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dasharray 600ms var(--pc-sale);
+}
+.tab-dona__centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.tab-dona__centro strong {
+  color: var(--pc-texto);
+  font: 600 26px/1 var(--pc-sans);
+  font-variant-numeric: tabular-nums;
+}
+.tab-dona__centro span {
+  margin-top: 4px;
+  color: var(--pc-texto-2);
+  font: 400 12px/1 var(--pc-sans);
+}
+.tab-leyenda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tab-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pc-texto-2);
+  font: 400 13px/1 var(--pc-sans);
+}
+.tab-leyenda i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+.tab-leyenda strong {
+  margin-left: auto;
+  color: var(--pc-texto);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Las cifras (4 por fila) ---------- */
+.tab-cifras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tab-cifra {
+  display: flex;
+  flex-direction: column;
+  min-height: 150px;
+}
+.tab-cifra__arriba {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.tab-cifra__icono {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--tab-icono);
+  color: var(--pc-texto);
+}
+.tab-cifra__valor {
+  color: var(--pc-texto);
+  font: 600 28px/1.05 var(--pc-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tab-cifra__etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--pc-texto);
+  font: 500 13px/1.3 var(--pc-sans);
+}
+.tab-cifra__etiqueta i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+}
+.tab-cifra__detalle {
+  margin-top: 3px;
+  color: var(--pc-texto-2);
+  font: 400 12px/1.35 var(--pc-sans);
+}
+.tab-cifra__barra {
+  display: block;
+  height: 4px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--tab-raya);
+  transform: translateY(6px);
+}
+.tab-cifra__barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pc-acento);
+  transform-origin: left;
+}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width: 1099px) {
+  .tab-cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 859px) {
+  .tab {
+    padding: 4px 12px 32px;
+  }
+  .tab-arriba {
+    display: none; /* en el celular, la lupa ya va en la barra de arriba */
+  }
+  .tab-lienzo {
+    padding: 20px 14px;
+    border-radius: 22px;
+  }
+  .tab-fila {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tab-cifras {
+    gap: 10px;
+  }
+  .tab-vidrio {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .tab-cifra {
+    min-height: 132px;
+  }
+  .tab-cifra__valor {
+    font-size: 24px;
+  }
+  .tab-barras {
+    height: 180px;
+  }
+  .tab-acciones {
+    width: 100%;
+  }
+  .tab-acciones .tab-boton {
+    flex: 1;
+    justify-content: center;
+  }
+}
+/* Sin desenfoque donde se traba (celular, pantallas táctiles): el mismo vidrio, más opaco */
+@media (max-width: 859px), (hover: none) {
+  .tab-vidrio {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--tab-lienzo) 82%, #fff 4%);
+  }
+  :root[data-tema="claro"] .tab-vidrio {
+    background: rgb(255 255 255 / 0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-barras__barra,
+  .tab-dona__parte {
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   El menú con el estilo del tablero (solo en la muestra: .pc[data-estilo="tablero"]):
+   las mismas secciones, como tarjeta flotante con el activo en azul de Atendel,
+   los números como pastillas y los títulos de las listas en mayúsculas chicas.
+   ===================================================================== */
+@media (min-width: 860px) {
+  .pc[data-estilo="tablero"] .pc-menu {
+    padding: 12px 0 12px 12px;
+  }
+  .pc[data-estilo="tablero"] .pc-menu__tarjeta {
+    border: 1px solid var(--pc-borde-suave);
+    border-radius: 22px;
+    overflow: hidden;
+  }
+}
+.pc[data-estilo="tablero"] .pc-menu__item[aria-current="page"] {
+  background: color-mix(in srgb, var(--pc-acento) 20%, transparent);
+  color: var(--pc-texto);
+}
+.pc[data-estilo="tablero"] .pc-menu__item[aria-current="page"] svg {
+  color: var(--pc-enlace);
+}
+.pc[data-estilo="tablero"] .pc-menu__item[aria-current="page"] .pc-menu__cuenta {
+  background: var(--pc-acento);
+  color: #fff;
+}
+.pc[data-estilo="tablero"] .pc-menu__titulo {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

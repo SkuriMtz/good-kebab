@@ -24,6 +24,7 @@ import { Hoy, haceTexto } from "./Hoy";
 import { cuandoEnPalabras } from "@/lib/tareas-tiempo";
 import { EncabezadoBandeja } from "./Bandeja";
 import { hechoDeEjemplo } from "@/lib/hecho";
+import { TableroInicio, type DatosTablero, type GraficaTablero, type IdPeriodoTablero } from "./tablero/TableroInicio";
 import { Armazon, type ChatMenu, type ElementoCuenta, type IdSeccion, type ResultadoBusqueda } from "./Armazon";
 import { ConversacionDemo, EVENTO_PENDIENTE_DEMO, InicioDemo, useGuion, type ConvGuion } from "./ChatGuion";
 import { useOrganizacionChats, type AccionesChats } from "./MenuChats";
@@ -52,7 +53,7 @@ import { BannerImportante } from "./tablero/Tablero";
    no se llama a la IA.
    ===================================================================== */
 
-const VISTAS = ["agentes", "equipo", "oficina", "tareas", "pendientes", "hecho", "citas", "negocio", "estadisticas", "actividad", "correo", "ajustes"];
+const VISTAS = ["tablero", "agentes", "equipo", "oficina", "tareas", "pendientes", "hecho", "citas", "negocio", "estadisticas", "actividad", "correo", "ajustes"];
 const PLAN = PLAN_POR_ID[DEMO_NEGOCIO.plan];
 /** El uso de ejemplo de Estudio Luna (sesión al 18 %, semana al 43 %). */
 const USO_DEMO = usoDeEjemplo(PLAN.limite);
@@ -81,6 +82,107 @@ function equipoDeEjemplo(ahora: number, espera: { id: string; agente?: IdAgente;
 /** Cómo empieza acomodado el ejemplo: los dos grupos fijados y un grupo "Proveedores" con lo de Mira. */
 const ORGANIZACION_DEMO: OrganizacionChats = { fijadas: ["recepcion", "cierre"], archivadas: [], grupos: [{ id: "g-proveedores", nombre: "Proveedores", chats: ["iris"] }] };
 const CLAVE_ORGANIZACION = "atendel-pruebalo-organizacion";
+
+/**
+ * El tablero de la muestra con los datos de ejemplo de Estudio Luna (los mismos de Estadísticas,
+ * Hecho, Tareas y el uso del plan de /pruebalo): nada inventado aparte, todo sale de ahí.
+ */
+function datosTableroInicio(ahora: number, saludo: string, porAprobar: number, porRevisar: number): DatosTablero {
+  const zona = "America/Mexico_City";
+  const fecha = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: zona }).format(new Date(ahora));
+  const corto = new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", timeZone: "UTC" });
+  const dia = new Intl.DateTimeFormat("es-MX", { day: "numeric", timeZone: "UTC" });
+  const completa = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const grafica = (periodo: IdPeriodoTablero): GraficaTablero => {
+    const d = datosNegocioEjemplo(periodo, new Date(ahora));
+    const dias = d.serie?.dias ?? [];
+    return {
+      valores: d.serie?.actual ?? [],
+      etiquetas: dias.map((x) => (periodo === "7d" ? corto : dia).format(new Date(`${x}T12:00:00Z`)).replace(".", "")),
+      fechas: dias.map((x) => completa.format(new Date(`${x}T12:00:00Z`))),
+      total: d.clientes.valor,
+      antes: d.clientes.antes,
+    };
+  };
+  const semana = datosNegocioEjemplo("7d", new Date(ahora));
+  const hecho = hechoDeEjemplo(ahora).filter((h) => ahora - Date.parse(h.en) < 7 * 86_400_000);
+  const ORDEN: IdAgente[] = ["lola", "clara", "victor", "iris"];
+  const tareas = tareasDeEjemplo(ahora, zona).filter((t) => t.activa);
+  const proxima = tareas.map((t) => t.proxima).filter((x): x is string => Boolean(x)).sort()[0];
+  const uso = USO_DEMO.semana.limite ? USO_DEMO.semana.usado / USO_DEMO.semana.limite : 0;
+  const n = (v: number | null) => (v === null ? null : v.toLocaleString("es-MX"));
+  return {
+    saludo,
+    fecha,
+    enBandeja: porAprobar + porRevisar,
+    demo: true,
+    graficas: { "7d": grafica("7d"), "30d": grafica("30d"), mes: grafica("mes") },
+    porAgente: ORDEN.map((agente) => ({ agente, total: hecho.filter((h) => h.agente === agente).length })),
+    hrefs: { bandeja: "/pruebalo?vista=pendientes", pedir: "/pruebalo", comoVa: "/pruebalo?vista=estadisticas", hecho: "/pruebalo?vista=pendientes&tab=hecho" },
+    tarjetas: [
+      { id: "aprobar", icono: "check-circulo", valor: n(porAprobar), etiqueta: "Para aprobar", detalle: "Esperan tu OK", href: "/pruebalo?vista=pendientes" },
+      { id: "revisar", icono: "documento", valor: n(porRevisar), etiqueta: "Para revisar", detalle: "Archivos e informes", href: "/pruebalo?vista=pendientes&tab=revisar" },
+      {
+        id: "clientes",
+        icono: "usuarios",
+        valor: n(semana.clientes.valor),
+        etiqueta: "Clientes",
+        detalle: semana.clientes.nuevos !== null ? `7 días · ${semana.clientes.nuevos} nuevos` : "Últimos 7 días",
+        comparar: semana.clientes,
+        agente: "victor",
+        href: "/pruebalo?vista=estadisticas",
+      },
+      {
+        id: "citas",
+        icono: "calendario",
+        valor: n(semana.citas.agendadas.valor),
+        etiqueta: "Citas agendadas",
+        detalle: semana.citas.canceladas !== null ? `7 días · ${semana.citas.canceladas} canceladas` : "Últimos 7 días",
+        comparar: semana.citas.agendadas,
+        agente: "lola",
+        href: "/pruebalo?vista=citas",
+      },
+      {
+        id: "respuestas",
+        icono: "mensaje",
+        valor: n(semana.respuestas.valor),
+        etiqueta: "Mensajes contestados",
+        detalle: semana.respuestas.conversaciones !== null ? `7 días · ${semana.respuestas.conversaciones} conversaciones` : "Últimos 7 días",
+        comparar: semana.respuestas,
+        agente: "lola",
+        href: "/pruebalo?vista=estadisticas",
+      },
+      {
+        id: "correos",
+        icono: "correo",
+        valor: n(semana.correos.valor),
+        etiqueta: "Correos resumidos",
+        detalle: semana.correos.conAccion !== null ? `7 días · ${semana.correos.conAccion} pedían algo` : "Últimos 7 días",
+        comparar: semana.correos,
+        agente: "clara",
+        href: "/pruebalo?vista=correo",
+      },
+      {
+        id: "tareas",
+        icono: "reloj",
+        valor: n(tareas.length),
+        etiqueta: "Tareas automáticas",
+        detalle: proxima ? `La próxima: ${cuandoEnPalabras(proxima, zona)}` : "Ninguna programada",
+        agente: "iris",
+        href: "/pruebalo?vista=tareas",
+      },
+      {
+        id: "uso",
+        icono: "rayo",
+        valor: `${Math.round(uso * 100)} %`,
+        etiqueta: "Uso de tu plan",
+        detalle: "Esta semana · se reinicia el lunes",
+        barra: uso,
+        href: "/pruebalo?vista=ajustes&seccion=uso",
+      },
+    ],
+  };
+}
 
 export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la página (la misma en el servidor y aquí). */ ahora: number }) {
   const params = useSearchParams();
@@ -174,7 +276,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
 
   // Pendientes, Hecho y Oficina cuelgan de «Hoy» (ya no están en el menú)
   const activa: IdSeccion =
-    valida === "actividad" ? "estadisticas" : valida === "hecho" || valida === "oficina" ? "pendientes" : valida === "negocio" && params.get("tab") === "apps" ? "apps" : valida ? (valida as IdSeccion) : conv ? "chat" : "inicio";
+    valida === "actividad" ? "estadisticas" : valida === "hecho" || valida === "oficina" ? "pendientes" : valida === "tablero" ? "inicio" : valida === "negocio" && params.get("tab") === "apps" ? "apps" : valida ? (valida as IdSeccion) : conv ? "chat" : "inicio";
 
   const cuenta: ElementoCuenta[] = [
     { id: "plan", etiqueta: "Mi plan y uso", detalle: PLAN.nombre, icono: "facturacion", href: "/pruebalo?vista=ajustes&seccion=uso" },
@@ -246,7 +348,9 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
       );
 
   let contenido;
-  if (valida === "agentes") {
+  if (valida === "tablero") {
+    contenido = <TableroInicio datos={datosTableroInicio(ahora, saludo, porRevisar, porRevisarOficina)} />;
+  } else if (valida === "agentes") {
     const a = params.get("agente");
     contenido = <AgentesDemo enfocado={esIdAgente(a) ? a : undefined} />;
   } else if (valida === "equipo") {
@@ -413,7 +517,8 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
           demo: true,
         }}
         indice={indiceConChats}
-        info={info}
+        info={valida === "tablero" ? undefined : info}
+        estilo={valida === "tablero" ? "tablero" : undefined}
         aviso={
           <>
             <span className="pc-estado pc-estado--neutro">Datos de ejemplo</span>
