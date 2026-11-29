@@ -105,10 +105,6 @@
     grid-template-rows: repeat(5, auto);
     row-gap: var(--spacing-24);
   }
-  /* Free y los de pago (One y Max juntos): la de pago es más ancha porque trae a los dos */
-  .planes--dos {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  }
   /* Las filas (cabeza, precio, equipo, incluye, botón) quedan alineadas entre columnas */
   .plan {
     display: grid;
@@ -213,41 +209,112 @@
 .plan__accion .t-caption {
   text-align: center;
 }
-/* La tarjeta de pago: One y Max lado a lado (en celular, uno abajo del otro) */
-.plan__pagos {
-  display: grid;
-  gap: var(--spacing-24);
+/* ---------- Los planes en el celular: uno a la vez, con flechas (CarruselPlanes.tsx) ----------
+   En compu no cambia nada: los controles no se ven y la ventana no recorta. */
+.planes-carrusel__controles {
+  display: none;
 }
-@media (min-width: 640px) {
-  .plan__pagos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 1023px) {
+  .planes-carrusel__controles {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .planes-carrusel__flecha {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--c-borde);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--c-texto) 5%, transparent);
+    color: var(--c-texto);
+    transition:
+      transform 160ms ease-out,
+      opacity 250ms ease,
+      background-color 200ms ease;
+  }
+  .planes-carrusel__flecha--atras .icono {
+    transform: rotate(180deg);
+  }
+  .planes-carrusel__flecha:active:not(:disabled) {
+    transform: scale(0.9);
+  }
+  .planes-carrusel__flecha:disabled {
+    opacity: 0.28;
+  }
+  .planes-carrusel__flecha:focus-visible,
+  .planes-carrusel__nombre:focus-visible {
+    outline: 2px solid var(--c-foco);
+    outline-offset: 2px;
+  }
+  /* Los nombres, con una píldora que se desliza al que está a la vista */
+  .planes-carrusel__nombres {
+    position: relative;
+    display: grid;
+    flex: 1;
+    max-width: 280px;
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+    padding: 4px;
+    border: 1px solid var(--c-borde);
+    border-radius: 999px;
+  }
+  .planes-carrusel__nombres::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / var(--cuantos));
+    border-radius: 999px;
+    background: var(--c-texto);
+    transform: translateX(calc(var(--actual) * 100%));
+    transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .planes-carrusel__nombre {
+    position: relative;
+    height: 38px;
+    border-radius: 999px;
+    color: var(--c-texto-2);
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 300ms ease;
+  }
+  .planes-carrusel__nombre[aria-pressed="true"] {
+    color: var(--c-fondo);
+  }
+  /* La ventana recorta; las tarjetas van en fila y se deslizan juntas */
+  .planes-carrusel__ventana {
+    overflow: hidden;
+  }
+  .planes-carrusel > .planes-carrusel__ventana > .planes {
+    display: flex;
+    gap: 0;
+  }
+  .planes-carrusel > .planes-carrusel__ventana > .planes > .plan {
+    flex: 0 0 100%;
+    border-top: 0;
+    opacity: 0.25;
+    transform: translateX(calc(var(--actual) * -100%)) scale(0.92);
+    transition:
+      transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 420ms ease;
+  }
+  .planes-carrusel > .planes-carrusel__ventana > .planes > .plan[data-activo] {
+    opacity: 1;
+    transform: translateX(calc(var(--actual) * -100%));
+  }
+  /* El botón, siempre abajo (las tres tarjetas miden lo mismo: la más alta) */
+  .planes-carrusel .plan__accion {
+    margin-top: auto;
   }
 }
-.plan__pago {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: var(--spacing-12);
-}
-.plan__pago-nombre {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  color: var(--c-texto);
-  font-size: var(--t-cuerpo);
-  font-weight: 600;
-}
-.plan__pago-nombre span {
-  color: var(--c-texto-2);
-  font-size: 0.875em;
-  font-weight: 400;
-}
-/* Lo de pago todavía no está: el botón no empuja a nadie, solo avisa */
-.plan--pago .plan__accion {
-  width: 100%;
-  max-width: 380px;
-  margin-inline: auto;
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .planes-carrusel__nombres::before,
+  .planes-carrusel > .planes-carrusel__ventana > .planes > .plan {
+    transition: none;
+  }
 }
 .planes-nota {
   max-width: var(--ancho-texto);

@@ -1,7 +1,6 @@
 import type { Viewport } from "next";
 import Link from "next/link";
 import { Sitio } from "@/components/Sitio";
-import { BotonEmpezar } from "@/components/inicio-dala/BotonLista";
 import { APPS_CONECTABLES, appsConLogo } from "@/components/inicio-dala/AppsMarquesina";
 import { estadoPublico } from "@/lib/conexiones/catalogo";
 import { TextoDala } from "@/components/inicio-dala/TextoDala";
@@ -187,7 +186,6 @@ export default async function Inicio() {
             <br />
             {d.cierre.linea2}
           </TextoDala>
-          <BotonEmpezar />
         </div>
       </section>
     </Sitio>

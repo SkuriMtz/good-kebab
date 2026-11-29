@@ -1219,10 +1219,12 @@
   .ini-caos {
     padding-bottom: 20svh;
   }
+  /* El texto, abajo de la sección: al llegar al final, queda a la mitad entre la barra y el pie
+     (pie de ~224 px y texto de ~146 px: 50svh − 209 px por debajo) */
   .ini-cierre {
     display: flex;
-    align-items: center;
-    padding-bottom: 96px;
+    align-items: flex-end;
+    padding-bottom: max(48px, calc(50svh - 209px));
   }
   .ini-col,
   .ini-portada__texto,
@@ -1610,6 +1612,20 @@
 }
 :root:not([data-tema="claro"]) .cierre-marca__texto {
   text-shadow: 0 2px 28px rgb(0 0 0 / 0.6);
+}
+/* En el celular, el cierre y el pie caben juntos en la pantalla (el pie mide ~224 px): al llegar
+   al final, la marca y la frase quedan a la mitad del espacio libre, no pegadas a la barra */
+@media (max-width: 899px) {
+  .cierre-marca {
+    min-height: max(340px, calc(100svh - 224px));
+    padding-block: 64px;
+  }
+}
+/* En los celulares angostos el pie ocupa un renglón más (~264 px) */
+@media (max-width: 359px) {
+  .cierre-marca {
+    min-height: max(300px, calc(100svh - 264px));
+  }
 }
 
 /* =====================================================================

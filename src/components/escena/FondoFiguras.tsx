@@ -148,8 +148,18 @@ export function FondoFiguras({ escena, progreso, reloj = "auto", alListo, classN
     // cada cuadro; en cada cuadro solo se lee el scroll
     let anclas: { i: number; top: number }[] = [];
     let alto = caja.clientHeight || window.innerHeight;
+    // Dónde empieza de verdad el cierre (sin el tope del scroll): pasando ese punto, la marca sube
+    // con el texto (motor.subida)
+    let cierreTop = Infinity;
+    // En el celular, el centro del texto del cierre (en la página): la marca lo espera en su
+    // lugar y, cuando el texto sube más arriba que ella, sube con él (se queda detrás de las letras)
+    let centroTextoCierre = Infinity;
     const medirAnclas = () => {
       const y = window.scrollY;
+      const cierre = document.querySelector<HTMLElement>('[data-escena="cierre"]');
+      cierreTop = cierre ? cierre.getBoundingClientRect().top + y : Infinity;
+      const texto = cierre?.firstElementChild?.getBoundingClientRect();
+      centroTextoCierre = texto ? texto.top + texto.height / 2 + y : Infinity;
       // Ninguna escena puede reposar más abajo de donde llega el scroll (si no, la última nunca termina)
       const maximo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       anclas = Array.from(document.querySelectorAll<HTMLElement>("[data-escena]"))
@@ -210,6 +220,10 @@ export function FondoFiguras({ escena, progreso, reloj = "auto", alListo, classN
 
     const avanzar = (dt: number, objetivo?: number) => {
       ahora += dt;
+      motor.marcaInicio = !pedido.current.escena;
+      const marcaY = motor.centroMarcaCelular;
+      const desde = marcaY !== null && centroTextoCierre < Infinity ? centroTextoCierre - marcaY : cierreTop;
+      motor.subida = pedido.current.escena ? 0 : Math.max(0, window.scrollY - desde);
       motor.objetivo = objetivo ?? objetivoActual();
       motor.paso(dt, quieto);
       if (conChat) colocarChat(motor.posicion);

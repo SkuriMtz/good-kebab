@@ -555,10 +555,9 @@ export const pt: Diccionario = {
     disponibleHoy: "Disponível hoje",
     nivel: (nivel: string) => `Atendel · ${nivel}`,
     proximamente: "Em breve",
-    /** La tarjeta de los planes de pago (One y Max juntos, sin precio todavía). */
-    pagoEtiqueta: "Planos pagos",
-    pagoNombre: "One e Max",
-    pagoResumen: "Mais uso, IA avançada e o Atendel trabalhando mesmo quando você não está.",
+    /** Las flechas de los planes en el celular (uno a la vez). */
+    anterior: "Plano anterior",
+    siguiente: "Próximo plano",
     agentesAria: (nombres: string) => `Agentes: ${nombres}`,
     losCuatro: "Os quatro agentes",
     empiezaGratis: "Começar de graça",

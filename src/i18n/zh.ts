@@ -551,10 +551,9 @@ export const zh: Diccionario = {
     disponibleHoy: "现已开放",
     nivel: (nivel: string) => `Atendel · ${nivel}`,
     proximamente: "即将推出",
-    /** La tarjeta de los planes de pago (One y Max juntos, sin precio todavía). */
-    pagoEtiqueta: "付费方案",
-    pagoNombre: "One 和 Max",
-    pagoResumen: "更多用量、高级 AI，你不在时 Atendel 也在工作。",
+    /** Las flechas de los planes en el celular (uno a la vez). */
+    anterior: "上一个方案",
+    siguiente: "下一个方案",
     agentesAria: (nombres: string) => `智能体：${nombres}`,
     losCuatro: "全部四位智能体",
     empiezaGratis: "免费开始",

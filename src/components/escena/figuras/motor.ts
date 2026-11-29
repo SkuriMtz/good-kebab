@@ -202,6 +202,8 @@ export type Colocacion = {
   roll: number;
   /** Ancho de un triangulito en px del video. */
   tam: number;
+  /** En pantallas verticales: el centro (y, en px del video). Si no se da, abajo (540), sin tapar el texto. */
+  vy?: number;
 };
 type Llave = [number, Colocacion];
 
@@ -220,7 +222,7 @@ export function entre(llaves: Llave[], p: number): Colocacion {
       const t = (p - p0) / (p1 - p0);
       const a0 = llaves[Math.max(0, i - 1)][1];
       const b1 = llaves[Math.min(llaves.length - 1, i + 2)][1];
-      const cr = (k: keyof Colocacion) => {
+      const cr = (k: Exclude<keyof Colocacion, "vy">) => {
         const v0 = a0[k];
         const v1 = a[k];
         const v2 = b[k];
@@ -296,6 +298,13 @@ export const FOCO_SALE: Colocacion = C(640, 330, 215, 10, 6, 20, 5.2);
 /** Globo: círculo ajustado al borde del video (centro 857, 488; radio ~372) y giro que iguala los continentes. */
 export const GLOBO: Colocacion = C(857, 488, 368, -23, 0, -9, 9.2);
 export const GLOBO_SUBE: Colocacion = C(830, 300, 380, -20, 0, -9, 9.2);
+/**
+ * En el celular, el centro de la marca del cierre (y, en px del video): detrás del texto del cierre.
+ * En el inicio espera más abajo (~62 % del alto), donde llega el texto, y sube con él (`subida`).
+ */
+const MARCA_VY = 338;
+const MARCA_VY_INICIO = 465;
+
 /** La marca de Atendel del cierre: en la caja y el lugar de la marca del video (centro 548, 335). */
 export const MARCA: Colocacion = C(548, 340, 265, -32, 14, -8, 4.6);
 
@@ -476,6 +485,21 @@ export class MotorFiguras {
   private h = 750;
   private dpr = 1;
   claro = false;
+  /**
+   * Cuánto sube la figura (px de pantalla): al final del inicio, cuando aparece el pie, el texto
+   * del cierre sube con el scroll y la marca sube con él (así se queda detrás de las letras y no
+   * encima del pie). Lo pone FondoFiguras.
+   */
+  subida = 0;
+  /** La marca del cierre del inicio (en el celular espera más abajo, donde llega el texto). Lo pone FondoFiguras. */
+  marcaInicio = false;
+  private get vyMarca() {
+    return this.marcaInicio ? MARCA_VY_INICIO : MARCA_VY;
+  }
+  /** En el celular, dónde queda el centro de la marca del cierre en la pantalla (px); en compu, null. */
+  get centroMarcaCelular(): number | null {
+    return this.vertical ? this.vyMarca * this.sy : null;
+  }
 
   private formas: { cerebro: Forma; foco: Forma | null; globo: Forma | null; marca: Forma | null };
 
@@ -773,19 +797,22 @@ export class MotorFiguras {
   private get s() {
     return Math.sqrt(this.sx * this.sy);
   }
-  /** Pantalla vertical (celular): la figura va centrada y abajo, sin tapar el texto. */
+  /** Pantalla vertical (celular): la figura va centrada y abajo, sin tapar el texto (la marca del cierre, detrás). */
   private get vertical() {
     return this.w < 700 || this.w / this.h < 0.8;
   }
 
   /**
    * En pantallas verticales, la figura va centrada (x 0.5) y abajo (centro en y 0.72),
-   * con ~0.85 del ancho (cabe entre y 0.52 y 0.92); el giro y los cambios son los mismos.
+   * con ~0.85 del ancho (cabe entre y 0.52 y 0.92); el giro y los cambios son los mismos. La
+   * marca del cierre lleva su propio centro (`vy`): detrás del texto.
+   * En todas, sube lo que diga `subida` (el final de la página).
    */
   private adaptar(c: Colocacion): Colocacion {
-    if (!this.vertical) return c;
+    const subir = this.subida / this.sy; // px de la pantalla → px del video
+    if (!this.vertical) return subir ? { ...c, cy: c.cy - subir } : c;
     const S = (0.85 * this.w) / 2.1; // px por unidad: la figura mide ~2.1 unidades de ancho
-    return { ...c, cx: 606, cy: 540, escala: S / this.s, tam: c.tam * 0.8 };
+    return { ...c, cx: 606, cy: (c.vy ?? 540) - subir, escala: S / this.s, tam: c.tam * 0.8 };
   }
 
   /* ---------- Proyección de una figura ---------- */
@@ -1424,6 +1451,8 @@ export class MotorFiguras {
     const t = this.reloj;
     const lugar: Colocacion = {
       ...MARCA,
+      // En el celular, detrás del texto del cierre
+      vy: this.vyMarca,
       yaw: MARCA.yaw - 55 * falta + 7 * Math.sin(t * 0.38),
       pitch: MARCA.pitch + 3 * Math.sin(t * 0.29 + 1),
       roll: MARCA.roll + 30 * falta,

@@ -343,10 +343,9 @@ export const es = {
     disponibleHoy: "Disponible hoy",
     nivel: (nivel: string) => `Atendel · ${nivel}`,
     proximamente: "Muy pronto",
-    /** La tarjeta de los planes de pago (One y Max juntos, sin precio todavía). */
-    pagoEtiqueta: "Planes de pago",
-    pagoNombre: "One y Max",
-    pagoResumen: "Más uso, IA avanzada y Atendel trabajando aunque no estés.",
+    /** Las flechas de los planes en el celular (uno a la vez). */
+    anterior: "Plan anterior",
+    siguiente: "Plan siguiente",
     agentesAria: (nombres: string) => `Agentes: ${nombres}`,
     losCuatro: "Los cuatro agentes",
     empiezaGratis: "Empieza gratis",
