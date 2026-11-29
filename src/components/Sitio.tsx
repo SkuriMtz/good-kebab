@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Barra } from "./Barra";
 import { Footer } from "./Footer";
-import { FichasAgentes } from "./agentes/FichasAgentes";
 import { Escena } from "./escena/Escena";
 import { ScrollSuave } from "./escena/ScrollSuave";
 import { Escena3D } from "./escena3d/Escena3D";
@@ -13,8 +12,8 @@ import { PieDelgado } from "./inicio-dala/PieDelgado";
 
 /**
  * El marco de cada página pública: los fragmentos de fondo (fijos: solo se
- * mueve el contenido), la barra, el contenido, el pie y las fichas de los
- * agentes, que se pueden abrir desde cualquier página.
+ * mueve el contenido), la barra, el contenido y el pie. Los agentes ya no se
+ * abren en una ventana: cada uno tiene su página (/agentes/lola).
  * - `fondo="particulas"` (por defecto): la escena de triangulitos, sobria y
  *   discreta (opacidad baja y casi invisible detrás del texto, lecciones 7, 11 y 13).
  * - `fondo="3d"`: la escena 3D completa (hoy ninguna página la usa).
@@ -30,8 +29,8 @@ import { PieDelgado } from "./inicio-dala/PieDelgado";
  *   Con el nombre de la página (p. ej., `cierre="precios"`), la primera frase es la suya.
  * - `pieDelgado`: solo el pie delgado del inicio, sin el cierre (p. ej., Descargar).
  * El pie siempre llega abajo, aunque la página sea corta. La barra es la
- * misma en todas las páginas públicas y "Únete a la lista" abre la lista de
- * espera ahí mismo (DialogoLista).
+ * misma en todas las páginas públicas y «Avísame cuando abra» (los planes de
+ * pago) abre la lista de espera ahí mismo (DialogoLista).
  */
 export function Sitio({
   children,
@@ -55,7 +54,6 @@ export function Sitio({
         {cierre ? <CierreMarca pagina={cierre === true ? undefined : cierre} /> : null}
       </main>
       <div className="sobre-escena">{inicio || cierre || pieDelgado ? <PieDelgado /> : <Footer />}</div>
-      <FichasAgentes />
       <DialogoLista />
     </div>
   );

@@ -111,6 +111,6 @@ export function hechoDeEjemplo(ahora: number): ItemHecho[] {
     { id: "e5", en: hace(60 * 23), agente: "iris", titulo: "Compara precios de 3 proveedores", detalle: "Tabla lista: con el más barato ahorras $1,240 al mes.", apps: ["google_sheets"], archivo: "Proveedores.xlsx" },
     { id: "e6", en: hace(60 * 26), agente: "lola", titulo: "Agenda a Mariana el jueves a las 5", detalle: "La cita quedó en tu calendario.", apps: ["google_calendar"] },
     { id: "e7", en: hace(60 * 50), agente: "clara", titulo: "Contesta lo del proveedor de la factura", detalle: "Borrador listo; lo revisaste y lo mandaste tú.", apps: ["gmail"] },
-    { id: "e8", en: hace(60 * 74), agente: "iris", titulo: "Resume la semana en una hoja", detalle: "Documento de una página con citas, ventas y pendientes.", apps: ["google_drive"], archivo: "Resumen-semana.pdf" },
+    { id: "e8", en: hace(60 * 74), agente: "iris", titulo: "Resume la semana en una página", detalle: "Documento de una página con citas, ventas y pendientes.", apps: ["google_drive"], archivo: "Resumen-semana.pdf" },
   ];
 }

@@ -1,13 +1,11 @@
-"use client";
-
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { IdAgente } from "@/lib/agentes";
-import { EVENTO_ELEGIR_AGENTE } from "@/lib/eventos";
 
-const pedirFicha = (agente: IdAgente) => window.dispatchEvent(new CustomEvent(EVENTO_ELEGIR_AGENTE, { detail: agente }));
-
-/** Botón que abre la ficha de un agente en la misma página. */
+/**
+ * Antes abrían la ficha del agente en una ventana; ya no hay ventana: los dos llevan a su página
+ * (/agentes/lola). Se quedan con su nombre para no tocar a quien los usa.
+ */
 export function BotonFicha({
   agente,
   children,
@@ -22,27 +20,16 @@ export function BotonFicha({
   ariaLabel?: string;
 }) {
   return (
-    <button type="button" className={className} style={style} aria-label={ariaLabel} onClick={() => pedirFicha(agente)}>
+    <Link href={`/agentes/${agente}`} className={className} style={style} aria-label={ariaLabel}>
       {children}
-    </button>
+    </Link>
   );
 }
 
-/**
- * Enlace a la ficha de un agente (/agentes?ficha=lola). Si la página puede
- * abrir la ficha ahí mismo, la abre sin cambiar de página.
- */
+/** Enlace a la página de un agente (/agentes/lola). */
 export function EnlaceFicha({ agente, children, className = "" }: { agente: IdAgente; children: ReactNode; className?: string }) {
   return (
-    <Link
-      href={`/agentes?ficha=${agente}`}
-      className={className}
-      onClick={(e) => {
-        if (!document.documentElement.hasAttribute("data-fichas")) return;
-        e.preventDefault();
-        pedirFicha(agente);
-      }}
-    >
+    <Link href={`/agentes/${agente}`} className={className}>
       {children}
     </Link>
   );

@@ -59,7 +59,7 @@ const ES: Contenido = {
   privacidad: {
     permisosTitulo: "Tus permisos",
     permisos: [
-      { id: "whatsapp_business", que: "Responder a tus clientes", activo: true },
+      { id: "google_tasks", que: "Crear tus pendientes", activo: true },
       { id: "gmail", que: "Leer y resumir correos", activo: true },
       { id: "google_calendar", que: "Crear y mover citas", activo: false },
     ],
@@ -115,7 +115,7 @@ const EN: Contenido = {
   privacidad: {
     permisosTitulo: "Your permissions",
     permisos: [
-      { id: "whatsapp_business", que: "Reply to your clients", activo: true },
+      { id: "google_tasks", que: "Create your to-dos", activo: true },
       { id: "gmail", que: "Read and summarize email", activo: true },
       { id: "google_calendar", que: "Create and move appointments", activo: false },
     ],
@@ -171,7 +171,7 @@ const PT: Contenido = {
   privacidad: {
     permisosTitulo: "Suas permissões",
     permisos: [
-      { id: "whatsapp_business", que: "Responder aos seus clientes", activo: true },
+      { id: "google_tasks", que: "Criar suas tarefas", activo: true },
       { id: "gmail", que: "Ler e resumir e-mails", activo: true },
       { id: "google_calendar", que: "Criar e mudar horários", activo: false },
     ],
@@ -227,7 +227,7 @@ const FR: Contenido = {
   privacidad: {
     permisosTitulo: "Vos autorisations",
     permisos: [
-      { id: "whatsapp_business", que: "Répondre à vos clients", activo: true },
+      { id: "google_tasks", que: "Créer vos tâches", activo: true },
       { id: "gmail", que: "Lire et résumer les e-mails", activo: true },
       { id: "google_calendar", que: "Créer et déplacer des rendez-vous", activo: false },
     ],
@@ -283,7 +283,7 @@ const DE: Contenido = {
   privacidad: {
     permisosTitulo: "Deine Berechtigungen",
     permisos: [
-      { id: "whatsapp_business", que: "Deinen Kunden antworten", activo: true },
+      { id: "google_tasks", que: "Deine Aufgaben anlegen", activo: true },
       { id: "gmail", que: "E-Mails lesen und zusammenfassen", activo: true },
       { id: "google_calendar", que: "Termine erstellen und verschieben", activo: false },
     ],
@@ -339,7 +339,7 @@ const IT: Contenido = {
   privacidad: {
     permisosTitulo: "I tuoi permessi",
     permisos: [
-      { id: "whatsapp_business", que: "Rispondere ai tuoi clienti", activo: true },
+      { id: "google_tasks", que: "Creare le tue attività", activo: true },
       { id: "gmail", que: "Leggere e riassumere le email", activo: true },
       { id: "google_calendar", que: "Creare e spostare appuntamenti", activo: false },
     ],
@@ -395,7 +395,7 @@ const ZH: Contenido = {
   privacidad: {
     permisosTitulo: "你的权限",
     permisos: [
-      { id: "whatsapp_business", que: "回复你的客人", activo: true },
+      { id: "google_tasks", que: "创建你的待办", activo: true },
       { id: "gmail", que: "阅读并总结邮件", activo: true },
       { id: "google_calendar", que: "创建和调整预约", activo: false },
     ],

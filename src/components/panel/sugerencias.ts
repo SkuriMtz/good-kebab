@@ -46,7 +46,7 @@ export const SUGERENCIAS: Record<IdAgente, readonly string[]> = {
     "Compara en una tabla los precios de 3 proveedores",
     "¿Quién me ha pagado más en Stripe?",
     "¿Cuánto saldo tengo en Stripe?",
-    "Haz un resumen de la semana en una hoja",
+    "Haz un resumen de la semana en una página",
     "Pasa los pagos de hoy a un Excel",
   ],
 };

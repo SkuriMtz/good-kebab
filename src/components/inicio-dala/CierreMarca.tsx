@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FondoFiguras } from "@/components/escena/FondoFiguras";
 import { useIdioma } from "@/i18n/Idioma";
-import { BotonLista } from "./BotonLista";
+import { BotonEmpezar } from "./BotonLista";
 import { fraseCierre, type PaginaCierre } from "./frasesCierre";
 
 /**
@@ -42,7 +42,7 @@ export function CierreMarca({ pagina }: { pagina?: PaginaCierre }) {
           <br />
           {d.inicio.cierre.linea2}
         </h2>
-        <BotonLista />
+        <BotonEmpezar />
       </div>
     </section>
   );

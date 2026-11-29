@@ -105,6 +105,10 @@
     grid-template-rows: repeat(5, auto);
     row-gap: var(--spacing-24);
   }
+  /* Free y los de pago (One y Max juntos): la de pago es más ancha porque trae a los dos */
+  .planes--dos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
   /* Las filas (cabeza, precio, equipo, incluye, botón) quedan alineadas entre columnas */
   .plan {
     display: grid;
@@ -197,11 +201,53 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-12);
-  align-self: end;
+  /* En celular (columna) el botón ocupa todo el ancho; en compu (subgrid) va hasta abajo */
+  align-self: stretch;
   padding-top: var(--spacing-8);
+}
+@media (min-width: 1024px) {
+  .plan__accion {
+    align-self: end;
+  }
 }
 .plan__accion .t-caption {
   text-align: center;
+}
+/* La tarjeta de pago: One y Max lado a lado (en celular, uno abajo del otro) */
+.plan__pagos {
+  display: grid;
+  gap: var(--spacing-24);
+}
+@media (min-width: 640px) {
+  .plan__pagos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.plan__pago {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-12);
+}
+.plan__pago-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: var(--c-texto);
+  font-size: var(--t-cuerpo);
+  font-weight: 600;
+}
+.plan__pago-nombre span {
+  color: var(--c-texto-2);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+/* Lo de pago todavía no está: el botón no empuja a nadie, solo avisa */
+.plan--pago .plan__accion {
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
 }
 .planes-nota {
   max-width: var(--ancho-texto);

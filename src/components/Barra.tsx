@@ -8,8 +8,7 @@ import { FondoFragmentos, MarcaFragmentos } from "./FragmentosMenu";
 import { COLORES, Marca } from "./Logo";
 import { Icono } from "./base/Iconos";
 import { CENTRO_PRIVACIDAD, POLITICAS } from "@/legal/politicas";
-import { IDS_AGENTES, AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
-import { EVENTO_ELEGIR_AGENTE } from "@/lib/eventos";
+import { IDS_AGENTES, AGENTE_POR_ID } from "@/lib/agentes";
 import { CORREO_CONTACTO } from "@/lib/sitio";
 import { BotonIdioma, useIdioma } from "@/i18n/Idioma";
 
@@ -23,37 +22,32 @@ import { BotonIdioma, useIdioma } from "@/i18n/Idioma";
  * - Izquierda (computadora): la marca de Atendel hecha de fragmentos (la del
  *   cierre del inicio), sin cuadro, que lleva a Agentes.
  * - Derecha: los lugares en letra grande (Agentes se abre y muestra a los
- *   cuatro; tocar uno abre su ficha), filas que se abren (Ayuda y contacto,
- *   Términos y políticas) y, hasta abajo, Crea tu cuenta, Entrar, el idioma y
+ *   cuatro; tocar uno lleva a su página), filas que se abren (Ayuda y contacto,
+ *   Términos y políticas) y, hasta abajo, Empieza gratis, Entrar, el idioma y
  *   el tema. Nada lleva a la demo.
  * - Escape o la X lo cierran y el foco no se sale de él mientras está abierto.
  * Cada lugar va a su página (Agents, Apps, Pricing, Launch, Questions y Privacy).
  *
- * En computadora, la barra lleva además sus opciones: «Producto», que al pasar el cursor (o al
- * tocarlo) despliega Agentes, Apps, Descargar, Pruébalo y Cuándo sale; Para quién es, Precios
- * y Preguntas; y a la derecha Entrar, junto al botón del menú, que sigue igual.
+ * En computadora, la barra lleva además cuatro enlaces (Agentes, Precios, Preguntas y Pruébalo)
+ * y a la derecha Entrar. En todas las pantallas, el único botón: «Empieza gratis» (crear la
+ * cuenta de Free), junto al botón del menú. Para quién es, Apps y Descargar van en el menú y en
+ * el pie; «Cuándo sale» ya es parte de Precios.
  */
 
-const PRODUCTO: { id: "agentes" | "apps" | "descargar" | "pruebalo" | "cuando"; href: string }[] = [
+const OPCIONES: { id: "agentes" | "precios" | "preguntas" | "pruebalo"; href: string }[] = [
   { id: "agentes", href: "/agentes" },
-  { id: "apps", href: "/apps" },
-  { id: "descargar", href: "/descargar" },
-  { id: "pruebalo", href: "/pruebalo" },
-  { id: "cuando", href: "/cuando-sale" },
-];
-const OPCIONES: { id: "paraQuien" | "precios" | "preguntas"; href: string }[] = [
-  { id: "paraQuien", href: "/para-quien-es" },
   { id: "precios", href: "/precios" },
   { id: "preguntas", href: "/preguntas" },
+  { id: "pruebalo", href: "/pruebalo" },
 ];
 
-type Lugar = { id: "apps" | "precios" | "cuando" | "preguntas" | "privacy"; href: string };
+type Lugar = { id: "apps" | "precios" | "preguntas" | "descargar" | "privacy"; href: string };
 
 const LUGARES: Lugar[] = [
   { id: "apps", href: "/apps" },
   { id: "precios", href: "/precios" },
-  { id: "cuando", href: "/cuando-sale" },
   { id: "preguntas", href: "/preguntas" },
+  { id: "descargar", href: "/descargar" },
   { id: "privacy", href: CENTRO_PRIVACIDAD },
 ];
 
@@ -89,7 +83,6 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
   const b = d.barra;
   const [bajando, setBajando] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [producto, setProducto] = useState(false);
   const [abierta, setAbierta] = useState<"agentes" | "ayuda" | "legal" | null>(null);
   const boton = useRef<HTMLButtonElement>(null);
   const cerrarRef = useRef<HTMLButtonElement>(null);
@@ -105,7 +98,6 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
 
   useEffect(() => {
     setMenu(false);
-    setProducto(false);
   }, [pathname]);
 
   // Menú abierto: sin scroll atrás, Escape lo cierra y el foco no se sale de él
@@ -150,10 +142,6 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
   const cerrar = () => setMenu(false);
   const alternar = (que: "agentes" | "ayuda" | "legal") => setAbierta((a) => (a === que ? null : que));
   const agentesHref = "/agentes";
-  const abrirFicha = (id: IdAgente) => {
-    cerrar();
-    window.dispatchEvent(new CustomEvent(EVENTO_ELEGIR_AGENTE, { detail: id }));
-  };
   const chevron = <Icono nombre="chevron" className="menu-sitio__chevron" />;
 
   return (
@@ -170,33 +158,6 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
             </span>
           </Link>
           <nav className="barra__nav" aria-label={b.principal}>
-            <div
-              className="barra__grupo"
-              data-abierto={producto ? "true" : "false"}
-              onMouseEnter={() => setProducto(true)}
-              onMouseLeave={() => setProducto(false)}
-              onFocus={() => setProducto(true)}
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setProducto(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setProducto(false);
-              }}
-            >
-              <button type="button" className="barra__enlace barra__enlace--abre" aria-expanded={producto} aria-controls="barra-producto" onClick={() => setProducto(true)}>
-                {b.producto}
-                <Icono nombre="chevron" className="barra__chevron" />
-              </button>
-              <ul id="barra-producto" className="barra__desplegable">
-                {PRODUCTO.map((o) => (
-                  <li key={o.id}>
-                    <Link href={o.href} className="barra__opcion" aria-current={pathname === o.href ? "page" : undefined} onClick={() => setProducto(false)}>
-                      {b[o.id]}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
             {OPCIONES.map((o) => (
               <Link key={o.id} href={o.href} className="barra__enlace" aria-current={pathname === o.href ? "page" : undefined}>
                 {b[o.id]}
@@ -205,6 +166,9 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
           </nav>
           <Link href="/entrar" className="barra__enlace barra__entrar">
             {b.entrar}
+          </Link>
+          <Link href="/crear-cuenta" className="boton-lista barra__empezar">
+            <span className="boton-lista__texto">{d.tarjetasPlanes.empiezaGratis}</span>
           </Link>
           <button
             ref={boton}
@@ -275,11 +239,11 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
                   <ul className="menu-sitio__sub">
                     {IDS_AGENTES.map((id, i) => (
                       <li key={id}>
-                        <button type="button" className="menu-sitio__sub-enlace" onClick={() => abrirFicha(id)}>
+                        <Enlace href={`/agentes/${id}`} className="menu-sitio__sub-enlace" actual={pathname === `/agentes/${id}`} onClick={cerrar}>
                           <span className="menu-sitio__punto" style={{ background: COLORES[i] }} aria-hidden="true" />
                           {AGENTE_POR_ID[id].nombre}
                           <span className="menu-sitio__area">{d.agentes[id].area}</span>
-                        </button>
+                        </Enlace>
                       </li>
                     ))}
                     <li>
@@ -354,7 +318,7 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
 
             <div className="menu-sitio__pie menu-sitio__entra" style={orden(8)}>
               <Link href="/crear-cuenta" className="menu-sitio__boton menu-sitio__boton--lleno" onClick={cerrar}>
-                {b.crear}
+                {d.tarjetasPlanes.empiezaGratis}
               </Link>
               <Link href="/entrar" className="menu-sitio__boton" onClick={cerrar}>
                 {b.entrar}

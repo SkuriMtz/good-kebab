@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Sitio } from "@/components/Sitio";
-import { Boton, claseBotonBase } from "@/components/base/Boton";
+import { Boton } from "@/components/base/Boton";
 import { Etiqueta } from "@/components/base/Etiqueta";
 import { Halo } from "@/components/base/Halo";
 import { Icono } from "@/components/base/Iconos";
 import { MarcoCelular } from "@/components/base/MarcoCelular";
 import { EncabezadoSeccion, Seccion } from "@/components/base/Seccion";
 import { TarjetaVidrio } from "@/components/base/TarjetaVidrio";
-import { BotonFicha } from "@/components/agentes/BotonFicha";
 import { ConversacionAtendel } from "@/components/agentes/ConversacionAtendel";
 import { Personaje } from "@/components/agentes/Personaje";
 import { PlanesDelAgente } from "@/components/agentes/piezas";
@@ -83,9 +82,6 @@ export default async function PaginaAgente(props: { params: Promise<{ agente: st
               <PlanesDelAgente agente={id} idioma={idioma} />
               <div className="agente-heroe__acciones">
                 <Boton href={`/pruebalo?con=${id}`}>{P.hablale(a.nombre)}</Boton>
-                <BotonFicha agente={id} className={claseBotonBase("sutil")}>
-                  {P.verFicha}
-                </BotonFicha>
               </div>
             </div>
             <div className="agente-heroe__escena">

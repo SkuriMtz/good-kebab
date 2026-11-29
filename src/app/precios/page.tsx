@@ -16,14 +16,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * /precios: encabezado con la escena del globo a la derecha (fondo de
- * partículas), los tres planes en un solo panel de vidrio, la comparación
- * por agente y las preguntas sobre planes. Ningún botón cambia el plan de
- * una cuenta: Free se empieza entrando; One y Max llevan a la lista de espera.
+ * partículas), los planes en un solo panel de vidrio (Free y los de pago, muy
+ * pronto), cuándo sale cada uno (#cuando-sale: /cuando-sale lleva aquí), la
+ * comparación y las preguntas sobre planes. Ningún botón cambia el plan de una
+ * cuenta: Free se empieza creando la cuenta; One y Max llevan a la lista de espera.
  */
 export default async function Precios() {
   const idioma = await idiomaServidor();
   const d = t(idioma);
   const P = d.paginaPrecios;
+  const C = d.paginaCuando;
   return (
     <Sitio cierre="precios">
       <header className="pagina-cabeza pagina-cabeza--escena contenedor" data-escena="globoDerecha">
@@ -39,6 +41,10 @@ export default async function Precios() {
           {P.planes}
         </h2>
         <Planes nivelTitulo={3} idioma={idioma} />
+        {/* Cuándo sale (antes era su propia página) */}
+        <p id="cuando-sale" className="planes-nota t-cuerpo">
+          <strong>{C.titulo}.</strong> {C.intro} {C.nota}
+        </p>
       </Seccion>
 
       <Seccion id="comparar" etiquetadaPor="comparar-titulo">

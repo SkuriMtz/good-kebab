@@ -518,7 +518,7 @@ export const de: Diccionario = {
       precio: "$0",
       resumen: "Lerne Atendel mit seinem ganzen Team kennen.",
       incluye: [
-        "Verbinde deine Apps: WhatsApp, E-Mail, Kalender und mehr",
+        "Verbinde deine Apps: E-Mail, Kalender und mehr",
         "Schnelle KI für jeden Tag",
         "Nutzung zum Ausprobieren",
       ],
@@ -554,7 +554,11 @@ export const de: Diccionario = {
     aria: "Atendel-Pläne",
     disponibleHoy: "Heute verfügbar",
     nivel: (nivel: string) => `Atendel · ${nivel}`,
-    proximamente: "Demnächst",
+    proximamente: "Bald verfügbar",
+    /** La tarjeta de los planes de pago (One y Max juntos, sin precio todavía). */
+    pagoEtiqueta: "Bezahlpläne",
+    pagoNombre: "One und Max",
+    pagoResumen: "Mehr Nutzung, fortgeschrittene KI und Atendel arbeitet, auch wenn du nicht da bist.",
     agentesAria: (nombres: string) => `Agenten: ${nombres}`,
     losCuatro: "Alle vier Agenten",
     empiezaGratis: "Kostenlos starten",

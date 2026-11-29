@@ -19,7 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
  * lleva a su parte del recorrido, sus ojos siguen al cursor); el recorrido
  * (texto y celular fijos que pasan por los cuatro: #lola, #clara, #victor,
  * #iris) y, al final, el cierre de siempre (la marca de fragmentos, en Sitio).
- * "?ficha=lola" abre la ficha (lo resuelve FichasAgentes, en Sitio).
  */
 export default async function Agentes() {
   const idioma = await idiomaServidor();

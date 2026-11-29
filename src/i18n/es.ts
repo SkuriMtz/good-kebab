@@ -342,7 +342,11 @@ export const es = {
     aria: "Planes de Atendel",
     disponibleHoy: "Disponible hoy",
     nivel: (nivel: string) => `Atendel · ${nivel}`,
-    proximamente: "Próximamente",
+    proximamente: "Muy pronto",
+    /** La tarjeta de los planes de pago (One y Max juntos, sin precio todavía). */
+    pagoEtiqueta: "Planes de pago",
+    pagoNombre: "One y Max",
+    pagoResumen: "Más uso, IA avanzada y Atendel trabajando aunque no estés.",
     agentesAria: (nombres: string) => `Agentes: ${nombres}`,
     losCuatro: "Los cuatro agentes",
     empiezaGratis: "Empieza gratis",

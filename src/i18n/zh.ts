@@ -514,7 +514,7 @@ export const zh: Diccionario = {
       precio: "$0",
       resumen: "带着整个团队，先认识 Atendel。",
       incluye: [
-        "连接你的应用：WhatsApp、邮件、日程等",
+        "连接你的应用：邮件、日程等",
         "日常使用的快速 AI",
         "试用额度",
       ],
@@ -551,6 +551,10 @@ export const zh: Diccionario = {
     disponibleHoy: "现已开放",
     nivel: (nivel: string) => `Atendel · ${nivel}`,
     proximamente: "即将推出",
+    /** La tarjeta de los planes de pago (One y Max juntos, sin precio todavía). */
+    pagoEtiqueta: "付费方案",
+    pagoNombre: "One 和 Max",
+    pagoResumen: "更多用量、高级 AI，你不在时 Atendel 也在工作。",
     agentesAria: (nombres: string) => `智能体：${nombres}`,
     losCuatro: "全部四位智能体",
     empiezaGratis: "免费开始",

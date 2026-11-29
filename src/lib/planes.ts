@@ -85,7 +85,7 @@ export const PLANES: Plan[] = [
     precio: "Gratis",
     resumen: "Para conocer Atendel con todo su equipo.",
     incluye: [
-      "Conecta tus apps: WhatsApp, correo, agenda y más",
+      "Conecta tus apps: correo, agenda y más",
       "IA rápida para el día a día",
       "Uso para probarlo",
     ],

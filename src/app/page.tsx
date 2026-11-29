@@ -1,7 +1,7 @@
 import type { Viewport } from "next";
 import Link from "next/link";
 import { Sitio } from "@/components/Sitio";
-import { BotonLista } from "@/components/inicio-dala/BotonLista";
+import { BotonEmpezar } from "@/components/inicio-dala/BotonLista";
 import { APPS_CONECTABLES, appsConLogo } from "@/components/inicio-dala/AppsMarquesina";
 import { estadoPublico } from "@/lib/conexiones/catalogo";
 import { TextoDala } from "@/components/inicio-dala/TextoDala";
@@ -166,7 +166,7 @@ export default async function Inicio() {
         <Permisos idioma={idioma} />
       </section>
 
-      {/* 7. Planes: las tarjetas de siempre (Free, One y Max) y cuándo sale */}
+      {/* 7. Planes: Free y los de pago (One y Max, muy pronto), y cuándo sale */}
       <section id="precios" className="ini-bloque ini-planes ini-planes--tarjetas mz-planes" data-escena="planes" aria-labelledby="planes-titulo">
         <span id="cuando-sale" className="ini-ancla" aria-hidden="true" />
         <div className="ini-planes__cabeza">
@@ -192,7 +192,7 @@ export default async function Inicio() {
             <br />
             {d.cierre.linea2}
           </TextoDala>
-          <BotonLista />
+          <BotonEmpezar />
         </div>
       </section>
     </Sitio>
