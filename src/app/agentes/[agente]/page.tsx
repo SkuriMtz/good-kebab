@@ -99,7 +99,7 @@ export default async function PaginaAgente(props: { params: Promise<{ agente: st
           etiqueta={P.conversacionEtiqueta(detalle.canal)}
           titulo={P.tituloConversacion[id]}
         />
-        <MarcoCelular className="agente-conversacion" titulo={d.paginaAgentes.conversacionCon(a.nombre)} quien={a.nombre} idioma={idioma}>
+        <MarcoCelular className="agente-conversacion" titulo={d.paginaAgentes.conversacionCon(a.nombre)} quien={a.nombre} idioma={idioma} compuEnCelular>
           <ConversacionAtendel agente={id} idioma={idioma} />
         </MarcoCelular>
       </Seccion>

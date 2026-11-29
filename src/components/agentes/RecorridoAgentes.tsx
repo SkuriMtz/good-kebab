@@ -24,9 +24,9 @@ import { agentesDe, t, type Idioma } from "@/i18n";
  *   pantalla del celular cambia de color con un fundido.
  * - Con «reducir movimiento», cambia sin animación.
  * - En celular también se queda fijo, pero todo cabe: arriba el nombre y el
- *   lema, y el teléfono entero, achicado para caber en lo que queda de
- *   pantalla (antes se cortaba y se sentía trabado). Entre un agente y otro
- *   hay menos scroll que en compu.
+ *   lema, y abajo una laptop (no un teléfono dentro del teléfono), achicada
+ *   para caber en lo que queda de pantalla. Entre un agente y otro hay menos
+ *   scroll que en compu.
  */
 
 /** Las más conocidas primero (solo pasan si de verdad están en el catálogo para ese agente). */
@@ -86,10 +86,8 @@ function TextoAgente({ a, idioma }: { a: ReturnType<typeof agentesDe>[number]; i
   );
 }
 
-/** En celular (como en el CSS: menos de 900 px) el teléfono se achica para caber entero. */
+/** En celular (como en el CSS: menos de 900 px) la laptop se achica para caber entera. */
 const CELULAR = "(max-width: 899px)";
-/** El alto del teléfono a tamaño normal (agentes.css, .celular__cuerpo). */
-const ALTO_CELULAR = 660;
 
 export function RecorridoAgentes({ idioma = "es" }: { idioma?: Idioma }) {
   const d = t(idioma);
@@ -98,8 +96,8 @@ export function RecorridoAgentes({ idioma = "es" }: { idioma?: Idioma }) {
   const marcas = useRef<(HTMLDivElement | null)[]>([]);
   const fijo = useRef<HTMLDivElement>(null);
   const [activo, setActivo] = useState(0);
-  /** En celular: cuánto se achica el teléfono para que quepa entero debajo del título (1 = normal). */
-  const [escala, setEscala] = useState(1);
+  /** En celular: lo que queda de pantalla debajo del título (px), para que la laptop quepa entera. */
+  const [alto, setAlto] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -113,20 +111,21 @@ export function RecorridoAgentes({ idioma = "es" }: { idioma?: Idioma }) {
     return () => ver.disconnect();
   }, []);
 
-  // Lo que queda de pantalla debajo del título es lo que mide el teléfono (completo, nunca cortado)
+  // Lo que queda de pantalla debajo del título es lo más que puede medir la laptop (nunca cortada)
   useEffect(() => {
     const el = fijo.current;
     if (!el) return;
     const mq = window.matchMedia(CELULAR);
     const medir = () => {
-      const cel = el.querySelector<HTMLElement>(".recorrido__celular");
-      if (!mq.matches || !cel) {
-        setEscala(1);
+      const textos = el.querySelector<HTMLElement>(".recorrido__textos");
+      if (!mq.matches || !textos) {
+        setAlto(undefined);
         return;
       }
-      const abajo = parseFloat(getComputedStyle(el).paddingBottom) || 0;
-      const disponible = el.clientHeight - abajo - (cel.getBoundingClientRect().top - el.getBoundingClientRect().top);
-      setEscala(Math.min(1, Math.max(0.45, Math.floor((disponible / ALTO_CELULAR) * 100) / 100)));
+      const estilo = getComputedStyle(el);
+      const hueco = parseFloat(estilo.rowGap) || 0;
+      const abajo = parseFloat(estilo.paddingBottom) || 0;
+      setAlto(Math.floor(el.clientHeight - abajo - hueco - (textos.getBoundingClientRect().bottom - el.getBoundingClientRect().top)));
     };
     medir();
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(medir);
@@ -156,7 +155,7 @@ export function RecorridoAgentes({ idioma = "es" }: { idioma?: Idioma }) {
         />
       ))}
 
-      <div ref={fijo} className="recorrido__fijo contenedor" style={{ "--escala": escala } as CSSProperties}>
+      <div ref={fijo} className="recorrido__fijo contenedor" style={alto ? ({ "--alto-libre": `${alto}px` } as CSSProperties) : undefined}>
         <div className="recorrido__textos">
           {agentes.map((a, i) => {
             const esta = i === activo;
@@ -173,7 +172,15 @@ export function RecorridoAgentes({ idioma = "es" }: { idioma?: Idioma }) {
           })}
         </div>
 
-        <MarcoCelular className="recorrido__celular" titulo={P.conversacionCon(agentes[activo]?.nombre ?? "")} quien={agentes[activo]?.nombre ?? "Atendel"} idioma={idioma} pantalla={color}>
+        <MarcoCelular
+          className="recorrido__celular"
+          titulo={P.conversacionCon(agentes[activo]?.nombre ?? "")}
+          quien={agentes[activo]?.nombre ?? "Atendel"}
+          idioma={idioma}
+          pantalla={color}
+          compuEnCelular
+          altoMaximo={alto}
+        >
           <div className="recorrido__pantallas">
             {agentes.map((a, i) => (
               <div key={a.id} className="recorrido__pantalla" data-activo={i === activo ? "" : undefined} aria-hidden={i === activo ? undefined : true}>

@@ -1308,6 +1308,164 @@
   }
 }
 
+/* ---------- La laptop del celular (MarcoCelular con compuEnCelular) ----------
+   Solo en celular (menos de 900 px): un teléfono dentro del teléfono se veía chico y angosto. La
+   tapa (420 × 300) con la camarita, la ventana con sus tres puntos, la barra de la izquierda del
+   panel y la base del teclado (456 × 14). Se achica con --k (lo calcula MarcoCelular). En compu,
+   las piezas de la laptop no se ven y sigue el celular. */
+.celular__ventana,
+.celular__riel,
+.celular__base {
+  display: none;
+}
+.celular__escala,
+.celular__escritorio {
+  display: contents;
+}
+@media (max-width: 899px) {
+  .celular--compu {
+    --k: 0.75;
+    min-width: 0;
+    align-items: flex-start;
+    height: calc(314px * var(--k));
+    padding: 0;
+  }
+  .celular--compu .celular__escala {
+    display: block;
+    flex: none;
+    width: 420px;
+    height: 314px;
+    transform: scale(var(--k));
+    transform-origin: top center;
+  }
+  .celular--compu .celular__cuerpo {
+    width: 420px;
+    height: 300px;
+    padding: 14px 10px 10px;
+    border-radius: 16px 16px 6px 6px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.14),
+      0 0 0 3px #1b1b1f,
+      0 0 0 4px rgb(255 255 255 / 0.08),
+      0 36px 70px -26px rgb(0 0 0 / 0.75);
+  }
+  .celular--compu .celular__pantalla {
+    border-radius: 4px;
+  }
+  .celular--compu .celular__estado,
+  .celular--compu .celular__barra {
+    display: none;
+  }
+  /* La camarita, en el marco de arriba */
+  .celular--compu .celular__isla {
+    top: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #222327;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  /* La ventana: sus tres puntos arriba */
+  .celular--compu .celular__ventana {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding-inline: 10px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  }
+  .celular--compu .celular__ventana i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.22);
+  }
+  .celular--compu .celular__escritorio {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  /* La barra de la izquierda del panel */
+  .celular--compu .celular__riel {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 40px;
+    padding-top: 8px;
+    border-right: 1px solid rgb(255 255 255 / 0.07);
+    color: rgb(255 255 255 / 0.5);
+  }
+  .celular__riel-logo,
+  .celular__riel-icono {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .celular__riel-logo {
+    margin-bottom: 6px;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .celular__riel-icono[data-activo] {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--c-texto);
+  }
+  .celular--compu .celular__contenido {
+    flex: 1;
+    min-width: 0;
+  }
+  /* El título de la plática ya lo dice la ventana: más espacio para los mensajes */
+  .celular--compu .conva__cabeza {
+    display: none;
+  }
+  /* La base del teclado, con la muesca para abrirla */
+  .celular--compu .celular__base {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: block;
+    width: 456px;
+    height: 14px;
+    border-radius: 2px 2px 16px 16px / 2px 2px 12px 12px;
+    background: linear-gradient(#3b3c41, #232428 45%, #141417);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 22px 34px -14px rgb(0 0 0 / 0.75);
+    transform: translateX(-50%);
+  }
+  .celular--compu .celular__base::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 72px;
+    height: 5px;
+    border-radius: 0 0 7px 7px;
+    background: rgb(0 0 0 / 0.5);
+    transform: translateX(-50%);
+  }
+  /* Sobre la pantalla de color (el recorrido de /agentes): los puntos y las líneas, oscuros */
+  .celular--compu[data-pintada] .celular__ventana,
+  .celular--compu[data-pintada] .celular__riel {
+    border-color: rgb(0 0 0 / 0.08);
+  }
+  .celular--compu[data-pintada] .celular__ventana i {
+    background: rgb(0 0 0 / 0.2);
+  }
+  .celular--compu[data-pintada] .celular__riel {
+    color: rgb(20 20 20 / 0.5);
+  }
+  .celular--compu[data-pintada] .celular__riel-logo,
+  .celular--compu[data-pintada] .celular__riel-icono[data-activo] {
+    background: rgb(255 255 255 / 0.5);
+    color: #141414;
+  }
+}
+
 /* ---------- La plática con Atendel adentro del celular (ConversacionAtendel) ---------- */
 .conva {
   display: flex;
@@ -1839,14 +1997,16 @@
   height: 100%;
 }
 /* En celular: también fijo, pero todo cabe. Arriba el globo y el lema (sin el párrafo ni las apps:
-   están en la página de cada agente); abajo el teléfono ENTERO, achicado con --escala (lo calcula
-   RecorridoAgentes con lo que queda de pantalla). Menos scroll entre un agente y otro. */
+   están en la página de cada agente); abajo la laptop ENTERA, achicada (MarcoCelular, con lo que
+   queda de pantalla que mide RecorridoAgentes) y a la mitad del espacio. Menos scroll entre un
+   agente y otro. */
 @media (max-width: 899px) {
   .recorrido {
     --paso: 65svh;
   }
   .recorrido__fijo {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): la laptop mide 420 px antes de achicarse y no debe ensanchar la columna */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     align-items: start;
     gap: 12px;
@@ -1875,19 +2035,17 @@
   .recorrido__accion {
     display: none;
   }
-  /* Se achica la caja de afuera (no el teléfono): el temblor al picarlo anima el transform del
-     teléfono y, si la escala estuviera ahí, por un momento se veía en grande y cortado */
+  /* Más cerca del texto que del fondo: a un 35 % del espacio que sobra (--alto-libre lo mide
+     RecorridoAgentes; --k, MarcoCelular) */
   .recorrido__celular {
-    justify-content: center;
     align-self: start;
-    height: calc(660px * var(--escala, 1));
-    transform: scale(var(--escala, 1));
-    transform-origin: top center;
+    margin-top: max(8px, calc((var(--alto-libre, 0px) - 314px * var(--k)) * 0.35));
   }
   .recorrido__celular .celular__cuerpo {
     flex: none;
-    width: 340px;
-    height: 660px;
+    width: 420px;
+    height: 300px;
+    aspect-ratio: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
