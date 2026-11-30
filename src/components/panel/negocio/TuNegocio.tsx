@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { MAX_DOCUMENTOS_POR_PLAN, MAX_MB_DOCUMENTOS_POR_PLAN } from "@/lib/nucleo-tipos";
 import type { IdPlan } from "@/lib/planes";
-import { Pildoras, TituloSeccion } from "../Piezas";
+import { Enlace, TituloSeccion } from "../Piezas";
 import { Seccion } from "../Secciones";
 import { AppsNegocio } from "./Apps";
 import { MemoriaNegocio, ProcesosNegocio, ReglasNegocio } from "./Cerebro";
@@ -14,39 +14,64 @@ import { PESTANAS_NEGOCIO, type PestanaNegocio } from "./pestanas";
 
 export { PESTANAS_NEGOCIO, pestanaDe, type PestanaNegocio } from "./pestanas";
 
-// "procesos" ahora vive dentro de Reglas (enlaces viejos)
-
-const ETIQUETAS: Record<PestanaNegocio, string> = { perfil: "Perfil", reglas: "Reglas", memoria: "Memoria", documentos: "Documentos", apps: "Apps" };
+const ETIQUETAS: Record<PestanaNegocio, string> = { "como-va": "Cómo va", perfil: "Perfil y documentos", reglas: "Reglas", memoria: "Memoria", apps: "Apps" };
 
 /**
- * Tu negocio (?vista=negocio&tab=perfil|documentos|apps): lo que tu equipo
- * sabe de tu negocio y las apps a las que puede entrar. Las pestañas son
- * enlaces (la dirección cambia y atrás funciona). Los datos salen de la
- * fuente: la API real en /panel y el ejemplo de Estudio Luna en /pruebalo.
+ * Tu negocio (?vista=negocio&tab=como-va|perfil|reglas|memoria|apps), con 5 pestañas:
+ * - Cómo va: las cifras y gráficas del negocio (`comoVa`, lo arma la página con sus datos).
+ * - Perfil y documentos: lo que Atendel sabe de tu negocio y los archivos que le subiste.
+ * - Reglas: tus reglas y cómo se hacen las cosas (los Procesos).
+ * - Memoria: lo que Atendel recuerda.
+ * - Apps: las apps a las que puede entrar.
+ * Las pestañas son enlaces (la dirección cambia y atrás funciona). Los datos salen de la fuente:
+ * la API real en /panel y el ejemplo de Estudio Luna en /pruebalo.
  */
-export function TuNegocio({ tab, plan, conectada, error, app, arriba }: { tab: PestanaNegocio; plan: IdPlan; conectada?: string | null; error?: string | null; app?: string | null; /** Lo importante (el banner que antes iba en el Tablero), arriba de todo. */ arriba?: ReactNode }) {
+export function TuNegocio({
+  tab,
+  plan,
+  conectada,
+  error,
+  app,
+  arriba,
+  comoVa,
+}: {
+  tab: PestanaNegocio;
+  plan: IdPlan;
+  conectada?: string | null;
+  error?: string | null;
+  app?: string | null;
+  /** Lo importante (el banner que antes iba en el Tablero), arriba de todo. */
+  arriba?: ReactNode;
+  /** La pestaña Cómo va ya armada (VistaNegocio con enPestana). */
+  comoVa?: ReactNode;
+}) {
   const fuente = useFuenteNegocio();
   const href = (t: PestanaNegocio) => `${fuente.base}?vista=negocio&tab=${t}`;
   return (
-    <Seccion>
+    <Seccion ancha={tab === "como-va"}>
       <TituloSeccion
         titulo="Tu negocio"
-        texto="Lo que Atendel sabe de tu negocio. Mientras más le cuentes, mejor trabaja."
+        texto="Cómo va y lo que Atendel sabe de tu negocio. Mientras más le cuentes, mejor trabaja."
         acciones={fuente.demo ? <span className="pc-estado">Datos de ejemplo</span> : undefined}
       />
       {arriba}
-      <div className="pc-filtros">
-        {/* Estadísticas vive en su propia vista, pero es parte de Tu negocio */}
-        <Pildoras
-          etiqueta="Partes de Tu negocio"
-          activa={tab}
-          opciones={[...PESTANAS_NEGOCIO.map((t) => ({ id: t, etiqueta: ETIQUETAS[t], href: href(t) })), { id: "estadisticas", etiqueta: "Estadísticas", href: `${fuente.base}?vista=estadisticas` }]}
-        />
-      </div>
+      <nav className="pc-pestanas" aria-label="Partes de Tu negocio">
+        {PESTANAS_NEGOCIO.map((t) => (
+          <Enlace key={t} href={href(t)} className="pc-pestanas__tab" aria-current={tab === t ? "page" : undefined}>
+            {ETIQUETAS[t]}
+          </Enlace>
+        ))}
+      </nav>
       {/* Cada pestaña entra de nuevo (key): su entrada escalonada vuelve a correr */}
       <div key={tab} className="pc-negocio" id="pc-negocio-panel">
-        {tab === "perfil" ? (
-          <PerfilNegocioVista />
+        {tab === "como-va" ? (
+          comoVa
+        ) : tab === "perfil" ? (
+          <>
+            <PerfilNegocioVista />
+            <h2 className="pc-negocio__sub">Documentos</h2>
+            <DocumentosNegocio max={MAX_DOCUMENTOS_POR_PLAN[plan]} maxMb={MAX_MB_DOCUMENTOS_POR_PLAN[plan]} />
+          </>
         ) : tab === "reglas" ? (
           <>
             <ReglasNegocio />
@@ -55,7 +80,9 @@ export function TuNegocio({ tab, plan, conectada, error, app, arriba }: { tab: P
           </>
         ) : tab === "memoria" ? (
           <MemoriaNegocio />
-        ) : tab === "documentos" ? <DocumentosNegocio max={MAX_DOCUMENTOS_POR_PLAN[plan]} maxMb={MAX_MB_DOCUMENTOS_POR_PLAN[plan]} /> : <AppsNegocio conectada={conectada} error={error} app={app} />}
+        ) : (
+          <AppsNegocio conectada={conectada} error={error} app={app} />
+        )}
       </div>
     </Seccion>
   );

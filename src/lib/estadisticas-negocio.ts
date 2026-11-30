@@ -424,7 +424,7 @@ export function enlaceNegocio(d: DestinoNegocio, base: string): string {
   const vista = (q: Record<string, string>) => `${base}?${new URLSearchParams(q)}`;
   switch (d.tipo) {
     case "periodo":
-      return vista({ vista: "estadisticas", periodo: d.periodo });
+      return vista({ vista: "negocio", tab: "como-va", periodo: d.periodo });
     case "cliente":
       return d.canal === "correo" ? vista({ vista: "correo", de: d.nombre }) : vista({ vista: "citas", de: d.nombre });
     case "tema":

@@ -166,16 +166,8 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  if (searchParams.vista === "estadisticas") {
-    // Estadísticas centradas en el negocio (trabajador B): su vista trae su propio buscador
-    const periodo = periodoDe(searchParams.periodo);
-    const datos = await cargarNegocio(supabase, user.id, periodo, cargarCuenta(supabase, user.id));
-    return (
-      <Seccion buscador={false}>
-        <VistaNegocio datos={datos} periodo={periodo} base="/panel" />
-      </Seccion>
-    );
-  }
+  // Estadísticas ahora es Tu negocio > Cómo va (los enlaces viejos siguen sirviendo)
+  if (searchParams.vista === "estadisticas") redirect(`/panel?vista=negocio&tab=como-va&periodo=${periodoDe(searchParams.periodo)}`);
 
   if (searchParams.vista === "hecho" || (searchParams.vista === "pendientes" && searchParams.tab === "hecho")) {
     // Lo que el equipo ya terminó: cada pedido con respuesta y los correos que Altair resumió
@@ -222,11 +214,17 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   const bloqueo = bloqueoConHora(await leerUso(supabase, user.id, cuenta.plan));
 
   if (searchParams.vista === "negocio") {
-    // Arriba, lo importante (el banner que antes iba en el Tablero)
-    const destacadas = await cargarDestacadas(supabase, user.id, { cuenta, conGmail }).catch(() => []);
+    // Arriba, lo importante (el banner que antes iba en el Tablero); en Cómo va, las cifras del negocio
+    const tab = pestanaDe(searchParams.tab);
+    const periodo = periodoDe(searchParams.periodo);
+    const [destacadas, datosNegocio] = await Promise.all([
+      cargarDestacadas(supabase, user.id, { cuenta, conGmail }).catch(() => []),
+      tab === "como-va" ? cargarNegocio(supabase, user.id, periodo, Promise.resolve(cuenta)) : null,
+    ]);
     return (
       <TuNegocio
-        tab={pestanaDe(searchParams.tab)}
+        tab={tab}
+        comoVa={datosNegocio ? <VistaNegocio datos={datosNegocio} periodo={periodo} base="/panel" enPestana /> : undefined}
         plan={cuenta.plan.id}
         conectada={texto(searchParams.conectada, 40)}
         error={texto(searchParams.error, 40)}

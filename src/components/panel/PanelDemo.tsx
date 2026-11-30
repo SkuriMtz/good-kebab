@@ -324,14 +324,17 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
     );
   } else if (valida === "citas") {
     contenido = <CitasDemo estado={params.get("estado") ?? "todas"} de={texto("de")} dia={texto("dia", 10)} ahora={ahora} extra={citasExtra} alAgregar={(c) => setCitasExtra((l) => [...l, c])} />;
-  } else if (valida === "negocio") {
-    contenido = <TuNegocio tab={pestanaDe(params.get("tab"))} plan={DEMO_NEGOCIO.plan} arriba={<BannerImportante destacadas={tableroDeEjemplo().destacadas} />} />;
-  } else if (valida === "estadisticas") {
+  } else if (valida === "negocio" || valida === "estadisticas") {
+    // Estadísticas ahora es Tu negocio > Cómo va (los enlaces viejos siguen sirviendo)
+    const tab = valida === "estadisticas" ? "como-va" : pestanaDe(params.get("tab"));
     const periodo = periodoDe(params.get("periodo"));
     contenido = (
-      <Seccion buscador={false}>
-        <VistaNegocio datos={datosNegocioEjemplo(periodo, new Date(ahora))} periodo={periodo} base="/pruebalo" insignia={<span className="pc-estado pc-estado--neutro">Datos de ejemplo</span>} />
-      </Seccion>
+      <TuNegocio
+        tab={tab}
+        plan={DEMO_NEGOCIO.plan}
+        arriba={<BannerImportante destacadas={tableroDeEjemplo().destacadas} />}
+        comoVa={tab === "como-va" ? <VistaNegocio datos={datosNegocioEjemplo(periodo, new Date(ahora))} periodo={periodo} base="/pruebalo" enPestana /> : undefined}
+      />
     );
   } else if (valida === "actividad") {
     const h = Number(params.get("hora"));
