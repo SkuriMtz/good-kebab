@@ -49,7 +49,9 @@ export function SeccionesChats({
   /** El menú encogido a íconos: no se pinta nada. */
   compacto?: boolean;
 }) {
-  const s = useMemo(() => repartir(chats, organizacion), [chats, organizacion]);
+  // «Avisos de Atendel» va siempre arriba de todo (fijado), fuera de Fijados, Recientes y Archivados
+  const avisos = useMemo(() => chats.find((c) => c.avisos) ?? null, [chats]);
+  const s = useMemo(() => repartir(avisos ? chats.filter((c) => c.id !== avisos.id) : chats, organizacion), [chats, avisos, organizacion]);
   const [abierto, setAbierto] = useState<Abierto | null>(null);
   const [saliendo, setSaliendo] = useState(false);
   const [renombrando, setRenombrando] = useState<{ tipo: "chat" | "grupo"; id: string } | null>(null);
@@ -103,6 +105,8 @@ export function SeccionesChats({
 
   return (
     <>
+      {avisos ? <ul className="pc-menu__chats pc-menu__chats--avisos">{fila(avisos)}</ul> : null}
+
       {s.fijados.length ? (
         <ListaPlegable titulo="Fijados">
           <ul className="pc-menu__chats">{s.fijados.map((c) => fila(c))}</ul>

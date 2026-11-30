@@ -193,7 +193,7 @@ export const fr: Diccionario = {
     globo: {
       titulo: "Faites grandir votre activité, pas votre charge de travail",
       texto1: "Un bon service ne devrait pas dépendre du fait d'être collé à votre téléphone.",
-      texto2a: "Vos clients obtiennent des réponses et vous retrouvez du temps pour ",
+      texto2a: "Vos clients et votre travail obtiennent des réponses, et vous retrouvez du temps pour ",
       texto2b: "mieux les servir",
       texto2c: ".",
       texto3: "Vous vous connectez avec votre e-mail, sans mot de passe, depuis votre téléphone ou votre ordinateur, et vous l'installez comme une appli sur votre téléphone. Si vous préférez, vous pouvez aussi lui parler.",

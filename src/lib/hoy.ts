@@ -3,6 +3,7 @@ import { esIdAgente } from "@/lib/agentes";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { armarHecho } from "@/lib/hecho";
 import type { IdApp } from "@/lib/nucleo-tipos";
+import type { PasoPanel } from "@/lib/pasos";
 import { cargarPendientes, negociosDe, opcionesPendientes } from "@/lib/pendientes";
 import { cuandoEnPalabras } from "@/lib/tareas-tiempo";
 import { haceTexto, type FilaHecha, type FilaTeNecesita, type FilaViene } from "@/components/panel/Hoy";
@@ -10,15 +11,19 @@ import { nombreRemitente } from "@/components/panel/remitente";
 
 /**
  * Lo que lleva «Hoy» en /panel (solo lee; RLS deja ver a cada quien lo suyo):
- * - Te necesita: lo que espera tu OK (src/lib/pendientes.ts) y lo que Atendel
- *   dejó por revisar (archivos, informes y la revisión del día).
+ * - Para aprobar: lo que espera tu OK (src/lib/pendientes.ts). Lo que hay que revisar
+ *   (archivos, informes y la revisión del día) está en Bandeja > Para revisar.
+ * - Primeros pasos: los que faltan (mientras no estén completos).
  * - Lo que viene: las próximas corridas de Tareas.
  * - Lo que ya hice: lo último que se terminó (el mismo armado que Hecho).
- * El total de «Te necesita» se cuenta igual que el número del menú.
+ * El total de «Para aprobar» se cuenta igual que en la Bandeja.
  */
 export type DatosHoy = {
+  /** Lo que espera tu OK (Para aprobar). */
   teNecesita: FilaTeNecesita[];
   total: number;
+  /** Los primeros pasos, hechos y por hacer. */
+  pasos: PasoPanel[];
   /** De ese total: lo que espera tu OK (acciones, WhatsApp, envíos, correos) y lo que hay en la Oficina por revisar. */
   totalOk: number;
   totalOficina: number;
@@ -71,20 +76,11 @@ export async function cargarHoy(
       agente: "clara" as const,
       href: "/panel?vista=pendientes",
     })),
-    ...(archivos.data ?? []).map((a) => ({ id: `f-${a.id}`, titulo: corto(String(a.nombre), 120), detalle: "Para revisar y aprobar", agente: esIdAgente(a.agente) ? a.agente : undefined, href: "/panel?vista=oficina" })),
-    ...(trabajos.data ?? []).map((t) => ({
-      id: `t-${t.id}`,
-      titulo: corto(String(t.titulo), 120),
-      detalle: t.detalle ? corto(String(t.detalle), 100) : "Lo hizo por su cuenta. Espera tu revisión",
-      agente: esIdAgente(t.agente) ? t.agente : undefined,
-      href: "/panel?vista=oficina",
-    })),
-    ...(rev.data ? [{ id: `r-${rev.data.id}`, titulo: "Revisión del día", detalle: `${Number(rev.data.faltan)} ${Number(rev.data.faltan) === 1 ? "cosa por ver" : "cosas por ver"}`, href: "/panel?vista=oficina" }] : []),
-    ...pend.pasos.filter((p) => !p.listo).map((p) => ({ id: `p-${p.id}`, titulo: p.titulo, detalle: corto(p.detalle, 100), href: p.href })),
   ];
-  const totalOk = pend.total ?? 0;
+  // Los pasos no cuentan aquí: van en su propio bloque de «Hoy»
+  const totalOk = Math.max(0, (pend.total ?? 0) - pend.pasos.length);
   const totalOficina = (archivos.count ?? 0) + (trabajos.count ?? 0) + (rev.data ? 1 : 0);
-  const total = totalOk + totalOficina;
+  const total = totalOk;
 
   const viene: FilaViene[] = (tareas.data ?? []).flatMap((t) => (t.proxima ? [{ id: String(t.id), titulo: corto(String(t.titulo), 100), cuando: mayuscula(cuandoEnPalabras(String(t.proxima), String(t.zona))) }] : []));
 
@@ -92,5 +88,5 @@ export async function cargarHoy(
     .slice(0, 5)
     .map((h) => ({ id: h.id, titulo: corto(h.titulo, 110), agente: h.agente, hace: haceTexto(h.en, ahora), href: h.href }));
 
-  return { teNecesita: filas, total, totalOk, totalOficina, viene, hecho };
+  return { teNecesita: filas, total, pasos: pend.todosLosPasos, totalOk, totalOficina, viene, hecho };
 }

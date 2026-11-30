@@ -193,7 +193,7 @@ export const it: Diccionario = {
     globo: {
       titulo: "Fai crescere la tua attività, non il tuo carico di lavoro",
       texto1: "Un buon servizio non dovrebbe dipendere dall'essere incollati al telefono.",
-      texto2a: "I tuoi clienti ricevono risposte e tu riprendi il tuo tempo per ",
+      texto2a: "I tuoi clienti e il tuo lavoro ricevono risposte e tu riprendi il tuo tempo per ",
       texto2b: "servirli meglio",
       texto2c: ".",
       texto3: "Entri con la tua email, senza password, dal telefono o dal computer, e lo installi come app sul telefono. Se preferisci, puoi anche parlargli.",

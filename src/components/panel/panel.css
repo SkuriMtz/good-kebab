@@ -791,14 +791,11 @@ button.pc-tarjeta {
 .pc-menu__chat:active {
   transform: scale(0.98);
 }
-.pc-menu__item[aria-current="page"],
 .pc-menu__chat[aria-current="page"] {
   background: var(--pc-activo);
 }
-:root[data-tema="claro"] .pc-menu__item[aria-current="page"],
-:root[data-tema="claro"] .pc-menu__nuevo[aria-current="page"] {
-  background: var(--pc-pildora-llena);
-  color: var(--pc-pildora-llena-texto);
+.pc-menu__item[aria-current="page"] {
+  background: var(--pc-activo);
 }
 .pc-menu__item svg,
 .pc-menu__nuevo svg {
@@ -872,7 +869,10 @@ button.pc-tarjeta {
   border-radius: 6px;
   background: transparent;
   color: var(--pc-texto-2);
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .pc-menu__triangulo {
   width: 0;
@@ -6634,43 +6634,68 @@ a.pc-correo__accion:hover {
 }
 
 /* Pendientes: las pestañas "Por revisar" y "Hecho" */
+/* Las pestañas de una sección: píldoras dentro de una cápsula (como en la referencia del dueño) */
 .pc-pestanas {
-  display: flex;
-  gap: 22px;
-  margin: 6px 0 18px;
-  border-bottom: 1px solid var(--pc-division);
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  margin: 6px 0 20px;
+  padding: 4px;
+  border: 1px solid var(--pc-borde-suave);
+  border-radius: 999px;
+  background: var(--pc-tarjeta);
 }
 .pc-pestanas__tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  margin-bottom: -1px;
-  padding: 10px 2px;
-  border-bottom: 2px solid transparent;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
   color: var(--pc-texto-2);
   font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
   transition:
     color 140ms ease,
-    border-color 140ms ease;
+    background-color 180ms ease;
 }
 .pc-pestanas__tab:hover {
   color: var(--pc-texto);
 }
 .pc-pestanas__tab[aria-current="page"] {
-  border-bottom-color: var(--pc-texto);
-  color: var(--pc-texto);
+  background: var(--pc-pildora-llena);
+  color: var(--pc-pildora-llena-texto);
 }
 .pc-pestanas__cuenta {
   min-width: 20px;
-  padding: 1px 6px;
+  padding: 2px 6px;
   border-radius: 999px;
   background: var(--pc-activo);
-  color: var(--pc-texto);
+  color: inherit;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+.pc-pestanas__tab[aria-current="page"] .pc-pestanas__cuenta {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (max-width: 859px) {
+  .pc-pestanas {
+    display: flex;
+    width: 100%;
+  }
+  .pc-pestanas__tab {
+    flex: 1;
+    gap: 5px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+}
+
+
 
 /* =====================================================================
    32. Presentaciones y envíos: enlaces en las respuestas, botones de un
@@ -9732,8 +9757,74 @@ a.pc-correo__accion:hover {
 }
 .pc-hoy {
   display: grid;
-  gap: 48px;
-  margin-top: 56px;
+  gap: 16px;
+  margin-top: 48px;
+}
+/* Cada parte de «Hoy» en su tarjeta (como en la referencia del dueño): borde fino, esquinas redondas */
+.pc-hoy__bloque {
+  padding: 16px 18px 10px;
+  border: 1px solid var(--pc-borde-suave);
+  border-radius: 20px;
+  background: var(--pc-tarjeta);
+}
+:root[data-tema="claro"] .pc-hoy__bloque {
+  border-color: transparent;
+  box-shadow: var(--pc-sombra);
+}
+/* Primeros pasos: el avance en una barrita azul */
+.pc-hoy-pasos__barra {
+  display: block;
+  height: 4px;
+  margin: 12px 8px 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pc-activo);
+}
+.pc-hoy-pasos__barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pc-acento);
+  transform-origin: left;
+  transition: transform 500ms var(--pc-sale);
+}
+/* Tu equipo hoy: los cuatro, en dos columnas (una en el celular) */
+.pc-hoy-equipo__lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin: 8px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.pc .pc-hoy-equipo__ficha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc .pc-hoy-equipo__ficha:hover {
+    background: var(--pc-hover);
+  }
+}
+.pc-hoy-equipo__punto {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--pc-exito);
+  vertical-align: 1px;
+}
+@media (max-width: 560px) {
+  .pc-hoy-equipo__lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .pc-hoy__cabeza {
   display: flex;
@@ -10014,9 +10105,8 @@ a.pc-correo__accion:hover {
 
 /* =====================================================================
    47. CELULAR COMO CHATGPT (Armazon.tsx): sin barra abajo. El chat ocupa
-   toda la pantalla; arriba, ☰ abre el cajón con las 4 secciones (Atendel,
-   Tu equipo, Necesita tu OK, Tu negocio), Buscar y tus pláticas, y al pie
-   tu cuenta y Ajustes. Solo en pantallas de menos de 860 px.
+   toda la pantalla; arriba, ☰ abre el cajón (sección 51) con las 5 secciones,
+   tus pláticas y, al pie, «Chat» y tu cuenta. Solo en pantallas de menos de 860 px.
    ===================================================================== */
 @media (max-width: 859px) {
   .pc {
@@ -10868,5 +10958,242 @@ a.pc-correo__accion:hover {
   .pc-aj__nav,
   .pc-aj__contenido {
     animation: none;
+  }
+}
+
+
+/* =====================================================================
+   50. EL ESTILO DE LA REFERENCIA DEL DUEÑO (30 nov): el menú como tarjeta que
+   flota, la sección donde estás en azul de Atendel y los números como
+   pastillas. Va al final para ganarle a los estilos de antes del menú.
+   Con el menú encogido a íconos (data-menu="oculto") no cambia nada.
+   ===================================================================== */
+@media (min-width: 860px) {
+  .pc:not([data-menu="oculto"]) .pc-menu,
+  :root[data-tema="claro"] .pc:not([data-menu="oculto"]) .pc-menu {
+    padding: 12px 0 12px 12px;
+  }
+  .pc:not([data-menu="oculto"]) .pc-menu__tarjeta {
+    border: 1px solid var(--pc-borde-suave);
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  :root[data-tema="claro"] .pc:not([data-menu="oculto"]) .pc-menu__tarjeta {
+    border-color: transparent;
+    box-shadow: var(--pc-sombra);
+  }
+}
+.pc .pc-menu__item[aria-current="page"] {
+  background: color-mix(in srgb, var(--pc-acento) 20%, transparent);
+  color: var(--pc-texto);
+}
+:root[data-tema="claro"] .pc .pc-menu__item[aria-current="page"] {
+  background: color-mix(in srgb, var(--pc-acento) 11%, transparent);
+}
+.pc .pc-menu__item[aria-current="page"] svg {
+  color: var(--pc-enlace);
+}
+.pc .pc-menu__cuenta {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--pc-activo);
+  color: var(--pc-texto);
+  font: 600 12px/20px var(--pc-sans);
+  text-align: center;
+}
+.pc .pc-menu__item[aria-current="page"] .pc-menu__cuenta {
+  background: var(--pc-acento);
+  color: #fff;
+}
+/* En el cajón del celular (oscuro): la tarjeta pegada a la orilla izquierda */
+@media (max-width: 859px) {
+  :root:not([data-tema="claro"]) .pc-menu__tarjeta {
+    border-right: 1px solid var(--pc-borde-suave);
+    border-radius: 0 20px 20px 0;
+  }
+}
+/* «Avisos de Atendel», fijado arriba de tus pláticas */
+.pc-menu__chats--avisos {
+  margin-bottom: 14px;
+}
+
+
+/* =====================================================================
+   51. EL MENÚ DEL CELULAR COMO EL DE CHATGPT (30 nov, captura del dueño):
+   negro (blanco en claro), «Atendel» grande con la lupa redonda, las 5
+   secciones grandes sin fondo, una raya, tus pláticas grandes y, al pie,
+   «Chat» en azul y tu círculo de cuenta. Al abrirse, la pantalla se recorre
+   a la derecha con la orilla redonda.
+   ===================================================================== */
+.pc-menu__lupa,
+.pc-menu__chat-nuevo {
+  display: none;
+}
+@media (max-width: 859px) {
+  .pc {
+    --pc-cajon: min(330px, 84vw);
+    overflow-x: clip;
+  }
+  .pc-menu,
+  :root[data-tema="claro"] .pc-menu {
+    width: var(--pc-cajon);
+    padding: 0;
+  }
+  .pc .pc-menu__tarjeta,
+  :root[data-tema="claro"] .pc .pc-menu__tarjeta {
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    box-shadow: none;
+  }
+  :root[data-tema="claro"] .pc .pc-menu__tarjeta {
+    background: #fff;
+  }
+  /* La pantalla se recorre a la derecha */
+  .pc-principal {
+    transition:
+      transform 260ms var(--pc-sale),
+      border-radius 260ms var(--pc-sale);
+  }
+  .pc[data-cajon="abierto"] .pc-principal {
+    overflow: hidden;
+    border-radius: 28px 0 0 28px;
+    transform: translateX(var(--pc-cajon));
+  }
+  .pc-velo {
+    left: var(--pc-cajon);
+    border-radius: 28px 0 0 28px;
+  }
+
+  /* Arriba: «Atendel» grande y la lupa redonda */
+  .pc .pc-menu__cabeza {
+    height: 76px;
+    padding: 8px 16px 0 22px;
+  }
+  .pc .pc-menu__ocultar,
+  .pc .pc-menu__nueva {
+    display: none;
+  }
+  .pc .pc-menu__cabeza .pc-menu__logo {
+    gap: 10px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .pc-menu__lupa {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--pc-borde-suave);
+    border-radius: 50%;
+    background: var(--pc-flota);
+    color: var(--pc-texto);
+  }
+
+  /* Las 5 secciones: grandes, con su ícono, sin fondo (la de ahora, con el ícono en azul) */
+  .pc .pc-menu__nav {
+    gap: 2px;
+    padding: 6px 14px 0;
+  }
+  .pc .pc-menu__nav .pc-menu__item {
+    gap: 16px;
+    height: 54px;
+    min-height: 54px;
+    padding: 0 8px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .pc .pc-menu__nav .pc-menu__item svg {
+    width: 25px;
+    height: 25px;
+  }
+  .pc .pc-menu__item[aria-current="page"],
+  :root[data-tema="claro"] .pc .pc-menu__item[aria-current="page"] {
+    background: transparent;
+  }
+  .pc .pc-menu__nav .pc-menu__buscar {
+    display: none;
+  }
+
+  /* Una raya y tus pláticas, grandes y sin títulos */
+  .pc .pc-menu__listas {
+    margin: 14px 22px 0;
+    padding: 14px 0 12px;
+    border-top: 1px solid var(--pc-borde-suave);
+  }
+  .pc .pc-menu__titulo {
+    display: none;
+  }
+  .pc .pc-menu__chats--avisos {
+    margin-bottom: 0;
+  }
+  .pc .pc-menu__chat {
+    height: 50px;
+    padding: 0 2px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  /* Al pie: «Chat» en azul y tu círculo */
+  .pc .pc-menu__pie {
+    height: auto;
+    padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+  }
+  .pc-menu__chat-nuevo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 54px;
+    padding: 0 26px 0 22px;
+    border-radius: 999px;
+    background: var(--pc-acento);
+    color: #fff;
+    font: 600 19px/1 var(--pc-sans);
+    text-decoration: none;
+    transition: transform var(--pc-micro) var(--pc-sale);
+  }
+  .pc-menu__chat-nuevo:active {
+    transform: scale(0.97);
+  }
+  .pc .pc-menu__pie > .pc-icono {
+    display: none;
+  }
+  /* En la demostración, «Datos de ejemplo» ya va en la barra de arriba: en el cajón estorbaba */
+  .pc-menu .pc-aviso-demo {
+    display: none;
+  }
+  .pc .pc-cuenta__nombre,
+  .pc .pc-cuenta__plan,
+  .pc .pc-cuenta__boton > svg {
+    display: none;
+  }
+  .pc .pc-cuenta__boton {
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border: 1px solid var(--pc-borde-suave);
+    border-radius: 50%;
+    background: var(--pc-flota);
+  }
+  .pc .pc-cuenta__inicial {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+  .pc .pc-cuenta__lista {
+    right: 0;
+    left: auto;
+    transform-origin: bottom right;
+  }
+}
+@media (max-width: 859px) and (prefers-reduced-motion: reduce) {
+  .pc-principal {
+    transition: none;
   }
 }

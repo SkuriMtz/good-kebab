@@ -358,7 +358,7 @@ export function CitasDemo({
   return (
     <Seccion>
       <TituloSeccion
-        titulo="Citas"
+        titulo="Agenda"
         texto={de ? `Las citas de ${de}, las que agendó Aura.` : "Lo que Aura agenda, confirma y recuerda por WhatsApp."}
         acciones={
           <button type="button" className={claseBoton("principal")} onClick={abrir}>

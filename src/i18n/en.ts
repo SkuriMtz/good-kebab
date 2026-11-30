@@ -197,7 +197,7 @@ export const en: Diccionario = {
     globo: {
       titulo: "Grow your business, not your workload",
       texto1: "Great service shouldn't depend on being glued to your phone.",
-      texto2a: "Your clients get answers and you get your time back to ",
+      texto2a: "Your clients and your work get answers, and you get your time back to ",
       texto2b: "serve them better",
       texto2c: ".",
       texto3: "You sign in with your email, no password, from your phone or computer, and install it as an app on your phone. If you prefer, you can also talk to it.",

@@ -169,7 +169,7 @@ export const es = {
     globo: {
       titulo: "Que tu negocio crezca, no tu trabajo",
       texto1: "Queremos que atender bien no dependa de estar pegado al celular.",
-      texto2a: "Tus clientes reciben respuesta y tú recuperas tu tiempo para ",
+      texto2a: "Tus clientes y tu trabajo reciben respuesta y tú recuperas tu tiempo para ",
       texto2b: "atender mejor",
       texto2c: ".",
       texto3: "Entras con tu correo, sin contraseña, desde el celular o la computadora, y lo instalas como app en tu celular. Si prefieres, también le hablas.",

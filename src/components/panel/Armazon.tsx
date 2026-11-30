@@ -76,19 +76,20 @@ type Props = {
   ajustes: DatosAjustes;
   /** Piezas que flotan sobre todo (ej. «¿Te aviso en este aparato?»): van dentro de .pc para tomar sus colores y sus botones. */
   flotantes?: ReactNode;
-  /** "tablero": el menú con el estilo del tablero nuevo (la muestra de /pruebalo?vista=tablero). */
-  estilo?: "tablero";
   children: ReactNode;
 };
 
 /** React 18 no conoce `inert`: así sale como atributo vacío (inert=""), que es lo que pide el HTML. */
 const INERTE = { inert: "" } as unknown as { inert?: boolean };
 const CLAVE_OCULTO = "atendel-panel-menu-oculto";
+/** El panel derecho del chat («Resumen»): escondido (esquema del 30 nov), no borrado. Con true, vuelve. */
+const PANEL_DERECHO = false;
 const CLAVE_INFO = "atendel-panel-info";
 const CLAVE_TAB = "atendel-panel-info-tab";
 const CELULAR = "(max-width: 859px)";
-/** Los escritorios: la sección donde trabaja cada empleado (se llega desde «Tu equipo»). */
-const ESCRITORIO: Partial<Record<IdSeccion, IdAgente>> = { citas: "lola", correo: "clara", tareas: "iris" };
+/** Los escritorios: la sección donde trabaja cada empleado (se llega desde «Tu equipo»). Agenda y
+ *  Correo ya son secciones del menú. */
+const ESCRITORIO: Partial<Record<IdSeccion, IdAgente>> = { tareas: "iris" };
 /** Lo que vive dentro de «Tu negocio». */
 const DE_NEGOCIO: IdSeccion[] = ["negocio", "apps", "estadisticas"];
 
@@ -131,7 +132,8 @@ function enfocarCaja() {
  * tu cuenta y el engrane de Ajustes (una ventana). En celular, el menú es un cajón (foco adentro y Esc
  * lo cierra). ⌘K abre el buscador.
  */
-export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, chats, organizacion, acciones, usuario, cuenta, indice, aviso, alCapturarClic, info, ajustes, flotantes, estilo, children }: Props) {
+export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, chats, organizacion, acciones, usuario, cuenta, indice, aviso, alCapturarClic, info: infoPedida, ajustes, flotantes, children }: Props) {
+  const info = PANEL_DERECHO ? infoPedida : undefined;
   const [cajon, setCajon] = useState(false);
   const [oculto, setOculto] = useState(false);
   const [infoAbierta, setInfoAbierta] = useState(false);
@@ -431,9 +433,12 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   useEffect(() => {
     const principal = principalRef.current;
     if (!abiertoEnCelular || !principal) return;
+    // Al cerrar, el foco regresa al botón que lo abrió (el ☰ de arriba o «Más» de la barra de abajo);
+    // se toma antes de volver inerte lo de atrás (si no, el navegador ya lo soltó)
+    const activo = document.activeElement;
+    const boton = activo instanceof HTMLElement && activo !== document.body ? activo : hamburguesa.current;
     principal.setAttribute("inert", "");
     const menu = menuRef.current;
-    const boton = hamburguesa.current;
     menu?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -460,7 +465,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
     };
   }, [abiertoEnCelular]);
 
-  // El menú tiene 4 secciones: lo demás es el escritorio de un empleado (Tu equipo) o parte de Tu negocio
+  // El menú tiene 5 secciones: lo demás es el escritorio de un empleado (Tu equipo) o parte de Tu negocio
   const deQuien = ESCRITORIO[activa];
   /** El número de la Bandeja: lo que espera tu OK y lo que hay que revisar. */
   const enBandeja = (pendientes ?? 0) + (porRevisar ?? 0);
@@ -477,7 +482,6 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
     <div
       className={`pc ${serifPanel.variable} ${clasesFuentesApariencia}`}
       data-menu={oculto ? "oculto" : undefined}
-      data-estilo={estilo}
       data-cajon={cajon ? "abierto" : undefined}
       data-info={info ? (infoAbierta ? "abierta" : "cerrada") : undefined}
       data-listo={listo ? "" : undefined}
@@ -529,15 +533,28 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
             <Enlace href={hrefs.inicio} className="pc-icono pc-menu__nueva" aria-label="Nueva conversación" title="Nueva conversación" onClick={enfocarCaja}>
               <Icono nombre="mas" tam={20} />
             </Enlace>
+            {/* En el celular (como ChatGPT): la lupa redonda arriba a la derecha */}
+            <button
+              type="button"
+              className="pc-menu__lupa"
+              onClick={() => {
+                setCajon(false);
+                setBuscar({ instantaneo: false });
+              }}
+              aria-label="Buscar"
+            >
+              <Icono nombre="buscar" tam={22} />
+            </button>
           </div>
 
           <nav className="pc-menu__nav" aria-label="Secciones">
-            {/* Como ChatGPT: pocas secciones arriba y tus pláticas abajo. Citas, Correo y Tareas son el
-                escritorio de cada empleado (en «Tu equipo»); Estadísticas y Apps, parte de «Tu negocio».
-                La Bandeja junta lo que espera tu OK, lo que hay que revisar y lo hecho (un solo número) */}
+            {/* Las 5 secciones: Atendel (el chat, con «Hoy» debajo), Bandeja (un solo número: lo que espera
+                tu OK y lo que hay que revisar), Agenda, Correo y Tu negocio. Tu equipo y Tareas se ven desde
+                «Hoy»; Estadísticas y Apps son parte de Tu negocio. Abajo, tus pláticas */}
             {item("inicio", "Atendel", "conversaciones", hrefs.inicio)}
-            {item("equipo", "Tu equipo", "usuarios", hrefs.equipo)}
             {item("pendientes", "Bandeja", "bandeja", hrefs.pendientes, enBandeja ? <span className="pc-menu__cuenta" aria-label={`${enBandeja} en tu Bandeja`}>{enBandeja > 99 ? "99+" : enBandeja}</span> : null)}
+            {item("citas", "Agenda", "calendario", hrefs.citas)}
+            {item("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}
             {item("negocio", "Tu negocio", "negocio", hrefs.negocio)}
             <button type="button" className="pc-menu__item pc-menu__buscar" onClick={() => setBuscar({ instantaneo: false })} aria-keyshortcuts="Meta+K Control+K" title={oculto ? "Buscar (⌘K)" : undefined}>
               <Icono nombre="buscar" tam={20} />
@@ -554,7 +571,12 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
           {aviso ? <div className="pc-aviso-demo">{aviso}</div> : null}
           <div className="pc-menu__pie">
-            <MenuCuenta usuario={usuario} elementos={cuenta} />
+            {/* En el celular (como ChatGPT): «Chat» en azul para empezar una conversación nueva */}
+            <Enlace href={hrefs.inicio} className="pc-menu__chat-nuevo" onClick={enfocarCaja}>
+              <Icono nombre="nuevo-chat" tam={20} />
+              Chat
+            </Enlace>
+            <MenuCuenta usuario={usuario} elementos={[{ id: "ajustes", etiqueta: "Ajustes", icono: "ajustes", alElegir: () => abrirAjustes(null) }, ...cuenta]} />
             <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
               <Icono nombre="ajustes" tam={20} />
             </button>
@@ -688,7 +710,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
       {/* Lo nuevo de esta versión: una sola vez, junto a «Tu equipo» (en compu, el menú; en celular, la barra de abajo) */}
       <Novedad
         clave="equipo"
-        anclas={['.pc-menu__nav a[href$="vista=equipo"]', '.pc-barra-movil [aria-controls="pc-menu"]']}
+        anclas={['.pc-hoy-equipo a[href$="vista=equipo"]', '.pc-barra-movil [aria-controls="pc-menu"]']}
         titulo="Tu equipo ya trabaja para ti"
         texto="Pídele lo que sea a Atendel: él se lo encarga a Aura, Altair, Rigel o Mira, y ves a cada uno trabajando."
         accion={{ texto: "Conoce a tu equipo", href: hrefs.equipo }}

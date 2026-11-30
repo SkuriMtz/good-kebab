@@ -43,7 +43,7 @@ export function escritoriosDe(base: "/panel" | "/pruebalo"): Record<IdAgente, Es
   const v = (vista: string) => (base === "/panel" ? `/panel?vista=${vista}` : `/pruebalo?vista=${vista}`);
   return {
     lola: [
-      { etiqueta: "Citas", href: v("citas") },
+      { etiqueta: "Agenda", href: v("citas") },
       { etiqueta: "Para aprobar", href: v("pendientes") },
     ],
     clara: [{ etiqueta: "Correo", href: v("correo") }],

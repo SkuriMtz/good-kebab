@@ -257,7 +257,7 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
     { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que espera tu OK", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/panel?vista=pendientes" },
     { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/panel?vista=pendientes&tab=revisar" },
     { id: "s-hecho", grupo: "Secciones", titulo: "Bandeja · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/panel?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
-    { id: "s-citas", grupo: "Secciones", titulo: "Citas", detalle: "Tu agenda de citas", icono: "calendario", href: "/panel?vista=citas" },
+    { id: "s-citas", grupo: "Secciones", titulo: "Agenda", detalle: "Tus citas", icono: "calendario", claves: "citas calendario agenda", href: "/panel?vista=citas" },
     { id: "s-negocio", grupo: "Secciones", titulo: "Tu negocio", detalle: "Perfil, documentos y apps conectadas", icono: "negocio", claves: "perfil documentos apps gmail calendar drive conectar subir", href: "/panel?vista=negocio" },
     { id: "s-estadisticas", grupo: "Secciones", titulo: "Estadísticas", detalle: "Cómo va tu negocio", icono: "grafica", href: "/panel?vista=estadisticas" },
     { id: "s-correo", grupo: "Secciones", titulo: "Correo", detalle: "Tu Gmail y lo que ya se leyó", icono: "correo", href: "/panel?vista=correo" },

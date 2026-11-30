@@ -197,7 +197,7 @@ export const de: Diccionario = {
     globo: {
       titulo: "Lass dein Geschäft wachsen, nicht deine Arbeit",
       texto1: "Guter Service sollte nicht davon abhängen, dass du ständig am Handy hängst.",
-      texto2a: "Deine Kunden bekommen Antworten und du bekommst Zeit zurück, um ",
+      texto2a: "Deine Kunden und deine Arbeit bekommen Antworten und du bekommst Zeit zurück, um ",
       texto2b: "sie besser zu betreuen",
       texto2c: ".",
       texto3: "Du meldest dich mit deiner E-Mail an, ohne Passwort, vom Handy oder Computer, und installierst es als App auf deinem Handy. Wenn du willst, kannst du auch mit ihm sprechen.",

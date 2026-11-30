@@ -173,7 +173,7 @@ export function PendientesReal({
 export function CitasReal({ conLola, de, dia }: { conLola: boolean; de?: string; dia?: string }) {
   return (
     <Seccion>
-      <TituloSeccion titulo="Citas" texto="La agenda que lleva Aura: lo que confirma, cambia y recuerda por WhatsApp." />
+      <TituloSeccion titulo="Agenda" texto="La agenda que lleva Aura: lo que confirma, cambia y recuerda por WhatsApp." />
       {de || dia ? (
         <div className="pc-filtros">
           <Enlace href="/panel?vista=citas" className="pc-pildora pc-pildora--quitar" aria-label={`Quitar el filtro: ${de ?? dia}`}>

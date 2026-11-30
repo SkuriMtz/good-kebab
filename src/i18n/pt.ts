@@ -197,7 +197,7 @@ export const pt: Diccionario = {
     globo: {
       titulo: "Faça seu negócio crescer, não o seu trabalho",
       texto1: "Um bom atendimento não deveria depender de você ficar grudado no celular.",
-      texto2a: "Seus clientes recebem resposta e você ganha tempo de volta para ",
+      texto2a: "Seus clientes e seu trabalho recebem resposta e você ganha tempo de volta para ",
       texto2b: "atendê-los melhor",
       texto2c: ".",
       texto3: "Você entra com seu e-mail, sem senha, pelo celular ou pelo computador, e instala como app no celular. Se preferir, também pode falar com ele.",
