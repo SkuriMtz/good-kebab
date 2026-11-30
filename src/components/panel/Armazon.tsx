@@ -571,11 +571,6 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
           {aviso ? <div className="pc-aviso-demo">{aviso}</div> : null}
           <div className="pc-menu__pie">
-            {/* En el celular (como ChatGPT): «Chat» en azul para empezar una conversación nueva */}
-            <Enlace href={hrefs.inicio} className="pc-menu__chat-nuevo" onClick={enfocarCaja}>
-              <Icono nombre="nuevo-chat" tam={20} />
-              Chat
-            </Enlace>
             <MenuCuenta usuario={usuario} elementos={[{ id: "ajustes", etiqueta: "Ajustes", icono: "ajustes", alElegir: () => abrirAjustes(null) }, ...cuenta]} />
             <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
               <Icono nombre="ajustes" tam={20} />
