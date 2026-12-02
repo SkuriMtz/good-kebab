@@ -59,3 +59,23 @@ describe("Qué hace solo: un interruptor para todo lo que manda", () => {
     expect(a.nuevo).toBe("pregunta");
   });
 });
+
+describe("mandar a tu gente pasa por la misma regla", () => {
+  const base = { origen: "chat" as const, zona: "America/Mexico_City", reglas: [] };
+  const equipo = (texto: string) => ({ hace: { categoria: "equipo" as const, textoQueSale: () => texto, resumen: () => "" } });
+  it("con «Te pregunta», espera tu OK", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    const r = await porQueEspera(equipo("Mañana abrimos a las 9."), {}, { ...base, autonomia: { ...AJUSTES_INICIALES.autonomia }, externo: () => false });
+    expect(r).not.toBeNull();
+  });
+  it("con «Lo hace solo» pero con algo de fuera en la plática, espera", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    const r = await porQueEspera(equipo("Mañana abrimos a las 9."), {}, { ...base, autonomia: { ...AJUSTES_INICIALES.autonomia, equipo: "solo" }, externo: () => true });
+    expect(r).not.toBeNull();
+  });
+  it("si recuerda un pago y «Recordar pagos» pregunta, espera aunque mandar a tu gente sea solo", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    const r = await porQueEspera(equipo("Recuérdale a Carla su saldo pendiente."), {}, { ...base, autonomia: { ...AJUSTES_INICIALES.autonomia, equipo: "solo", pagos: "pregunta" }, externo: () => false });
+    expect(r).toMatch(/Recordar pagos pendientes/);
+  });
+});

@@ -342,8 +342,7 @@ export async function POST(request: NextRequest) {
       participantes,
       conversacionId: idConversacion,
       negocio: cuenta.negocio,
-      autonomia: ajustesCuenta.autonomia,
-      externo: opcionesAcciones.externo,
+      acciones: opcionesAcciones,
     }),
     // Guardar en la Memoria lo que vale la pena recordar
     herramientaRecordar(supabase, user.id, turno),

@@ -39,7 +39,7 @@ const TITULO = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.titulo])) as Rec
 const MAX_ESPERANDO = 100;
 
 /** La categoría con esos argumentos (una cita con invitados manda correos). */
-export const categoriaDe = (h: Herramienta, args: Record<string, unknown>) => h.hace?.categoriaDe?.(args) ?? h.hace?.categoria;
+export const categoriaDe = (h: Pick<Herramienta, "hace">, args: Record<string, unknown>) => h.hace?.categoriaDe?.(args) ?? h.hace?.categoria;
 
 /**
  * Un mensaje que le recuerda a alguien un pago (saldo, adeudo, anticipo
@@ -52,7 +52,7 @@ const COBRO =
 export const hablaDeCobro = (texto: string) => COBRO.test(texto.slice(0, 4000));
 
 /** Por qué espera tu OK; null si se puede hacer al momento. */
-export async function porQueEspera(h: Herramienta, args: Record<string, unknown>, o: OpcionesAcciones): Promise<string | null> {
+export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<string, unknown>, o: OpcionesAcciones): Promise<string | null> {
   const categoria = categoriaDe(h, args);
   if (!categoria) return "no se sabe qué tipo de acción es";
   if (o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y eso me pediste que te lo pregunte antes`;

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
 import { MAX_DIAPOSITIVAS, MAX_PUNTOS, TIPO_PPTX, generarPresentacion, nombreArchivo, validarPresentacion } from "@/lib/archivos/presentacion";
 import { elegirContactos, mostrarWhatsapp, type ContactoEquipo } from "@/lib/equipo";
-import type { IdAutonomia, ModoAutonomia } from "@/lib/ajustes";
+import { porQueEspera, type OpcionesAcciones } from "@/lib/acciones";
 import { mandarEnvio } from "@/lib/envios/mandar";
 import { whatsappListo } from "@/lib/envios/whatsapp";
 import type { HerramientaChat } from "./ciclo";
@@ -14,10 +14,11 @@ import type { HerramientaChat } from "./ciclo";
  * - crear_presentacion: arma un .pptx de verdad, lo guarda en el bucket
  *   privado "archivos" y regresa el enlace para descargarlo.
  * - proponer_envio_whatsapp: un envío a las personas de tu negocio (Ajustes →
- *   Personas de tu negocio). Lo manda solo SI el dueño eligió «Mandar mensajes
- *   a tu gente: Lo hace solo», en esta plática no entró nada de fuera y
- *   WhatsApp está conectado; si no, queda en su Bandeja (Para aprobar) y sale
- *   cuando lo aprueba (/api/envios/[id]).
+ *   Personas de tu negocio). Lo manda solo SI pasa la misma regla que todo lo
+ *   demás (porQueEspera: «Mandar mensajes a tu gente: Lo hace solo», nada de
+ *   fuera en la plática, «Recordar pagos» si habla de un pago y el verificador
+ *   de Reglas) y WhatsApp está conectado; si no, queda en su Bandeja (Para
+ *   aprobar) y sale cuando lo aprueba (/api/envios/[id]).
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,10 +29,8 @@ export function accionesDelChat(o: {
   participantes: readonly IdAgente[];
   conversacionId: string | null;
   negocio: string;
-  /** «Qué hace solo» del dueño; sin esto (rutinas), todo espera su OK. */
-  autonomia?: Record<IdAutonomia, ModoAutonomia>;
-  /** true si en esta plática ya entró algo de fuera: entonces nada sale solo. */
-  externo?: () => boolean;
+  /** La regla de «Qué hace solo» (la misma de las apps); sin esto (rutinas), todo espera su OK. */
+  acciones?: OpcionesAcciones;
 }): HerramientaChat[] {
   const hace = (preferido: IdAgente): IdAgente => (o.participantes.includes(preferido) ? preferido : o.participantes[0]);
   const iris = hace("iris");
@@ -143,8 +142,9 @@ export function accionesDelChat(o: {
           .select("id")
           .single();
         if (e2 || !nuevo) return "No se pudo dejar el envío en la Bandeja. Que lo intente de nuevo en un momento.";
-        // «Mandar mensajes a tu gente: Lo hace solo» (y nada de fuera en esta plática): sale ya, con la misma ruta que tu OK
-        if (o.autonomia?.equipo === "solo" && o.externo && !o.externo() && whatsappListo()) {
+        // Sale ya solo si pasa la misma regla que lo demás (interruptor, nada de fuera, pagos y Reglas), con la ruta de tu OK
+        const motivo = o.acciones && whatsappListo() ? await porQueEspera({ hace: { categoria: "equipo", textoQueSale: () => mensaje, resumen: () => "" } }, {}, o.acciones).catch(() => "no se pudo revisar") : "espera";
+        if (motivo === null) {
           const { data: tomado } = await o.supabase
             .from("envios")
             .update({ estado: "aprobado", resuelto_en: new Date().toISOString() })
