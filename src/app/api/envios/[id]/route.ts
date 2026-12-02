@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mandarPorWhatsapp, whatsappListo } from "@/lib/envios/whatsapp";
+import { mandarEnvio } from "@/lib/envios/mandar";
+import { whatsappListo } from "@/lib/envios/whatsapp";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * POST /api/envios/[id] { accion: "aprobar" | "descartar" }
  *
- * El visto bueno del dueño a un envío que dejó un agente en Pendientes. Es lo
- * ÚNICO que manda algo por WhatsApp. Si WhatsApp aún no está conectado, el
- * envío queda "aprobado" (guardado) y se dice así; nunca se finge que salió.
+ * El visto bueno del dueño a un envío que dejó un agente en su Bandeja. Con
+ * «Mandar mensajes a tu gente: Lo hace solo», el chat lo manda sin esperar
+ * (src/lib/herramientas/acciones.ts); los dos usan mandarEnvio. Si WhatsApp aún
+ * no está conectado, el envío queda "aprobado" (guardado) y se dice así; nunca
+ * se finge que salió.
  */
 
 export const dynamic = "force-dynamic";
@@ -53,27 +56,12 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
   // Sin WhatsApp conectado: queda aprobado y guardado, sin fingir que salió
   if (!whatsappListo()) return NextResponse.json({ estado: "aprobado", mensaje: "Aprobado. Se manda en cuanto WhatsApp quede conectado." });
 
-  let documento: { enlace: string; nombre: string } | undefined;
-  if (envio.archivo_id) {
-    const { data: a } = await supabase.from("archivos").select("nombre, ruta").eq("id", envio.archivo_id).eq("owner_id", user.id).maybeSingle();
-    if (a) {
-      // Una dirección firmada que dura un día, para que WhatsApp la baje
-      const { data: f } = await supabase.storage.from("archivos").createSignedUrl(a.ruta as string, 86_400);
-      if (f) documento = { enlace: f.signedUrl, nombre: a.nombre as string };
-    }
-  }
-  const destinatarios = (envio.destinatarios as Destinatario[]).slice(0, 50);
-  const fallas: string[] = [];
-  for (const d of destinatarios) {
-    const r = await mandarPorWhatsapp({ a: d.whatsapp, nombre: d.nombre, mensaje: envio.mensaje as string, documento });
-    if (!r.ok) fallas.push(`${d.nombre}: ${r.error}`);
-  }
-  const estado = fallas.length === destinatarios.length ? "error" : "enviado";
-  await supabase
-    .from("envios")
-    .update({ estado, resuelto_en: ahora, error: fallas.length ? fallas.join(" · ").slice(0, 500) : null })
-    .eq("id", envio.id)
-    .eq("owner_id", user.id);
+  const { estado, fallas, total } = await mandarEnvio(supabase, user.id, {
+    id: envio.id as string,
+    destinatarios: envio.destinatarios as Destinatario[],
+    mensaje: envio.mensaje as string,
+    archivo_id: (envio.archivo_id as string | null) ?? null,
+  });
   if (estado === "error") return NextResponse.json({ estado, mensaje: `No se pudo mandar: ${fallas[0]}` }, { status: 502 });
-  return NextResponse.json({ estado, mensaje: fallas.length ? `Se mandó, pero falló con ${fallas.length}: ${fallas.join(" · ")}` : `Se mandó a ${destinatarios.length} ${destinatarios.length === 1 ? "persona" : "personas"}.` });
+  return NextResponse.json({ estado, mensaje: fallas.length ? `Se mandó, pero falló con ${fallas.length}: ${fallas.join(" · ")}` : `Se mandó a ${total} ${total === 1 ? "persona" : "personas"}.` });
 }

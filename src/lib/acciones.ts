@@ -41,6 +41,16 @@ const MAX_ESPERANDO = 100;
 /** La categoría con esos argumentos (una cita con invitados manda correos). */
 export const categoriaDe = (h: Herramienta, args: Record<string, unknown>) => h.hace?.categoriaDe?.(args) ?? h.hace?.categoria;
 
+/**
+ * Un mensaje que le recuerda a alguien un pago (saldo, adeudo, anticipo
+ * pendiente) sigue además el interruptor «Recordar pagos pendientes»: aunque
+ * mandar correos lo haga solo, si ese está en «Te pregunta», espera tu OK. Se
+ * revisa solo el principio del texto (y sin comodines que se puedan atorar).
+ */
+const COBRO =
+  /\b(saldos?|adeudos?|adeuda|adeudas|debes|nos debe|me debe|pagos? pendientes?|pendientes? de pago|anticipos? pendientes?|liquidar|liquides|recordatorios? de pago|falta(?:ba)? (?:el|tu|su) pago)\b/i;
+export const hablaDeCobro = (texto: string) => COBRO.test(texto.slice(0, 4000));
+
 /** Por qué espera tu OK; null si se puede hacer al momento. */
 export async function porQueEspera(h: Herramienta, args: Record<string, unknown>, o: OpcionesAcciones): Promise<string | null> {
   const categoria = categoriaDe(h, args);
@@ -49,6 +59,7 @@ export async function porQueEspera(h: Herramienta, args: Record<string, unknown>
   if (o.externo()) return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps), y con eso nada se hace solo";
   // Lo que les llega a otras personas pasa por el verificador de Reglas antes de salir solo
   const sale = h.hace?.textoQueSale?.(args) ?? "";
+  if (hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» me pediste que te lo pregunte antes`;
   if (sale.trim()) {
     const v = await verificarContraReglas(sale, o.reglas ?? [], undefined, { estricto: true }).catch(() => ({ ok: false, problemas: ["no se pudo revisar contra tus Reglas"] }));
     if (!v.ok) return `no cuadra con tus Reglas (${v.problemas.map((p) => citar(p, 150)).join("; ") || "revísalo"})`;

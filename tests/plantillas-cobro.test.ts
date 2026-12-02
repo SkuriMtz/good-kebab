@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { hablaDeCobro } from "@/lib/acciones";
+import { AJUSTES_INICIALES, AUTONOMIA_ELEGIBLE, limpiarAjustes } from "@/lib/ajustes";
+import { GIROS, HUECO, plantillaDe, tieneHueco } from "@/lib/plantillas-giro";
+
+describe("recordatorio de pago: sigue su interruptor", () => {
+  it("detecta un mensaje que recuerda un pago", () => {
+    expect(hablaDeCobro("Hola, Carla. Te recordamos que quedó pendiente el saldo de tu sesión.")).toBe(true);
+    expect(hablaDeCobro("Tienes un pago pendiente de $500")).toBe(true);
+    expect(hablaDeCobro("Falta tu pago del anticipo")).toBe(true);
+    expect(hablaDeCobro("RECORDATORIO DE PAGO: sesión del martes")).toBe(true);
+  });
+  it("no frena un mensaje normal", () => {
+    expect(hablaDeCobro("Hola, te confirmo tu cita de mañana a las 10:00.")).toBe(false);
+    expect(hablaDeCobro("La limpieza cuesta $600 y dura una hora.")).toBe(false);
+    expect(hablaDeCobro("")).toBe(false);
+  });
+});
+
+describe("plantillas por tipo de negocio", () => {
+  it("cada giro trae Reglas y 3 Rutinas, con el recordatorio de pago", () => {
+    for (const g of GIROS) {
+      const p = plantillaDe(g.id);
+      expect(p.reglas.length).toBeGreaterThanOrEqual(4);
+      expect(p.rutinas.length).toBe(3);
+      expect(p.rutinas.some((r) => r.id === "pago")).toBe(true);
+      expect(new Set(p.rutinas.map((r) => r.id)).size).toBe(3);
+    }
+  });
+  it("las Rutinas siguen «Qué hace solo»: lo que no sale solo queda en la Bandeja", () => {
+    for (const g of GIROS)
+      for (const r of plantillaDe(g.id).rutinas) {
+        expect(r.instruccion).toMatch(/según lo que elegí en «(Qué hace solo|Recordar pagos pendientes)»/);
+        expect(r.instruccion).toMatch(/Bandeja para que (lo|los) apruebe/);
+      }
+  });
+  it("no trae precios ni datos inventados: lo del negocio va en huecos", () => {
+    for (const g of GIROS)
+      for (const r of plantillaDe(g.id).reglas) {
+        expect(r.texto).not.toMatch(/\$\s?\d/);
+        if (/\$/.test(r.texto)) expect(tieneHueco(r.texto)).toBe(true);
+      }
+    expect(tieneHueco(`Avisar con ${HUECO} horas`)).toBe(true);
+  });
+});
+
+describe("Qué hace solo: un interruptor para todo lo que manda", () => {
+  it("trae los 8 que eliges, con recordar pagos y mandar a tu gente en «Te pregunta» de entrada", () => {
+    expect(AUTONOMIA_ELEGIBLE.map((x) => x.id)).toEqual(["preguntas", "precios", "citas", "seguimiento", "pagos", "correos", "apps", "equipo"]);
+    expect(AJUSTES_INICIALES.autonomia.pagos).toBe("pregunta");
+    expect(AJUSTES_INICIALES.autonomia.equipo).toBe("pregunta");
+  });
+  it("precios ya no va pegado a contestar preguntas, y lo de dinero sigue con candado", () => {
+    const a = limpiarAjustes({ autonomia: { preguntas: "solo", precios: "pregunta", pagos: "solo", dinero: "solo", nuevo: "solo" } }).autonomia;
+    expect(a.preguntas).toBe("solo");
+    expect(a.precios).toBe("pregunta");
+    expect(a.pagos).toBe("solo");
+    expect(a.dinero).toBe("pregunta");
+    expect(a.nuevo).toBe("pregunta");
+  });
+});

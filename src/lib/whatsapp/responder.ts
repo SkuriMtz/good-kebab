@@ -34,7 +34,7 @@ import { mandarTexto, tieneAcceso } from "./cloud";
 const ESPERA_MS = 5_000;
 const TOPE_POR_HORA = 12;
 const MINIMO = 2_000;
-const TEMAS = ["preguntas", "citas", "seguimiento", "precios", "dinero", "nuevo"] as const satisfies readonly IdAutonomia[];
+const TEMAS = ["preguntas", "citas", "seguimiento", "precios", "pagos", "dinero", "nuevo"] as const satisfies readonly IdAutonomia[];
 
 const ESQUEMA = {
   type: "object",
@@ -255,7 +255,7 @@ CÓMO CONTESTAS
 
 QUÉ REGRESAS
 - respuesta: el mensaje listo para mandar (o vacío si no hace falta contestar).
-- tema: preguntas (datos del negocio), citas (agendar, confirmar, recordar o mover), seguimiento, precios (si tu respuesta lleva precios o promociones), dinero (cobros, pagos, descuentos, reembolsos, cancelaciones o quejas por dinero) o nuevo (algo que las Reglas y Procesos no cubren, quejas o casos delicados).
+- tema: preguntas (datos del negocio), citas (agendar, confirmar, recordar o mover), seguimiento, precios (si tu respuesta lleva precios o promociones), pagos (si le recuerdas un pago pendiente: anticipo o saldo), dinero (cobrar, pagar, descuentos, reembolsos, cancelaciones con cargo o quejas por dinero) o nuevo (algo que las Reglas y Procesos no cubren, quejas o casos delicados).
 - cubierto: true solo si TODO lo que dices sale de las Reglas, Procesos, Memoria o perfil.
 - motivo: una frase corta para el dueño que diga de qué se trata (por ejemplo: "Pregunta el precio de la primera visita; está en tus Reglas").
 - molesto: true solo si el cliente se ve enojado o molesto, o se queja del negocio. Una duda normal no cuenta.
@@ -366,7 +366,7 @@ ${perfilTexto}
       // Repite palabra por palabra un pedazo de lo de adentro (60 letras o más): podría estar enseñando algo interno
       porQue = "mi respuesta repite palabra por palabra un pedazo de mis instrucciones o de tus Reglas, Procesos o Memoria, y eso podría ser algo interno que el cliente no debe ver.";
     } else if (aj.autonomia[tema] !== "solo") {
-      porQue = `es de «${AUTONOMIA.find((x) => x.id === tema)?.titulo ?? "algo nuevo"}», y eso me pediste que te lo pregunte antes (lo cambias en Ajustes > Autonomía).`;
+      porQue = `es de «${AUTONOMIA.find((x) => x.id === tema)?.titulo ?? "algo nuevo"}», y eso me pediste que te lo pregunte antes (lo cambias en Ajustes > Qué hace solo).`;
     } else if (!cubierto) {
       porQue = "no está en tus Reglas ni en tu perfil, y no quiero inventarle nada.";
     } else {

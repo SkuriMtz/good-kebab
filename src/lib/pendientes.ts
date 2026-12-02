@@ -74,7 +74,7 @@ export const cargarPendientes = cache(async function cargarPendientes(
   // El mismo filtro para contar y para listar: no nula, no vacía y que no empiece con "ninguna"
   // Lo de WhatsApp que espera tu decisión, y lo que Aura no alcanzó a terminar (más de 3 minutos)
   const atorados = new Date(Date.now() - 3 * 60_000).toISOString();
-  const [cuenta, correos, conversaciones, grupos, perfil, apps, envios, whatsapp, acciones] = await Promise.all([
+  const [cuenta, correos, conversaciones, grupos, perfil, apps, envios, whatsapp, acciones, reglas] = await Promise.all([
     supabase
       .from("resumenes_correo")
       .select("id", { count: "exact", head: true })
@@ -116,6 +116,8 @@ export const cargarPendientes = cache(async function cargarPendientes(
       .eq("estado", "esperando")
       .order("creado_en", { ascending: false })
       .limit(Math.max(filas, 20)),
+    // Primeros pasos: ¿ya tiene alguna Regla? (con la plantilla de su giro o a mano)
+    supabase.from("reglas").select("id", { count: "exact", head: true }).eq("owner_id", userId),
   ]);
   const listaAcciones: AccionPendiente[] = acciones.error
     ? []
@@ -166,6 +168,7 @@ export const cargarPendientes = cache(async function cargarPendientes(
     conGrupos: planId !== "free",
     camposPerfil,
     conApp: !apps.error && (apps.count ?? 0) > 0,
+    conReglas: !reglas.error && (reglas.count ?? 0) > 0,
   });
   const pasos = todosLosPasos.filter((p) => !p.listo);
   const n = cuenta.error ? null : (cuenta.count ?? 0);

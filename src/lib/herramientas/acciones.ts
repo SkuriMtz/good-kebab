@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
 import { MAX_DIAPOSITIVAS, MAX_PUNTOS, TIPO_PPTX, generarPresentacion, nombreArchivo, validarPresentacion } from "@/lib/archivos/presentacion";
 import { elegirContactos, mostrarWhatsapp, type ContactoEquipo } from "@/lib/equipo";
+import type { IdAutonomia, ModoAutonomia } from "@/lib/ajustes";
+import { mandarEnvio } from "@/lib/envios/mandar";
 import { whatsappListo } from "@/lib/envios/whatsapp";
 import type { HerramientaChat } from "./ciclo";
 
@@ -11,14 +13,26 @@ import type { HerramientaChat } from "./ciclo";
  *
  * - crear_presentacion: arma un .pptx de verdad, lo guarda en el bucket
  *   privado "archivos" y regresa el enlace para descargarlo.
- * - proponer_envio_whatsapp: deja en Pendientes un envío a personas de tu
- *   equipo (Ajustes → Equipo). NUNCA manda nada: solo se manda cuando el
- *   dueño lo aprueba (/api/envios/[id]).
+ * - proponer_envio_whatsapp: un envío a las personas de tu negocio (Ajustes →
+ *   Personas de tu negocio). Lo manda solo SI el dueño eligió «Mandar mensajes
+ *   a tu gente: Lo hace solo», en esta plática no entró nada de fuera y
+ *   WhatsApp está conectado; si no, queda en su Bandeja (Para aprobar) y sale
+ *   cuando lo aprueba (/api/envios/[id]).
  */
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function accionesDelChat(o: { supabase: SupabaseClient; userId: string; participantes: readonly IdAgente[]; conversacionId: string | null; negocio: string }): HerramientaChat[] {
+export function accionesDelChat(o: {
+  supabase: SupabaseClient;
+  userId: string;
+  participantes: readonly IdAgente[];
+  conversacionId: string | null;
+  negocio: string;
+  /** «Qué hace solo» del dueño; sin esto (rutinas), todo espera su OK. */
+  autonomia?: Record<IdAutonomia, ModoAutonomia>;
+  /** true si en esta plática ya entró algo de fuera: entonces nada sale solo. */
+  externo?: () => boolean;
+}): HerramientaChat[] {
   const hace = (preferido: IdAgente): IdAgente => (o.participantes.includes(preferido) ? preferido : o.participantes[0]);
   const iris = hace("iris");
   const lola = hace("lola");
@@ -76,7 +90,7 @@ export function accionesDelChat(o: { supabase: SupabaseClient; userId: string; p
     {
       nombre: "proponer_envio_whatsapp",
       descripcion:
-        "Deja listo un envío por WhatsApp a personas del equipo del negocio (las que el dueño guardó en Ajustes → Equipo), con un mensaje y, si hay, un archivo que hayas creado. NO lo manda: queda en Pendientes → Por revisar y solo se manda cuando el dueño lo aprueba. Úsala cuando te pidan mandarle algo al equipo o a alguien de él.",
+        "Deja listo un envío por WhatsApp a personas del equipo del negocio (las que el dueño guardó en Ajustes → Equipo), con un mensaje y, si hay, un archivo que hayas creado. Sale solo únicamente si el dueño eligió «Mandar mensajes a tu gente: Lo hace solo»; si no, queda en su Bandeja (Para aprobar) hasta que lo apruebe. El resultado te dice cuál pasó. Úsala cuando te pidan mandarle algo al equipo o a alguien de él.",
       esquema: {
         type: "object",
         properties: {
@@ -98,7 +112,7 @@ export function accionesDelChat(o: { supabase: SupabaseClient; userId: string; p
         const { data, error } = await o.supabase.from("equipo_contactos").select("id, nombre, rol, whatsapp").eq("owner_id", o.userId).order("creado_en");
         if (error) return "No se pudo leer el equipo del negocio. Que lo intente de nuevo en un momento.";
         const contactos = (data ?? []) as ContactoEquipo[];
-        if (!contactos.length) return "Todavía no hay nadie en el equipo del negocio. Dile a la persona que agregue a su equipo (nombre y WhatsApp) en Ajustes → Equipo y que te lo vuelva a pedir. No se preparó ningún envío.";
+        if (!contactos.length) return "Todavía no hay nadie en el equipo del negocio. Dile a la persona que agregue a su gente (nombre y WhatsApp) en Ajustes → Personas de tu negocio y que te lo vuelva a pedir. No se preparó ningún envío.";
         const { elegidos, sinEncontrar } = elegirContactos(para, contactos);
         if (!elegidos.length) return `No encontré a ${sinEncontrar.join(", ")} en el equipo. En el equipo están: ${contactos.map((c) => `${c.nombre}${c.rol ? ` (${c.rol})` : ""}`).join(", ")}. No se preparó ningún envío.`;
 
@@ -114,24 +128,50 @@ export function accionesDelChat(o: { supabase: SupabaseClient; userId: string; p
         }
 
         const destinatarios = elegidos.map((c) => ({ nombre: c.nombre, whatsapp: c.whatsapp }));
-        const { error: e2 } = await o.supabase.from("envios").insert({
-          owner_id: o.userId,
-          canal: "whatsapp",
-          archivo_id: archivoId,
-          conversacion_id: o.conversacionId,
-          agente: lola,
-          destinatarios,
-          mensaje,
-          estado: "por_aprobar",
-        });
-        if (e2) return "No se pudo dejar el envío en Pendientes. Que lo intente de nuevo en un momento.";
+        const { data: nuevo, error: e2 } = await o.supabase
+          .from("envios")
+          .insert({
+            owner_id: o.userId,
+            canal: "whatsapp",
+            archivo_id: archivoId,
+            conversacion_id: o.conversacionId,
+            agente: lola,
+            destinatarios,
+            mensaje,
+            estado: "por_aprobar",
+          })
+          .select("id")
+          .single();
+        if (e2 || !nuevo) return "No se pudo dejar el envío en la Bandeja. Que lo intente de nuevo en un momento.";
+        // «Mandar mensajes a tu gente: Lo hace solo» (y nada de fuera en esta plática): sale ya, con la misma ruta que tu OK
+        if (o.autonomia?.equipo === "solo" && o.externo && !o.externo() && whatsappListo()) {
+          const { data: tomado } = await o.supabase
+            .from("envios")
+            .update({ estado: "aprobado", resuelto_en: new Date().toISOString() })
+            .eq("id", nuevo.id)
+            .eq("owner_id", o.userId)
+            .eq("estado", "por_aprobar")
+            .select("id")
+            .maybeSingle();
+          if (tomado?.id) {
+            const r = await mandarEnvio(o.supabase, o.userId, { id: String(tomado.id), destinatarios, mensaje, archivo_id: archivoId });
+            if (r.estado === "error") return `Intenté mandarlo solo (el dueño eligió «Mandar mensajes a tu gente: Lo hace solo»), pero no salió: ${r.fallas[0] ?? "error de WhatsApp"}. Díselo así.`;
+            return [
+              `Mandado por WhatsApp (el dueño eligió «Mandar mensajes a tu gente: Lo hace solo»).`,
+              `Para: ${elegidos.map((c) => c.nombre).join(", ")}.${r.fallas.length ? ` Falló con: ${r.fallas.join(" · ")}.` : ""}`,
+              nombreArch ? `Archivo: ${nombreArch}.` : "",
+            ]
+              .filter(Boolean)
+              .join("\n");
+          }
+        }
         return [
-          `Envío listo en Pendientes → Por revisar, esperando el visto bueno del dueño. NO se ha mandado nada.`,
+          `Envío listo en la Bandeja (Para aprobar), esperando el visto bueno del dueño. NO se ha mandado nada.`,
           `Para: ${elegidos.map((c) => `${c.nombre} (${mostrarWhatsapp(c.whatsapp)})`).join(", ")}.`,
           nombreArch ? `Archivo: ${nombreArch}.` : "Sin archivo.",
           sinEncontrar.length ? `No encontré a: ${sinEncontrar.join(", ")} (no van en el envío).` : "",
           whatsappListo() ? "Al aprobarlo, sale por WhatsApp." : "Ojo: el envío por WhatsApp todavía no está conectado; al aprobarlo queda guardado y sale en cuanto se conecte.",
-          "Dile a la persona que lo revise en [Pendientes](/panel?vista=pendientes).",
+          "Dile a la persona que lo revise en su [Bandeja › Para aprobar](/panel?vista=pendientes).",
         ]
           .filter(Boolean)
           .join("\n");
@@ -147,7 +187,7 @@ export function instruccionesAcciones(participantes: readonly IdAgente[]): strin
     "",
     "Acciones de Atendel (además de leer apps):",
     "- Puedes ARMAR presentaciones de verdad con crear_presentacion (un archivo .pptx que la persona descarga). Hazlo cuando te pidan una presentación o diapositivas; escribe tú el contenido, claro y corto, con los datos que tengas del negocio, sin inventar cifras.",
-    "- Puedes PREPARAR un envío por WhatsApp al equipo del negocio con proponer_envio_whatsapp. Nunca se manda solo: queda en Pendientes para que el dueño lo apruebe. Dilo así, sin decir que ya se mandó.",
+    "- Puedes mandarle algo por WhatsApp a la gente del negocio con proponer_envio_whatsapp. Según «Qué hace solo», sale solo o queda en su Bandeja (Para aprobar): di lo que te regrese la herramienta, sin decir que salió si no salió.",
     '- Si te piden las dos cosas ("haz la presentación y mándasela al equipo"), primero crear_presentacion y luego proponer_envio_whatsapp con su archivo_id.',
     "- Los enlaces que regresan estas herramientas (/api/archivos/…, /panel?vista=pendientes) dáselos a la persona tal cual, como enlace en formato [texto](ruta).",
     participantes.length > 1 ? "- En el grupo, la presentación la arma Mira si está, y el envío lo prepara Aura si está." : "",

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { claseBoton } from "../Piezas";
 import { DEMO_MEMORIA, DEMO_PROCESOS, DEMO_REGLAS } from "@/lib/cerebro-demo";
 import { useFuenteNegocio } from "./fuente";
+import { PlantillasGiro } from "./PlantillasGiro";
 
 /* =====================================================================
    El cerebro de Atendel, en Tu negocio (migración 0019):
@@ -59,7 +60,7 @@ function useLista<T extends { id: string }>(tabla: "reglas" | "procesos" | "memo
   const agregar = async (fila: Omit<T, "id">) => {
     setError(null);
     if (fuente.demo) {
-      setLista((l) => [{ ...(fila as T), id: `d${Date.now()}` }, ...(l ?? [])]);
+      setLista((l) => [{ ...(fila as T), id: `d${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }, ...(l ?? [])]);
       return true;
     }
     const { data, error: e } = await createClient()
@@ -132,6 +133,8 @@ export function ReglasNegocio() {
         Lo que Atendel <strong>nunca</strong> puede decir mal. Si algo cuesta $5,000, escríbelo aquí: nunca le dirá a un cliente otro precio. Antes de dejarte un mensaje, lo revisa contra estas reglas.
       </p>
       <Aviso error={error} demo={demo} />
+      {/* Primeros pasos guiados: abierta de entrada mientras no haya ninguna Regla */}
+      <PlantillasGiro key={lista === null ? "cargando" : "lista"} demo={demo} abierta={lista !== null && lista.length === 0} agregarRegla={agregar} />
       <form className="pc-cerebro__forma" onSubmit={enviar}>
         <div className="pc-cerebro__tipos" role="group" aria-label="Tipo de regla">
           {TIPOS.map((t) => (

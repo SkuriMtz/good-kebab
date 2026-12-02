@@ -63,7 +63,8 @@ export const REVISIONES = ["activa", "apagada"] as const;
 export type RevisionDiaria = (typeof REVISIONES)[number];
 /**
  * Atendel es tu socio: qué hace SOLO (y te avisa después) y qué te pregunta
- * antes. En Ajustes se ven 5 que tú eliges y 2 con candado:
+ * antes: TODO lo que manda o hace por ti tiene aquí su interruptor (8 que tú
+ * eliges, por grupo) y 2 van con candado:
  * - `fijo`: SIEMPRE te pregunta y no se puede cambiar (lo de dinero y lo que
  *   tus Reglas no cubren). limpiarAjustes lo fuerza, aunque llegue otra cosa.
  * - `con`: no sale en Ajustes; va con otra (los precios y promociones, con
@@ -72,20 +73,24 @@ export type RevisionDiaria = (typeof REVISIONES)[number];
  * El seguimiento empieza preguntando: le escribe a gente que no lo pidió.
  */
 export const AUTONOMIA = [
-  { id: "preguntas", titulo: "Contestar a clientes", texto: "Sus preguntas, y precios o promociones solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, con: null },
-  { id: "citas", titulo: "Confirmar, recordar y reagendar citas", texto: "Dentro de tu horario.", inicio: "solo", fijo: false, con: null },
-  { id: "seguimiento", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, con: null },
-  { id: "precios", titulo: "Mensajes con precios o promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, con: "preguntas" },
-  { id: "dinero", titulo: "Dinero: cobros, descuentos, reembolsos y cancelaciones", texto: "Lo que mueve dinero o no se puede deshacer.", inicio: "pregunta", fijo: true, con: null },
-  { id: "correos", titulo: "Mandar correos por ti", texto: "Respuestas y avisos desde tu Gmail u Outlook.", inicio: "pregunta", fijo: false, con: null },
-  { id: "apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, con: null },
-  { id: "nuevo", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, con: null },
-] as const;
+  { id: "preguntas", grupo: "Con tus clientes", titulo: "Contestar preguntas", texto: "Horarios, servicios y cómo llegar: lo que está en tu perfil y tus Reglas.", inicio: "solo", fijo: false, con: null },
+  { id: "precios", grupo: "Con tus clientes", titulo: "Dar precios y promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, con: null },
+  { id: "citas", grupo: "Con tus clientes", titulo: "Agendar, confirmar, recordar y mover citas", texto: "Dentro de tu horario; también en tu calendario.", inicio: "solo", fijo: false, con: null },
+  { id: "seguimiento", grupo: "Con tus clientes", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, con: null },
+  { id: "pagos", grupo: "Con tus clientes", titulo: "Recordar pagos pendientes", texto: "Un anticipo o un saldo que te deben. Solo lo recuerda: no cobra nada.", inicio: "pregunta", fijo: false, con: null },
+  { id: "correos", grupo: "Correo y apps", titulo: "Mandar correos por ti", texto: "Desde tu Gmail u Outlook. Responder un correo que te llegó siempre te lo pregunta.", inicio: "pregunta", fijo: false, con: null },
+  { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, con: null },
+  { id: "equipo", grupo: "Con tu gente", titulo: "Mandar mensajes a tu gente", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, con: null },
+  { id: "dinero", grupo: "Siempre te pregunta", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer, como cancelar con cargo.", inicio: "pregunta", fijo: true, con: null },
+  { id: "nuevo", grupo: "Siempre te pregunta", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, con: null },
+] as const satisfies readonly { id: string; grupo: string; titulo: string; texto: string; inicio: "solo" | "pregunta"; fijo: boolean; con: string | null }[];
 export type IdAutonomia = (typeof AUTONOMIA)[number]["id"];
 export const MODOS_AUTONOMIA = ["solo", "pregunta"] as const;
 export type ModoAutonomia = (typeof MODOS_AUTONOMIA)[number];
-/** Las que tú eliges en Ajustes (5). */
+/** Las que tú eliges en Ajustes (8). */
 export const AUTONOMIA_ELEGIBLE = AUTONOMIA.filter((x) => !x.fijo && !x.con);
+/** Los grupos de «Qué te pregunta antes», en orden. */
+export const GRUPOS_AUTONOMIA = [...new Set(AUTONOMIA_ELEGIBLE.map((x) => x.grupo))];
 /** Las que siempre te preguntan, con candado (2). */
 export const AUTONOMIA_FIJA = AUTONOMIA.filter((x) => x.fijo);
 
@@ -99,11 +104,13 @@ export function cambiarAutonomia(actual: Record<IdAutonomia, ModoAutonomia>, id:
 /** Lo guardado → autonomía válida: las fijas siempre preguntan y las que van juntas quedan iguales. */
 function limpiarAutonomia(a: Record<string, unknown>, base: Record<IdAutonomia, ModoAutonomia>): Record<IdAutonomia, ModoAutonomia> {
   const r = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.fijo ? "pregunta" : uno(a[x.id], MODOS_AUTONOMIA, base[x.id])])) as Record<IdAutonomia, ModoAutonomia>;
+  // Hoy ninguna va junta con otra (cada cosa tiene su interruptor); si vuelve a haber, quedan iguales
   for (const x of AUTONOMIA) {
-    if (!x.con) continue;
-    const modo: ModoAutonomia = r[x.id] === "pregunta" || r[x.con] === "pregunta" ? "pregunta" : "solo";
+    const con = x.con as IdAutonomia | null;
+    if (!con) continue;
+    const modo: ModoAutonomia = r[x.id] === "pregunta" || r[con] === "pregunta" ? "pregunta" : "solo";
     r[x.id] = modo;
-    r[x.con] = modo;
+    r[con] = modo;
   }
   return r;
 }

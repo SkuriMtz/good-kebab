@@ -23,6 +23,7 @@ import {
   HORAS_REVISION,
   AUTONOMIA_ELEGIBLE,
   AUTONOMIA_FIJA,
+  GRUPOS_AUTONOMIA,
   cambiarAutonomia,
   type HoraRevision,
   type ModoAutonomia,
@@ -1430,18 +1431,23 @@ export function VentanaAjustes({
           </Fila>
         </Grupo>
         <Grupo titulo="Qué te pregunta antes" texto="Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques, te lo pregunta antes.">
-          {AUTONOMIA_ELEGIBLE.map((x) => (
-            <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
-              <Segmentos<ModoAutonomia>
-                etiqueta={x.titulo}
-                opciones={[
-                  { id: "solo", etiqueta: "Lo hace solo" },
-                  { id: "pregunta", etiqueta: "Te pregunta" },
-                ]}
-                activa={ajustes.autonomia[x.id]}
-                alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
-              />
-            </Fila>
+          {GRUPOS_AUTONOMIA.map((grupo) => (
+            <Fragment key={grupo}>
+              <h4 className="pc-aj-grupo__tema">{grupo}</h4>
+              {AUTONOMIA_ELEGIBLE.filter((x) => x.grupo === grupo).map((x) => (
+                <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
+                  <Segmentos<ModoAutonomia>
+                    etiqueta={x.titulo}
+                    opciones={[
+                      { id: "solo", etiqueta: "Lo hace solo" },
+                      { id: "pregunta", etiqueta: "Te pregunta" },
+                    ]}
+                    activa={ajustes.autonomia[x.id]}
+                    alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
+                  />
+                </Fila>
+              ))}
+            </Fragment>
           ))}
         </Grupo>
         <Grupo titulo="Siempre te pregunta" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">

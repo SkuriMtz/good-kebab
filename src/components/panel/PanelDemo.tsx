@@ -21,6 +21,7 @@ import { oficinaDeEjemplo, revisionDeEjemplo } from "./oficina-demo";
 import { RevisionDiaria } from "./RevisionDiaria";
 import { TareasVista, tareasDeEjemplo } from "./Tareas";
 import { Hoy, TuEquipoHoy, haceTexto } from "./Hoy";
+import { pasosPanel } from "@/lib/pasos";
 import { cuandoEnPalabras } from "@/lib/tareas-tiempo";
 import { EncabezadoBandeja } from "./Bandeja";
 import { hechoDeEjemplo } from "@/lib/hecho";
@@ -259,6 +260,11 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
       hrefCitas="/pruebalo?vista=citas"
       hecho={hechoDeEjemplo(ahora).slice(0, 5).map((h) => ({ id: h.id, titulo: h.titulo, agente: h.agente, hace: haceTexto(h.en, ahora), href: "/pruebalo?vista=pendientes&tab=hecho" }))}
       hrefHecho="/pruebalo?vista=pendientes&tab=hecho"
+      // Los primeros pasos de un negocio que ya empezó: falta elegir su tipo de negocio (las plantillas)
+      pasos={pasosPanel({ activos: ["lola", "clara", "victor", "iris"], conGmail: true, conConversaciones: true, conGrupo: false, conGrupos: false, camposPerfil: 5, conApp: true, conReglas: false }).map((p) => ({
+        ...p,
+        href: p.href.replace(/^\/panel/, "/pruebalo"),
+      }))}
       equipo={
         <TuEquipoHoy
           equipo={equipoDeEjemplo(ahora, tablero.filter((i) => i.columna === "revisar")).map((f) => ({ agente: f.agente, trabajando: f.trabajando, hoy: f.hoy }))}
