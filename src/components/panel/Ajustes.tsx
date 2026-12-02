@@ -69,6 +69,16 @@ export type IdAjuste = (typeof IDS_AJUSTE)[number];
 /** Secciones que ya no se muestran (lo suyo vive en Tu negocio o todavía no funciona): más simple. */
 const OCULTAS: readonly string[] = ["negocio", "agentes"];
 export const esIdAjuste = (v: unknown): v is IdAjuste => typeof v === "string" && (IDS_AJUSTE as readonly string[]).includes(v) && !OCULTAS.includes(v);
+/**
+ * Ajustes en 6 partes: Cuenta, Apariencia, Qué hace solo, Avisos, Personas de
+ * tu negocio y Privacidad y seguridad. Las demás ya no se ven solas: su
+ * contenido vive en otra parte (nada se borró) y sus enlaces viejos llevan ahí.
+ */
+const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { plan: "cuenta", uso: "cuenta", atendel: "autonomia", capacidades: "autonomia", permisos: "privacidad", conexiones: "privacidad" };
+/** La parte que se ve para un id (las unidas llevan a donde viven ahora); null si no es de Ajustes. */
+export const parteVisible = (v: unknown): IdAjuste | null => (esIdAjuste(v) ? (UNIDAS[v] ?? v) : null);
+/** Los idiomas que se ofrecen (los demás siguen funcionando si alguien ya los tenía). */
+const IDIOMAS_VISIBLES: readonly string[] = ["es-MX", "es-419", "en-US"];
 
 /** Los campos del perfil del negocio que se editan aquí (los demás, en Tu negocio). */
 export const CAMPOS_AJUSTES: { id: CampoPerfil; etiqueta: string; texto: string; ejemplo: string }[] = [
@@ -133,7 +143,7 @@ type Parte = { id: IdAjuste; etiqueta: string; icono: NombreIcono | "marca"; cla
  * abre esa parte y el renglón se marca un momento.
  */
 type Opcion = { parte: IdAjuste; titulo: string; claves?: string };
-const OPCIONES: Opcion[] = [
+const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "atendel", titulo: "Tus instrucciones", claves: "como escriben trato tono estilo forma de hablar ia prompt clientes" },
   { parte: "atendel", titulo: "Tu forma de escribir", claves: "huella de voz estilo como escribo correos enviados aprender tono" },
   { parte: "atendel", titulo: "Firma", claves: "nombre mensajes despedida" },
@@ -190,28 +200,54 @@ const OPCIONES: Opcion[] = [
   { parte: "cuenta", titulo: "¿A qué se dedica tu negocio?", claves: "giro negocio trabajo industria dedica" },
   { parte: "cuenta", titulo: "Correo", claves: "email correo electronico" },
   { parte: "cuenta", titulo: "Zona horaria", claves: "hora horario zona" },
-  { parte: "cuenta", titulo: "Cerrar sesión en todos lados", claves: "salir sesion dispositivos" },
+  { parte: "privacidad", titulo: "Cerrar sesión en todos lados", claves: "salir sesion dispositivos" },
 ];
+/** Lo que ya no se ve en Ajustes (sigue en el código, para cuando vuelva). */
+const ESCONDIDAS = new Set([
+  "atendel:Tu forma de escribir",
+  "atendel:Perfil del negocio",
+  "atendel:Documentos",
+  "autonomia:Tu visto bueno antes de enviar",
+  "apariencia:Voz de Atendel",
+  "capacidades:Modelo: lo elige Atendel",
+  "capacidades:Modo plática",
+  "permisos:Notificaciones de este aparato",
+  "permisos:Micrófono",
+  "conexiones:Conectar una app",
+  "privacidad:Política de acceso a tus cuentas",
+  "equipo:Invitar personas",
+  "equipo:Roles",
+  "equipo:Agenda por persona",
+]);
+const OPCIONES: Opcion[] = TODAS_LAS_OPCIONES.filter((o) => !ESCONDIDAS.has(`${o.parte}:${o.titulo}`)).map((o) => ({ ...o, parte: UNIDAS[o.parte] ?? o.parte }));
 const PARTES: Parte[] = [
-  { id: "cuenta", etiqueta: "Cuenta", icono: "persona", claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica", grupo: 0, sub: "Tu perfil, zona horaria y sesión." },
-  { id: "plan", etiqueta: "Plan y facturación", icono: "facturacion", claves: "plan pago facturas cfdi rfc sat", grupo: 0, sub: "Plan, pago, facturas y datos para CFDI." },
-  { id: "uso", etiqueta: "Uso", icono: "grafica", claves: "uso sesion semana reinicia limite", grupo: 0, sub: "Cuánto llevas de tu sesión y de la semana." },
-  { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma menu voz voces habla", grupo: 1, sub: "Tema, colores, letra, idioma y voz." },
-  { id: "atendel", etiqueta: "Tu Atendel", icono: "marca", claves: "agentes instrucciones como escriben clientes trato tono estilo firma saben perfil documentos huella", grupo: 1, sub: "Cómo les escribe a tus clientes y lo que sabe de tu negocio." },
+  {
+    id: "cuenta",
+    etiqueta: "Cuenta",
+    icono: "persona",
+    claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica plan pago facturas cfdi rfc sat uso sesion semana reinicia limite",
+    grupo: 0,
+    sub: "Tus datos, tu plan, facturación (CFDI) y uso.",
+  },
+  { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 0, sub: "Tema, color, letra e idioma." },
   {
     id: "autonomia",
     etiqueta: "Qué hace solo",
     icono: "rayo",
-    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas",
+    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas instrucciones como escriben clientes trato tono estilo firma",
     grupo: 1,
-    sub: "Que trabaje aunque no estés, tus rutinas y qué te pregunta antes.",
+    sub: "Que trabaje aunque no estés, tus rutinas, qué te pregunta antes y cómo les escribe a tus clientes.",
   },
-  { id: "capacidades", etiqueta: "Capacidades", icono: "check-circulo", claves: "modelo rapido avanzado platica voz", grupo: 1, sub: "Cómo elige el modelo y el modo plática." },
-  { id: "notificaciones", etiqueta: "Notificaciones", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba", grupo: 1, sub: "Avisos en tu celular o tu compu, aunque no tengas Atendel abierto." },
-  { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad acceso cuentas", grupo: 1, sub: "Tus datos, cómo los cuidamos y tu seguridad." },
-  { id: "permisos", etiqueta: "Permisos", icono: "candado", claves: "permisos acceso leer escribir dar permiso notificaciones microfono navegador", grupo: 2, sub: "Qué puede ver y hacer Atendel en tus apps y en este aparato." },
-  { id: "conexiones", etiqueta: "Apps conectadas", icono: "enlace", claves: "apps conectar gmail google calendar whatsapp outlook drive integraciones", grupo: 2, sub: "Las apps con las que trabaja Atendel." },
-  { id: "equipo", etiqueta: "Equipo", icono: "usuarios", claves: "invitar personas roles agendas whatsapp contactos telefono", grupo: 2, sub: "Las personas de tu negocio y su WhatsApp; invitar, roles y agendas." },
+  { id: "notificaciones", etiqueta: "Avisos", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba informe semana resumen", grupo: 1, sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
+  { id: "equipo", etiqueta: "Personas de tu negocio", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 1, sub: "Los contactos de tu gente." },
+  {
+    id: "privacidad",
+    etiqueta: "Privacidad y seguridad",
+    icono: "escudo",
+    claves: "aviso borrar exportar datos seguridad privacidad acceso cuentas cerrar sesion todos lados permisos apps leer escribir",
+    grupo: 2,
+    sub: "Exportar tus datos, cerrar sesión en todos lados, lo que puede hacer en tus apps y borrar tu cuenta.",
+  },
 ];
 
 /** Con qué letra se ve cada opción en su desplegable (las variables las pone el armazón del panel). */
@@ -1273,6 +1309,50 @@ export function VentanaAjustes({
   const parte = PARTES.find((p) => p.id === seccion) ?? PARTES[0];
   const conectada = (app: string) => (app === "gmail" && datos.gmail) || datos.conectadas.includes(app);
 
+  const tuyas = [...new Set([...(datos.gmail ? ["gmail"] : []), ...datos.conectadas])].filter((id): id is IdApp => esIdApp(id));
+  // Qué puede ver y hacer en cada app conectada (con «Dar permiso» si falta): vive en Privacidad y seguridad
+  const grupoApps = (
+        <Grupo titulo="Lo que puede hacer en tus apps" texto="Atendel solo entra a las apps que tú conectas. Al conectarlas puede leer; para hacer cosas por ti (mandar, agendar) te pide permiso aparte, una sola vez.">
+          {tuyas.length ? (
+            tuyas.map((id) => {
+              const falta = datos.sinEscritura?.includes(id) ?? false;
+              const hace = queHaceAlEscribir(id);
+              return (
+                <Fila
+                  key={id}
+                  ancla={id === tuyas[0] ? "En tus apps" : undefined}
+                  titulo={
+                    <span className="pc-aj-app">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo */}
+                      <img className="pc-aj-app__logo" src={LOGO_APP[id]} alt="" width={20} height={20} loading="lazy" decoding="async" />
+                      {APP_POR_ID[id].nombre}
+                    </span>
+                  }
+                  texto={falta && hace ? `Puede leer. Para ${hace}, falta tu permiso.` : tieneEscritura(id) && hace ? `Puede leer y ${hace}.` : "Puede leer y hacer lo que tú le permitas."}
+                >
+                  {falta && !datos.demo ? (
+                    <Enlace href={enlaceDarPermiso(id)} className={claseBoton("principal", true)}>
+                      Dar permiso
+                    </Enlace>
+                  ) : falta ? (
+                    <Estado tono="neutro">Solo leer</Estado>
+                  ) : (
+                    <Estado tono="exito">{tieneEscritura(id) ? "Leer y hacer" : "Conectada"}</Estado>
+                  )}
+                </Fila>
+              );
+            })
+          ) : (
+            <Fila ancla="En tus apps" titulo="Todavía no conectas ninguna app" texto="Cuando conectes una, aquí ves qué puede leer y qué puede hacer." />
+          )}
+          <Fila titulo="Quitar el acceso" texto="Desconecta una app cuando quieras: Atendel deja de entrar en ese momento.">
+            <Enlace href={datos.hrefs.apps} className={claseBoton("borde", true)}>
+              Ver apps
+            </Enlace>
+          </Fila>
+        </Grupo>
+  );
+  const contenidoDe = (seccion: IdAjuste): ReactNode => {
   let contenido: ReactNode;
   if (seccion === "atendel") {
     contenido = (
@@ -1371,9 +1451,25 @@ export function VentanaAjustes({
           ))}
         </Grupo>
         <Grupo titulo="Mensajes a tus clientes">
+          <Fila titulo="Tus instrucciones" texto="Escríbelo con tus palabras, como se lo explicarías a alguien nuevo. Tus agentes lo siguen en cada mensaje que te proponen." apilada>
+            <Area
+              etiqueta="Cómo quieres que le escriban a tus clientes"
+              valor={ajustes.instrucciones}
+              alCambiar={(v) => cambiar("instrucciones", v)}
+              ejemplo={"Ej.: Háblales de tú y con calidez. Mensajes cortos, sin emojis. Si preguntan precio, dáselo y ofrece agendar. Despídete con «Gracias por escribirnos»."}
+              max={MAX_INSTRUCCIONES}
+              filas={5}
+            />
+            <span className="pc-aj-cuenta">
+              {ajustes.instrucciones.length.toLocaleString("es-MX")} / {MAX_INSTRUCCIONES.toLocaleString("es-MX")}
+            </span>
+          </Fila>
+          <Fila titulo="Firma" texto="Con qué nombre firman los mensajes para tus clientes.">
+            <Campo etiqueta="Firma" valor={ajustes.firma} alCambiar={(v) => cambiar("firma", v)} ejemplo={datos.negocio} max={MAX_FIRMA} />
+          </Fila>
           <Fila
             titulo="WhatsApp de tus clientes"
-            texto="Con WhatsApp Business conectado (Apps conectadas), Aura contesta sola lo que marcaste como «Lo hace solo», siempre con tus Reglas. Lo demás te lo deja en tu Bandeja (Para aprobar), y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
+            texto="Con WhatsApp Business conectado (Tu negocio › Apps), Aura contesta sola lo que marcaste como «Lo hace solo», siempre con tus Reglas. Lo demás te lo deja en tu Bandeja (Para aprobar), y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
           />
         </Grupo>
       </>
@@ -1421,9 +1517,14 @@ export function VentanaAjustes({
             </div>
           </Fila>
           <Fila titulo="Idioma" texto="Todo el panel y las respuestas de tus agentes (también lo que escriben a tus clientes). La primera vez tarda unos segundos en traducirse.">
-            <Desplegable etiqueta="Idioma" valor={ajustes.idioma} alCambiar={(v) => cambiar("idioma", v)} opciones={IDIOMAS} sinTraducir />
+            <Desplegable
+              etiqueta="Idioma"
+              valor={ajustes.idioma}
+              alCambiar={(v) => cambiar("idioma", v)}
+              opciones={IDIOMAS.filter((i) => IDIOMAS_VISIBLES.includes(i.id) || i.id === ajustes.idioma)}
+              sinTraducir
+            />
           </Fila>
-          <ElegirVoz valor={ajustes.vozAtendel} idioma={ajustes.idioma} alElegir={(id) => cambiar("vozAtendel", id)} />
         </Grupo>
         <Grupo titulo="Letra">
           <Fila titulo="Tipo de letra">
@@ -1503,50 +1604,11 @@ export function VentanaAjustes({
       </>
     );
   } else if (seccion === "permisos") {
-    const tuyas = [...new Set([...(datos.gmail ? ["gmail"] : []), ...datos.conectadas])].filter((id): id is IdApp => esIdApp(id));
     const solos = AUTONOMIA_ELEGIBLE.filter((x) => ajustes.autonomia[x.id] === "solo").length;
     const preguntas = AUTONOMIA_ELEGIBLE.length - solos;
     contenido = (
       <>
-        <Grupo titulo="En tus apps" texto="Atendel solo entra a las apps que tú conectas. Al conectarlas puede leer; para hacer cosas por ti (mandar, agendar) te pide permiso aparte, una sola vez.">
-          {tuyas.length ? (
-            tuyas.map((id) => {
-              const falta = datos.sinEscritura?.includes(id) ?? false;
-              const hace = queHaceAlEscribir(id);
-              return (
-                <Fila
-                  key={id}
-                  ancla={id === tuyas[0] ? "En tus apps" : undefined}
-                  titulo={
-                    <span className="pc-aj-app">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo */}
-                      <img className="pc-aj-app__logo" src={LOGO_APP[id]} alt="" width={20} height={20} loading="lazy" decoding="async" />
-                      {APP_POR_ID[id].nombre}
-                    </span>
-                  }
-                  texto={falta && hace ? `Puede leer. Para ${hace}, falta tu permiso.` : tieneEscritura(id) && hace ? `Puede leer y ${hace}.` : "Puede leer y hacer lo que tú le permitas."}
-                >
-                  {falta && !datos.demo ? (
-                    <Enlace href={enlaceDarPermiso(id)} className={claseBoton("principal", true)}>
-                      Dar permiso
-                    </Enlace>
-                  ) : falta ? (
-                    <Estado tono="neutro">Solo leer</Estado>
-                  ) : (
-                    <Estado tono="exito">{tieneEscritura(id) ? "Leer y hacer" : "Conectada"}</Estado>
-                  )}
-                </Fila>
-              );
-            })
-          ) : (
-            <Fila ancla="En tus apps" titulo="Todavía no conectas ninguna app" texto="Cuando conectes una, aquí ves qué puede leer y qué puede hacer." />
-          )}
-          <Fila titulo="Quitar el acceso" texto="Desconecta una app cuando quieras: Atendel deja de entrar en ese momento.">
-            <Enlace href={datos.hrefs.apps} className={claseBoton("borde", true)}>
-              Ver apps
-            </Enlace>
-          </Fila>
-        </Grupo>
+        {grupoApps}
         <Grupo titulo="Lo que hace sin preguntarte">
           <Fila
             titulo="Autonomía"
@@ -1571,7 +1633,6 @@ export function VentanaAjustes({
       </>
     );
   } else if (seccion === "conexiones") {
-    const tuyas = [...new Set([...(datos.gmail ? ["gmail"] : []), ...datos.conectadas])].filter((id): id is IdApp => esIdApp(id));
     contenido = (
       <>
         <Grupo titulo="Tus apps">
@@ -1614,8 +1675,8 @@ export function VentanaAjustes({
   } else if (seccion === "equipo") {
     contenido = (
       <>
-        <Grupo titulo="Tu equipo" texto="Las personas de tu negocio. Tus agentes les pueden mandar cosas por WhatsApp (una presentación, un aviso), siempre con tu visto bueno. No entran al panel.">
-          <div className="pc-aj-tabla" role="table" aria-label="Tu equipo">
+        <Grupo titulo="Tu gente" texto="Las personas de tu negocio. Tus agentes les pueden mandar cosas por WhatsApp (una presentación, un aviso), siempre con tu visto bueno. No entran al panel.">
+          <div className="pc-aj-tabla" role="table" aria-label="Personas de tu negocio">
             <div className="pc-aj-tabla__fila pc-aj-tabla__fila--equipo pc-aj-tabla__fila--cabeza" role="row">
               <span role="columnheader">Nombre</span>
               <span role="columnheader">Puesto</span>
@@ -1670,17 +1731,6 @@ export function VentanaAjustes({
           </form>
           {avisoContacto ? <p className="pc-aj-nota pc-aj-nota--error">{avisoContacto}</p> : null}
         </Grupo>
-        <Grupo titulo="Entrar al panel">
-          <Fila titulo="Invitar personas" texto="Que alguien de tu equipo entre a este panel con su propia cuenta.">
-            <Pronto />
-          </Fila>
-          <Fila titulo="Roles" texto="Dar permisos distintos a cada persona (por ejemplo, que vea citas pero no números).">
-            <Pronto />
-          </Fila>
-          <Fila titulo="Agenda por persona" texto="Que Aura sepa la agenda de cada quien al dar citas.">
-            <Pronto />
-          </Fila>
-        </Grupo>
       </>
     );
   } else if (seccion === "notificaciones") {
@@ -1693,9 +1743,6 @@ export function VentanaAjustes({
         <Grupo titulo="Qué tanto te aviso">
           <Fila titulo="En la app" texto={TEXTO_MODO[av.app]}>
             <Desplegable valor={av.app} alCambiar={(v) => cambiarAviso("app", v)} etiqueta="Qué tanto te aviso en la app" opciones={MODOS_AVISO.map((id) => ({ id, nombre: NOMBRE_MODO_AVISO[id] }))} />
-          </Fila>
-          <Fila titulo="Por correo" texto={datos.correo ? `A ${datos.correo}.` : "A tu correo."}>
-            <Pronto />
           </Fila>
           <Fila titulo="Avisos discretos" texto="En la pantalla bloqueada solo dice «Tienes un aviso nuevo», sin detalles.">
             <Interruptor etiqueta="Avisos discretos" activo={av.discretos} alCambiar={(v) => cambiarAviso("discretos", v)} />
@@ -1746,11 +1793,7 @@ export function VentanaAjustes({
           />
           <Fila titulo="Rápido o Avanzado" texto="Atendel elige el modelo según lo que le pides. Rápido es para el día a día y gasta muy poco; Avanzado es para lo pesado (Excel, análisis) y gasta unas 40 veces más por mensaje." />
           <Fila titulo="Sesión de 5 horas" texto="Empieza con tu primer mensaje y se reinicia 5 horas después. Además hay un límite por semana, que se reinicia el lunes." />
-          <Fila titulo="Si llegas al límite" texto="Tu equipo deja de contestar en el chat hasta que se reinicie. Lo que ya leyó y tus datos se quedan.">
-            <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("plan")}>
-              Ver mi plan
-            </button>
-          </Fila>
+          <Fila titulo="Si llegas al límite" texto="Tu equipo deja de contestar en el chat hasta que se reinicie. Lo que ya leyó y tus datos se quedan." />
         </Grupo>
       </>
     );
@@ -1825,6 +1868,21 @@ export function VentanaAjustes({
               </a>
             )}
           </Fila>
+          {datos.salirDeTodo ? (
+            <Fila titulo="Cerrar sesión en todos lados" texto="En todas las computadoras y celulares donde entraste con esta cuenta.">
+              <button
+                type="button"
+                className={claseBoton("borde", true)}
+                disabled={saliendo}
+                onClick={async () => {
+                  setSaliendo(true);
+                  await datos.salirDeTodo?.();
+                }}
+              >
+                Cerrar en todos
+              </button>
+            </Fila>
+          ) : null}
           <Fila titulo="Borrar tu cuenta" texto="Borramos tu cuenta con todo lo que tiene.">
             <button
               type="button"
@@ -1883,6 +1941,7 @@ export function VentanaAjustes({
             </div>
           ) : null}
         </Grupo>
+        {grupoApps}
         <Grupo titulo="Seguridad">
           <Fila titulo="Tus cuentas conectadas, cifradas" texto="Atendel nunca guarda las contraseñas de tus apps. Los permisos que le das se guardan cifrados y los quitas cuando quieras.">
             {legalesCompletos() ? (
@@ -1925,6 +1984,8 @@ export function VentanaAjustes({
             <Selector etiqueta="Zona horaria" valor={ajustes.zonaHoraria} alCambiar={(v) => cambiar("zonaHoraria", v)} opciones={ZONAS_HORARIAS} />
           </Fila>
         </Grupo>
+        {contenidoDe("plan")}
+        {contenidoDe("uso")}
         <Grupo titulo="Sesión">
           <Fila titulo={datos.salir.etiqueta} texto={datos.salir.texto}>
             {datos.salir.href ? (
@@ -1947,25 +2008,13 @@ export function VentanaAjustes({
               </button>
             )}
           </Fila>
-          {datos.salirDeTodo ? (
-            <Fila titulo="Cerrar sesión en todos lados" texto="En todas las computadoras y celulares donde entraste con esta cuenta.">
-              <button
-                type="button"
-                className={claseBoton("borde", true)}
-                disabled={saliendo}
-                onClick={async () => {
-                  setSaliendo(true);
-                  await datos.salirDeTodo?.();
-                }}
-              >
-                Cerrar en todos
-              </button>
-            </Fila>
-          ) : null}
         </Grupo>
       </>
     );
   }
+  return contenido;
+  };
+  const contenido = contenidoDe(seccion);
 
   const textoEstado = datos.demo ? "Ejemplo: no se guarda" : estado === "guardando" ? "Guardando…" : estado === "guardado" ? "Guardado" : typeof estado === "object" ? estado.error : "";
   return (

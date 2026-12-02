@@ -13,7 +13,7 @@ const IDIOMA_COOKIE = "atendel-idioma";
 import { TABS_INFO, esTabInfo, type TabInfo } from "./PanelInfo";
 import { Marca } from "@/components/Logo";
 import { EntradaPanel, type FaseEntrada } from "./EntradaPanel";
-import { VentanaAjustes, esIdAjuste, type DatosAjustes, type IdAjuste } from "./Ajustes";
+import { VentanaAjustes, parteVisible, type DatosAjustes, type IdAjuste } from "./Ajustes";
 import { aparienciaDe, type Apariencia } from "@/lib/ajustes";
 import { CLAVE_ENTRADA } from "@/lib/entrada";
 import { ContextoNavegar, EVENTO_BUSCAR, Enlace, Modal } from "./Piezas";
@@ -151,7 +151,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   const [entrada, setEntrada] = useState<FaseEntrada>("espera");
   /** La ventana de Ajustes: abierta o no, y en qué parte (la parte se queda al cerrar, para que salga animada). */
   const [ajustesAbierto, setAjustesAbierto] = useState(false);
-  const [parteAjustes, setParteAjustes] = useState<IdAjuste>("atendel");
+  const [parteAjustes, setParteAjustes] = useState<IdAjuste>("cuenta");
   /** Se abrió en una parte concreta (un enlace): en celular va directo a esa pantalla, no a la lista. */
   const [ajustesDirecto, setAjustesDirecto] = useState(false);
   /** "Conectar una app" desde el chat (null: cerrada) y el aviso al regresar del permiso. */
@@ -298,13 +298,14 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   const routerAjustes = useRouter();
   const abrirAjustes = useCallback(
     (parte?: string | null) => {
-      const movida = parte ? ({ negocio: "perfil", agentes: "reglas" } as Record<string, string>)[parte] : undefined;
+      const movida = parte ? ({ negocio: "perfil", agentes: "reglas", conexiones: "apps" } as Record<string, string>)[parte] : undefined;
       if (movida) {
         routerAjustes.replace(`${hrefs.negocio}&tab=${movida}`);
         return;
       }
-      setParteAjustes(esIdAjuste(parte) ? parte : "atendel");
-      setAjustesDirecto(esIdAjuste(parte));
+      const visible = parteVisible(parte);
+      setParteAjustes(visible ?? "cuenta");
+      setAjustesDirecto(visible !== null);
       setAjustesAbierto(true);
       setCajon(false);
     },
@@ -700,7 +701,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           </button>
         </div>
       ) : null}
-      <VentanaAjustes abierta={ajustesAbierto} directo={ajustesDirecto} seccion={parteAjustes} alElegir={setParteAjustes} alCerrar={() => setAjustesAbierto(false)} datos={ajustes} preferencias={preferencias} />
+      <VentanaAjustes abierta={ajustesAbierto} directo={ajustesDirecto} seccion={parteAjustes} alElegir={(id) => setParteAjustes(parteVisible(id) ?? "cuenta")} alCerrar={() => setAjustesAbierto(false)} datos={ajustes} preferencias={preferencias} />
       {entrada ? <EntradaPanel alCambiar={setEntrada} /> : null}
       {/* Lo nuevo de esta versión: una sola vez, junto a «Tu equipo» (en compu, el menú; en celular, la barra de abajo) */}
       <Novedad
