@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Icono, type NombreIcono } from "@/components/base/Iconos";
+import { Texto } from "@/components/Texto";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
 import { createClient } from "@/lib/supabase/client";
 import { AvatarAgente } from "./Mensajes";
@@ -152,7 +153,10 @@ function Previa({ vista }: { vista: VistaPrevia }) {
       {vista.partes.map((p) => (
         <section key={p.titulo}>
           <h3>{p.titulo}</h3>
-          <p>{p.texto}</p>
+          {/* Con formato (listas, negritas y enlaces solo a rutas de Atendel), como en el chat */}
+          <div className="pc-previa__texto">
+            <Texto texto={p.texto} />
+          </div>
         </section>
       ))}
     </div>
@@ -417,7 +421,7 @@ export function OficinaReal({
           hora={hora}
           activa={activa}
           zona={zona}
-          hrefAjustes="/panel?vista=ajustes&seccion=capacidades"
+          hrefAjustes="/panel?vista=ajustes&seccion=autonomia"
           alRevisar={async () => {
             const { error } = await createClient().rpc("revisar_ahora");
             if (error) return "No se pudo revisar ahora. Intenta de nuevo.";

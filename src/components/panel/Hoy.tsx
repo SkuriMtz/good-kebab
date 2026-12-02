@@ -11,7 +11,7 @@ import { retrasoEscalon } from "./piezas-estilo";
  * columna, con filas y líneas finas (como la Agenda):
  * - Primeros pasos: solo mientras falte alguno, con su avance.
  * - Para aprobar: lo que espera tu OK (máximo 5 filas; lo demás, en la Bandeja).
- * - Lo que viene: las próximas corridas de Tareas y tu agenda.
+ * - Lo que viene: las próximas corridas de tus Rutinas y tu agenda.
  * - Lo que ya hice: lo último que se terminó, con quién lo hizo.
  * - Tu equipo hoy: en qué anda cada uno (se pasa armado en `equipo`).
  * Los agentes trabajan «en la cocina»: aquí solo se ven como la firma chica
@@ -147,7 +147,7 @@ export function Hoy({
             Lo que viene
           </h2>
           <Enlace href={hrefPiloto} className="pc-hoy__ver">
-            Ver tareas
+            Ver rutinas
           </Enlace>
         </header>
         <ul className="pc-hoy__filas">

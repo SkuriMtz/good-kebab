@@ -189,7 +189,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
     () => [
       { id: "s-inicio", grupo: "Secciones", titulo: "Oficina", detalle: "Lo que te necesita y lo que ya hice", icono: "documento", claves: "inicio nueva conversacion pedir escribir", href: "/pruebalo" },
       { id: "s-equipo", grupo: "Secciones", titulo: "Tu equipo", detalle: "Aura, Altair, Rigel y Mira: qué hace cada uno", icono: "usuarios", claves: "equipo empleados agentes aura altair rigel mira trabajando", href: "/pruebalo?vista=equipo" },
-      { id: "s-tareas", grupo: "Secciones", titulo: "Tareas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "tareas automatizaciones programar cada semana mes recordatorio", href: "/pruebalo?vista=tareas" },
+      { id: "s-tareas", grupo: "Secciones", titulo: "Rutinas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio", href: "/pruebalo?vista=tareas" },
       { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que espera tu OK", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/pruebalo?vista=pendientes" },
       { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/pruebalo?vista=pendientes&tab=revisar" },
       { id: "s-hecho", grupo: "Secciones", titulo: "Bandeja · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/pruebalo?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
@@ -304,7 +304,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         hrefChat="/pruebalo"
         demo
         encabezado={<EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="revisar" />}
-        arriba={<RevisionDiaria revision={revision} hoy={revision.fecha} hora="08:00" activa zona="America/Mexico_City" hrefAjustes="/pruebalo?vista=ajustes&seccion=capacidades" alRevisar={() => null} />}
+        arriba={<RevisionDiaria revision={revision} hoy={revision.fecha} hora="08:00" activa zona="America/Mexico_City" hrefAjustes="/pruebalo?vista=ajustes&seccion=autonomia" alRevisar={() => null} />}
         alAprobar={(id) => marcar(id, "aprobado")}
         alPedirCambios={(item) => marcar(item.id, "cambios")}
       />
@@ -422,7 +422,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
             reglas: { lola: "Confirma las citas un día antes." },
           },
           perfil: PERFIL_DEMO,
-          hrefs: { agentes: "/pruebalo?vista=agentes", apps: "/pruebalo?vista=negocio&tab=apps", documentos: "/pruebalo?vista=negocio&tab=documentos", negocio: "/pruebalo?vista=negocio" },
+          hrefs: { agentes: "/pruebalo?vista=agentes", apps: "/pruebalo?vista=negocio&tab=apps", documentos: "/pruebalo?vista=negocio&tab=perfil", negocio: "/pruebalo?vista=negocio", rutinas: "/pruebalo?vista=tareas" },
           salir: { etiqueta: "Salir de la demostración", texto: "Vuelves al sitio de Atendel.", href: "/" },
           demo: true,
         }}

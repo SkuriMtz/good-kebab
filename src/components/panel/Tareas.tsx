@@ -173,7 +173,7 @@ export function TareasVista({
 
   return (
     <Seccion>
-      <TituloSeccion titulo="Tareas" texto="Lo que Atendel hace solo, a su hora. Cuando toca, lo hace y te deja el resultado." />
+      <TituloSeccion titulo="Rutinas" texto="Lo que Atendel hace solo, a su hora. Cuando toca, lo hace y te deja el resultado en tu Bandeja." />
       {resumen}
 
       <section className="pc-tareas__pide" aria-label="Pídeselas a Atendel">

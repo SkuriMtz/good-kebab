@@ -96,7 +96,7 @@ export type DatosAjustes = {
   ajustes: AjustesCuenta;
   /** En /pruebalo, el perfil de ejemplo (en la cuenta real se lee de /api/negocio/perfil). */
   perfil?: Partial<Record<CampoPerfil, string>>;
-  hrefs: { agentes: string; apps: string; documentos: string; negocio: string };
+  hrefs: { agentes: string; apps: string; documentos: string; negocio: string; /** Tus Rutinas (antes Tareas). */ rutinas?: string };
   /** Cerrar sesión (cuenta real) o salir de la demostración. */
   salir: { etiqueta: string; texto: string; href?: string; alSalir?: () => void | Promise<void> };
   /** Solo en la cuenta real: cerrar la sesión en todos los dispositivos. */
@@ -145,8 +145,8 @@ const OPCIONES: Opcion[] = [
   { parte: "apariencia", titulo: "Tipo de letra", claves: `fuente tipografia tipo de letra panel ${FUENTES.map((f) => NOMBRE_FUENTE[f]).join(" ")}` },
   { parte: "apariencia", titulo: "Voz de Atendel", claves: "voz hablar platica voces escuchar" },
   { parte: "apariencia", titulo: "Idioma", claves: `idioma lenguaje traducir language respuestas panel ${IDIOMAS.map((i) => `${i.es} ${i.nombre}`).join(" ")}` },
-  { parte: "capacidades", titulo: "Que revisen todo solos", claves: "revision diaria hora automatico todos los dias" },
-  { parte: "capacidades", titulo: "Que trabajen por su cuenta", claves: "trabajo autonomo solo aunque no estes correo whatsapp" },
+  { parte: "autonomia", titulo: "Que Atendel trabaje aunque no estés", claves: "revision diaria hora automatico todos los dias trabajo autonomo solo aunque no estes correo whatsapp por su cuenta" },
+  { parte: "autonomia", titulo: "Tus rutinas", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio" },
   { parte: "capacidades", titulo: "Modelo: lo elige Atendel", claves: "modelo rapido avanzado inteligencia" },
   { parte: "capacidades", titulo: "Modo plática", claves: "voz hablar platica microfono escuchar" },
   { parte: "autonomia", titulo: "Qué hace solo", claves: "socio autonomia solo pregunta permiso aprobar visto bueno" },
@@ -198,8 +198,15 @@ const PARTES: Parte[] = [
   { id: "uso", etiqueta: "Uso", icono: "grafica", claves: "uso sesion semana reinicia limite", grupo: 0, sub: "Cuánto llevas de tu sesión y de la semana." },
   { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma menu voz voces habla", grupo: 1, sub: "Tema, colores, letra, idioma y voz." },
   { id: "atendel", etiqueta: "Tu Atendel", icono: "marca", claves: "agentes instrucciones como escriben clientes trato tono estilo firma saben perfil documentos huella", grupo: 1, sub: "Cómo les escribe a tus clientes y lo que sabe de tu negocio." },
-  { id: "autonomia", etiqueta: "Autonomía", icono: "check-circulo", claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza", grupo: 1, sub: "Qué hace solo y qué te pregunta antes de hacerlo." },
-  { id: "capacidades", etiqueta: "Capacidades", icono: "rayo", claves: "revision diaria hora revisar solos trabajo por su cuenta modelo rapido avanzado platica voz", grupo: 1, sub: "Lo que Atendel puede hacer por ti, y cuándo." },
+  {
+    id: "autonomia",
+    etiqueta: "Qué hace solo",
+    icono: "rayo",
+    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas",
+    grupo: 1,
+    sub: "Que trabaje aunque no estés, tus rutinas y qué te pregunta antes.",
+  },
+  { id: "capacidades", etiqueta: "Capacidades", icono: "check-circulo", claves: "modelo rapido avanzado platica voz", grupo: 1, sub: "Cómo elige el modelo y el modo plática." },
   { id: "notificaciones", etiqueta: "Notificaciones", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba", grupo: 1, sub: "Avisos en tu celular o tu compu, aunque no tengas Atendel abierto." },
   { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad acceso cuentas", grupo: 1, sub: "Tus datos, cómo los cuidamos y tu seguridad." },
   { id: "permisos", etiqueta: "Permisos", icono: "candado", claves: "permisos acceso leer escribir dar permiso notificaciones microfono navegador", grupo: 2, sub: "Qué puede ver y hacer Atendel en tus apps y en este aparato." },
@@ -1310,9 +1317,35 @@ export function VentanaAjustes({
       </>
     );
   } else if (seccion === "autonomia") {
+    // Un solo interruptor para todo lo que hace sin que estés: la revisión diaria y el trabajo por su cuenta
+    const trabajaSolo = ajustes.revisionDiaria === "activa" && ajustes.trabajoAutonomo === "activa";
     contenido = (
       <>
-        <Grupo titulo="Qué hace solo" texto="Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques, te lo pregunta antes.">
+        <Grupo titulo="Cuando no estás">
+          <Fila
+            titulo="Que Atendel trabaje aunque no estés"
+            texto="Cada día, a la hora que elijas, revisa todo; además contesta tu WhatsApp, revisa tu correo cada 10 minutos y te deja en tu Bandeja lo que encontró y el plan del día. Lo que es para un cliente sigue lo que elijas abajo. Tiene su propio límite, aparte del chat."
+          >
+            <Interruptor
+              etiqueta="Que Atendel trabaje aunque no estés"
+              activo={trabajaSolo}
+              alCambiar={(v) => setAjustes((a) => ({ ...a, revisionDiaria: v ? "activa" : "apagada", trabajoAutonomo: v ? "activa" : "apagada" }))}
+            />
+          </Fila>
+          {trabajaSolo ? (
+            <Fila titulo="A qué hora revisa todo" texto="En la zona horaria de tu cuenta." hija>
+              <Selector etiqueta="Hora de la revisión diaria" valor={ajustes.horaRevision} alCambiar={(v) => cambiar("horaRevision", v as HoraRevision)} opciones={HORAS_REVISION.map((h) => ({ id: h, nombre: h }))} />
+            </Fila>
+          ) : null}
+          <Fila titulo="Tus rutinas" texto="Lo que Atendel hace a su hora: «cada lunes revisa mis ventas», «el último día del mes hazme un reporte». Se las pides en el chat.">
+            {datos.hrefs.rutinas ? (
+              <Enlace href={datos.hrefs.rutinas} className={claseBoton("borde", true)}>
+                Ver tus rutinas
+              </Enlace>
+            ) : null}
+          </Fila>
+        </Grupo>
+        <Grupo titulo="Qué te pregunta antes" texto="Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques, te lo pregunta antes.">
           {AUTONOMIA_ELEGIBLE.map((x) => (
             <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
               <Segmentos<ModoAutonomia>
@@ -1340,7 +1373,7 @@ export function VentanaAjustes({
         <Grupo titulo="Mensajes a tus clientes">
           <Fila
             titulo="WhatsApp de tus clientes"
-            texto="Con WhatsApp Business conectado (Apps conectadas), Aura contesta sola lo que marcaste como «Lo hace solo», siempre con tus Reglas. Lo demás te lo deja en «Necesita tu OK», y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
+            texto="Con WhatsApp Business conectado (Apps conectadas), Aura contesta sola lo que marcaste como «Lo hace solo», siempre con tus Reglas. Lo demás te lo deja en tu Bandeja (Para aprobar), y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
           />
         </Grupo>
       </>
@@ -1348,22 +1381,6 @@ export function VentanaAjustes({
   } else if (seccion === "capacidades") {
     contenido = (
       <>
-        <Grupo titulo="Revisión diaria">
-          <Fila titulo="Que revisen todo solos" texto="Cada día, a esa hora, cada agente revisa su parte y te deja en la Oficina lo que falta, aunque no entres al panel.">
-            <Interruptor etiqueta="Revisión diaria" activo={ajustes.revisionDiaria === "activa"} alCambiar={(v) => cambiar("revisionDiaria", v ? "activa" : "apagada")} />
-          </Fila>
-          {ajustes.revisionDiaria === "activa" ? (
-            <Fila titulo="A qué hora" texto="En la zona horaria de tu cuenta." hija>
-              <Selector etiqueta="Hora de la revisión diaria" valor={ajustes.horaRevision} alCambiar={(v) => cambiar("horaRevision", v as HoraRevision)} opciones={HORAS_REVISION.map((h) => ({ id: h, nombre: h }))} />
-            </Fila>
-          ) : null}
-          <Fila
-            titulo="Que trabajen por su cuenta"
-            texto="Trabajan aunque no estés: contestan tu WhatsApp, revisan tu correo cada 10 minutos y te avisan en el chat de lo importante (con la respuesta lista para un clic) y, después de la revisión diaria, te dejan el plan del día. Lo que es para un cliente sigue lo que elijas en «Qué hace solo». Tiene su propio límite, aparte del chat."
-          >
-            <Interruptor etiqueta="Trabajo por su cuenta" activo={ajustes.trabajoAutonomo === "activa"} alCambiar={(v) => cambiar("trabajoAutonomo", v ? "activa" : "apagada")} />
-          </Fila>
-        </Grupo>
         <Grupo titulo="En el chat">
           <Fila titulo="Modelo: lo elige Atendel" texto="Para el día a día usa Rápido. Para lo pesado (analizar, comparar, Excel, reportes, contratos) usa Avanzado, si tu plan lo trae y te queda límite. En la plática con voz, siempre Rápido.">
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("uso")}>

@@ -198,7 +198,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
   // 3. ¿Puede trabajar?
   const [{ data: filaAjustes }, cuenta] = await Promise.all([admin.from("ajustes_cuenta").select("datos").eq("owner_id", dueno).maybeSingle(), cargarCuenta(admin, dueno)]);
   const aj = limpiarAjustes(filaAjustes?.datos);
-  if (aj.trabajoAutonomo !== "activa") return sinResponder("tienes apagado «Que trabajen por su cuenta» (Ajustes > Capacidades).");
+  if (aj.trabajoAutonomo !== "activa") return sinResponder("tienes apagado «Que Atendel trabaje aunque no estés» (Ajustes > Qué hace solo).");
   const { data: gastos } = await admin.from("trabajo_uso").select("costo").eq("owner_id", dueno).gte("creado_en", inicioSemana(aj.zonaHoraria));
   const gastado = (gastos ?? []).reduce((n, g) => n + (Number(g.costo) || 0), 0);
   if (gastado + MINIMO > cuenta.plan.trabajo.semana) return sinResponder("ya se usó todo el trabajo por su cuenta de esta semana (se renueva el lunes).");

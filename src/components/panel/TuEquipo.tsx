@@ -50,7 +50,7 @@ export function escritoriosDe(base: "/panel" | "/pruebalo"): Record<IdAgente, Es
     victor: [{ etiqueta: "Cómo va tu negocio", href: v("estadisticas") }],
     iris: [
       { etiqueta: "Para revisar", href: v("pendientes&tab=revisar"), oficina: true },
-      { etiqueta: "Tareas", href: v("tareas") },
+      { etiqueta: "Rutinas", href: v("tareas") },
     ],
   };
 }

@@ -11296,3 +11296,20 @@ a.pc-correo__accion:hover {
   }
 }
 
+
+/* ===== 53. Bandeja › Para revisar: el texto de cada parte con formato (Texto) ===== */
+.pc .pc-previa__texto {
+  display: grid;
+  gap: 8px;
+  color: var(--pc-texto-2);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.pc .pc-previa__texto :is(ul, ol) {
+  margin: 0;
+  padding-left: 18px;
+}
+.pc .pc-previa__texto a {
+  color: var(--pc-acento);
+}

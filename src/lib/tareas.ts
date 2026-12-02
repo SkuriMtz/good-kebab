@@ -96,9 +96,9 @@ export function herramientaProgramar(supabase: SupabaseClient, userId: string, z
       });
       if (error) return error.code === "23514" ? "No se programó: ya tiene el máximo de 30 tareas. Que borre alguna en Tareas." : "No se pudo programar ahora. Que lo intente de nuevo en un momento.";
       if (esperaOk) {
-        return `Tarea lista, ESPERANDO SU OK: «${titulo}». ${frecuenciaEnPalabras(f)}. Por seguridad, como en esta conversación hay correos o datos de sus apps, no la activé sola: que la active con un toque en [Tareas](/panel?vista=tareas) («Activar»). Díselo así de simple.`;
+        return `Tarea lista, ESPERANDO SU OK: «${titulo}». ${frecuenciaEnPalabras(f)}. Por seguridad, como en esta conversación hay correos o datos de sus apps, no la activé sola: que la active con un toque en [Rutinas](/panel?vista=tareas) («Activar»). Díselo así de simple.`;
       }
-      return `Tarea programada: «${titulo}». ${frecuenciaEnPalabras(f)}. La primera vez: ${cuandoEnPalabras(proxima, f.zona)}. La puede ver, pausar o borrar en [Tareas](/panel?vista=tareas). Cuando toque, la haces solo y el resultado llega a la Oficina.`;
+      return `Tarea programada: «${titulo}». ${frecuenciaEnPalabras(f)}. La primera vez: ${cuandoEnPalabras(proxima, f.zona)}. La puede ver, pausar o borrar en [Rutinas](/panel?vista=tareas). Cuando toque, la haces solo y el resultado llega a su Bandeja.`;
     },
   };
 }
