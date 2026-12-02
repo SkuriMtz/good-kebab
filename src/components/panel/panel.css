@@ -11365,3 +11365,19 @@ a.pc-correo__accion:hover {
     flex-basis: 100%;
   }
 }
+
+/* ===== 56. Ajustes › Privacidad y seguridad: «Dónde iniciaste sesión» (la tabla de Ajustes) ===== */
+.pc-aj-tabla__fila--sesiones {
+  grid-template-columns: 1.3fr 1.4fr 1fr 1fr;
+}
+.pc-aj-tabla__etiqueta {
+  display: none;
+}
+@media (max-width: 859px) {
+  .pc-aj-tabla__fila--sesiones {
+    grid-template-columns: 1fr;
+  }
+  .pc-aj-tabla__etiqueta {
+    display: inline;
+  }
+}

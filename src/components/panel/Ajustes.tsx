@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { SesionesActivas } from "./SesionesActivas";
 import { useRouter } from "next/navigation";
 import { legalesCompletos } from "@/lib/legal";
 import { Icono, type NombreIcono } from "@/components/base/Iconos";
@@ -213,7 +214,7 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "cuenta", titulo: "¿A qué se dedica tu negocio?", claves: "giro negocio trabajo industria dedica" },
   { parte: "cuenta", titulo: "Correo", claves: "email correo electronico" },
   { parte: "cuenta", titulo: "Zona horaria", claves: "hora horario zona" },
-  { parte: "privacidad", titulo: "Cerrar sesión en todos lados", claves: "salir sesion dispositivos" },
+  { parte: "privacidad", titulo: "Dónde iniciaste sesión", claves: "sesiones dispositivos aparatos ubicacion donde entre cerrar sesion en todos lados" },
 ];
 /** Lo que ya no se ve en Ajustes (sigue en el código, para cuando vuelva). */
 const ESCONDIDAS = new Set([
@@ -1912,21 +1913,6 @@ export function VentanaAjustes({
               </a>
             )}
           </Fila>
-          {datos.salirDeTodo ? (
-            <Fila titulo="Cerrar sesión en todos lados" texto="En todas las computadoras y celulares donde entraste con esta cuenta.">
-              <button
-                type="button"
-                className={claseBoton("borde", true)}
-                disabled={saliendo}
-                onClick={async () => {
-                  setSaliendo(true);
-                  await datos.salirDeTodo?.();
-                }}
-              >
-                Cerrar en todos
-              </button>
-            </Fila>
-          ) : null}
           <Fila titulo="Borrar tu cuenta" texto="Borramos tu cuenta con todo lo que tiene.">
             <button
               type="button"
@@ -1984,6 +1970,22 @@ export function VentanaAjustes({
               )}
             </div>
           ) : null}
+        </Grupo>
+        <Grupo titulo="Dónde iniciaste sesión" texto="Las sesiones abiertas con tu cuenta. La ubicación es aproximada.">
+          <SesionesActivas demo={Boolean(datos.demo)} zona={ajustes.zonaHoraria} />
+          <Fila titulo="Cerrar sesión en todos los dispositivos" texto="Cierra todas las sesiones de esta lista, también la de este dispositivo.">
+            <button
+              type="button"
+              className={claseBoton("borde", true)}
+              disabled={saliendo || !datos.salirDeTodo}
+              onClick={async () => {
+                setSaliendo(true);
+                await datos.salirDeTodo?.();
+              }}
+            >
+              {saliendo ? "Cerrando…" : "Cerrar sesión en todos"}
+            </button>
+          </Fila>
         </Grupo>
         {grupoApps}
         <Grupo titulo="Seguridad">

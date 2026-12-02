@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { VistaNegocio } from "@/components/dashboard/estadisticas-negocio/VistaNegocio";
 import { ActividadReal, type ConvActividad, type ResumenActividad } from "@/components/panel/Actividad";
 import { Hecho } from "@/components/panel/Hecho";
-import { Hoy, TuEquipoHoy } from "@/components/panel/Hoy";
 import { OficinaReal, type ItemOficina, type Revision, type TipoArchivo } from "@/components/panel/Oficina";
 import { partesDe } from "@/components/panel/revision";
 import { TareasVista } from "@/components/panel/Tareas";
@@ -20,7 +19,6 @@ import { saludoDeHora } from "@/components/panel/pedidos";
 import { esIdAgente } from "@/lib/agentes";
 import { cargarCuenta } from "@/lib/cuenta";
 import { vozDisponible } from "@/lib/elevenlabs";
-import { cargarHoy } from "@/lib/hoy";
 import { cargarDestacadas } from "@/lib/tablero-datos";
 import { BannerImportante } from "@/components/panel/tablero/Tablero";
 import { leerUso } from "@/lib/uso";
@@ -75,28 +73,12 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
 
   if (searchParams.vista === "tareas") {
     const ahora = Date.now();
-    const [{ data: filaAjustes }, cuentaTareas] = await Promise.all([
-      supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
-      cargarCuenta(supabase, user.id),
-    ]);
-    const hoy = await cargarHoy(supabase, user.id, cuentaTareas, conGmail, ahora);
+    const { data: filaAjustes } = await supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle();
     return (
       <TareasVista
         zona={limpiarAjustes(filaAjustes?.datos).zonaHoraria}
         ahora={ahora}
         base="/panel"
-        resumen={
-          <Hoy
-            teNecesita={hoy.teNecesita}
-            total={hoy.total}
-            hrefTeNecesita="/panel?vista=pendientes"
-            viene={hoy.viene}
-            hrefPiloto="/panel?vista=tareas"
-            hrefCitas="/panel?vista=citas"
-            hecho={hoy.hecho}
-            hrefHecho="/panel?vista=hecho"
-          />
-        }
       />
     );
   }
@@ -263,10 +245,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  // Las conversaciones: el chat. En el Inicio (sin conversación abierta), «Hoy» va debajo de la caja
-  const enInicio = !searchParams.c && !searchParams.pide && searchParams.avisos !== "1";
-  const ahoraInicio = Date.now();
-  const [datosHoy, fichasHoy] = enInicio ? await Promise.all([cargarHoy(supabase, user.id, cuenta, conGmail, ahoraInicio), cargarEquipo(supabase, user.id, cuenta.activos, ahoraInicio)]) : [null, null];
+  // Las conversaciones: el chat. Debajo de la caja ya no va «Hoy» (el dueño lo quitó; luego va un tutorial)
   const { data: convs } = await supabase
     .from("conversaciones")
     .select("id, agente, titulo, actualizado_en, participantes, tema")
@@ -294,22 +273,6 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
       saludo={nombre ? `${saludoDeHora()}, ${nombre}` : saludoDeHora()}
       conGmail={conGmail}
       vozDisponible={vozDisponible()}
-      hoy={
-        datosHoy ? (
-          <Hoy
-            teNecesita={datosHoy.teNecesita}
-            total={datosHoy.total}
-            hrefTeNecesita="/panel?vista=pendientes"
-            viene={datosHoy.viene}
-            hrefPiloto="/panel?vista=tareas"
-            hrefCitas="/panel?vista=citas"
-            hecho={datosHoy.hecho}
-            hrefHecho="/panel?vista=pendientes&tab=hecho"
-            pasos={datosHoy.pasos}
-            equipo={fichasHoy ? <TuEquipoHoy equipo={fichasHoy.map((f) => ({ agente: f.agente, trabajando: f.trabajando, hoy: f.hoy }))} href="/panel?vista=equipo" /> : undefined}
-          />
-        ) : undefined
-      }
     />
   );
 }
