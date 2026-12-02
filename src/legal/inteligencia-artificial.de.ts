@@ -195,7 +195,7 @@ Die übrigen Handlungen können je nach Konfiguration, Risiko des Vorgangs und F
 
 ### 11. Konfiguration der Autonomie
 
-Der Bereich «Qué hace solo» («Was selbstständig erledigt wird»), der in den Einstellungen des Unternehmens verfügbar ist, ermöglicht es, den Umfang bestimmter Handlungen festzulegen, die Atendel autonom ausführen kann.
+Der Bereich «Automatización» («Was selbstständig erledigt wird»), der in den Einstellungen des Unternehmens verfügbar ist, ermöglicht es, den Umfang bestimmter Handlungen festzulegen, die Atendel autonom ausführen kann.
 
 Der Nutzer muss regelmäßig prüfen:
 

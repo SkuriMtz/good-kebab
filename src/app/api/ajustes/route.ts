@@ -38,19 +38,19 @@ export async function PUT(request: NextRequest) {
   const { error: e } = await supabase.from("ajustes_cuenta").upsert({ owner_id: user.id, datos: conOrganizacion, actualizado_en: new Date().toISOString() });
   if (e) return error("No se pudieron guardar tus ajustes. Intenta de nuevo.", 500);
 
-  // «Qué hace solo» es de lo más importante de tu cuenta: si cambió, queda en el chat de Avisos
+  // «Automatización» es de lo más importante de tu cuenta: si cambió, queda en el chat de Avisos
   // y sale una notificación a tus otros aparatos (máximo una cada 30 minutos), por si no fuiste tú
   const antes = limpiarAjustes(previos).autonomia;
   // Solo las que se eligen en Ajustes: las fijas no cambian y las que van con otra (`con`) cambian junto con ella
   const cambios = AUTONOMIA_ELEGIBLE.filter((x) => antes[x.id] !== datos.autonomia[x.id]);
   const admin = cambios.length ? clienteServicio() : null;
   if (admin) {
-    const lista = cambios.map((x) => `- «${x.titulo}»: ${datos.autonomia[x.id] === "solo" ? "ahora lo hago solo" : "ahora te pregunto antes"}`).join("\n");
+    const lista = cambios.map((x) => `- «${x.titulo}»: ${datos.autonomia[x.id] === "solo" ? "ahora es automático" : "ahora requiere tu aprobación"}`).join("\n");
     await notificar(admin, user.id, {
       tipo: "cuenta_cambio",
       agente: "iris",
-      chat: `Cambió «Qué hace solo»:\n${lista}\n\nSi no fuiste tú, revísalo en [Ajustes → Qué hace solo](/panel?vista=ajustes&seccion=autonomia) y cierra la sesión en todos lados en [Ajustes → Cuenta](/panel?vista=ajustes&seccion=cuenta).`,
-      corto: `Cambió «Qué hace solo» (${cambios.length === 1 ? `«${cambios[0].titulo}»` : `${cambios.length} cosas`}). Si no fuiste tú, revísalo.`,
+      chat: `Cambió «Automatización»:\n${lista}\n\nSi no fuiste tú, revísalo en [Ajustes → Automatización](/panel?vista=ajustes&seccion=autonomia) y cierra la sesión en todos lados en [Ajustes → Cuenta](/panel?vista=ajustes&seccion=cuenta).`,
+      corto: `Cambió «Automatización» (${cambios.length === 1 ? `«${cambios[0].titulo}»` : `${cambios.length} cosas`}). Si no fuiste tú, revísalo.`,
       enlace: "/panel?vista=ajustes&seccion=autonomia",
       clave: `autonomia:${Math.floor(Date.now() / 1_800_000)}`,
       chatSiempre: true,

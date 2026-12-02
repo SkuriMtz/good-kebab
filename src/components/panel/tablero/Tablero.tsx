@@ -201,7 +201,7 @@ function Banner({ destacadas }: { destacadas: Destacada[] }) {
         <div className="tb-banner__cuerpo">
           <span className="tb-banner__etiqueta">Todo en orden</span>
           <p className="tb-banner__titulo">Nada te necesita ahora.</p>
-          <p className="tb-banner__detalle">Atendel sigue al pendiente de tus clientes, tu correo y tus apps. Si algo pide tu OK, aparece aquí.</p>
+          <p className="tb-banner__detalle">Atendel sigue al pendiente de tus clientes, tu correo y tus apps. Si algo pide tu aprobación, aparece aquí.</p>
         </div>
       </section>
     );

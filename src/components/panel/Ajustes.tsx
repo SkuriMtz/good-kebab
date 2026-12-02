@@ -73,7 +73,7 @@ export type IdAjuste = (typeof IDS_AJUSTE)[number];
 const OCULTAS: readonly string[] = ["negocio", "agentes"];
 export const esIdAjuste = (v: unknown): v is IdAjuste => typeof v === "string" && (IDS_AJUSTE as readonly string[]).includes(v) && !OCULTAS.includes(v);
 /**
- * Ajustes en 6 partes: Cuenta, Apariencia, Qué hace solo, Avisos, Personas de
+ * Ajustes en 6 partes: Cuenta, Apariencia, Automatización, Avisos, Personas de
  * tu negocio y Privacidad y seguridad. Las demás ya no se ven solas: su
  * contenido vive en otra parte (nada se borró) y sus enlaces viejos llevan ahí.
  */
@@ -82,7 +82,7 @@ const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { plan: "cuenta", uso: "cuen
 export const parteVisible = (v: unknown): IdAjuste | null => (esIdAjuste(v) ? (UNIDAS[v] ?? v) : null);
 /** Los idiomas que se ofrecen (los demás siguen funcionando si alguien ya los tenía). */
 const IDIOMAS_VISIBLES: readonly string[] = ["es-MX", "es-419", "en-US", "pt-BR"];
-/** Los temas de «De qué te aviso», en el orden de la lista, y el título de su grupo. */
+/** Los temas de «Tipos de aviso», en el orden de la lista, y el título de su grupo. */
 const TEMAS_AVISO = [...new Set(GRUPOS_AVISO.map((g) => g.tema))];
 const TITULO_TEMA_AVISO: Record<string, string> = {
   Clientes: "Avisos de clientes",
@@ -168,11 +168,11 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "apariencia", titulo: "Tipo de letra", claves: `fuente tipografia tipo de letra panel ${FUENTES.map((f) => NOMBRE_FUENTE[f]).join(" ")}` },
   { parte: "apariencia", titulo: "Voz de Atendel", claves: "voz hablar platica voces escuchar" },
   { parte: "apariencia", titulo: "Idioma", claves: `idioma lenguaje traducir language respuestas panel ${IDIOMAS.map((i) => `${i.es} ${i.nombre}`).join(" ")}` },
-  { parte: "autonomia", titulo: "Que Atendel trabaje aunque no estés", claves: "revision diaria hora automatico todos los dias trabajo autonomo solo aunque no estes correo whatsapp por su cuenta" },
+  { parte: "autonomia", titulo: "Trabajo automático", claves: "revision diaria hora automatico todos los dias trabajo autonomo solo aunque no estes correo whatsapp por su cuenta" },
   { parte: "autonomia", titulo: "Tus rutinas", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio" },
   { parte: "capacidades", titulo: "Modelo: lo elige Atendel", claves: "modelo rapido avanzado inteligencia" },
   { parte: "capacidades", titulo: "Modo plática", claves: "voz hablar platica microfono escuchar" },
-  { parte: "autonomia", titulo: "Qué hace solo", claves: "socio autonomia solo pregunta permiso aprobar visto bueno" },
+  { parte: "autonomia", titulo: "Automatización", claves: "socio autonomia solo pregunta permiso aprobar visto bueno" },
   { parte: "permisos", titulo: "En tus apps", claves: "permisos leer escribir mandar agendar dar permiso google gmail calendar acceso" },
   { parte: "permisos", titulo: "Notificaciones de este aparato", claves: "permiso notificaciones bloqueadas navegador avisos" },
   { parte: "permisos", titulo: "Micrófono", claves: "permiso microfono voz platica hablar" },
@@ -181,7 +181,7 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "notificaciones", titulo: "Avisos en este aparato", claves: "activar notificaciones celular push prueba" },
   { parte: "notificaciones", titulo: "Instalar Atendel", claves: "app pantalla de inicio icono instalar" },
   { parte: "notificaciones", titulo: "En la app", claves: "que tanto todo importante urgente nada" },
-  { parte: "notificaciones", titulo: "De qué te aviso", claves: "apagar prender tipos de avisos clientes citas correos pagos rutinas apps resenas" },
+  { parte: "notificaciones", titulo: "Tipos de aviso", claves: "apagar prender tipos de avisos clientes citas correos pagos rutinas apps resenas" },
   { parte: "notificaciones", titulo: "Horas de silencio", claves: "noche no molestar dormir horario" },
   { parte: "notificaciones", titulo: "Informe de la semana", claves: "informe semanal reporte lunes resumen" },
   { parte: "notificaciones", titulo: "Resumen del día", claves: "resumen diario reporte hoy" },
@@ -246,11 +246,11 @@ const PARTES: Parte[] = [
   { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 0, sub: "Tema, color, letra e idioma." },
   {
     id: "autonomia",
-    etiqueta: "Qué hace solo",
+    etiqueta: "Automatización",
     icono: "rayo",
     claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas instrucciones como escriben clientes trato tono estilo firma",
     grupo: 1,
-    sub: "Que trabaje aunque no estés, tus rutinas, qué te pregunta antes y cómo les escribe a tus clientes.",
+    sub: "Trabajo automático, rutinas, qué requiere tu aprobación y cómo se escribe a tus clientes.",
   },
   { id: "notificaciones", etiqueta: "Avisos", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba informe semana resumen", grupo: 1, sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
   { id: "equipo", etiqueta: "Personas de tu negocio", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 1, sub: "Los contactos de tu gente." },
@@ -661,7 +661,7 @@ function BarraLimite({ titulo, detalle, usados, total, aviso }: { titulo: string
 const TEXTO_MODO: Record<ModoAviso, string> = {
   todo: "Lo urgente y lo importante, al momento; lo demás, junto (máximo una notificación cada 3 horas).",
   importante: "Lo urgente y lo importante, al momento.",
-  urgente: "Solo lo que no puede esperar: clientes y cosas que esperan tu OK.",
+  urgente: "Solo lo que no puede esperar: clientes y cosas que requieren tu aprobación.",
   nada: "Ninguna notificación: todo queda en el chat «Avisos de Atendel».",
 };
 
@@ -1417,11 +1417,11 @@ export function VentanaAjustes({
       <>
         <Grupo titulo="Cuando no estás">
           <Fila
-            titulo="Que Atendel trabaje aunque no estés"
+            titulo="Trabajo automático"
             texto="Cada día, a la hora que elijas, revisa todo; además contesta tu WhatsApp, revisa tu correo cada 10 minutos y te deja en tu Bandeja lo que encontró y el plan del día. Lo que es para un cliente sigue lo que elijas abajo. Tiene su propio límite, aparte del chat."
           >
             <Interruptor
-              etiqueta="Que Atendel trabaje aunque no estés"
+              etiqueta="Trabajo automático"
               activo={trabajaSolo}
               alCambiar={(v) => setAjustes((a) => ({ ...a, revisionDiaria: v ? "activa" : "apagada", trabajoAutonomo: v ? "activa" : "apagada" }))}
             />
@@ -1441,14 +1441,14 @@ export function VentanaAjustes({
         </Grupo>
         {/* Un grupo por tema, con el mismo diseño que lo demás de Ajustes */}
         {GRUPOS_AUTONOMIA.map((grupo, n) => (
-          <Grupo key={grupo} titulo={grupo} texto={n === 0 ? "Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques como «Te pregunta», te lo pregunta antes." : undefined}>
+          <Grupo key={grupo} titulo={grupo} texto={n === 0 ? "Lo rutinario se hace de forma automática y te avisa después; lo que marques «Con aprobación» espera tu aprobación." : undefined}>
             {AUTONOMIA_ELEGIBLE.filter((x) => x.grupo === grupo).map((x) => (
-              <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
+              <Fila key={x.id} ancla={x.id === "preguntas" ? "Automatización" : undefined} titulo={x.titulo} texto={x.texto}>
                 <Segmentos<ModoAutonomia>
                   etiqueta={x.titulo}
                   opciones={[
-                    { id: "solo", etiqueta: "Lo hace solo" },
-                    { id: "pregunta", etiqueta: "Te pregunta" },
+                    { id: "solo", etiqueta: "Automático" },
+                    { id: "pregunta", etiqueta: "Con aprobación" },
                   ]}
                   activa={ajustes.autonomia[x.id]}
                   alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
@@ -1457,12 +1457,12 @@ export function VentanaAjustes({
             ))}
           </Grupo>
         ))}
-        <Grupo titulo="Siempre te pregunta" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">
+        <Grupo titulo="Siempre requiere aprobación" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">
           {AUTONOMIA_FIJA.map((x) => (
             <Fila key={x.id} titulo={x.titulo} texto={x.texto}>
               <span className="pc-aj-fijo">
                 <Icono nombre="candado" tam={13} />
-                Te pregunta
+                Con aprobación
               </span>
             </Fila>
           ))}
@@ -1486,7 +1486,7 @@ export function VentanaAjustes({
           </Fila>
           <Fila
             titulo="WhatsApp de tus clientes"
-            texto="Con WhatsApp Business conectado (Tu negocio › Apps), Aura contesta sola lo que marcaste como «Lo hace solo», siempre con tus Reglas. Lo demás te lo deja en tu Bandeja (Para aprobar), y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
+            texto="Con WhatsApp Business conectado (Tu negocio › Apps), Aura contesta sola lo que marcaste como «Automático», siempre con tus Reglas. Lo demás te lo deja en tu Bandeja (Por aprobar), y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
           />
         </Grupo>
       </>
@@ -1629,7 +1629,7 @@ export function VentanaAjustes({
         <Grupo titulo="Lo que hace sin preguntarte">
           <Fila
             titulo="Autonomía"
-            texto={`De las ${AUTONOMIA_ELEGIBLE.length} cosas que eliges, ${solos === 1 ? "1 la hace solo" : `${solos} las hace solo`} y ${preguntas === 1 ? "1 te la pregunta" : `${preguntas} te las pregunta`} antes. Lo de dinero y lo que tus Reglas no cubren siempre te lo pregunta.`}
+            texto={`De las ${AUTONOMIA_ELEGIBLE.length} cosas que eliges, ${solos === 1 ? "1 es automática" : `${solos} son automáticas`} y ${preguntas === 1 ? "1 te la pregunta" : `${preguntas} te las pregunta`} antes. Lo de dinero y lo que tus Reglas no cubren siempre te lo pregunta.`}
           >
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
               Cambiar
@@ -1765,15 +1765,15 @@ export function VentanaAjustes({
             <Interruptor etiqueta="Avisos discretos" activo={av.discretos} alCambiar={(v) => cambiarAviso("discretos", v)} />
           </Fila>
         </Grupo>
-        {/* De qué te aviso: un grupo por tema, con el mismo diseño que lo demás de Ajustes */}
+        {/* Tipos de aviso: un grupo por tema, con el mismo diseño que lo demás de Ajustes */}
         {TEMAS_AVISO.map((tema, n) => (
           <Grupo
             key={tema}
             titulo={TITULO_TEMA_AVISO[tema] ?? tema}
-            texto={n === 0 ? "De qué te aviso: todo viene prendido. Apaga lo que no quieras que te llegue al celular o por WhatsApp; en el chat «Avisos de Atendel» siempre queda todo." : undefined}
+            texto={n === 0 ? "Tipos de aviso: todo viene prendido. Apaga lo que no quieras que te llegue al celular o por WhatsApp; en el chat «Avisos de Atendel» siempre queda todo." : undefined}
           >
             {GRUPOS_AVISO.filter((g) => g.tema === tema).map((g, k) => (
-              <Fila key={g.id} titulo={g.titulo} texto={"texto" in g ? g.texto : undefined} ancla={n === 0 && k === 0 ? "De qué te aviso" : undefined}>
+              <Fila key={g.id} titulo={g.titulo} texto={"texto" in g ? g.texto : undefined} ancla={n === 0 && k === 0 ? "Tipos de aviso" : undefined}>
                 <Interruptor
                   etiqueta={g.titulo}
                   activo={!av.apagados.includes(g.id)}
@@ -1804,12 +1804,12 @@ export function VentanaAjustes({
               <Campo tipo="time" etiqueta="Hasta" valor={av.hasta} alCambiar={(v) => cambiarAviso("hasta", v)} ancho="chico" deshabilitado={!av.silencio} />
             </span>
           </Fila>
-          <Fila titulo="Lo urgente sí me puede avisar" texto="Un cliente que espera respuesta o algo que espera tu OK." hija>
+          <Fila titulo="Lo urgente sí me puede avisar" texto="Un cliente que espera respuesta o algo que requiere tu aprobación." hija>
             <Interruptor etiqueta="Lo urgente sí me puede avisar" activo={av.urgentePasa} alCambiar={(v) => cambiarAviso("urgentePasa", v)} deshabilitado={!av.silencio} />
           </Fila>
         </Grupo>
         <Grupo titulo="Informes">
-          <Fila titulo="Informe de la semana" texto="Lo que pasó en la semana (clientes, correos, lo que hice y lo que espera tu OK) y lo que te recomiendo.">
+          <Fila titulo="Informe de la semana" texto="Lo que pasó en la semana (clientes, correos, lo que hice y lo que requiere tu aprobación) y lo que te recomiendo.">
             <Interruptor etiqueta="Informe de la semana" activo={av.informe} alCambiar={(v) => cambiarAviso("informe", v)} />
           </Fila>
           <Fila titulo="Cuándo" texto="En la zona horaria de tu cuenta." hija>

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Modal, claseBoton } from "./Piezas";
 
 /**
- * "¿Lo hago?": cuando Atendel deja algo esperando tu OK (crear o mover una
+ * "¿Lo hago?": cuando Atendel deja algo en espera de tu aprobación (crear o mover una
  * cita, mandar un correo, crear una tarea…), en el chat pone un enlace
  * ?aprobar=<id>. Esta ventana muestra qué es (con el texto completo de lo que
  * sale, no solo el resumen) y lo haces o lo descartas con un clic, sin salir
@@ -23,7 +23,7 @@ export function AprobarAccion({ id, alCerrar }: { id: string | null; alCerrar: (
   const router = useRouter();
   const [datos, setDatos] = useState<Datos | null | "nada">(null);
   const [ocupado, setOcupado] = useState<"aprobar" | "descartar" | null>(null);
-  // enlace: falta el permiso de hacer cosas en esa app (se da una vez) y sigue esperando tu OK
+  // enlace: falta el permiso de hacer cosas en esa app (se da una vez) y sigue en espera de tu aprobación
   const [aviso, setAviso] = useState<{ texto: string; error?: boolean; enlace?: string } | null>(null);
 
   useEffect(() => {

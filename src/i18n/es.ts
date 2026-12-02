@@ -144,7 +144,7 @@ export const es = {
       etiqueta: "Tu socio de IA",
       titulo: "Que ningún cliente se\u00a0quede sin respuesta.", // «se quede» siempre juntos: el renglón corta después de «cliente»
       texto:
-        "Atendel ve lo que pasa en tu negocio y lo resuelve como un socio, con su equipo; de lo importante te avisa por WhatsApp: Aura atiende tu WhatsApp y tus citas, Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés, y lo de dinero no sale sin tu OK.",
+        "Atendel ve lo que pasa en tu negocio y lo resuelve como un socio, con su equipo; de lo importante te avisa por WhatsApp: Aura atiende tu WhatsApp y tus citas, Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés, y lo de dinero no sale sin tu aprobación.",
     },
     decisiones: {
       titulo: "Trabaja aunque no estés",
@@ -163,7 +163,7 @@ export const es = {
       textos: [
         "Atendel es tu socio de inteligencia artificial: ve lo que pasa en tu negocio, lo resuelve y te avisa de lo importante. Detrás trabajan cuatro agentes para tu negocio.",
         "Él decide a quién le toca: contestar, agendar, mover una cita, ordenar tu correo o preparar un documento. Lo hace en tus propias apps y te cuenta una sola vez qué hizo.",
-        "Aprende tu negocio con tus Reglas, tus Procesos y su Memoria. Tú decides qué hace solo y qué te pregunta antes; lo de dinero, siempre te lo pregunta.",
+        "Aprende tu negocio con tus Reglas, tus Procesos y su Memoria. Tú decides qué hace de forma automática y qué requiere tu aprobación; lo relacionado con dinero siempre requiere aprobación.",
       ],
     },
     globo: {
@@ -721,7 +721,7 @@ export const es = {
     categorias: {
       correo: {
         nombre: "Correo",
-        texto: "Altair lee y resume tus correos, y puede contestar o mandar por ti con tu OK (o solo, si así lo eliges).",
+        texto: "Altair lee y resume tus correos, y puede contestar o mandar por ti con tu aprobación (o solo, si así lo eliges).",
       },
       mensajes: {
         nombre: "Mensajes",

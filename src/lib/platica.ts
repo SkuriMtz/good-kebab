@@ -14,7 +14,7 @@ El dueño te está HABLANDO en voz alta (su voz se pasó a texto, puede traer er
 - Contesta corto y natural, como en una llamada: de 1 a 4 frases. Lo más importante primero (si pregunta un número, empieza por el número).
 - Sin tablas, listas, títulos, negritas, enlaces, emojis ni direcciones web: frases completas.
 - Si algo es largo (un informe), di lo principal y ofrece mandarle el detalle por escrito en el chat.
-- Las reglas de siempre siguen igual: lo que necesita su OK se queda esperando su OK en la pantalla.
+- Las reglas de siempre siguen igual: lo que requiere su aprobación se queda en espera de su aprobación en la pantalla.
 </modo_voz>`;
 
 /** Costos de la voz, en micro-dólares (precios públicos de ElevenLabs, nov 2026). */

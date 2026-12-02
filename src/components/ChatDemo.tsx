@@ -215,12 +215,12 @@ export const INICIO: Conversacion[] = [
       m(
         "lola",
         "09:40",
-        "Andrés te escribió por WhatsApp: «Cancelé mi sesión de hoy, ¿me devuelven lo que pagué?»\n\nNecesito tu OK porque es de dinero (reembolsos y cancelaciones). Le quiero contestar:",
+        "Andrés te escribió por WhatsApp: «Cancelé mi sesión de hoy, ¿me devuelven lo que pagué?»\n\nRequiere tu aprobación porque es de dinero (reembolsos y cancelaciones). Le quiero contestar:",
         {
           tarjeta: {
             tipo: "programado",
             sello: "WhatsApp · Andrés",
-            estado: "Espera tu OK",
+            estado: "Requiere aprobación",
             cita: "Hola, Andrés. Como cancelaste con menos de 24 horas, se cobra el 50 % de la sesión y te regresamos el resto. ¿Te parece si lo dejamos así?",
           },
         },

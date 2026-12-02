@@ -194,14 +194,14 @@ export function Panel({ conGmail, de }: { conGmail: boolean; /** ?de=: el histor
         <Icono nombre="flecha" tam={16} />
       </button>
     ) : (
-      <span className="pc-estado pc-estado--neutro">Gmail: pronto</span>
+      <span className="pc-estado pc-estado--neutro">Gmail: muy pronto</span>
     );
 
   return (
     <Seccion>
       <TituloSeccion
         titulo="Correo"
-        texto="Altair lee tu Gmail y te dice de qué trata cada correo, qué tan urgente es y qué conviene contestar. Para contestar por ti te pide permiso aparte, y lo que manda pasa por tu OK."
+        texto="Altair lee tu Gmail y te dice de qué trata cada correo, qué tan urgente es y qué conviene contestar. Para contestar por ti te pide permiso aparte, y lo que manda requiere tu aprobación."
         acciones={
           <span id="gmail" className="pc-correo__acciones">
             {conGmail && !faltaGmail ? <span className="pc-estado pc-estado--exito">Gmail conectado</span> : null}

@@ -41,7 +41,7 @@ export function PendientesReal({
   envios?: EnvioPendiente[];
   /** Mensajes de clientes por WhatsApp que esperan tu decisión. */
   whatsapp?: WhatsappPendiente[];
-  /** Lo que Atendel dejó listo para hacer en tus apps y espera tu OK. */
+  /** Lo que Atendel dejó listo para hacer en tus apps y requiere tu aprobación. */
   acciones?: AccionPendiente[];
   totalCorreos: number | null;
   tipo?: string;
@@ -136,7 +136,7 @@ export function PendientesReal({
 
   return (
     <Seccion ancha>
-      <EncabezadoBandeja base="/panel?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y espera tu OK: mensajes para mandar, correos que piden algo y pasos por hacer." />
+      <EncabezadoBandeja base="/panel?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y requiere tu aprobación: mensajes para mandar, correos que piden algo y pasos por hacer." />
       <div className="pc-filtros">
         <Pildoras
           etiqueta="Filtrar pendientes"

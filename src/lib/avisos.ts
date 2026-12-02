@@ -5,7 +5,7 @@ import { cargarCuenta } from "./cuenta";
 
 /**
  * AVISOS EN EL CHAT: Atendel te escribe en tu propio chat lo que hizo y lo
- * que necesita de ti (un WhatsApp que contestó, algo que espera tu OK, una
+ * que necesita de ti (un WhatsApp que contestó, algo que requiere tu aprobación, una
  * tarea hecha, el trabajo de la mañana). Todo va a una conversación
  * "Avisos de Atendel" que sube hasta arriba en Recientes; ahí mismo le
  * puedes contestar como en cualquier chat.
@@ -25,7 +25,7 @@ export const citar = (t: unknown, max = 600) =>
 export const citarLineas = (t: unknown, max = 900) =>
   (typeof t === "string" ? t.replace(INVISIBLES, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "").replace(/[[\]]/g, (c) => (c === "[" ? "(" : ")"));
 
-/** El botón "Aprobar y hacer" de algo que espera tu OK, y el de "Volver a conectar" una app. */
+/** El botón "Aprobar y hacer" de algo que requiere tu aprobación, y el de "Volver a conectar" una app. */
 const APROBAR = /^\/panel\?(aprobar=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|conectar=[a-z_]{2,40})$/;
 
 /** Los únicos enlaces que puede llevar un aviso; cualquier otro se queda como texto. */

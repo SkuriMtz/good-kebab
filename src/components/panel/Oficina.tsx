@@ -226,7 +226,7 @@ export function Oficina({
 
   return (
     <Seccion>
-      {encabezado ?? <TituloSeccion titulo="Para revisar" texto="La revisión del día y lo que Atendel te dejó para revisar." />}
+      {encabezado ?? <TituloSeccion titulo="Por revisar" texto="La revisión del día y lo que Atendel te dejó para revisar." />}
       {arriba}
       <h2 className="pc-oficina__titulo">Archivos</h2>
       <div className="pc-filtros" role="group" aria-label="Qué ver">
@@ -379,7 +379,7 @@ export function OficinaReal({
   porAprobar,
   encabezado,
 }: {
-  /** "Necesita tu OK": lo que espera tu visto bueno (va arriba de todo). */
+  /** "Por aprobar": lo que espera tu visto bueno (va arriba de todo). */
   porAprobar?: ReactNode;
   /** En lugar del título «Oficina» (en la Bandeja: su título y sus pestañas). */
   encabezado?: ReactNode;

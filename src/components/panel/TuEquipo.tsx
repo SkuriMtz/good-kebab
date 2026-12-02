@@ -20,7 +20,7 @@ export type HechoEquipo = {
   titulo: string;
   /** Cuándo (ISO). */
   hora: string;
-  /** espera: algo que hizo y espera tu OK. */
+  /** espera: algo que hizo y requiere tu aprobación. */
   estado: "trabajando" | "listo" | "error" | "espera";
   href?: string;
 };
@@ -44,12 +44,12 @@ export function escritoriosDe(base: "/panel" | "/pruebalo"): Record<IdAgente, Es
   return {
     lola: [
       { etiqueta: "Agenda", href: v("citas") },
-      { etiqueta: "Para aprobar", href: v("pendientes") },
+      { etiqueta: "Por aprobar", href: v("pendientes") },
     ],
     clara: [{ etiqueta: "Correo", href: v("correo") }],
     victor: [{ etiqueta: "Cómo va tu negocio", href: v("estadisticas") }],
     iris: [
-      { etiqueta: "Para revisar", href: v("pendientes&tab=revisar"), oficina: true },
+      { etiqueta: "Por revisar", href: v("pendientes&tab=revisar"), oficina: true },
       { etiqueta: "Rutinas", href: v("tareas") },
     ],
   };
@@ -59,7 +59,7 @@ const ESTADO_HECHO: Record<HechoEquipo["estado"], string> = {
   trabajando: "Trabajando",
   listo: "Listo",
   error: "No se pudo",
-  espera: "Espera tu OK",
+  espera: "Requiere aprobación",
 };
 
 export function TuEquipo({
@@ -128,7 +128,7 @@ export function TuEquipo({
                           <span className="pc-empleado__hecho-texto">{h.titulo}</span>
                           <span className="pc-empleado__hecho-hora">
                             <span className="pc-aj-sr">{ESTADO_HECHO[h.estado]}, </span>
-                            {h.estado === "espera" ? "Espera tu OK" : haceTexto(h.hora, ahora)}
+                            {h.estado === "espera" ? "Requiere aprobación" : haceTexto(h.hora, ahora)}
                           </span>
                         </>
                       );

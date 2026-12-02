@@ -43,7 +43,7 @@ Entre las operaciones que Atendel puede realizar se encuentran:
 - Crear, modificar o reprogramar eventos y citas.
 - Ejecutar otras operaciones compatibles con los permisos autorizados por el usuario.
 
-La ejecución de estas operaciones estará sujeta a los permisos concedidos, las instrucciones del usuario y las reglas de automatización que este haya configurado en la sección «Qué hace solo».
+La ejecución de estas operaciones estará sujeta a los permisos concedidos, las instrucciones del usuario y las reglas de automatización que este haya configurado en la sección «Automatización».
 
 **Autorización de acciones:** Atendel respetará los niveles de autonomía establecidos por el usuario. Las operaciones que impliquen movimientos de dinero, compromisos económicos o cualquier acción que no esté expresamente contemplada en las reglas de automatización configuradas requerirán la aprobación previa del usuario.
 

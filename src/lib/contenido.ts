@@ -23,7 +23,7 @@ export const PASOS = [
 
 export const GARANTIAS = [
   ["Solo tu cuenta", "Tus clientes, tus citas y tus números solo los ve tu negocio. Lo controla la base de datos, no una promesa."],
-  ["Con tu permiso", "Tú decides qué hace Atendel solo y qué te pregunta antes. Lo de dinero y lo que tus Reglas no cubren, siempre te lo pregunta."],
+  ["Con tu permiso", "Tú decides qué hace Atendel de forma automática y qué requiere tu aprobación. Lo relacionado con dinero y lo que tus Reglas no cubren siempre requiere aprobación."],
   ["Cifrado", "Todo viaja cifrado, de tu celular o computadora hasta nuestros servidores."],
 ];
 

@@ -10,7 +10,7 @@ import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, li
  *   /tasks/filter (filtros de Todoist: "today | overdue"), /tasks/{id}/close.
  *   La API REST v2 vieja ya no sirve (responde 410).
  * - Lee pendientes, CREA tareas (con fecha en palabras: "mañana a las 5") y
- *   las marca como hechas, según «Qué hace solo» (categoría apps).
+ *   las marca como hechas, según «Automatización» (categoría apps).
  */
 
 const NOMBRE = "Todoist";

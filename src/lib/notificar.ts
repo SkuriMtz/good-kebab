@@ -41,7 +41,7 @@ export const AVISOS = {
   agenda_manana: { nivel: "info", titulo: "Tu agenda de mañana", grupo: "agenda_manana" }, // 10
   // Correo
   correo_importante: { nivel: "importante", titulo: "Correo que necesita algo de ti", grupo: "correo" }, // 11
-  correo_respuesta_lista: { nivel: "urgente", titulo: "Respuesta lista para tu OK", grupo: "pendientes" }, // 12
+  correo_respuesta_lista: { nivel: "urgente", titulo: "Respuesta lista para aprobar", grupo: "pendientes" }, // 12
   correo_sin_respuesta: { nivel: "importante", titulo: "Un correo sigue sin respuesta", grupo: "correo" }, // 14
   correo_rebote: { nivel: "importante", titulo: "Un correo no llegó", grupo: "correo" }, // 15
   correo_sin_revisar: { nivel: "importante", titulo: "No pude revisar unos correos", grupo: "correo" },
@@ -52,7 +52,7 @@ export const AVISOS = {
   factura_vencida: { nivel: "importante", titulo: "Una factura vence o ya venció" }, // 19
   pedido_pendiente: { nivel: "importante", titulo: "Un pedido espera" }, // 20
   // Lo que Atendel hizo o quiere hacer
-  accion_espera_ok: { nivel: "urgente", titulo: "Algo espera tu OK", grupo: "pendientes" }, // 21
+  accion_espera_ok: { nivel: "urgente", titulo: "Algo requiere tu aprobación", grupo: "pendientes" }, // 21
   hizo_solo: { nivel: "info", titulo: "Lo hice por mi cuenta", grupo: "hecho" }, // 13 y 22
   // Lo que revisó por ti
   revision_dia: { nivel: "importante", titulo: "Revisé todo por ti", grupo: "revision" }, // 26
@@ -69,7 +69,7 @@ export const AVISOS = {
   app_falla: { nivel: "importante", titulo: "Una app está fallando", grupo: "apps" }, // 34
   // Recordatorios (solo salen si sigue pendiente)
   cliente_sin_respuesta: { nivel: "urgente", titulo: "Un cliente sigue esperando", grupo: "pendientes" }, // 3
-  accion_sigue_esperando: { nivel: "importante", titulo: "Algo sigue esperando tu OK", grupo: "pendientes" }, // 24
+  accion_sigue_esperando: { nivel: "importante", titulo: "Algo sigue en espera de tu aprobación", grupo: "pendientes" }, // 24
   oficina_espera: { nivel: "importante", titulo: "Tu Bandeja tiene algo para revisar", grupo: "oficina" }, // 38
   accion_fallo: { nivel: "importante", titulo: "Algo que aprobaste no se pudo hacer" }, // 23
   // Tareas, Oficina y envíos
@@ -190,7 +190,7 @@ export function decidirApp(o: { nivel: NivelAviso; siempre?: boolean; av: Avisos
 
 /* ---------- Lo que dice la notificación ---------- */
 
-/** Cuántas cosas esperan tu OK (para que se lea «3 cosas esperan tu OK» en vez de tres avisos). */
+/** Cuántas cosas requieren tu aprobación (para que se lea «3 cosas requieren tu aprobación» en vez de tres avisos). */
 async function cuantosPendientes(admin: SupabaseClient, dueno: string): Promise<number> {
   const [a, w, e] = await Promise.all([
     admin.from("acciones").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("estado", "esperando"),
@@ -234,14 +234,14 @@ async function mensajeDe(admin: SupabaseClient, dueno: string, av: Avisos, filas
   if (filas.length === 1) {
     const etiqueta = ultimo.grupo;
     if (av.discretos) return discreto(1, ultimo.enlace, nivel, etiqueta);
-    return { titulo: deOk && n > 1 ? `${n} cosas esperan tu OK` : ultimo.titulo, texto: ultimo.texto, enlace: ultimo.enlace, etiqueta, nivel };
+    return { titulo: deOk && n > 1 ? `${n} cosas requieren tu aprobación` : ultimo.titulo, texto: ultimo.texto, enlace: ultimo.enlace, etiqueta, nivel };
   }
   const etiqueta = deOk ? "pendientes" : "resumen";
   const alChat = filas.find((f) => f.enlace.startsWith("/panel?c="))?.enlace;
   const enlace = deOk ? "/panel?vista=pendientes" : (alChat ?? "/panel");
   if (av.discretos) return discreto(filas.length, enlace, nivel, etiqueta);
   return {
-    titulo: deOk ? `${Math.max(n, filas.length)} cosas esperan tu OK` : `Tienes ${filas.length} avisos nuevos`,
+    titulo: deOk ? `${Math.max(n, filas.length)} cosas requieren tu aprobación` : `Tienes ${filas.length} avisos nuevos`,
     texto: filas
       .slice(-3)
       .reverse()
@@ -381,7 +381,7 @@ export async function notificar(
     const enlaceValido = a.enlace && ENLACE_PANEL.test(a.enlace) ? a.enlace : null;
     if (a.chat || !enlaceValido) idChat = await chatDeAvisos(admin, dueno, a.agente).catch(() => null);
     const enlace = enlaceValido ?? (idChat ? `/panel?c=${idChat}` : "/panel");
-    // Lo que hizo un empleado va firmado por él («Altair · Respuesta lista para tu OK»): tu equipo trabajando
+    // Lo que hizo un empleado va firmado por él («Altair · Respuesta lista para aprobar»): tu equipo trabajando
     const titulo = FIRMADOS.has(a.tipo) && AGENTE_POR_ID[a.agente] ? `${AGENTE_POR_ID[a.agente].nombre} · ${def.titulo}` : def.titulo;
     const texto = limpiarCorto(a.corto, 300) || titulo;
     const { data: fila, error } = await admin
@@ -506,7 +506,7 @@ async function soltarDe(admin: SupabaseClient, dueno: string): Promise<boolean> 
   const filas = todas.filter((f) => !resueltos.includes(f));
   if (!filas.length) return false;
 
-  // Lo que ya no toca (cambió a un nivel más alto o a «Nada», o lo apagó en «De qué te aviso») no sale
+  // Lo que ya no toca (cambió a un nivel más alto o a «Nada», o lo apagó en «Tipos de aviso») no sale
   const noTocan = filas.filter((f) => !f.siempre && (!pasaElNivel(aj.avisos.app, f.nivel) || avisoApagado(aj.avisos, f.tipo)));
   if (noTocan.length)
     await admin

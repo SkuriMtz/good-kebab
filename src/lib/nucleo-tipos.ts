@@ -215,7 +215,7 @@ export type Tokens = {
 
 /** Una herramienta de SOLO LECTURA que un agente puede usar en el chat. */
 /**
- * De qué tipo es algo que Atendel HACE (para «Qué hace solo» en Ajustes): las mismas
+ * De qué tipo es algo que Atendel HACE (para «Automatización» en Ajustes): las mismas
  * categorías de AUTONOMIA (src/lib/ajustes.ts).
  */
 export type CategoriaAccion = "preguntas" | "citas" | "seguimiento" | "precios" | "pagos" | "dinero" | "nuevo" | "correos" | "apps" | "equipo";
@@ -237,8 +237,8 @@ export type Herramienta = {
   esquema: Record<string, unknown>;
   /**
    * Solo en las que HACEN algo (crear, cambiar, mandar o borrar) en vez de solo leer:
-   * su categoría de «Qué hace solo» y, en una frase, lo que va a hacer con esos
-   * argumentos (lo ve el dueño cuando le toca dar su OK). Lanza ErrorArgs si no sirven.
+   * su categoría de «Automatización» y, en una frase, lo que va a hacer con esos
+   * argumentos (lo ve el dueño cuando le toca dar su aprobación). Lanza ErrorArgs si no sirven.
    */
   hace?: {
     categoria: CategoriaAccion;

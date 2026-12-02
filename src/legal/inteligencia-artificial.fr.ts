@@ -195,7 +195,7 @@ Les autres actions pourront être soumises à des contrôles supplémentaires se
 
 ### 11. Configuration de l'autonomie
 
-La section « Qué hace solo » (« Ce qu'il fait tout seul »), disponible dans la configuration de l'entreprise, permet de déterminer la portée de certaines actions qu'Atendel peut effectuer de manière autonome.
+La section « Automatización » (« Ce qu'il fait tout seul »), disponible dans la configuration de l'entreprise, permet de déterminer la portée de certaines actions qu'Atendel peut effectuer de manière autonome.
 
 L'utilisateur doit vérifier périodiquement :
 

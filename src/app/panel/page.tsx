@@ -42,7 +42,7 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  * - /panel?vista=chat (&pide=texto, &area=citas): la Oficina: el saludo y la caja (un chat nuevo).
  * - /panel?c=ID: esa conversación, en el mismo lugar.
  * - ?vista=pendientes: la Bandeja, con tres pestañas:
- *   - Para aprobar (&tipo=correos|pasos, &de=remitente, &accion=…): lo que espera tu OK.
+ *   - Por aprobar (&tipo=correos|pasos, &de=remitente, &accion=…): lo que requiere tu aprobación.
  *   - &tab=revisar: la revisión del día, archivos e informes (antes, la Oficina).
  *   - &tab=hecho (o ?vista=hecho): lo que el equipo ya terminó.
  * - ?vista=citas (&de=cliente, &dia=AAAA-MM-DD): la agenda de Aura (vacía hasta conectar WhatsApp).
@@ -50,7 +50,7 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  * - ?vista=estadisticas (&periodo=7d|30d|mes): cómo va el negocio (VistaNegocio, del trabajador B).
  * - ?vista=actividad (&hora=10 o &dia=AAAA-MM-DD): lo que pasó (se llega desde Estadísticas).
  * - ?vista=correo (&de=remitente): Correo con Altair (modo de prueba, Gmail e historial).
- * - ?vista=oficina: lleva a Bandeja > Para revisar (los enlaces viejos y los avisos siguen sirviendo).
+ * - ?vista=oficina: lleva a Bandeja > Por revisar (los enlaces viejos y los avisos siguen sirviendo).
  * - ?vista=tareas: Tareas: arriba Te necesita, Lo que viene y Lo que ya hizo; abajo lo que Atendel hace solo, a su hora.
  * - ?vista=equipo: Tu equipo: los cuatro empleados, en qué está cada uno y qué hizo hoy.
  * - ?vista=ajustes: el Inicio con la ventana de Ajustes abierta (la abre el armazón).
@@ -83,7 +83,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  // La Oficina ahora es Bandeja > Para revisar: los enlaces viejos (y los avisos ya mandados) llevan ahí
+  // La Oficina ahora es Bandeja > Por revisar: los enlaces viejos (y los avisos ya mandados) llevan ahí
   if (searchParams.vista === "oficina") redirect("/panel?vista=pendientes&tab=revisar");
 
   if (searchParams.vista === "pendientes" && searchParams.tab === "revisar") {

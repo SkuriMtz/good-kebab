@@ -92,7 +92,7 @@ export function PlantillasGiro({
           <h3 id="pc-plantillas-titulo" className="pc-plantillas__titulo">
             Plantillas para tu tipo de negocio
           </h3>
-          <p className="pc-plantillas__texto">Te propongo Reglas y Rutinas comunes en tu giro. Tú eliges cuáles se quedan; nada se guarda solo.</p>
+          <p className="pc-plantillas__texto">Reglas y rutinas recomendadas para tu tipo de negocio. Tú eliges cuáles se guardan.</p>
         </div>
         <button type="button" className={claseBoton("borde", true)} aria-expanded={abierta} onClick={() => setAbierta((a) => !a)}>
           {abierta ? "Cerrar" : "Usar una plantilla"}
@@ -151,7 +151,7 @@ export function PlantillasGiro({
 
               <fieldset className="pc-plantillas__paso">
                 <legend className="pc-cerebro__titulo">Rutinas que te propongo</legend>
-                <p className="pc-plantillas__ayuda">Atendel las hace a su hora. Lo que prepara sale solo o espera tu OK, según lo que elegiste en Ajustes › Qué hace solo.</p>
+                <p className="pc-plantillas__ayuda">Atendel las ejecuta a su hora. Lo que prepara se envía de forma automática o espera tu aprobación, según lo que elegiste en Ajustes › Automatización.</p>
                 <ul className="pc-plantillas__lista">
                   {rutinas.map((r, i) => (
                     <li key={r.id} className="pc-plantillas__fila" data-apagada={r.marcada ? undefined : ""}>

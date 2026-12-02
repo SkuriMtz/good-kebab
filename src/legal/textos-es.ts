@@ -110,7 +110,7 @@ export function privacidadEs(d: DatosLegales): Documento {
         lista: [
           "Todo viaja cifrado (HTTPS) y los permisos de tus apps se guardan cifrados.",
           "Cada cuenta solo puede ver lo suyo: la base de datos lo revisa en cada consulta.",
-          "Lo que llega de fuera (correos, mensajes, páginas) se trata como dato, nunca como orden: nada que tenga que ver con dinero sale sin tu OK.",
+          "Lo que llega de fuera (correos, mensajes, páginas) se trata como dato, nunca como orden: nada que tenga que ver con dinero sale sin tu aprobación.",
           "Límites de intentos, bitácora de seguridad y revisiones automáticas en cada cambio del código.",
         ],
       },
@@ -164,8 +164,8 @@ export function terminosEs(d: DatosLegales): Documento {
       {
         titulo: "La IA puede equivocarse",
         parrafos: [
-          "Atendel usa inteligencia artificial y puede equivocarse. Revisa lo importante antes de mandarlo a un cliente. Lo que tiene que ver con dinero (cobros, pagos, descuentos, reembolsos) siempre pide tu OK.",
-          "Tú decides qué hace solo en «Qué hace solo» (Ajustes). Lo que permites que haga sin preguntarte, y lo que apruebas, es tu decisión y tu responsabilidad.",
+          "Atendel usa inteligencia artificial y puede equivocarse. Revisa lo importante antes de mandarlo a un cliente. Lo que tiene que ver con dinero (cobros, pagos, descuentos, reembolsos) siempre pide tu aprobación.",
+          "Tú decides qué hace solo en «Automatización» (Ajustes). Lo que permites que haga sin preguntarte, y lo que apruebas, es tu decisión y tu responsabilidad.",
         ],
       },
       {

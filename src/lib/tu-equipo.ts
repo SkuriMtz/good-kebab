@@ -9,7 +9,7 @@ import { diaLocal, inicioDia } from "@/lib/estadisticas";
  * Los datos de «Tu equipo» (src/components/panel/TuEquipo.tsx): qué hizo hoy
  * cada empleado y en qué está ahorita. Lee con la sesión del dueño (RLS):
  * - encargos (migración 0040): lo que Atendel le encargó en el chat.
- * - acciones: lo que hizo en tus apps (hecho) o dejó esperando tu OK. De
+ * - acciones: lo que hizo en tus apps (hecho) o dejó en espera de tu aprobación. De
  *   quién es sale de la herramienta (registro de apps) o, si no, de su tipo.
  * - trabajos: lo que hizo por su cuenta y dejó en la Oficina.
  */
@@ -82,7 +82,7 @@ export function armarFichas(
 
   return ids.map((agente) => {
     const lista = por.get(agente)!.sort((x, y) => Date.parse(y.hora) - Date.parse(x.hora));
-    // Lo que espera tu OK va primero (es lo que te toca a ti); luego lo más nuevo
+    // Lo que requiere tu aprobación va primero (es lo que te toca a ti); luego lo más nuevo
     const ordenada = [...lista.filter((h) => h.estado === "espera"), ...lista.filter((h) => h.estado !== "espera")];
     return {
       agente,

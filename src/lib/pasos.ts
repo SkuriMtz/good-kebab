@@ -33,8 +33,8 @@ export function pasosPanel(d: {
 }): PasoPanel[] {
   return [
     { id: "equipo", titulo: "Elige a tu equipo", detalle: nombres(d.activos), listo: d.activos.length > 0, href: "/panel/agentes" },
-    { id: "plantilla", titulo: "Elige tu tipo de negocio", detalle: "Te propongo Reglas y Rutinas para tu giro; tú eliges cuáles.", listo: Boolean(d.conReglas), href: "/panel?vista=negocio&tab=reglas" },
-    { id: "gmail", titulo: "Conecta tu Gmail", detalle: "Altair lo lee y, con tu OK, contesta por ti.", listo: d.conGmail, href: "/panel?vista=correo#gmail" },
+    { id: "plantilla", titulo: "Elige tu tipo de negocio", detalle: "Reglas y rutinas recomendadas para tu tipo de negocio.", listo: Boolean(d.conReglas), href: "/panel?vista=negocio&tab=reglas" },
+    { id: "gmail", titulo: "Conecta tu Gmail", detalle: "Altair lo lee y, con tu aprobación, contesta por ti.", listo: d.conGmail, href: "/panel?vista=correo#gmail" },
     { id: "negocio", titulo: "Completa tu negocio", detalle: "Horarios, precios y políticas: tu equipo los usa al contestar.", listo: (d.camposPerfil ?? 0) >= MIN_CAMPOS_PERFIL, href: "/panel?vista=negocio&tab=perfil" },
     { id: "app", titulo: "Conecta una app", detalle: "Tu correo, tu agenda o tus archivos. La quitas cuando quieras.", listo: Boolean(d.conApp), href: "/panel?vista=negocio&tab=apps" },
     { id: "chat", titulo: "Tu primera conversación", detalle: "Pídele algo a un agente.", listo: d.conConversaciones, href: "/panel?vista=chat" },

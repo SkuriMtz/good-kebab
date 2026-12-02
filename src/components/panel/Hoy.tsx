@@ -10,7 +10,7 @@ import { retrasoEscalon } from "./piezas-estilo";
  * «Hoy»: lo que hay debajo del saludo y la caja de Atendel, en una sola
  * columna, con filas y líneas finas (como la Agenda):
  * - Primeros pasos: solo mientras falte alguno, con su avance.
- * - Para aprobar: lo que espera tu OK (máximo 5 filas; lo demás, en la Bandeja).
+ * - Por aprobar: lo que requiere tu aprobación (máximo 5 filas; lo demás, en la Bandeja).
  * - Lo que viene: las próximas corridas de tus Rutinas y tu agenda.
  * - Lo que ya hice: lo último que se terminó, con quién lo hizo.
  * - Tu equipo hoy: en qué anda cada uno (se pasa armado en `equipo`).
@@ -110,7 +110,7 @@ export function Hoy({
       <section className="pc-hoy__bloque" aria-labelledby="pc-hoy-necesita">
         <header className="pc-hoy__cabeza">
           <h2 id="pc-hoy-necesita" className="pc-hoy__titulo">
-            Para aprobar
+            Por aprobar
             {total > 0 ? <span className="pc-hoy__cuenta cifras">{total}</span> : null}
           </h2>
           {total > 0 ? (
@@ -136,7 +136,7 @@ export function Hoy({
         ) : (
           <p className="pc-hoy__vacio">
             <Icono nombre="check" tam={16} trazo={2} />
-            Nada espera tu OK. Todo al día.
+            No hay pendientes de aprobación.
           </p>
         )}
       </section>

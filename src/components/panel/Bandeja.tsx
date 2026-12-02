@@ -7,9 +7,9 @@ import { Enlace, TituloSeccion } from "./Piezas";
 
 /* =====================================================================
    La Bandeja: todo lo que tu equipo te deja, en un solo lugar y con tres
-   pestañas (antes eran «Necesita tu OK», la Oficina y Hecho, por separado).
-   - Para aprobar (?vista=pendientes): lo que espera tu OK.
-   - Para revisar (&tab=revisar): la revisión del día, archivos e informes.
+   pestañas (antes eran «Por aprobar», la Oficina y Hecho, por separado).
+   - Por aprobar (?vista=pendientes): lo que requiere tu aprobación.
+   - Por revisar (&tab=revisar): la revisión del día, archivos e informes.
    - Hecho (&tab=hecho): lo que tu equipo ya terminó.
    Los números son los mismos del menú (ContextoCuentas).
    ===================================================================== */
@@ -17,7 +17,7 @@ import { Enlace, TituloSeccion } from "./Piezas";
 export type TabBandeja = "aprobar" | "revisar" | "hecho";
 
 const TEXTO: Record<TabBandeja, string> = {
-  aprobar: "Lo que tu equipo dejó listo y espera tu OK.",
+  aprobar: "Lo que tu equipo dejó listo y requiere tu aprobación.",
   revisar: "Lo que Atendel revisó y te dejó: la revisión del día, archivos e informes.",
   hecho: "Lo que tu equipo ya terminó.",
 };
@@ -32,7 +32,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
       <TituloSeccion titulo="Bandeja" texto={texto ?? TEXTO[activa]} />
       <nav className="pc-pestanas" aria-label="Partes de la Bandeja">
         <Enlace href={base} className="pc-pestanas__tab" aria-current={activa === "aprobar" ? "page" : undefined}>
-          Para aprobar
+          Por aprobar
           {pendientes ? (
             <span className="pc-pestanas__cuenta" aria-label={`${pendientes} por aprobar`}>
               {cifra(pendientes)}
@@ -40,7 +40,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
           ) : null}
         </Enlace>
         <Enlace href={`${base}&tab=revisar`} className="pc-pestanas__tab" aria-current={activa === "revisar" ? "page" : undefined}>
-          Para revisar
+          Por revisar
           {porRevisar ? (
             <span className="pc-pestanas__cuenta" aria-label={`${porRevisar} por revisar`}>
               {cifra(porRevisar)}
@@ -49,7 +49,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
         </Enlace>
         <Enlace href={`${base}&tab=hecho`} className="pc-pestanas__tab" aria-current={activa === "hecho" ? "page" : undefined}>
           <Icono nombre="check-doble" tam={16} />
-          Hecho
+          Completado
         </Enlace>
       </nav>
     </>

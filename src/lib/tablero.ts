@@ -6,7 +6,7 @@
  * Cambia según cada quien, no solo los datos sino cómo se ve:
  * - Solo salen las filas y tarjetas de lo que tiene (sin WhatsApp no hay
  *   tarjeta de WhatsApp; sin apps, la fila de apps invita a conectar).
- * - Las filas se ordenan por lo que más importa ahora (lo que espera su OK y
+ * - Las filas se ordenan por lo que más importa ahora (lo que requiere su aprobación y
  *   las apps con problema primero; luego lo que más se movió).
  * - En cada fila, la tarjeta más importante va en grande.
  * Todo lo que se muestra sale de datos reales (nada inventado); cada tarjeta
@@ -116,7 +116,7 @@ export type EntradaTablero = {
   base: string;
   teNecesita: { id: string; titulo: string; detalle?: string; href: string }[];
   totalTeNecesita: number;
-  /** Del total: lo que espera tu OK y lo que hay en la Oficina por revisar. */
+  /** Del total: lo que requiere tu aprobación y lo que hay en la Oficina por revisar. */
   totalOk: number;
   totalOficina: number;
   viene: { id: string; titulo: string; cuando: string }[];
@@ -277,7 +277,7 @@ export function armarTablero(e: EntradaTablero): DatosTablero {
   const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
   const mosaicos = (
     [
-      { id: "ok", titulo: "Necesita tu OK", dato: e.totalOk ? plural(e.totalOk, "espera tu OK", "esperan tu OK") : "Nada pendiente", cuenta: e.totalOk, href: v(b, "vista=pendientes"), icono: "check-doble", color: "lila" },
+      { id: "ok", titulo: "Por aprobar", dato: e.totalOk ? plural(e.totalOk, "requiere tu aprobación", "requieren tu aprobación") : "Nada pendiente", cuenta: e.totalOk, href: v(b, "vista=pendientes"), icono: "check-doble", color: "lila" },
       { id: "citas", titulo: "Citas", dato: e.citas ? `${plural(e.citas.semana, "agendada", "agendadas")} esta semana` : "Tu agenda", href: v(b, "vista=citas"), icono: "calendario", color: "amarillo" },
       e.whatsapp && { id: "clientes", titulo: "Clientes", dato: `${plural(e.whatsapp.semana, "mensaje", "mensajes")} esta semana`, cuenta: e.whatsapp.esperan, href: v(b, "vista=pendientes"), icono: "mensaje", color: "verde" },
       e.correo && { id: "correo", titulo: "Correo", dato: `${plural(e.correo.semana, "correo", "correos")} esta semana`, cuenta: e.correo.conAccion, href: v(b, "vista=correo"), icono: "correo", color: "azul" },
@@ -297,7 +297,7 @@ export function armarTablero(e: EntradaTablero): DatosTablero {
   const hoy: Hoy = {
     viene: e.viene.slice(0, 4).map((t) => ({ id: t.id, texto: t.titulo, hora: t.cuando })),
     pestanas: [
-      { id: "ok", titulo: "Tu OK", cuenta: e.totalOk, renglones: e.teNecesita.filter((t) => !esOficina(t.id)).slice(0, 5).map((t) => ({ id: t.id, texto: t.titulo, detalle: t.detalle, href: t.href })), vacio: "Nada espera tu OK.", href: v(b, "vista=pendientes") },
+      { id: "ok", titulo: "Tu OK", cuenta: e.totalOk, renglones: e.teNecesita.filter((t) => !esOficina(t.id)).slice(0, 5).map((t) => ({ id: t.id, texto: t.titulo, detalle: t.detalle, href: t.href })), vacio: "No hay pendientes de aprobación.", href: v(b, "vista=pendientes") },
       { id: "oficina", titulo: "Oficina", cuenta: e.totalOficina, renglones: e.teNecesita.filter((t) => esOficina(t.id)).slice(0, 5).map((t) => ({ id: t.id, texto: t.titulo, detalle: t.detalle, href: t.href })), vacio: "No hay nada por revisar.", href: v(b, "vista=oficina") },
       { id: "hecho", titulo: "Hecho", cuenta: null, renglones: e.hecho.slice(0, 5).map((h) => ({ id: h.id, texto: h.titulo, hora: h.hace })), vacio: "Todavía no hay nada terminado.", href: v(b, "vista=hecho") },
     ],

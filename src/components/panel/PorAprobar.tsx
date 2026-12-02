@@ -3,7 +3,7 @@ import { Enlace } from "./Piezas";
 import { claseBoton } from "./piezas-estilo";
 
 /**
- * Arriba de la Oficina: lo que espera tu OK (mensajes listos para mandar,
+ * Arriba de la Oficina: lo que requiere tu aprobación (mensajes listos para mandar,
  * correos por contestar, pasos por hacer), en pocas líneas y con un solo
  * botón. Así todo lo que te espera está en un solo lugar.
  */
@@ -12,15 +12,15 @@ export function PorAprobar({ total, items, href }: { total: number; items: { id:
     return (
       <p className="pc-poraprobar pc-poraprobar--vacio">
         <Icono nombre="check" tam={16} trazo={2} />
-        Nada espera tu OK ahora mismo.
+        Nada requiere tu aprobación ahora mismo.
       </p>
     );
   }
   return (
-    <section className="pc-poraprobar" aria-label="Para aprobar">
+    <section className="pc-poraprobar" aria-label="Por aprobar">
       <div className="pc-poraprobar__cabeza">
         <h2 className="pc-poraprobar__titulo">
-          Para aprobar <span className="pc-poraprobar__cuenta">{total}</span>
+          Por aprobar <span className="pc-poraprobar__cuenta">{total}</span>
         </h2>
         <Enlace href={href} className={claseBoton("principal", true)}>
           Ver y aprobar

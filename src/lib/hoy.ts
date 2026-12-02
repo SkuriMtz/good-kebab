@@ -11,20 +11,20 @@ import { nombreRemitente } from "@/components/panel/remitente";
 
 /**
  * Lo que lleva «Hoy» en /panel (solo lee; RLS deja ver a cada quien lo suyo):
- * - Para aprobar: lo que espera tu OK (src/lib/pendientes.ts). Lo que hay que revisar
- *   (archivos, informes y la revisión del día) está en Bandeja > Para revisar.
+ * - Por aprobar: lo que requiere tu aprobación (src/lib/pendientes.ts). Lo que hay que revisar
+ *   (archivos, informes y la revisión del día) está en Bandeja > Por revisar.
  * - Primeros pasos: los que faltan (mientras no estén completos).
  * - Lo que viene: las próximas corridas de Tareas.
  * - Lo que ya hice: lo último que se terminó (el mismo armado que Hecho).
- * El total de «Para aprobar» se cuenta igual que en la Bandeja.
+ * El total de «Por aprobar» se cuenta igual que en la Bandeja.
  */
 export type DatosHoy = {
-  /** Lo que espera tu OK (Para aprobar). */
+  /** Lo que requiere tu aprobación (Por aprobar). */
   teNecesita: FilaTeNecesita[];
   total: number;
   /** Los primeros pasos, hechos y por hacer. */
   pasos: PasoPanel[];
-  /** De ese total: lo que espera tu OK (acciones, WhatsApp, envíos, correos) y lo que hay en la Oficina por revisar. */
+  /** De ese total: lo que requiere tu aprobación (acciones, WhatsApp, envíos, correos) y lo que hay en la Oficina por revisar. */
   totalOk: number;
   totalOficina: number;
   viene: FilaViene[];

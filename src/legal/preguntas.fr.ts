@@ -90,7 +90,7 @@ Non. Les encaissements, paiements, remises, remboursements et virements nécessi
 
 **Comment décider de ce qu'Atendel fait tout seul ?**
 
-Dans Ajustes, sous « Qué hace solo » (« Ce qu'il fait tout seul »), vous choisissez les tâches qu'il peut effectuer sans vous demander. Vous pouvez le modifier à tout moment.
+Dans Ajustes, sous « Automatización » (« Ce qu'il fait tout seul »), vous choisissez les tâches qu'il peut effectuer sans vous demander. Vous pouvez le modifier à tout moment.
 
 **Que se passe-t-il si un e-mail ou un message tente de donner des ordres à Atendel ?**
 

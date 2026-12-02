@@ -15,7 +15,7 @@ import type { HerramientaChat } from "./ciclo";
  *   privado "archivos" y regresa el enlace para descargarlo.
  * - proponer_envio_whatsapp: un envío a las personas de tu negocio (Ajustes →
  *   Personas de tu negocio). Lo manda solo SI pasa la misma regla que todo lo
- *   demás (porQueEspera: «Mandar mensajes a tu gente: Lo hace solo», nada de
+ *   demás (porQueEspera: «Mensajes a tu equipo: Automático», nada de
  *   fuera en la plática, «Recordar pagos» si habla de un pago y el verificador
  *   de Reglas) y WhatsApp está conectado; si no, queda en su Bandeja (Para
  *   aprobar) y sale cuando lo aprueba (/api/envios/[id]).
@@ -29,7 +29,7 @@ export function accionesDelChat(o: {
   participantes: readonly IdAgente[];
   conversacionId: string | null;
   negocio: string;
-  /** La regla de «Qué hace solo» (la misma de las apps); sin esto (rutinas), todo espera su OK. */
+  /** La regla de «Automatización» (la misma de las apps); sin esto (rutinas), todo requiere su aprobación. */
   acciones?: OpcionesAcciones;
 }): HerramientaChat[] {
   const hace = (preferido: IdAgente): IdAgente => (o.participantes.includes(preferido) ? preferido : o.participantes[0]);
@@ -89,7 +89,7 @@ export function accionesDelChat(o: {
     {
       nombre: "proponer_envio_whatsapp",
       descripcion:
-        "Deja listo un envío por WhatsApp a personas del equipo del negocio (las que el dueño guardó en Ajustes → Equipo), con un mensaje y, si hay, un archivo que hayas creado. Sale solo únicamente si el dueño eligió «Mandar mensajes a tu gente: Lo hace solo»; si no, queda en su Bandeja (Para aprobar) hasta que lo apruebe. El resultado te dice cuál pasó. Úsala cuando te pidan mandarle algo al equipo o a alguien de él.",
+        "Deja listo un envío por WhatsApp a personas del equipo del negocio (las que el dueño guardó en Ajustes → Equipo), con un mensaje y, si hay, un archivo que hayas creado. Sale solo únicamente si el dueño eligió «Mensajes a tu equipo: Automático»; si no, queda en su Bandeja (Por aprobar) hasta que lo apruebe. El resultado te dice cuál pasó. Úsala cuando te pidan mandarle algo al equipo o a alguien de él.",
       esquema: {
         type: "object",
         properties: {
@@ -142,7 +142,7 @@ export function accionesDelChat(o: {
           .select("id")
           .single();
         if (e2 || !nuevo) return "No se pudo dejar el envío en la Bandeja. Que lo intente de nuevo en un momento.";
-        // Sale ya solo si pasa la misma regla que lo demás (interruptor, nada de fuera, pagos y Reglas), con la ruta de tu OK
+        // Sale ya solo si pasa la misma regla que lo demás (interruptor, nada de fuera, pagos y Reglas), con la ruta de tu aprobación
         const motivo = o.acciones && whatsappListo() ? await porQueEspera({ hace: { categoria: "equipo", textoQueSale: () => mensaje, resumen: () => "" } }, {}, o.acciones).catch(() => "no se pudo revisar") : "espera";
         if (motivo === null) {
           const { data: tomado } = await o.supabase
@@ -155,9 +155,9 @@ export function accionesDelChat(o: {
             .maybeSingle();
           if (tomado?.id) {
             const r = await mandarEnvio(o.supabase, o.userId, { id: String(tomado.id), destinatarios, mensaje, archivo_id: archivoId });
-            if (r.estado === "error") return `Intenté mandarlo solo (el dueño eligió «Mandar mensajes a tu gente: Lo hace solo»), pero no salió: ${r.fallas[0] ?? "error de WhatsApp"}. Díselo así.`;
+            if (r.estado === "error") return `Intenté mandarlo solo (el dueño eligió «Mensajes a tu equipo: Automático»), pero no salió: ${r.fallas[0] ?? "error de WhatsApp"}. Díselo así.`;
             return [
-              `Mandado por WhatsApp (el dueño eligió «Mandar mensajes a tu gente: Lo hace solo»).`,
+              `Mandado por WhatsApp (el dueño eligió «Mensajes a tu equipo: Automático»).`,
               `Para: ${elegidos.map((c) => c.nombre).join(", ")}.${r.fallas.length ? ` Falló con: ${r.fallas.join(" · ")}.` : ""}`,
               nombreArch ? `Archivo: ${nombreArch}.` : "",
             ]
@@ -166,12 +166,12 @@ export function accionesDelChat(o: {
           }
         }
         return [
-          `Envío listo en la Bandeja (Para aprobar), esperando el visto bueno del dueño. NO se ha mandado nada.`,
+          `Envío listo en la Bandeja (Por aprobar), esperando el visto bueno del dueño. NO se ha mandado nada.`,
           `Para: ${elegidos.map((c) => `${c.nombre} (${mostrarWhatsapp(c.whatsapp)})`).join(", ")}.`,
           nombreArch ? `Archivo: ${nombreArch}.` : "Sin archivo.",
           sinEncontrar.length ? `No encontré a: ${sinEncontrar.join(", ")} (no van en el envío).` : "",
           whatsappListo() ? "Al aprobarlo, sale por WhatsApp." : "Ojo: el envío por WhatsApp todavía no está conectado; al aprobarlo queda guardado y sale en cuanto se conecte.",
-          "Dile a la persona que lo revise en su [Bandeja › Para aprobar](/panel?vista=pendientes).",
+          "Dile a la persona que lo revise en su [Bandeja › Por aprobar](/panel?vista=pendientes).",
         ]
           .filter(Boolean)
           .join("\n");
@@ -187,7 +187,7 @@ export function instruccionesAcciones(participantes: readonly IdAgente[]): strin
     "",
     "Acciones de Atendel (además de leer apps):",
     "- Puedes ARMAR presentaciones de verdad con crear_presentacion (un archivo .pptx que la persona descarga). Hazlo cuando te pidan una presentación o diapositivas; escribe tú el contenido, claro y corto, con los datos que tengas del negocio, sin inventar cifras.",
-    "- Puedes mandarle algo por WhatsApp a la gente del negocio con proponer_envio_whatsapp. Según «Qué hace solo», sale solo o queda en su Bandeja (Para aprobar): di lo que te regrese la herramienta, sin decir que salió si no salió.",
+    "- Puedes mandarle algo por WhatsApp a la gente del negocio con proponer_envio_whatsapp. Según «Automatización», se envía de forma automática o queda en su Bandeja (Por aprobar): di lo que te regrese la herramienta, sin decir que salió si no salió.",
     '- Si te piden las dos cosas ("haz la presentación y mándasela al equipo"), primero crear_presentacion y luego proponer_envio_whatsapp con su archivo_id.',
     "- Los enlaces que regresan estas herramientas (/api/archivos/…, /panel?vista=pendientes) dáselos a la persona tal cual, como enlace en formato [texto](ruta).",
     participantes.length > 1 ? "- En el grupo, la presentación la arma Mira si está, y el envío lo prepara Aura si está." : "",

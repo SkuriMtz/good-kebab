@@ -68,7 +68,7 @@ export type RevisionDiaria = (typeof REVISIONES)[number];
  * - `fijo`: SIEMPRE te pregunta y no se puede cambiar (lo de dinero y lo que
  *   tus Reglas no cubren). limpiarAjustes lo fuerza, aunque llegue otra cosa.
  * - `con`: no sale en Ajustes; va con otra (los precios y promociones, con
- *   «Contestar a clientes»). Si alguna de las dos estaba en «Te pregunta», se
+ *   «Contestar a clientes»). Si alguna de las dos estaba en «Con aprobación», se
  *   quedan las dos así (lo más cuidadoso).
  * El seguimiento empieza preguntando: le escribe a gente que no lo pidió.
  */
@@ -78,11 +78,11 @@ export const AUTONOMIA = [
   { id: "citas", grupo: "Con tus clientes", titulo: "Agendar, confirmar, recordar y mover citas", texto: "Dentro de tu horario; también en tu calendario.", inicio: "solo", fijo: false, con: null },
   { id: "seguimiento", grupo: "Con tus clientes", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, con: null },
   { id: "pagos", grupo: "Con tus clientes", titulo: "Recordar pagos pendientes", texto: "Un anticipo o un saldo que te deben. Solo lo recuerda: no cobra nada.", inicio: "pregunta", fijo: false, con: null },
-  { id: "correos", grupo: "Correo y apps", titulo: "Mandar correos por ti", texto: "Desde tu Gmail u Outlook. Responder un correo que te llegó siempre te lo pregunta.", inicio: "pregunta", fijo: false, con: null },
+  { id: "correos", grupo: "Correo y apps", titulo: "Mandar correos por ti", texto: "Desde tu Gmail u Outlook. Responder un correo recibido siempre requiere aprobación.", inicio: "pregunta", fijo: false, con: null },
   { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, con: null },
-  { id: "equipo", grupo: "Con tu gente", titulo: "Mandar mensajes a tu gente", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, con: null },
-  { id: "dinero", grupo: "Siempre te pregunta", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer, como cancelar con cargo.", inicio: "pregunta", fijo: true, con: null },
-  { id: "nuevo", grupo: "Siempre te pregunta", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, con: null },
+  { id: "equipo", grupo: "Con tu gente", titulo: "Mensajes a tu equipo", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, con: null },
+  { id: "dinero", grupo: "Siempre requiere aprobación", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer, como cancelar con cargo.", inicio: "pregunta", fijo: true, con: null },
+  { id: "nuevo", grupo: "Siempre requiere aprobación", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, con: null },
 ] as const satisfies readonly { id: string; grupo: string; titulo: string; texto: string; inicio: "solo" | "pregunta"; fijo: boolean; con: string | null }[];
 export type IdAutonomia = (typeof AUTONOMIA)[number]["id"];
 export const MODOS_AUTONOMIA = ["solo", "pregunta"] as const;
@@ -233,12 +233,12 @@ export const GRUPOS_AVISO = [
   { id: "citas_cambios", tema: "Agenda", titulo: "Citas nuevas o que cambiaron", tipos: ["cita_nueva", "cita_cambio"] },
   { id: "citas_chocan", tema: "Agenda", titulo: "Dos citas chocan", tipos: ["citas_chocan"] },
   { id: "cita_pronto", tema: "Agenda", titulo: "Tu próxima cita y tu agenda de mañana", tipos: ["cita_pronto", "agenda_manana"] },
-  { id: "correos", tema: "Correo", titulo: "Correos importantes", texto: "Los que necesitan algo de ti, las respuestas listas para tu OK y los que siguen sin respuesta.", tipos: ["correo_importante", "correo_respuesta_lista", "correo_sin_respuesta"] },
+  { id: "correos", tema: "Correo", titulo: "Correos importantes", texto: "Los que necesitan algo de ti, las respuestas listas para aprobar y los que siguen sin respuesta.", tipos: ["correo_importante", "correo_respuesta_lista", "correo_sin_respuesta"] },
   { id: "no_llego", tema: "Correo", titulo: "Lo que no llegó o no se pudo hacer", texto: "Un correo o mensaje que no llegó, correos que no pude revisar o algo que aprobaste y no se pudo hacer.", tipos: ["correo_rebote", "correo_sin_revisar", "mensaje_no_llego", "accion_fallo"] },
   { id: "pago_entro", tema: "Dinero", titulo: "Entró un pago", tipos: ["pago_entro"] },
   { id: "dinero_problema", tema: "Dinero", titulo: "Problemas de dinero", texto: "Un pago que falló, una disputa o reembolso, o una factura que vence.", tipos: ["pago_fallido", "disputa_reembolso", "factura_vencida"] },
   { id: "pedidos", tema: "Dinero", titulo: "Un pedido espera", tipos: ["pedido_pendiente"] },
-  { id: "espera_ok", tema: "Tu Bandeja", titulo: "Algo espera tu OK", texto: "También cuando sigue esperando o hay algo para revisar.", tipos: ["accion_espera_ok", "accion_sigue_esperando", "oficina_espera"] },
+  { id: "espera_ok", tema: "Tu Bandeja", titulo: "Algo requiere tu aprobación", texto: "También cuando sigue esperando o hay algo para revisar.", tipos: ["accion_espera_ok", "accion_sigue_esperando", "oficina_espera"] },
   { id: "hizo_solo", tema: "Tu Bandeja", titulo: "Lo que hice por mi cuenta", texto: "Lo que hice solo y la revisión del día.", tipos: ["hizo_solo", "revision_dia"] },
   { id: "rutinas", tema: "Tu Bandeja", titulo: "Tus rutinas", texto: "Cuando una termina o no se pudo hacer, y tus tareas atrasadas.", tipos: ["tarea_termino", "tarea_fallo", "tareas_atrasadas"] },
   {
@@ -311,7 +311,7 @@ export type AjustesCuenta = {
   horaRevision: HoraRevision;
   /** Después de la revisión, la IA trabaja por su cuenta (borradores y plan del día, a la Oficina). */
   trabajoAutonomo: RevisionDiaria;
-  /** Qué hace solo y qué te pregunta antes (AUTONOMIA). */
+  /** Automatización y qué te pregunta antes (AUTONOMIA). */
   autonomia: Record<IdAutonomia, ModoAutonomia>;
   acento: Acento;
   letra: Letra;
@@ -500,8 +500,8 @@ export function bloqueParaAgentes(a: AjustesCuenta, agentes: readonly IdAgente[]
     a.firma ? `- Si escribes un mensaje para que el dueño lo mande a un cliente, fírmalo como: «${a.firma}».` : null,
     `- Zona horaria del negocio: ${zona} (${a.zonaHoraria}). Las horas que menciones van en esa zona.`,
     a.revisionDiaria === "activa"
-      ? `- Revisión diaria: prendida, todos los días a las ${a.horaRevision}. Trabajo por su cuenta en sus apps conectadas: ${a.trabajoAutonomo === "activa" ? "prendido" : "apagado (lo puede prender en Ajustes > Qué hace solo)"}.`
-      : "- Revisión diaria: apagada (la puede prender en Ajustes > Qué hace solo).",
+      ? `- Revisión diaria: prendida, todos los días a las ${a.horaRevision}. Trabajo por su cuenta en sus apps conectadas: ${a.trabajoAutonomo === "activa" ? "prendido" : "apagado (lo puede prender en Ajustes > Automatización)"}.`
+      : "- Revisión diaria: apagada (la puede prender en Ajustes > Automatización).",
     ...agentes.filter((id) => a.reglas[id]).map((id) => `- Reglas del dueño para ${AGENTE_POR_ID[id].nombre}: «${a.reglas[id]}»`),
   ].filter(Boolean);
   return `\n\nPREFERENCIAS DEL DUEÑO (las eligió en Ajustes; síguelas, salvo que pidan algo inseguro o que vaya contra tus reglas de solo lectura):\n${lineas.join("\n")}`;

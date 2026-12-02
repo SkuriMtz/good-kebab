@@ -15,7 +15,7 @@ import { clienteServicio } from "@/lib/supabase/servicio";
 /**
  * POST /api/acciones/[id]  { accion: "aprobar" | "descartar" }
  *
- * Tu decisión sobre algo que Atendel dejó esperando tu OK (crear o mover una
+ * Tu decisión sobre algo que Atendel dejó en espera de tu aprobación (crear o mover una
  * cita, mandar un correo, crear una tarea…; src/lib/acciones.ts).
  * - Con tu sesión (RLS): solo lo de tu cuenta.
  * - Se "toma" primero: dos clics seguidos no lo hacen dos veces.
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     await admin.from("acciones").update({ estado: "hecha", resultado: resultado.slice(0, 2000), resuelto_en: ahora() }).eq("id", fila.id).eq("owner_id", user.id);
     return NextResponse.json({ estado: "hecha", mensaje: resultado.slice(0, 400) });
   } catch (e) {
-    // Falta el permiso de hacer cosas (se pide la primera vez): no es un fallo, sigue esperando tu OK
+    // Falta el permiso de hacer cosas (se pide la primera vez): no es un fallo, sigue en espera de tu aprobación
     if (e instanceof ErrorPermiso && e.enlace) {
       await admin.from("acciones").update({ estado: "esperando" }).eq("id", fila.id).eq("owner_id", user.id).eq("estado", "haciendo");
       return NextResponse.json(

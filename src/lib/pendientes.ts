@@ -36,7 +36,7 @@ export type WhatsappPendiente = {
 };
 
 /**
- * Algo que Atendel dejó listo para hacer en una app y espera tu OK (migración 0023). `texto`: lo que
+ * Algo que Atendel dejó listo para hacer en una app y requiere tu aprobación (migración 0023). `texto`: lo que
  * sale completo (el texto de un correo, las notas de una cita…), porque el resumen lo corta.
  */
 export type AccionPendiente = { id: string; app: string; resumen: string; motivo: string | null; texto: string; creado_en: string };
@@ -50,7 +50,7 @@ export type Pendientes = {
   pasos: PasoPanel[];
   /** Los envíos por WhatsApp que esperan tu visto bueno. */
   envios: EnvioPendiente[];
-  /** Los mensajes de clientes por WhatsApp que esperan tu OK. */
+  /** Los mensajes de clientes por WhatsApp que requieren tu aprobación. */
   whatsapp: WhatsappPendiente[];
   /** Lo que Atendel dejó listo para hacer en tus apps (citas, correos, tareas…). */
   acciones: AccionPendiente[];

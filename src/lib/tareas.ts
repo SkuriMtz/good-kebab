@@ -106,7 +106,7 @@ export function herramientaProgramar(supabase: SupabaseClient, userId: string, z
 /** Lo que se agrega a las instrucciones del chat sobre las tareas. */
 export const INSTRUCCIONES_TAREAS = `
 
-TAREAS PROGRAMADAS: si el dueño te pide algo para después o que se repita ("cada martes…", "el fin de mes…", "mañana a las 9…"), prográmalo con la herramienta programar_tarea (no le pidas que lo haga él) y confírmale cuándo será la primera vez. Si falta la hora, usa una razonable y díselo. Si la tarea necesita investigar en internet (proveedores, precios, noticias), pon buscar_en_internet: true: cuando corra, buscará y abrirá páginas de verdad, y los correos que salgan de eso esperan su OK.`;
+TAREAS PROGRAMADAS: si el dueño te pide algo para después o que se repita ("cada martes…", "el fin de mes…", "mañana a las 9…"), prográmalo con la herramienta programar_tarea (no le pidas que lo haga él) y confírmale cuándo será la primera vez. Si falta la hora, usa una razonable y díselo. Si la tarea necesita investigar en internet (proveedores, precios, noticias), pon buscar_en_internet: true: cuando corra, buscará y abrirá páginas de verdad, y los correos que salgan de eso requieren su aprobación.`;
 
 type FilaTarea = {
   id: string;
@@ -144,7 +144,7 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
 
   const [conexiones, cerebro] = await Promise.all([conexionesVigentes(admin, dueno), cargarCerebro(admin, dueno)]);
   // Las apps (solo lectura) y las acciones de Atendel; los documentos no (dependen de la sesión)
-  // Lo que lee marca la corrida como "con datos de fuera": desde ahí, lo que HACE algo espera tu OK
+  // Lo que lee marca la corrida como "con datos de fuera": desde ahí, lo que HACE algo requiere tu aprobación
   const corrida = { externo: false };
   const leer = <T extends { ejecutar: (a: Record<string, unknown>, s: AbortSignal) => Promise<string> }>(h: T): T => ({
     ...h,
@@ -197,7 +197,7 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
   const herramientas = [
     ...(conInternet ? deApps.map((h) => (h.hace ? cuidarCorreo(h) : h)) : deApps),
     ...accionesDelChat({ supabase: admin, userId: dueno, participantes: IDS_AGENTES, conversacionId: null, negocio: cuenta.negocio }),
-    // Lo de su cuenta de Atendel (lo que espera su OK, WhatsApp, Oficina…): para tareas como «cada mañana dime qué tengo pendiente»
+    // Lo de su cuenta de Atendel (lo que requiere su aprobación, WhatsApp, Oficina…): para tareas como «cada mañana dime qué tengo pendiente»
     leer(herramientaVerAtendel(admin, dueno, { zona: aj.zonaHoraria })),
     // «cada viernes dime cuántos clientes preguntaron por envíos»
     leer(herramientaContarClientes(admin, dueno)),
@@ -238,7 +238,7 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
       alUso: (m) => {
         gasto.sumar(m, modelo.api);
         if (!conInternet) return;
-        // Lo de internet es de fuera: desde ahí, lo que HACE algo (mandar correos) espera tu OK
+        // Lo de internet es de fuera: desde ahí, lo que HACE algo (mandar correos) requiere tu aprobación
         if (usoInternet(m.content)) corrida.externo = true;
         for (const c of correosDeResultados(m.content)) permitidos.add(c);
       },
@@ -283,7 +283,7 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
   await notificar(admin, dueno, {
     tipo: texto.trim() ? "tarea_termino" : "tarea_fallo",
     agente: "iris",
-    chat: `${texto.trim() ? "Hice" : "Intenté hacer"} tu rutina «${citar(t.titulo, 120)}».\n\n${citarLineas(resultado, 900)}\n\nCompleta en tu [Bandeja › Para revisar](/panel?vista=pendientes&tab=revisar).`,
+    chat: `${texto.trim() ? "Hice" : "Intenté hacer"} tu rutina «${citar(t.titulo, 120)}».\n\n${citarLineas(resultado, 900)}\n\nCompleta en tu [Bandeja › Por revisar](/panel?vista=pendientes&tab=revisar).`,
     corto: texto.trim() ? `Hice tu rutina «${limpiarCorto(t.titulo, 80)}». Está en tu Bandeja.` : `No alcancé a hacer tu rutina «${limpiarCorto(t.titulo, 80)}»; la intento la próxima vez.`,
     enlace: "/panel?vista=pendientes&tab=revisar",
   });

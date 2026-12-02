@@ -29,7 +29,7 @@ import "./panel.css";
 
 export type IdSeccion = "tablero" | "apps" | "inicio" | "chat" | "equipo" | "agentes" | "oficina" | "tareas" | "pendientes" | "citas" | "negocio" | "estadisticas" | "ajustes" | "correo";
 /** Una conversación del menú. `campo`: de dónde sale su nombre (el tema de un grupo o el título), para cambiarlo. */
-/** El id de algo que espera tu OK (?aprobar=<id>). */
+/** El id de algo que requiere tu aprobación (?aprobar=<id>). */
 const ID_ACCION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type ChatMenu = {
@@ -51,7 +51,7 @@ type Props = {
   /** La conversación abierta (se marca en Fijados o Recientes). */
   chatActual?: string | null;
   hrefs: { inicio: string; equipo: string; tareas: string; pendientes: string; citas: string; negocio: string; estadisticas: string; ajustes: string; oficina?: string; correo?: string; apps?: string };
-  /** Lo que Atendel dejó para revisar (Bandeja > Para revisar; se suma al número de la Bandeja). */
+  /** Lo que Atendel dejó para revisar (Bandeja > Por revisar; se suma al número de la Bandeja). */
   porRevisar?: number | null;
   /** Lo que espera algo de ti (null: no se pudo leer). */
   pendientes: number | null;
@@ -323,7 +323,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
     const c = parametros.get("conectar");
     if (c !== null) abrirConectar(c, parametros.get("permiso") === "escribir");
   }, [parametros, abrirConectar]);
-  // "¿Lo hago?": con un enlace ?aprobar=<id> (lo pone Atendel cuando algo espera tu OK)
+  // "¿Lo hago?": con un enlace ?aprobar=<id> (lo pone Atendel cuando algo requiere tu aprobación)
   const [aprobar, setAprobar] = useState<string | null>(null);
   useEffect(() => {
     const a = parametros.get("aprobar");
@@ -468,11 +468,18 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
   // El menú tiene 5 secciones: lo demás es el escritorio de un empleado (Tu equipo) o parte de Tu negocio
   const deQuien = ESCRITORIO[activa];
-  /** El número de la Bandeja: lo que espera tu OK y lo que hay que revisar. */
+  /** El número de la Bandeja: lo que requiere tu aprobación y lo que hay que revisar. */
   const enBandeja = (pendientes ?? 0) + (porRevisar ?? 0);
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
-  const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => (
-    <Enlace href={href} className="pc-menu__item" aria-current={seccion === id ? "page" : undefined} title={oculto ? etiqueta : undefined}>
+  const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode, alTocar?: () => void) => (
+    <Enlace
+      href={href}
+      className="pc-menu__item"
+      // «Nuevo chat» es una acción, no un lugar: no se marca como la sección donde estás
+      aria-current={seccion === id && id !== "inicio" ? "page" : undefined}
+      title={oculto ? etiqueta : undefined}
+      onClick={alTocar}
+    >
       <Icono nombre={icono} tam={20} />
       <span className="pc-menu__item-texto">{etiqueta}</span>
       {extra}
@@ -549,10 +556,10 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           </div>
 
           <nav className="pc-menu__nav" aria-label="Secciones">
-            {/* Las 5 secciones: Atendel (el chat, con «Hoy» debajo), Bandeja (un solo número: lo que espera
-                tu OK y lo que hay que revisar), Agenda, Correo y Tu negocio. Tu equipo y Tareas se ven desde
-                «Hoy»; Estadísticas y Apps son parte de Tu negocio. Abajo, tus pláticas */}
-            {item("inicio", "Atendel", "conversaciones", hrefs.inicio)}
+            {/* «+ Nuevo chat» y las secciones: Bandeja (un solo número: lo que espera aprobación y lo que
+                hay que revisar), Agenda, Correo y Tu negocio. Estadísticas y Apps son parte de Tu negocio.
+                Abajo, tus pláticas */}
+            {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
             {item("pendientes", "Bandeja", "bandeja", hrefs.pendientes, enBandeja ? <span className="pc-menu__cuenta" aria-label={`${enBandeja} en tu Bandeja`}>{enBandeja > 99 ? "99+" : enBandeja}</span> : null)}
             {item("citas", "Agenda", "calendario", hrefs.citas)}
             {item("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}

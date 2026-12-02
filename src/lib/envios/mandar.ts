@@ -6,7 +6,7 @@ type Destinatario = { nombre: string; whatsapp: string };
 
 /**
  * Manda por WhatsApp un envío YA aprobado (por el dueño en su Bandeja, o
- * porque eligió «Mandar mensajes a tu gente: Lo hace solo») y deja su estado:
+ * porque eligió «Mensajes a tu equipo: Automático») y deja su estado:
  * "enviado" si salió al menos a uno, "error" si no salió a nadie. Quien llama
  * ya marcó el envío como "aprobado" (así dos clics no lo mandan dos veces).
  */

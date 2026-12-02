@@ -306,7 +306,7 @@ export function TareasVista({
                     : "Ya se hizo."
                   : t.ultima
                     ? "En pausa: no se hará hasta que la reanudes."
-                    : "Esperando tu OK: tócale «Activar» para que empiece."}
+                    : "Esperando tu aprobación: tócale «Activar» para que empiece."}
               </p>
               {t.ultima ? (
                 <p className="pc-tareas__ultima">

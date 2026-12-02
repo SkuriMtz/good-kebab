@@ -12,7 +12,7 @@ import type { IdAgente } from "@/lib/agentes";
  *
  * `puede` dice, en una línea y sin exagerar, qué hace la IA con la app. Casi
  * todo es de solo lectura; las que también HACEN algo (calendario, correo y
- * tareas) lo hacen según «Qué hace solo» (Ajustes): lo demás espera tu OK.
+ * tareas) lo hacen según «Automatización» (Ajustes): lo demás requiere tu aprobación.
  * `requiereAprobacion`: el proveedor pide revisar o aprobar la app antes de
  * que funcione con cualquier cuenta.
  *
@@ -40,7 +40,7 @@ function app(
 
 export const CATALOGO: readonly AppConectable[] = [
   // Google (un cliente OAuth)
-  app("gmail", "Gmail", "correo", "google", "oauth", ["clara"], "Leer y resumir tus correos, y mandar o contestar correos por ti (con tu OK, salvo que elijas que lo haga solo)."),
+  app("gmail", "Gmail", "correo", "google", "oauth", ["clara"], "Leer y resumir tus correos, y mandar o contestar correos por ti (con tu aprobación, salvo que elijas que lo haga solo)."),
   app("google_calendar", "Google Calendar", "agenda", "google", "oauth", ["lola"], "Ver tu agenda, y crear, mover o cancelar citas por ti (revisa antes que no choquen)."),
   app("google_tasks", "Tareas de Google", "agenda", "google", "oauth", ["iris"], "Ver tus pendientes, y crear o completar tareas por ti."),
   app("google_drive", "Google Drive", "documentos", "google", "oauth", ["iris"], "Leer solo los archivos que tú elijas de tu Drive (Docs, Hojas, PDF y texto). Solo lectura."),
@@ -50,7 +50,7 @@ export const CATALOGO: readonly AppConectable[] = [
     requiereAprobacion: PERFIL_GOOGLE,
   }),
   // Microsoft (Graph)
-  app("outlook", "Outlook", "correo", "microsoft", "oauth", ["clara"], "Leer y resumir tus correos de Outlook o Hotmail, y mandar o contestar correos por ti (con tu OK, salvo que elijas que lo haga solo)."),
+  app("outlook", "Outlook", "correo", "microsoft", "oauth", ["clara"], "Leer y resumir tus correos de Outlook o Hotmail, y mandar o contestar correos por ti (con tu aprobación, salvo que elijas que lo haga solo)."),
   app("outlook_calendar", "Calendario de Outlook", "agenda", "microsoft", "oauth", ["lola"], "Ver tu calendario de Outlook, y crear, mover o cancelar citas por ti (revisa antes que no choquen)."),
   app("microsoft_todo", "Microsoft To Do", "agenda", "microsoft", "oauth", ["iris"], "Ver tus listas de pendientes, y crear o completar tareas por ti."),
   app("onedrive", "OneDrive", "documentos", "microsoft", "oauth", ["iris"], "Buscar y leer tus archivos de OneDrive (Word, PDF y texto). Solo lectura."),
@@ -124,7 +124,7 @@ export const esIdApp = (v: unknown): v is IdApp => typeof v === "string" && Obje
 
 /**
  * Las apps donde Atendel también HACE cosas (mandar correos; crear, mover y cancelar citas;
- * crear y completar tareas, tarjetas y registros), según «Qué hace solo». Las demás solo se leen.
+ * crear y completar tareas, tarjetas y registros), según «Automatización». Las demás solo se leen.
  * Si se agrega una acción nueva en conexiones/proveedores, va aquí también.
  */
 export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable"];

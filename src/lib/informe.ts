@@ -94,7 +94,7 @@ function renglones(n: Numeros): string[] {
   if (n.correos || n.respuestasListas) r.push(`- **Correos:** revisé ${n.correos}${n.respuestasListas ? `; te dejé ${plural(n.respuestasListas, "respuesta lista", "respuestas listas")}` : ""}.`);
   if (n.hechasSolo || n.aprobadas || n.descartadas || n.esperanOk)
     r.push(
-      `- **Lo que hice:** ${plural(n.hechasSolo, "cosa", "cosas")} por mi cuenta y ${plural(n.aprobadas, "que aprobaste", "que aprobaste")}${n.descartadas ? `; descartaste ${n.descartadas}` : ""}.${n.esperanOk ? ` ${plural(n.esperanOk, "espera", "esperan")} tu OK.` : ""}`,
+      `- **Lo que hice:** ${plural(n.hechasSolo, "cosa", "cosas")} por mi cuenta y ${plural(n.aprobadas, "que aprobaste", "que aprobaste")}${n.descartadas ? `; descartaste ${n.descartadas}` : ""}.${n.esperanOk ? ` ${plural(n.esperanOk, "espera", "esperan")} tu aprobación.` : ""}`,
     );
   if (n.citas) r.push(`- **Citas:** ${plural(n.citas, "creada, movida o cancelada", "creadas, movidas o canceladas")}.`);
   if (n.tareas || n.oficina) r.push(`- **Tu Bandeja:** ${plural(n.tareas, "rutina terminada", "rutinas terminadas")} y ${plural(n.oficina, "cosa nueva", "cosas nuevas")} de la revisión del día.`);
@@ -200,7 +200,7 @@ async function informeSemana(admin: SupabaseClient, dueno: string): Promise<bool
     ...(cosecha ? ["", "**Cosecha del mes:** esto aprendí de ti este mes. Toca «Guardarla» para dejarla como Regla (nada se guarda solo):", cosecha] : []),
   ].join("\n");
   const r = await notificar(admin, dueno, { tipo: "informe_semana", agente: "iris", chat, corto: corto(n, "Tu semana"), clave });
-  // La cosecha también queda en tu Bandeja (Para revisar), para verla con calma; una sola vez
+  // La cosecha también queda en tu Bandeja (Por revisar), para verla con calma; una sola vez
   if (cosecha && r !== "repetido") {
     const { error } = await admin.from("trabajos").insert({
       owner_id: dueno,

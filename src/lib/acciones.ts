@@ -10,10 +10,10 @@ import { clienteServicio } from "./supabase/servicio";
 
 /**
  * LO QUE ATENDEL HACE EN TUS APPS (crear, mover o cancelar citas, mandar
- * correos, crear tareas…), según «Qué hace solo» (Ajustes > Autonomía):
+ * correos, crear tareas…), según «Automatización» (Ajustes > Autonomía):
  * - Si esa categoría la hace sola, se hace al momento y queda en el historial.
  * - Si no (o si en esa misma respuesta leyó algo de fuera: correos, mensajes
- *   de clientes, datos de apps), NO se hace: queda en «Necesita tu OK»
+ *   de clientes, datos de apps), NO se hace: queda en «Por aprobar»
  *   (tabla acciones, migración 0023) y se hace con un clic tuyo.
  * - Un correo que saldría solo pasa además por el verificador de Reglas.
  * - Lo que pasa fuera del chat (tareas, trabajo por su cuenta) te lo avisa en
@@ -30,12 +30,12 @@ export type OpcionesAcciones = {
   externo: () => boolean;
   zona: string;
   conversacionId?: string | null;
-  /** Para revisar lo que sale solo a otras personas (correos). */
+  /** Por revisar lo que sale solo a otras personas (correos). */
   reglas?: Regla[];
 };
 
 const TITULO = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.titulo])) as Record<string, string>;
-/** Lo más que puede esperar tu OK a la vez (para que nada llene la lista). */
+/** Lo más que puede esperar tu aprobación a la vez (para que nada llene la lista). */
 const MAX_ESPERANDO = 100;
 
 /** La categoría con esos argumentos (una cita con invitados manda correos). */
@@ -44,22 +44,22 @@ export const categoriaDe = (h: Pick<Herramienta, "hace">, args: Record<string, u
 /**
  * Un mensaje que le recuerda a alguien un pago (saldo, adeudo, anticipo
  * pendiente) sigue además el interruptor «Recordar pagos pendientes»: aunque
- * mandar correos lo haga solo, si ese está en «Te pregunta», espera tu OK. Se
+ * mandar correos lo haga solo, si ese está en «Con aprobación», requiere tu aprobación. Se
  * revisa solo el principio del texto (y sin comodines que se puedan atorar).
  */
 const COBRO =
   /\b(saldos?|adeudos?|adeuda|adeudas|debes|nos debe|me debe|pagos? pendientes?|pendientes? de pago|anticipos? pendientes?|liquidar|liquides|recordatorios? de pago|falta(?:ba)? (?:el|tu|su) pago)\b/i;
 export const hablaDeCobro = (texto: string) => COBRO.test(texto.slice(0, 4000));
 
-/** Por qué espera tu OK; null si se puede hacer al momento. */
+/** Por qué requiere tu aprobación; null si se puede hacer al momento. */
 export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<string, unknown>, o: OpcionesAcciones): Promise<string | null> {
   const categoria = categoriaDe(h, args);
   if (!categoria) return "no se sabe qué tipo de acción es";
-  if (o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y eso me pediste que te lo pregunte antes`;
+  if (o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y está configurado para requerir tu aprobación`;
   if (o.externo()) return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps), y con eso nada se hace solo";
   // Lo que les llega a otras personas pasa por el verificador de Reglas antes de salir solo
   const sale = h.hace?.textoQueSale?.(args) ?? "";
-  if (hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» me pediste que te lo pregunte antes`;
+  if (hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» está configurado para requerir tu aprobación`;
   if (sale.trim()) {
     const v = await verificarContraReglas(sale, o.reglas ?? [], undefined, { estricto: true }).catch(() => ({ ok: false, problemas: ["no se pudo revisar contra tus Reglas"] }));
     if (!v.ok) return `no cuadra con tus Reglas (${v.problemas.map((p) => citar(p, 150)).join("; ") || "revísalo"})`;
@@ -67,7 +67,7 @@ export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<st
   return null;
 }
 
-/** Deja la acción esperando tu OK. Regresa su id, o null si no se pudo. */
+/** Deja la acción en espera de tu aprobación. Regresa su id, o null si no se pudo. */
 export async function guardarPendiente(dueno: string, h: Herramienta, args: Record<string, unknown>, resumen: string, motivo: string, o: OpcionesAcciones): Promise<string | null> {
   const admin = clienteServicio();
   if (!admin || !h.hace) return null;
@@ -94,7 +94,7 @@ export async function guardarPendiente(dueno: string, h: Herramienta, args: Reco
   await recordar(admin, dueno, {
     tipo: "accion_sigue_esperando",
     agente: "iris",
-    corto: `Sigue esperando tu OK: ${limpiarCorto(resumen, 200)}.`,
+    corto: `Sigue en espera de tu aprobación: ${limpiarCorto(resumen, 200)}.`,
     enlace: `/panel?aprobar=${id}`,
     minutos: 24 * 60,
     revisar: `accion:${id}`,
@@ -144,7 +144,7 @@ async function avisarPermisos(dueno: string, e: ErrorPermiso, agente: "lola" | "
 }
 
 /**
- * Una herramienta que HACE algo, con la regla de «Qué hace solo» encima.
+ * Una herramienta que HACE algo, con la regla de «Automatización» encima.
  * `hacer` la corre de verdad (con el token de la persona). Al modelo le
  * regresa "HECHO: …" o "NO SE HIZO TODAVÍA: …" para que nunca diga que hizo
  * algo que no se hizo.
@@ -162,15 +162,15 @@ export async function hacerOEsperar(
   const espera = await porQueEspera(h, args, o);
   if (espera) {
     const id = await guardarPendiente(dueno, h, args, resumen, espera, o);
-    if (!id) return "NO SE HIZO: no pude dejarlo listo para su OK (algo falló al guardarlo o ya hay demasiadas cosas esperando). Díselo en una frase.";
+    if (!id) return "NO SE HIZO: no pude dejarlo listo para su aprobación (algo falló al guardarlo o ya hay demasiadas cosas esperando). Díselo en una frase.";
     if (o.origen !== "chat") {
       const admin = clienteServicio();
       if (admin)
         await notificar(admin, dueno, {
           tipo: "accion_espera_ok",
           agente,
-          chat: `Necesito tu OK para esto: ${citar(resumen, 400)}.\n\nTe pregunto porque ${espera}.\n\n[Aprobar y hacer](/panel?aprobar=${id})`,
-          corto: `Necesito tu OK para: ${limpiarCorto(resumen, 200)}.`,
+          chat: `Necesito tu aprobación para esto: ${citar(resumen, 400)}.\n\nTe pregunto porque ${espera}.\n\n[Aprobar y hacer](/panel?aprobar=${id})`,
+          corto: `Necesito tu aprobación para: ${limpiarCorto(resumen, 200)}.`,
           enlace: `/panel?aprobar=${id}`,
         });
     }

@@ -577,7 +577,7 @@ ${aj.instrucciones ? `- Cómo quiere el dueño que le escriban a sus clientes: $
       enlace: "/panel?vista=pendientes&tab=revisar",
       chat: `Ya revisé todo por mi cuenta y te dejé ${filas.length === 1 ? "esto" : `estas ${filas.length} cosas`} en tu Bandeja:\n${filas
         .map((f) => `- **${citar(f.titulo, 120)}**${f.detalle ? `: ${citar(f.detalle, 220)}` : ""}`)
-        .join("\n")}\n\nRevísalo en tu [Bandeja › Para revisar](/panel?vista=pendientes&tab=revisar).`,
+        .join("\n")}\n\nRevísalo en tu [Bandeja › Por revisar](/panel?vista=pendientes&tab=revisar).`,
     });
     return { hecho: true, motivo: `${filas.length} trabajo(s)` };
   }

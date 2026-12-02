@@ -30,7 +30,7 @@ describe("plantillas por tipo de negocio", () => {
   it("las Rutinas siguen «Qué hace solo»: lo que no sale solo queda en la Bandeja", () => {
     for (const g of GIROS)
       for (const r of plantillaDe(g.id).rutinas) {
-        expect(r.instruccion).toMatch(/según lo que elegí en «(Qué hace solo|Recordar pagos pendientes)»/);
+        expect(r.instruccion).toMatch(/según lo que elegí en «(Automatización|Recordar pagos pendientes)»/);
         expect(r.instruccion).toMatch(/Bandeja para que (lo|los) apruebe/);
       }
   });

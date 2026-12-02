@@ -5,7 +5,7 @@ import { ErrorApi } from "../oauth";
 /**
  * MICROSOFT (Graph): lo que Atendel HACE (no solo lee) en el calendario y el
  * correo de Outlook y en Microsoft To Do. Igual que en Google
- * (google-acciones.ts): cada herramienta trae `hace` para «Qué hace solo», las
+ * (google-acciones.ts): cada herramienta trae `hace` para «Automatización», las
  * citas se buscan y se revisan por dentro, y si falta el permiso de escribir
  * se pide volver a conectar. Las horas van en UTC a Graph.
  */

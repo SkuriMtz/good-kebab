@@ -4,7 +4,7 @@ import "./chat-portada.css";
 /**
  * EL CHAT DE LA PORTADA (era una vista previa; hoy ninguna página lo usa): en lugar del cerebro, un
  * resumen del chat de Atendel con el aspecto del panel de verdad (su barra, tu burbuja gris, la
- * tarjeta del equipo, la tarjeta de la cita que espera tu OK y la caja de abajo), sin ser una
+ * tarjeta del equipo, la tarjeta de la cita que requiere tu aprobación y la caja de abajo), sin ser una
  * copia: una sola plática corta. Es solo un dibujo (no se escribe en él): va dentro del fondo,
  * escondido para lectores de pantalla. FondoFiguras lo coloca y lo desvanece con el scroll.
  * Datos de ejemplo, como en /pruebalo.
@@ -20,7 +20,7 @@ const TEXTOS = {
     listo: "Listo",
     responde: "Listo: 5 de 6 confirmadas. Carla pidió cambiar a las 17:00 y hay lugar.",
     cita: "Cita · cambio de hora",
-    ok: "Espera tu OK",
+    ok: "Requiere aprobación",
     nombre: "Carla Díaz",
     antes: "Antes",
     ahora: "Ahora",

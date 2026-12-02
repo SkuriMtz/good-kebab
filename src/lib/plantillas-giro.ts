@@ -70,17 +70,17 @@ const REGLAS_GIRO: Record<IdGiro, ReglaPlantilla[]> = {
   otro: [],
 };
 
-/** Lo que preparan sale solo o espera tu OK según «Qué hace solo» (src/lib/acciones.ts lo decide). */
+/** Lo que preparan sale solo o requiere tu aprobación según «Automatización» (src/lib/acciones.ts lo decide). */
 const CONFIRMAR: RutinaPlantilla = {
   id: "confirmar",
   titulo: "Confirmar las citas de mañana",
-  instruccion: "Revisa mi agenda de mañana y prepara un mensaje para confirmar cada cita. Mándalos según lo que elegí en «Qué hace solo»; los que no, déjalos en mi Bandeja para que los apruebe.",
+  instruccion: "Revisa mi agenda de mañana y prepara un mensaje para confirmar cada cita. Mándalos según lo que elegí en «Automatización»; los que no, déjalos en mi Bandeja para que los apruebe.",
   tipo: "diaria",
   dias: [],
   dia_mes: null,
   hora: "18:00",
 };
-/** El recordatorio de pago: sale solo únicamente con «Recordar pagos pendientes: Lo hace solo» (src/lib/acciones.ts revisa el texto). */
+/** El recordatorio de pago: sale solo únicamente con «Recordar pagos pendientes: Automático» (src/lib/acciones.ts revisa el texto). */
 export const RECORDAR_PAGO: RutinaPlantilla = {
   id: "pago",
   titulo: "Recordatorio de pago",
@@ -94,7 +94,7 @@ export const RECORDAR_PAGO: RutinaPlantilla = {
 const REGRESAR: RutinaPlantilla = {
   id: "regresar",
   titulo: "Clientes que no han vuelto",
-  instruccion: "Busca a los clientes que no han venido en los últimos 3 meses y prepara un mensaje para invitarlos a regresar. Mándalo según lo que elegí en «Qué hace solo»; si no, déjalo en mi Bandeja para que lo apruebe.",
+  instruccion: "Busca a los clientes que no han venido en los últimos 3 meses y prepara un mensaje para invitarlos a regresar. Mándalo según lo que elegí en «Automatización»; si no, déjalo en mi Bandeja para que lo apruebe.",
   tipo: "mensual",
   dias: [],
   dia_mes: 1,
@@ -103,7 +103,7 @@ const REGRESAR: RutinaPlantilla = {
 const SEGUIMIENTO: RutinaPlantilla = {
   id: "seguimiento",
   titulo: "Pacientes sin cita de seguimiento",
-  instruccion: "Busca a los pacientes que tuvieron cita el mes pasado y no tienen la siguiente agendada, y prepara un mensaje para invitarlos a agendar. Mándalo según lo que elegí en «Qué hace solo»; si no, déjalo en mi Bandeja para que lo apruebe.",
+  instruccion: "Busca a los pacientes que tuvieron cita el mes pasado y no tienen la siguiente agendada, y prepara un mensaje para invitarlos a agendar. Mándalo según lo que elegí en «Automatización»; si no, déjalo en mi Bandeja para que lo apruebe.",
   tipo: "mensual",
   dias: [],
   dia_mes: 1,
@@ -115,7 +115,7 @@ const RUTINAS_GIRO: Record<IdGiro, RutinaPlantilla> = {
   dentista: {
     id: "limpieza",
     titulo: "Recordatorio de limpieza",
-    instruccion: "Busca a los pacientes cuya última limpieza fue hace más de 6 meses y prepara un mensaje para invitarlos a agendar. Mándalo según lo que elegí en «Qué hace solo»; si no, déjalo en mi Bandeja para que lo apruebe.",
+    instruccion: "Busca a los pacientes cuya última limpieza fue hace más de 6 meses y prepara un mensaje para invitarlos a agendar. Mándalo según lo que elegí en «Automatización»; si no, déjalo en mi Bandeja para que lo apruebe.",
     tipo: "mensual",
     dias: [],
     dia_mes: 1,
@@ -127,7 +127,7 @@ const RUTINAS_GIRO: Record<IdGiro, RutinaPlantilla> = {
   veterinaria: {
     id: "vacunas",
     titulo: "Vacunas por tocar",
-    instruccion: "Busca en mi agenda y en mis notas las mascotas con vacuna o desparasitación por tocar este mes y prepara un mensaje para sus dueños. Mándalo según lo que elegí en «Qué hace solo»; si no, déjalo en mi Bandeja para que lo apruebe.",
+    instruccion: "Busca en mi agenda y en mis notas las mascotas con vacuna o desparasitación por tocar este mes y prepara un mensaje para sus dueños. Mándalo según lo que elegí en «Automatización»; si no, déjalo en mi Bandeja para que lo apruebe.",
     tipo: "mensual",
     dias: [],
     dia_mes: 1,

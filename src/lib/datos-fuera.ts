@@ -7,7 +7,7 @@
  * - tieneEnlace(): si un texto lleva un enlace (http://, https:// o www.).
  * - copiaTextoInterno(): si una respuesta copia palabra por palabra un
  *   pedazo de las instrucciones, Reglas, Procesos o Memoria.
- * - textoCompletoDeAccion(): lo que sale completo con algo que espera tu OK.
+ * - textoCompletoDeAccion(): lo que sale completo con algo que requiere tu aprobación.
  * - turnoDelChat() / marcarAlTerminar(): la marca de "datos de fuera" de una
  *   conversación del chat (migración 0031).
  */
@@ -46,7 +46,7 @@ export function copiaTextoInterno(respuesta: string, fuentes: string[], minimo =
 }
 
 /**
- * Lo que sale completo con una acción que espera tu OK, tal como está en los
+ * Lo que sale completo con una acción que requiere tu aprobación, tal como está en los
  * datos con los que se hace: el asunto y el texto de un correo; las notas, el
  * lugar y (si es largo) el título de una cita. El resumen lo corta; esto no,
  * para que veas todo antes de aprobar. "" si no lleva texto.

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
  * POST /api/envios/[id] { accion: "aprobar" | "descartar" }
  *
  * El visto bueno del dueño a un envío que dejó un agente en su Bandeja. Con
- * «Mandar mensajes a tu gente: Lo hace solo», el chat lo manda sin esperar
+ * «Mensajes a tu equipo: Automático», el chat lo manda sin esperar
  * (src/lib/herramientas/acciones.ts); los dos usan mandarEnvio. Si WhatsApp aún
  * no está conectado, el envío queda "aprobado" (guardado) y se dice así; nunca
  * se finge que salió.
