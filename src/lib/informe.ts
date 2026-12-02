@@ -97,7 +97,7 @@ function renglones(n: Numeros): string[] {
       `- **Lo que hice:** ${plural(n.hechasSolo, "cosa", "cosas")} por mi cuenta y ${plural(n.aprobadas, "que aprobaste", "que aprobaste")}${n.descartadas ? `; descartaste ${n.descartadas}` : ""}.${n.esperanOk ? ` ${plural(n.esperanOk, "espera", "esperan")} tu OK.` : ""}`,
     );
   if (n.citas) r.push(`- **Citas:** ${plural(n.citas, "creada, movida o cancelada", "creadas, movidas o canceladas")}.`);
-  if (n.tareas || n.oficina) r.push(`- **Oficina:** ${plural(n.tareas, "tarea terminada", "tareas terminadas")} y ${plural(n.oficina, "cosa nueva", "cosas nuevas")} de la revisión del día.`);
+  if (n.tareas || n.oficina) r.push(`- **Tu Bandeja:** ${plural(n.tareas, "rutina terminada", "rutinas terminadas")} y ${plural(n.oficina, "cosa nueva", "cosas nuevas")} de la revisión del día.`);
   if (n.appsConProblema.length) r.push(`- **Apps con problema:** ${n.appsConProblema.join(", ")}. Vuelve a conectarlas en [Tu negocio → Apps](/panel?vista=negocio&tab=apps).`);
   if (n.usoTrabajo != null && n.usoTrabajo > 0) r.push(`- **Trabajo por mi cuenta:** llevo ${n.usoTrabajo} % de lo de esta semana.`);
   return r;

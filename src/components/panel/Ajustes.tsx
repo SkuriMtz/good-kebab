@@ -62,7 +62,7 @@ import { cuandoReinicia, pctDe, type EstadoUso } from "@/lib/uso-estado";
  * (perfil_negocio), el equipo (agentes_elegidos), el nombre (la sesión) y lo
  * demás en ajustes_cuenta (src/lib/ajustes.ts), que el chat les pasa a los
  * agentes. Lo que todavía no existe (invitar personas, cobros, avisos por
- * WhatsApp) dice "Pronto". En /pruebalo nada se guarda.
+ * WhatsApp) dice «Muy pronto». En /pruebalo nada se guarda.
  */
 
 export const IDS_AJUSTE = ["atendel", "autonomia", "capacidades", "apariencia", "negocio", "agentes", "permisos", "conexiones", "equipo", "notificaciones", "uso", "plan", "privacidad", "cuenta"] as const;
@@ -570,7 +570,7 @@ function Selector({ valor, alCambiar, etiqueta, opciones, vacio }: { valor: stri
   );
 }
 
-const Pronto = () => <span className="pc-aj-pronto">Pronto</span>;
+const Pronto = () => <span className="pc-aj-pronto">Muy pronto</span>;
 const Estado = ({ tono, children }: { tono: "exito" | "neutro"; children: ReactNode }) => <span className={`pc-estado pc-estado--${tono}`}>{children}</span>;
 const Valor = ({ children }: { children: ReactNode }) => <span className="pc-aj-valor">{children}</span>;
 

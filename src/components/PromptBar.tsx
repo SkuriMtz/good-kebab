@@ -773,7 +773,7 @@ export default function PromptBar({
               )}
             </button>
           ) : dictarPronto ? (
-            <button type="button" className="prompt-bar__tool" aria-label="Dictar (pronto)" title="El dictado llega pronto" disabled>
+            <button type="button" className="prompt-bar__tool" aria-label="Dictar (muy pronto)" title="El dictado llega muy pronto" disabled>
               <HugeiconsIcon icon={Mic01Icon} size={fila ? 19 : 15} strokeWidth={fila ? 1.75 : 2} />
             </button>
           ) : null}

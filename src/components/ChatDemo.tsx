@@ -205,7 +205,7 @@ export const INICIO: Conversacion[] = [
       m(
         "iris",
         "08:00",
-        "Buenos días. Ya revisé todo por mi cuenta y te dejé esto en la Oficina:\n- **Plan del día**: 6 citas hoy, 2 todavía sin confirmar.\n- **Borradores para 2 correos** que esperan respuesta.",
+        "Buenos días. Ya revisé todo por mi cuenta y te dejé esto en tu Bandeja:\n- **Plan del día**: 6 citas hoy, 2 todavía sin confirmar.\n- **Borradores para 2 correos** que esperan respuesta.",
       ),
       m(
         "lola",
@@ -220,7 +220,7 @@ export const INICIO: Conversacion[] = [
           tarjeta: {
             tipo: "programado",
             sello: "WhatsApp · Andrés",
-            estado: "Necesita tu OK",
+            estado: "Espera tu OK",
             cita: "Hola, Andrés. Como cancelaste con menos de 24 horas, se cobra el 50 % de la sesión y te regresamos el resto. ¿Te parece si lo dejamos así?",
           },
         },

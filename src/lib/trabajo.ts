@@ -557,27 +557,27 @@ ${aj.instrucciones ? `- Cómo quiere el dueño que le escriban a sus clientes: $
     if (!filas.length) return { hecho: false, motivo: "sin resultado" };
     const { data: guardados, error } = await admin.from("trabajos").insert(filas).select("id");
     if (error) return { hecho: false, motivo: `no se guardó: ${error.code}` };
-    // Si en 2 días no lo revisas en la Oficina, te lo recuerda (si ya lo revisaste, no sale)
+    // Si en 2 días no lo revisas en la Bandeja, te lo recuerda (si ya lo revisaste, no sale)
     const primero = guardados?.[0]?.id ? String(guardados[0].id) : null;
     if (primero)
       await recordar(admin, dueno, {
         tipo: "oficina_espera",
         agente: "iris",
-        corto: `Lo que te dejé en la Oficina sigue esperando tu revisión.`,
-        enlace: "/panel?vista=oficina",
+        corto: `Lo que te dejé en tu Bandeja sigue esperando tu revisión.`,
+        enlace: "/panel?vista=pendientes&tab=revisar",
         minutos: 2 * 24 * 60,
         revisar: `oficina:${primero}`,
         clave: `oficina2d:${primero}`,
       });
-    // Y te avisa en el chat (Avisos de Atendel), no solo en la Oficina
+    // Y te avisa en el chat (Avisos de Atendel), no solo en la Bandeja
     await notificar(admin, dueno, {
       tipo: "revision_dia",
       agente: "iris",
-      corto: `Revisé todo por mi cuenta y te dejé ${filas.length === 1 ? "una cosa" : `${filas.length} cosas`} en la Oficina.`,
-      enlace: "/panel?vista=oficina",
-      chat: `Ya revisé todo por mi cuenta y te dejé ${filas.length === 1 ? "esto" : `estas ${filas.length} cosas`} en la Oficina:\n${filas
+      corto: `Revisé todo por mi cuenta y te dejé ${filas.length === 1 ? "una cosa" : `${filas.length} cosas`} en tu Bandeja.`,
+      enlace: "/panel?vista=pendientes&tab=revisar",
+      chat: `Ya revisé todo por mi cuenta y te dejé ${filas.length === 1 ? "esto" : `estas ${filas.length} cosas`} en tu Bandeja:\n${filas
         .map((f) => `- **${citar(f.titulo, 120)}**${f.detalle ? `: ${citar(f.detalle, 220)}` : ""}`)
-        .join("\n")}\n\nRevísalo en la [Oficina](/panel?vista=oficina).`,
+        .join("\n")}\n\nRevísalo en tu [Bandeja › Para revisar](/panel?vista=pendientes&tab=revisar).`,
     });
     return { hecho: true, motivo: `${filas.length} trabajo(s)` };
   }

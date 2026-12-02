@@ -335,7 +335,7 @@ export function Menu({
               </span>
               {el.pronto || el.contador || el.atajo?.length ? (
                 <span className="menu__extra">
-                  {el.pronto ? <Insignia tono="pronto">Pronto</Insignia> : null}
+                  {el.pronto ? <Insignia tono="pronto">Muy pronto</Insignia> : null}
                   {el.contador ? <Insignia contador={el.contador} /> : null}
                   {el.atajo?.length ? <Kbd teclas={el.atajo} /> : null}
                 </span>

@@ -103,7 +103,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     await notificar(admin, user.id, {
       tipo: "accion_fallo",
       agente: "lola",
-      chat: `No salió la respuesta que le mandaste a ${citar(msj.nombre, 80) || "un cliente"} por WhatsApp: ${citar(envio.error, 300)}. Quedó en [Necesita tu OK](/panel?vista=pendientes) para que lo intentes de nuevo.`,
+      chat: `No salió la respuesta que le mandaste a ${citar(msj.nombre, 80) || "un cliente"} por WhatsApp: ${citar(envio.error, 300)}. Quedó en tu [Bandeja › Para aprobar](/panel?vista=pendientes) para que lo intentes de nuevo.`,
       corto: `No salió la respuesta que le mandaste a ${cliente} por WhatsApp.`,
       enlace: "/panel?vista=pendientes",
       excepto: aparatoDe(req),

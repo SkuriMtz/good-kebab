@@ -11,7 +11,6 @@ import { EncabezadoBandeja } from "@/components/panel/Bandeja";
 import { limpiarAjustes } from "@/lib/ajustes";
 import { TEMA_AVISOS } from "@/lib/avisos";
 import { armarHecho } from "@/lib/hecho";
-import { Seccion } from "@/components/panel/Secciones";
 import { CitasReal, PendientesReal } from "@/components/panel/SeccionesReal";
 import { TuNegocio } from "@/components/panel/negocio/TuNegocio";
 import { TuEquipo, escritoriosDe } from "@/components/panel/TuEquipo";

@@ -159,7 +159,7 @@ export function revisionDeEjemplo(ahora: number, porRevisar: number): DatosRevis
       ],
     },
     { agente: "victor", faltan: [] },
-    { agente: "iris", faltan: porRevisar ? [{ texto: porRevisar === 1 ? "1 archivo espera tu revisión en la Oficina." : `${porRevisar} archivos esperan tu revisión en la Oficina.`, href: "/pruebalo?vista=oficina" }] : [] },
+    { agente: "iris", faltan: porRevisar ? [{ texto: porRevisar === 1 ? "1 archivo espera tu revisión en tu Bandeja." : `${porRevisar} archivos esperan tu revisión en tu Bandeja.`, href: "/pruebalo?vista=oficina" }] : [] },
   ];
   return { fecha, creado: creado.toISOString(), partes, faltan: partes.reduce((n, p) => n + p.faltan.length, 0) };
 }

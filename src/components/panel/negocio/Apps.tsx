@@ -54,7 +54,7 @@ const INSIGNIA: Record<EstadoAppPersona["estado"], { texto: string; tono: string
   conectada: { texto: "Conectada", tono: "exito" },
   desconectada: { texto: "Sin conectar", tono: "neutro" },
   sin_configurar: { texto: "Falta configurar", tono: "atencion" },
-  en_camino: { texto: "En camino", tono: "azul" },
+  en_camino: { texto: "Muy pronto", tono: "azul" },
   error: { texto: "Dejó de funcionar", tono: "error" },
 };
 

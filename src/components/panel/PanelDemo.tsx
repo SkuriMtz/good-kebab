@@ -187,7 +187,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
 
   const indice: ResultadoBusqueda[] = useMemo(
     () => [
-      { id: "s-inicio", grupo: "Secciones", titulo: "Oficina", detalle: "Lo que te necesita y lo que ya hice", icono: "documento", claves: "inicio nueva conversacion pedir escribir", href: "/pruebalo" },
+      { id: "s-inicio", grupo: "Secciones", titulo: "Chat con Atendel", detalle: "Platica con Atendel y pídele cosas", icono: "documento", claves: "chat nueva conversacion pedir escribir", href: "/pruebalo" },
       { id: "s-equipo", grupo: "Secciones", titulo: "Tu equipo", detalle: "Aura, Altair, Rigel y Mira: qué hace cada uno", icono: "usuarios", claves: "equipo empleados agentes aura altair rigel mira trabajando", href: "/pruebalo?vista=equipo" },
       { id: "s-tareas", grupo: "Secciones", titulo: "Rutinas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio", href: "/pruebalo?vista=tareas" },
       { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que espera tu OK", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/pruebalo?vista=pendientes" },

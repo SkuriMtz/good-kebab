@@ -25,7 +25,7 @@ import { mandarTexto, tieneAcceso } from "./cloud";
  *     dice de qué tema es (los de "Qué hace solo" en Ajustes).
  *  4. Si ese tema lo hace sola, lo que dice sale de tus datos y el
  *     verificador no encuentra nada contra tus Reglas: la manda. Si no, la
- *     deja en "Necesita tu OK" para que la apruebes o la cambies.
+ *     deja en la Bandeja (Para aprobar) para que la apruebes o la cambies.
  *  5. En todos los casos te avisa en el chat (Avisos de Atendel).
  * Usa el cliente de servicio: TODA consulta filtra por dueño. Lo gastado va
  * al límite del trabajo por su cuenta (trabajo_uso), no al del chat.
@@ -121,7 +121,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     await notificar(admin, dueno, {
       tipo: "cliente_te_toca",
       agente: "lola",
-      chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nNo le contesté: ${motivo} Contéstale desde [Necesita tu OK](/panel?vista=pendientes).`,
+      chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nNo le contesté: ${motivo} Contéstale desde [Bandeja › Para aprobar](/panel?vista=pendientes).`,
       corto: `${cliente || "Un cliente"} te escribió por WhatsApp y te toca contestarle.`,
       enlace: "/panel?vista=pendientes",
     });
@@ -157,7 +157,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     await notificar(admin, dueno, {
       tipo: "whatsapp_reconectar",
       agente: "lola",
-      chat: `Un cliente te escribió por WhatsApp y no le pude contestar: ${porQue} Vuelve a conectar Meta en [Tu negocio → Apps](/panel?vista=negocio&tab=apps) y luego contéstale desde [Necesita tu OK](/panel?vista=pendientes).`,
+      chat: `Un cliente te escribió por WhatsApp y no le pude contestar: ${porQue} Vuelve a conectar Meta en [Tu negocio → Apps](/panel?vista=negocio&tab=apps) y luego contéstale desde [Bandeja › Para aprobar](/panel?vista=pendientes).`,
       corto: "Un cliente te escribió por WhatsApp y no pude contestarle: vuelve a conectar Meta en Tu negocio → Apps.",
       enlace: "/panel?vista=negocio&tab=apps",
       // Una notificación cada 6 horas como mucho; en el chat, cada mensaje
@@ -324,7 +324,7 @@ ${perfilTexto}
       await notificar(admin, dueno, {
         tipo: "cliente_molesto",
         agente: "lola",
-        chat: `${quien} ${comoEsta} por WhatsApp: «${escribio}»\n\nMejor contéstale tú desde [Necesita tu OK](/panel?vista=pendientes).`,
+        chat: `${quien} ${comoEsta} por WhatsApp: «${escribio}»\n\nMejor contéstale tú desde [Bandeja › Para aprobar](/panel?vista=pendientes).`,
         corto: `${cliente || "Un cliente"} ${comoEsta} por WhatsApp. Te toca atenderlo.`,
         enlace: "/panel?vista=pendientes",
       });
@@ -381,7 +381,7 @@ ${perfilTexto}
       await notificar(admin, dueno, {
         tipo: molesto || persona ? "cliente_molesto" : ordenes ? "mensaje_ordenes" : "cliente_espera_ok",
         agente: "lola",
-        chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nLe quiero contestar: «${propuesta}»\n\nNecesito tu OK porque ${porQue} Apruébalo o cámbialo en [Necesita tu OK](/panel?vista=pendientes).`,
+        chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nLe quiero contestar: «${propuesta}»\n\nNecesito tu OK porque ${porQue} Apruébalo o cámbialo en [Bandeja › Para aprobar](/panel?vista=pendientes).`,
         corto:
           molesto || persona
             ? `${cliente || "Un cliente"} ${comoEsta} por WhatsApp. Revisa la respuesta antes de que salga.`
@@ -400,8 +400,8 @@ ${perfilTexto}
       await notificar(admin, dueno, {
         tipo: "mensaje_no_llego",
         agente: "lola",
-        chat: `Le quise contestar a ${quien} por WhatsApp, pero no salió: ${envio.error}\n\nEscribió: «${escribio}»\nLe iba a decir: «${propuesta}»\n\nLo dejé en [Necesita tu OK](/panel?vista=pendientes) para que lo intentes de nuevo.`,
-        corto: `No salió la respuesta para ${cliente || "un cliente"} por WhatsApp; quedó en «Necesita tu OK».`,
+        chat: `Le quise contestar a ${quien} por WhatsApp, pero no salió: ${envio.error}\n\nEscribió: «${escribio}»\nLe iba a decir: «${propuesta}»\n\nLo dejé en [Bandeja › Para aprobar](/panel?vista=pendientes) para que lo intentes de nuevo.`,
+        corto: `No salió la respuesta para ${cliente || "un cliente"} por WhatsApp; quedó en tu Bandeja (Para aprobar).`,
         enlace: "/panel?vista=pendientes",
       });
       await recordarCliente();

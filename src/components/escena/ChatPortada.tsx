@@ -20,7 +20,7 @@ const TEXTOS = {
     listo: "Listo",
     responde: "Listo: 5 de 6 confirmadas. Carla pidió cambiar a las 17:00 y hay lugar.",
     cita: "Cita · cambio de hora",
-    ok: "Necesita tu OK",
+    ok: "Espera tu OK",
     nombre: "Carla Díaz",
     antes: "Antes",
     ahora: "Ahora",

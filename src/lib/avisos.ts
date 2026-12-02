@@ -32,6 +32,7 @@ const APROBAR = /^\/panel\?(aprobar=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const ENLACES_AVISO = new Set([
   "/panel?vista=pendientes",
   "/panel?vista=oficina",
+  "/panel?vista=pendientes&tab=revisar",
   "/panel?vista=tareas",
   "/panel?vista=negocio&tab=apps",
   "/panel?vista=ajustes&seccion=notificaciones",

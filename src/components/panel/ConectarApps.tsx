@@ -118,7 +118,7 @@ export function ConectarApps({ abierta, enfocar, escribir = false, alCerrar }: {
                 Conectada
               </span>
             );
-          else if (estado === "sin_configurar" || estado === "en_camino" || !app.proveedor) accion = <span className="pc-conectar__pronto">Pronto</span>;
+          else if (estado === "sin_configurar" || estado === "en_camino" || !app.proveedor) accion = <span className="pc-conectar__pronto">Muy pronto</span>;
           else if (fuente.demo)
             accion = (
               <button type="button" className={claseBoton("borde", true)} onClick={() => setEjemplo(id)} aria-expanded={ejemplo === id}>

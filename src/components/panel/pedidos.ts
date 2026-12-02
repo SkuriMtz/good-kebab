@@ -12,7 +12,7 @@ export const AREAS = [
   { id: "citas", etiqueta: "Citas", agente: "lola" },
   { id: "correo", etiqueta: "Correo", agente: "clara" },
   { id: "clientes", etiqueta: "Clientes", agente: "victor" },
-  { id: "oficina", etiqueta: "Oficina", agente: "iris" },
+  { id: "oficina", etiqueta: "Documentos", agente: "iris" },
 ] as const satisfies readonly { id: string; etiqueta: string; agente?: IdAgente }[];
 
 export type IdArea = (typeof AREAS)[number]["id"];

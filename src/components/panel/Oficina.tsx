@@ -226,7 +226,7 @@ export function Oficina({
 
   return (
     <Seccion>
-      {encabezado ?? <TituloSeccion titulo="Oficina" texto="Todo lo que te espera, en un solo lugar: lo que necesita tu OK, la revisión del día y lo que Atendel te dejó." />}
+      {encabezado ?? <TituloSeccion titulo="Para revisar" texto="La revisión del día y lo que Atendel te dejó para revisar." />}
       {arriba}
       <h2 className="pc-oficina__titulo">Archivos</h2>
       <div className="pc-filtros" role="group" aria-label="Qué ver">

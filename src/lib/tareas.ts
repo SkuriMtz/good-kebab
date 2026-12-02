@@ -94,7 +94,7 @@ export function herramientaProgramar(supabase: SupabaseClient, userId: string, z
         activa: !esperaOk,
         internet: args.buscar_en_internet === true || pareceInvestigacion(`${titulo} ${instruccion}`),
       });
-      if (error) return error.code === "23514" ? "No se programó: ya tiene el máximo de 30 tareas. Que borre alguna en Tareas." : "No se pudo programar ahora. Que lo intente de nuevo en un momento.";
+      if (error) return error.code === "23514" ? "No se programó: ya tiene el máximo de 30 rutinas. Que borre alguna en Rutinas." : "No se pudo programar ahora. Que lo intente de nuevo en un momento.";
       if (esperaOk) {
         return `Tarea lista, ESPERANDO SU OK: «${titulo}». ${frecuenciaEnPalabras(f)}. Por seguridad, como en esta conversación hay correos o datos de sus apps, no la activé sola: que la active con un toque en [Rutinas](/panel?vista=tareas) («Activar»). Díselo así de simple.`;
       }
@@ -279,21 +279,21 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
     .update({ ultima: new Date().toISOString(), ultimo_resultado: resultado.replace(/\s+/g, " ").slice(0, 300) })
     .eq("id", t.id)
     .eq("owner_id", dueno);
-  // Y te avisa en el chat (Avisos de Atendel), no solo en la Oficina
+  // Y te avisa en el chat (Avisos de Atendel), no solo en la Bandeja
   await notificar(admin, dueno, {
     tipo: texto.trim() ? "tarea_termino" : "tarea_fallo",
     agente: "iris",
-    chat: `${texto.trim() ? "Hice" : "Intenté hacer"} tu tarea «${citar(t.titulo, 120)}».\n\n${citarLineas(resultado, 900)}\n\nCompleta en la [Oficina](/panel?vista=oficina).`,
-    corto: texto.trim() ? `Hice tu tarea «${limpiarCorto(t.titulo, 80)}». Está en la Oficina.` : `No alcancé a hacer tu tarea «${limpiarCorto(t.titulo, 80)}»; la intento la próxima vez.`,
-    enlace: "/panel?vista=oficina",
+    chat: `${texto.trim() ? "Hice" : "Intenté hacer"} tu rutina «${citar(t.titulo, 120)}».\n\n${citarLineas(resultado, 900)}\n\nCompleta en tu [Bandeja › Para revisar](/panel?vista=pendientes&tab=revisar).`,
+    corto: texto.trim() ? `Hice tu rutina «${limpiarCorto(t.titulo, 80)}». Está en tu Bandeja.` : `No alcancé a hacer tu rutina «${limpiarCorto(t.titulo, 80)}»; la intento la próxima vez.`,
+    enlace: "/panel?vista=pendientes&tab=revisar",
   });
-  // Si en 2 días no la revisas en la Oficina, te lo recuerda
+  // Si en 2 días no la revisas en la Bandeja, te lo recuerda
   if (enOficina?.id && texto.trim())
     await recordar(admin, dueno, {
       tipo: "oficina_espera",
       agente: "iris",
-      corto: `Tu tarea «${limpiarCorto(t.titulo, 80)}» sigue esperando tu revisión en la Oficina.`,
-      enlace: "/panel?vista=oficina",
+      corto: `Tu rutina «${limpiarCorto(t.titulo, 80)}» sigue esperando tu revisión en tu Bandeja.`,
+      enlace: "/panel?vista=pendientes&tab=revisar",
       minutos: 2 * 24 * 60,
       revisar: `oficina:${enOficina.id}`,
       clave: `oficina2d:${enOficina.id}`,

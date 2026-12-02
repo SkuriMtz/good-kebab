@@ -587,7 +587,7 @@ export function Chat({
           insignia: !enEquipo
             ? undefined
             : p.requiere === "whatsapp"
-              ? { texto: "WhatsApp · pronto", tono: "neutro" as const }
+              ? { texto: "WhatsApp · muy pronto", tono: "neutro" as const }
               : sinGmail
                 ? { texto: "Conecta Gmail", tono: "atencion" as const }
                 : undefined,

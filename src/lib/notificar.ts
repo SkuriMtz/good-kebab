@@ -70,11 +70,11 @@ export const AVISOS = {
   // Recordatorios (solo salen si sigue pendiente)
   cliente_sin_respuesta: { nivel: "urgente", titulo: "Un cliente sigue esperando", grupo: "pendientes" }, // 3
   accion_sigue_esperando: { nivel: "importante", titulo: "Algo sigue esperando tu OK", grupo: "pendientes" }, // 24
-  oficina_espera: { nivel: "importante", titulo: "La Oficina espera tu revisión", grupo: "oficina" }, // 38
+  oficina_espera: { nivel: "importante", titulo: "Tu Bandeja tiene algo para revisar", grupo: "oficina" }, // 38
   accion_fallo: { nivel: "importante", titulo: "Algo que aprobaste no se pudo hacer" }, // 23
   // Tareas, Oficina y envíos
-  tarea_termino: { nivel: "info", titulo: "Tarea terminada", grupo: "tareas" }, // 36
-  tarea_fallo: { nivel: "importante", titulo: "Una tarea no se pudo hacer", grupo: "tareas" }, // 37
+  tarea_termino: { nivel: "info", titulo: "Rutina terminada", grupo: "tareas" }, // 36
+  tarea_fallo: { nivel: "importante", titulo: "Una rutina no se pudo hacer", grupo: "tareas" }, // 37
   mensaje_no_llego: { nivel: "importante", titulo: "Un mensaje no llegó" }, // 40
   // Tu cuenta y seguridad
   entrada_nueva: { nivel: "urgente", titulo: "Entraron a tu cuenta desde un aparato nuevo", siempre: true }, // 41

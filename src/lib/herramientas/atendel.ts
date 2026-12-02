@@ -70,7 +70,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
         : Promise.resolve({ data: [] as Record<string, unknown>[], count: 0 }),
       supabase.from("acciones").select("resumen, motivo, creado_en", { count: "exact" }).eq("owner_id", userId).eq("estado", "esperando").order("creado_en", { ascending: false }).limit(8),
     ]);
-    const lineas = ["LO QUE ESPERA SU OK (Oficina → Necesita tu OK):"];
+    const lineas = ["LO QUE ESPERA SU OK (Bandeja → Para aprobar):"];
     const nAcc = acciones.error ? 0 : (acciones.count ?? 0);
     lineas.push(`- Cosas que dejé listas para hacer en sus apps (citas, correos, tareas): ${nAcc}`);
     for (const a of acciones.error ? [] : (acciones.data ?? [])) lineas.push(`  · ${corta(a.resumen, 220)}${a.motivo ? ` (porque ${corta(a.motivo, 140)})` : ""}`);
@@ -138,7 +138,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
   async function tareas(): Promise<string> {
     const { data } = await supabase.from("tareas").select("titulo, tipo, dias, dia_mes, fecha, hora, proxima, ultima, ultimo_resultado, activa").eq("owner_id", userId).order("creado_en").limit(30);
     const lista = data ?? [];
-    if (!lista.length) return "TAREAS PROGRAMADAS: ninguna. Se crean pidiéndoselas a Atendel en el chat («cada lunes a las 9 mándame…») o en Tareas.";
+    if (!lista.length) return "RUTINAS (tareas programadas): ninguna. Se crean pidiéndoselas a Atendel en el chat («cada lunes a las 9 mándame…») o en Rutinas.";
     return [
       `TAREAS PROGRAMADAS (${lista.length}):`,
       ...lista.map((t) => {
@@ -154,7 +154,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
       supabase.from("archivos").select("nombre, agente, creado_en", { count: "exact" }).eq("owner_id", userId).eq("revision", "revisar").order("creado_en", { ascending: false }).limit(8),
       supabase.from("trabajos").select("titulo, agente, creado_en", { count: "exact" }).eq("owner_id", userId).eq("revision", "revisar").order("creado_en", { ascending: false }).limit(8),
     ]);
-    const lineas = ["OFICINA (lo que hizo tu equipo y espera que lo revises):"];
+    const lineas = ["BANDEJA › PARA REVISAR (lo que hizo tu equipo y espera que lo revises):"];
     lineas.push(`- Archivos por revisar: ${archivos.count ?? 0}`);
     for (const a of archivos.data ?? []) lineas.push(`  · «${corta(a.nombre, 120)}» de ${quienAgente(a.agente)} (${cuando(a.creado_en)})`);
     lineas.push(`- Informes por revisar (lo que hicieron por su cuenta): ${trabajos.count ?? 0}`);
@@ -225,7 +225,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
   return {
     nombre: "ver_atendel",
     descripcion:
-      "Mira lo que hay dentro de Atendel en la cuenta del dueño: las apps conectadas (y si alguna tiene problema), lo que espera su OK (cosas por hacer en sus apps, WhatsApp de clientes, mensajes por mandar, correos por contestar), lo que ya hiciste en sus apps (hecho), las pláticas de WhatsApp con sus clientes, sus tareas programadas, la Oficina (archivos e informes por revisar), la revisión del día, su uso y el informe con números de hoy o de la semana (informe_hoy, informe_semana). Úsala cuando pregunte por algo de eso («¿qué tengo pendiente?», «¿qué apps tengo?», «¿quién me escribió?», «¿cómo va todo?», «dime el informe del día») o cuando lo necesites para contestar bien. Solo lee.",
+      "Mira lo que hay dentro de Atendel en la cuenta del dueño: las apps conectadas (y si alguna tiene problema), lo que espera su OK (cosas por hacer en sus apps, WhatsApp de clientes, mensajes por mandar, correos por contestar), lo que ya hiciste en sus apps (hecho), las pláticas de WhatsApp con sus clientes, sus tareas programadas, su Bandeja › Para revisar (archivos e informes por revisar), la revisión del día, su uso y el informe con números de hoy o de la semana (informe_hoy, informe_semana). Úsala cuando pregunte por algo de eso («¿qué tengo pendiente?», «¿qué apps tengo?», «¿quién me escribió?», «¿cómo va todo?», «dime el informe del día») o cuando lo necesites para contestar bien. Solo lee.",
     esquema: {
       type: "object",
       properties: { que: { type: "string", enum: [...PARTES], description: "Qué parte ver: «todo» trae el resumen completo; «informe_hoy» e «informe_semana», los números del día o de la semana." } },
