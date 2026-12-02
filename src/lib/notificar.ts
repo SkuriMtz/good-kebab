@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AGENTE_POR_ID, type IdAgente } from "./agentes";
-import { limpiarAjustes, type Avisos, type ModoAviso } from "./ajustes";
+import { avisoApagado, limpiarAjustes, type Avisos, type ModoAviso } from "./ajustes";
 import { avisarEnChat, chatDeAvisos } from "./avisos";
 import { ENLACE_PANEL, mandarPush, type MensajePush, type NivelPush } from "./push";
 import { destinoWhatsapp, mandarAvisoWhatsapp } from "./whatsapp/aviso-plantilla";
@@ -363,11 +363,13 @@ export async function notificar(
     const ultimoInfo = aparatos && def.nivel === "info" && aj.avisos.app === "todo" && !a.forzar ? await ultimoInfoDe(admin, dueno, "app") : null;
     // Un recordatorio se decide como si fuera la hora en que le toca salir
     const base = a.despues && a.despues.getTime() > ahora.getTime() ? a.despues : ahora;
-    let cuando = !aparatos ? "nunca" : a.forzar ? "ahora" : decidirApp({ nivel: def.nivel, siempre: def.siempre, av: aj.avisos, ahora: base, zona: aj.zonaHoraria, ultimoInfo });
+    // Lo que apagaste en Ajustes › Avisos no sale (en el chat sí queda)
+    const apagado = !def.siempre && !a.forzar && avisoApagado(aj.avisos, a.tipo);
+    let cuando = !aparatos || apagado ? "nunca" : a.forzar ? "ahora" : decidirApp({ nivel: def.nivel, siempre: def.siempre, av: aj.avisos, ahora: base, zona: aj.zonaHoraria, ultimoInfo });
     if (cuando === "ahora" && base !== ahora) cuando = base;
     // WhatsApp: su propio nivel (por omisión, lo importante), las mismas horas de silencio y un tope por día
     let cuandoWa: "ahora" | "nunca" | Date = "nunca";
-    if (wa) {
+    if (wa && !apagado) {
       const avWa = { ...aj.avisos, app: aj.avisos.whatsapp };
       const ultimoWa = def.nivel === "info" && avWa.app === "todo" && !a.forzar ? await ultimoInfoDe(admin, dueno, "whatsapp") : null;
       cuandoWa = a.forzar ? "ahora" : decidirApp({ nivel: def.nivel, siempre: def.siempre, av: avWa, ahora: base, zona: aj.zonaHoraria, ultimoInfo: ultimoWa });
@@ -504,8 +506,8 @@ async function soltarDe(admin: SupabaseClient, dueno: string): Promise<boolean> 
   const filas = todas.filter((f) => !resueltos.includes(f));
   if (!filas.length) return false;
 
-  // Lo que ya no toca (cambió a un nivel más alto o a «Nada») no sale
-  const noTocan = filas.filter((f) => !f.siempre && !pasaElNivel(aj.avisos.app, f.nivel));
+  // Lo que ya no toca (cambió a un nivel más alto o a «Nada», o lo apagó en «De qué te aviso») no sale
+  const noTocan = filas.filter((f) => !f.siempre && (!pasaElNivel(aj.avisos.app, f.nivel) || avisoApagado(aj.avisos, f.tipo)));
   if (noTocan.length)
     await admin
       .from("avisos_salida")
@@ -603,7 +605,7 @@ async function soltarWhatsappDe(admin: SupabaseClient, dueno: string): Promise<b
   // Recordatorios ya resueltos y lo que ya no toca (cambió el nivel): no salen
   const fuera: FilaAviso[] = [];
   for (const f of todas) {
-    if (!f.siempre && !pasaElNivel(avWa.app, f.nivel)) fuera.push(f);
+    if (!f.siempre && (!pasaElNivel(avWa.app, f.nivel) || avisoApagado(aj.avisos, f.tipo))) fuera.push(f);
     else if (f.revisar && !(await sigueVigente(admin, dueno, f.revisar))) fuera.push(f);
   }
   await omitir(fuera);

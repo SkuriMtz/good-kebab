@@ -171,3 +171,30 @@ describe("decidirApp", () => {
     expect((r as Date).toISOString()).toBe(new Date("2026-01-16T08:00:00-06:00").toISOString());
   });
 });
+
+describe("De qué te aviso (los 17 interruptores)", () => {
+  it("cada tipo de los grupos existe y está en un solo grupo", async () => {
+    const { AVISOS } = await import("@/lib/notificar");
+    const { GRUPOS_AVISO } = await import("@/lib/ajustes");
+    const tipos = GRUPOS_AVISO.flatMap((g) => [...g.tipos]);
+    expect(GRUPOS_AVISO.length).toBe(17);
+    expect(new Set(tipos).size).toBe(tipos.length);
+    for (const t of tipos) expect(Object.keys(AVISOS)).toContain(t);
+  });
+  it("los de seguridad no se pueden apagar", async () => {
+    const { AVISOS } = await import("@/lib/notificar");
+    const { GRUPOS_AVISO } = await import("@/lib/ajustes");
+    const tipos = new Set<string>(GRUPOS_AVISO.flatMap((g) => [...g.tipos]));
+    for (const [t, d] of Object.entries(AVISOS)) if ((d as { siempre?: boolean }).siempre) expect(tipos.has(t)).toBe(false);
+    for (const t of ["entrada_nueva", "cuenta_cambio", "whatsapp_intento", "mensaje_ordenes", "plan_cambio", "resumen_dia", "informe_semana"]) expect(tipos.has(t)).toBe(false);
+  });
+  it("todo viene prendido y lo que no es un grupo se limpia", async () => {
+    const { avisoApagado, limpiarAjustes } = await import("@/lib/ajustes");
+    expect(AJUSTES_INICIALES.avisos.apagados).toEqual([]);
+    const aj = limpiarAjustes({ avisos: { apagados: ["pago_entro", "pago_entro", "inventado", 3] } });
+    expect(aj.avisos.apagados).toEqual(["pago_entro"]);
+    expect(avisoApagado(aj.avisos, "pago_entro")).toBe(true);
+    expect(avisoApagado(aj.avisos, "cliente_molesto")).toBe(false);
+    expect(avisoApagado({ ...aj.avisos, apagados: ["cliente_escribe"] }, "entrada_nueva")).toBe(false);
+  });
+});

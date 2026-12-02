@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { legalesCompletos } from "@/lib/legal";
 import { Icono, type NombreIcono } from "@/components/base/Iconos";
@@ -9,6 +9,7 @@ import { AGENTES_INFO, type IdAgente } from "@/lib/agentes";
 import {
   ACENTOS,
   FUENTES,
+  GRUPOS_AVISO,
   IDIOMAS,
   MAX_APODO,
   MAX_FIRMA,
@@ -79,6 +80,8 @@ const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { plan: "cuenta", uso: "cuen
 export const parteVisible = (v: unknown): IdAjuste | null => (esIdAjuste(v) ? (UNIDAS[v] ?? v) : null);
 /** Los idiomas que se ofrecen (los demás siguen funcionando si alguien ya los tenía). */
 const IDIOMAS_VISIBLES: readonly string[] = ["es-MX", "es-419", "en-US", "pt-BR"];
+/** Los temas de «De qué te aviso», en el orden de la lista. */
+const TEMAS_AVISO = [...new Set(GRUPOS_AVISO.map((g) => g.tema))];
 
 /** Los campos del perfil del negocio que se editan aquí (los demás, en Tu negocio). */
 export const CAMPOS_AJUSTES: { id: CampoPerfil; etiqueta: string; texto: string; ejemplo: string }[] = [
@@ -168,6 +171,7 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "notificaciones", titulo: "Avisos en este aparato", claves: "activar notificaciones celular push prueba" },
   { parte: "notificaciones", titulo: "Instalar Atendel", claves: "app pantalla de inicio icono instalar" },
   { parte: "notificaciones", titulo: "En la app", claves: "que tanto todo importante urgente nada" },
+  { parte: "notificaciones", titulo: "De qué te aviso", claves: "apagar prender tipos de avisos clientes citas correos pagos rutinas apps resenas" },
   { parte: "notificaciones", titulo: "Horas de silencio", claves: "noche no molestar dormir horario" },
   { parte: "notificaciones", titulo: "Informe de la semana", claves: "informe semanal reporte lunes resumen" },
   { parte: "notificaciones", titulo: "Resumen del día", claves: "resumen diario reporte hoy" },
@@ -1746,6 +1750,31 @@ export function VentanaAjustes({
           </Fila>
           <Fila titulo="Avisos discretos" texto="En la pantalla bloqueada solo dice «Tienes un aviso nuevo», sin detalles.">
             <Interruptor etiqueta="Avisos discretos" activo={av.discretos} alCambiar={(v) => cambiarAviso("discretos", v)} />
+          </Fila>
+        </Grupo>
+        <Grupo titulo="De qué te aviso" texto="Todo viene prendido. Apaga lo que no quieras que te llegue al celular o por WhatsApp; en el chat «Avisos de Atendel» siempre queda todo.">
+          {TEMAS_AVISO.map((tema, n) => (
+            <Fragment key={tema}>
+              <h4 className="pc-aj-grupo__tema">{tema}</h4>
+              {GRUPOS_AVISO.filter((g) => g.tema === tema).map((g, k) => (
+                <Fila key={g.id} titulo={g.titulo} texto={"texto" in g ? g.texto : undefined} ancla={n === 0 && k === 0 ? "De qué te aviso" : undefined}>
+                  <Interruptor
+                    etiqueta={g.titulo}
+                    activo={!av.apagados.includes(g.id)}
+                    alCambiar={(v) =>
+                      setAjustes((a) => ({ ...a, avisos: { ...a.avisos, apagados: v ? a.avisos.apagados.filter((x) => x !== g.id) : [...a.avisos.apagados.filter((x) => x !== g.id), g.id] } }))
+                    }
+                  />
+                </Fila>
+              ))}
+            </Fragment>
+          ))}
+          <h4 className="pc-aj-grupo__tema">Seguridad</h4>
+          <Fila titulo="Avisos de seguridad" texto="Entradas desde un aparato nuevo, cambios en tu cuenta o en tu plan, intentos de conectar tu WhatsApp y mensajes que intentaban darme órdenes.">
+            <span className="pc-aj-fijo">
+              <Icono nombre="candado" tam={13} />
+              Siempre llegan
+            </span>
           </Fila>
         </Grupo>
         <Grupo titulo="Horas de silencio">

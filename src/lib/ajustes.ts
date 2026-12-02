@@ -211,7 +211,50 @@ export const MODOS_AVISO = ["todo", "importante", "urgente", "nada"] as const;
 export type ModoAviso = (typeof MODOS_AVISO)[number];
 export const NOMBRE_MODO_AVISO: Record<ModoAviso, string> = { todo: "Todo", importante: "Lo importante", urgente: "Solo lo urgente", nada: "Nada" };
 
+/**
+ * De qué te avisa (Ajustes › Avisos): los avisos de src/lib/notificar.ts,
+ * juntos por tema en 17 interruptores. Todo viene prendido; lo que apagues ya
+ * no te llega al celular ni por WhatsApp, pero en el chat «Avisos de Atendel»
+ * siempre queda. Los de seguridad, «Cambió tu plan», el resumen del día y el
+ * informe de la semana (con su propio interruptor) no están aquí.
+ */
+export const GRUPOS_AVISO = [
+  { id: "cliente_escribe", tema: "Clientes", titulo: "Un cliente te escribió o espera respuesta", tipos: ["cliente_te_toca", "cliente_espera_ok", "cliente_sin_respuesta"] },
+  { id: "cliente_molesto", tema: "Clientes", titulo: "Un cliente necesita que lo atiendas tú", tipos: ["cliente_molesto"] },
+  { id: "aura_contesto", tema: "Clientes", titulo: "Aura atendió por WhatsApp", tipos: ["lola_contesto"] },
+  { id: "resenas", tema: "Clientes", titulo: "Te dejaron una reseña mala", tipos: ["resena_mala"] },
+  { id: "citas_cambios", tema: "Agenda", titulo: "Citas nuevas o que cambiaron", tipos: ["cita_nueva", "cita_cambio"] },
+  { id: "citas_chocan", tema: "Agenda", titulo: "Dos citas chocan", tipos: ["citas_chocan"] },
+  { id: "cita_pronto", tema: "Agenda", titulo: "Tu próxima cita y tu agenda de mañana", tipos: ["cita_pronto", "agenda_manana"] },
+  { id: "correos", tema: "Correo", titulo: "Correos importantes", texto: "Los que necesitan algo de ti, las respuestas listas para tu OK y los que siguen sin respuesta.", tipos: ["correo_importante", "correo_respuesta_lista", "correo_sin_respuesta"] },
+  { id: "no_llego", tema: "Correo", titulo: "Lo que no llegó o no se pudo hacer", texto: "Un correo o mensaje que no llegó, correos que no pude revisar o algo que aprobaste y no se pudo hacer.", tipos: ["correo_rebote", "correo_sin_revisar", "mensaje_no_llego", "accion_fallo"] },
+  { id: "pago_entro", tema: "Dinero", titulo: "Entró un pago", tipos: ["pago_entro"] },
+  { id: "dinero_problema", tema: "Dinero", titulo: "Problemas de dinero", texto: "Un pago que falló, una disputa o reembolso, o una factura que vence.", tipos: ["pago_fallido", "disputa_reembolso", "factura_vencida"] },
+  { id: "pedidos", tema: "Dinero", titulo: "Un pedido espera", tipos: ["pedido_pendiente"] },
+  { id: "espera_ok", tema: "Tu Bandeja", titulo: "Algo espera tu OK", texto: "También cuando sigue esperando o hay algo para revisar.", tipos: ["accion_espera_ok", "accion_sigue_esperando", "oficina_espera"] },
+  { id: "hizo_solo", tema: "Tu Bandeja", titulo: "Lo que hice por mi cuenta", texto: "Lo que hice solo y la revisión del día.", tipos: ["hizo_solo", "revision_dia"] },
+  { id: "rutinas", tema: "Tu Bandeja", titulo: "Tus rutinas", texto: "Cuando una termina o no se pudo hacer, y tus tareas atrasadas.", tipos: ["tarea_termino", "tarea_fallo", "tareas_atrasadas"] },
+  {
+    id: "apps",
+    tema: "Apps y uso",
+    titulo: "Problemas con tus apps o tu WhatsApp",
+    texto: "Una app que se desconectó, falla o necesita permisos, tu WhatsApp que ya no llega, o un problema que no puedo arreglar solo.",
+    tipos: ["app_desconectada", "app_permisos", "app_conectada", "app_falla", "whatsapp_reconectar", "whatsapp_sin_mensajes", "whatsapp_avisos_problema", "error_encontrado"],
+  },
+  { id: "limite", tema: "Apps y uso", titulo: "Tu límite de uso", texto: "Cuando vas en el 80 % de tu semana o se pausa el trabajo por su cuenta.", tipos: ["uso_80", "limite_trabajo"] },
+] as const satisfies readonly { id: string; tema: string; titulo: string; texto?: string; tipos: readonly string[] }[];
+export type IdGrupoAviso = (typeof GRUPOS_AVISO)[number]["id"];
+const IDS_GRUPO_AVISO: readonly string[] = GRUPOS_AVISO.map((g) => g.id);
+const GRUPO_DE_TIPO = new Map<string, IdGrupoAviso>(GRUPOS_AVISO.flatMap((g) => g.tipos.map((t) => [t, g.id] as const)));
+/** Si ese tipo de aviso está apagado (los que no están en ningún grupo nunca se apagan). */
+export function avisoApagado(av: Avisos, tipo: string): boolean {
+  const g = GRUPO_DE_TIPO.get(tipo);
+  return g !== undefined && av.apagados.includes(g);
+}
+
 export type Avisos = {
+  /** Los grupos de avisos que apagaste (vacío: todo prendido). */
+  apagados: IdGrupoAviso[];
   /** Notificaciones de la app (en los aparatos donde las activaste). */
   app: ModoAviso;
   /** WhatsApp a tu número (cuando lo conectes). */
@@ -321,6 +364,7 @@ export const AJUSTES_INICIALES: AjustesCuenta = {
   enlaces: "normal",
   horas: "mostrar",
   avisos: {
+    apagados: [],
     app: "todo",
     whatsapp: "importante",
     correo: false,
@@ -397,6 +441,7 @@ export function limpiarAjustes(entrada: unknown): AjustesCuenta {
     // Solo la forma de un id de ElevenLabs; que esté en la lista lo revisa el servidor al usarla
     vozAtendel: typeof a.vozAtendel === "string" && ID_VOZ.test(a.vozAtendel) ? a.vozAtendel : b.vozAtendel,
     avisos: {
+      apagados: Array.isArray(av.apagados) ? [...new Set(av.apagados.filter((x): x is IdGrupoAviso => typeof x === "string" && IDS_GRUPO_AVISO.includes(x)))] : b.avisos.apagados,
       app: uno(av.app, MODOS_AVISO, b.avisos.app),
       whatsapp: uno(av.whatsapp, MODOS_AVISO, b.avisos.whatsapp),
       correo: si(av.correo, b.avisos.correo),

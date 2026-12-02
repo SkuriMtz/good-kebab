@@ -11313,3 +11313,12 @@ a.pc-correo__accion:hover {
 .pc .pc-previa__texto a {
   color: var(--pc-acento);
 }
+
+/* ===== 54. Ajustes › Avisos: los temas de «De qué te aviso» ===== */
+.pc .pc-aj-grupo__tema {
+  margin: 20px 0 0;
+  color: var(--pc-texto-2);
+  font: 500 12px/1.3 var(--pc-mono, var(--pc-sans));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
