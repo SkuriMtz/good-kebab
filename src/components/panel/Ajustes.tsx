@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { legalesCompletos } from "@/lib/legal";
 import { Icono, type NombreIcono } from "@/components/base/Iconos";
@@ -81,8 +81,16 @@ const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { plan: "cuenta", uso: "cuen
 export const parteVisible = (v: unknown): IdAjuste | null => (esIdAjuste(v) ? (UNIDAS[v] ?? v) : null);
 /** Los idiomas que se ofrecen (los demás siguen funcionando si alguien ya los tenía). */
 const IDIOMAS_VISIBLES: readonly string[] = ["es-MX", "es-419", "en-US", "pt-BR"];
-/** Los temas de «De qué te aviso», en el orden de la lista. */
+/** Los temas de «De qué te aviso», en el orden de la lista, y el título de su grupo. */
 const TEMAS_AVISO = [...new Set(GRUPOS_AVISO.map((g) => g.tema))];
+const TITULO_TEMA_AVISO: Record<string, string> = {
+  Clientes: "Avisos de clientes",
+  Agenda: "Avisos de tu agenda",
+  Correo: "Avisos de correo",
+  Dinero: "Avisos de dinero",
+  "Tu Bandeja": "Avisos de tu Bandeja",
+  "Apps y uso": "Avisos de apps y uso",
+};
 
 /** Los campos del perfil del negocio que se editan aquí (los demás, en Tu negocio). */
 export const CAMPOS_AJUSTES: { id: CampoPerfil; etiqueta: string; texto: string; ejemplo: string }[] = [
@@ -1430,26 +1438,24 @@ export function VentanaAjustes({
             ) : null}
           </Fila>
         </Grupo>
-        <Grupo titulo="Qué te pregunta antes" texto="Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques, te lo pregunta antes.">
-          {GRUPOS_AUTONOMIA.map((grupo) => (
-            <Fragment key={grupo}>
-              <h4 className="pc-aj-grupo__tema">{grupo}</h4>
-              {AUTONOMIA_ELEGIBLE.filter((x) => x.grupo === grupo).map((x) => (
-                <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
-                  <Segmentos<ModoAutonomia>
-                    etiqueta={x.titulo}
-                    opciones={[
-                      { id: "solo", etiqueta: "Lo hace solo" },
-                      { id: "pregunta", etiqueta: "Te pregunta" },
-                    ]}
-                    activa={ajustes.autonomia[x.id]}
-                    alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
-                  />
-                </Fila>
-              ))}
-            </Fragment>
-          ))}
-        </Grupo>
+        {/* Un grupo por tema, con el mismo diseño que lo demás de Ajustes */}
+        {GRUPOS_AUTONOMIA.map((grupo, n) => (
+          <Grupo key={grupo} titulo={grupo} texto={n === 0 ? "Atendel es tu socio: lo de rutina lo hace solo y te avisa después. Lo que marques como «Te pregunta», te lo pregunta antes." : undefined}>
+            {AUTONOMIA_ELEGIBLE.filter((x) => x.grupo === grupo).map((x) => (
+              <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
+                <Segmentos<ModoAutonomia>
+                  etiqueta={x.titulo}
+                  opciones={[
+                    { id: "solo", etiqueta: "Lo hace solo" },
+                    { id: "pregunta", etiqueta: "Te pregunta" },
+                  ]}
+                  activa={ajustes.autonomia[x.id]}
+                  alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
+                />
+              </Fila>
+            ))}
+          </Grupo>
+        ))}
         <Grupo titulo="Siempre te pregunta" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">
           {AUTONOMIA_FIJA.map((x) => (
             <Fila key={x.id} titulo={x.titulo} texto={x.texto}>
@@ -1758,25 +1764,28 @@ export function VentanaAjustes({
             <Interruptor etiqueta="Avisos discretos" activo={av.discretos} alCambiar={(v) => cambiarAviso("discretos", v)} />
           </Fila>
         </Grupo>
-        <Grupo titulo="De qué te aviso" texto="Todo viene prendido. Apaga lo que no quieras que te llegue al celular o por WhatsApp; en el chat «Avisos de Atendel» siempre queda todo.">
-          {TEMAS_AVISO.map((tema, n) => (
-            <Fragment key={tema}>
-              <h4 className="pc-aj-grupo__tema">{tema}</h4>
-              {GRUPOS_AVISO.filter((g) => g.tema === tema).map((g, k) => (
-                <Fila key={g.id} titulo={g.titulo} texto={"texto" in g ? g.texto : undefined} ancla={n === 0 && k === 0 ? "De qué te aviso" : undefined}>
-                  <Interruptor
-                    etiqueta={g.titulo}
-                    activo={!av.apagados.includes(g.id)}
-                    alCambiar={(v) =>
-                      setAjustes((a) => ({ ...a, avisos: { ...a.avisos, apagados: v ? a.avisos.apagados.filter((x) => x !== g.id) : [...a.avisos.apagados.filter((x) => x !== g.id), g.id] } }))
-                    }
-                  />
-                </Fila>
-              ))}
-            </Fragment>
-          ))}
-          <h4 className="pc-aj-grupo__tema">Seguridad</h4>
-          <Fila titulo="Avisos de seguridad" texto="Entradas desde un aparato nuevo, cambios en tu cuenta o en tu plan, intentos de conectar tu WhatsApp y mensajes que intentaban darme órdenes.">
+        {/* De qué te aviso: un grupo por tema, con el mismo diseño que lo demás de Ajustes */}
+        {TEMAS_AVISO.map((tema, n) => (
+          <Grupo
+            key={tema}
+            titulo={TITULO_TEMA_AVISO[tema] ?? tema}
+            texto={n === 0 ? "De qué te aviso: todo viene prendido. Apaga lo que no quieras que te llegue al celular o por WhatsApp; en el chat «Avisos de Atendel» siempre queda todo." : undefined}
+          >
+            {GRUPOS_AVISO.filter((g) => g.tema === tema).map((g, k) => (
+              <Fila key={g.id} titulo={g.titulo} texto={"texto" in g ? g.texto : undefined} ancla={n === 0 && k === 0 ? "De qué te aviso" : undefined}>
+                <Interruptor
+                  etiqueta={g.titulo}
+                  activo={!av.apagados.includes(g.id)}
+                  alCambiar={(v) =>
+                    setAjustes((a) => ({ ...a, avisos: { ...a.avisos, apagados: v ? a.avisos.apagados.filter((x) => x !== g.id) : [...a.avisos.apagados.filter((x) => x !== g.id), g.id] } }))
+                  }
+                />
+              </Fila>
+            ))}
+          </Grupo>
+        ))}
+        <Grupo titulo="Avisos de seguridad">
+          <Fila titulo="Siempre te llegan" texto="Entradas desde un aparato nuevo, cambios en tu cuenta o en tu plan, intentos de conectar tu WhatsApp y mensajes que intentaban darme órdenes.">
             <span className="pc-aj-fijo">
               <Icono nombre="candado" tam={13} />
               Siempre llegan

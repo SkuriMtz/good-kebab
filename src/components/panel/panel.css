@@ -791,11 +791,14 @@ button.pc-tarjeta {
 .pc-menu__chat:active {
   transform: scale(0.98);
 }
+.pc-menu__item[aria-current="page"],
 .pc-menu__chat[aria-current="page"] {
   background: var(--pc-activo);
 }
-.pc-menu__item[aria-current="page"] {
-  background: var(--pc-activo);
+:root[data-tema="claro"] .pc-menu__item[aria-current="page"],
+:root[data-tema="claro"] .pc-menu__nuevo[aria-current="page"] {
+  background: var(--pc-pildora-llena);
+  color: var(--pc-pildora-llena-texto);
 }
 .pc-menu__item svg,
 .pc-menu__nuevo svg {
@@ -869,10 +872,7 @@ button.pc-tarjeta {
   border-radius: 6px;
   background: transparent;
   color: var(--pc-texto-2);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 .pc-menu__triangulo {
   width: 0;
@@ -6634,58 +6634,47 @@ a.pc-correo__accion:hover {
 }
 
 /* Pendientes: las pestañas "Por revisar" y "Hecho" */
-/* Las pestañas de una sección: píldoras dentro de una cápsula (como en la referencia del dueño) */
 .pc-pestanas {
-  display: inline-flex;
-  max-width: 100%;
-  gap: 2px;
-  margin: 6px 0 20px;
-  padding: 4px;
-  border: 1px solid var(--pc-borde-suave);
-  border-radius: 999px;
-  background: var(--pc-tarjeta);
+  display: flex;
+  gap: 22px;
+  margin: 6px 0 18px;
+  border-bottom: 1px solid var(--pc-division);
 }
 .pc-pestanas__tab {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 7px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
+  margin-bottom: -1px;
+  padding: 10px 2px;
+  border-bottom: 2px solid transparent;
   color: var(--pc-texto-2);
   font-size: 14px;
   font-weight: 500;
-  text-decoration: none;
   white-space: nowrap;
   transition:
     color 140ms ease,
-    background-color 180ms ease;
+    border-color 140ms ease;
 }
 .pc-pestanas__tab:hover {
   color: var(--pc-texto);
 }
 .pc-pestanas__tab[aria-current="page"] {
-  background: var(--pc-pildora-llena);
-  color: var(--pc-pildora-llena-texto);
+  border-bottom-color: var(--pc-texto);
+  color: var(--pc-texto);
 }
 .pc-pestanas__cuenta {
   min-width: 20px;
-  padding: 2px 6px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: var(--pc-activo);
-  color: inherit;
+  color: var(--pc-texto);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.pc-pestanas__tab[aria-current="page"] .pc-pestanas__cuenta {
-  background: color-mix(in srgb, currentColor 16%, transparent);
-}
+/* Celular: con 5 pestañas no caben; se deslizan dentro de su raya (la página no se mueve de lado) */
 @media (max-width: 859px) {
   .pc-pestanas {
-    display: flex;
-    width: 100%;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -6693,15 +6682,7 @@ a.pc-correo__accion:hover {
   .pc-pestanas::-webkit-scrollbar {
     display: none;
   }
-  .pc-pestanas__tab {
-    flex: 1 0 auto;
-    gap: 5px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
 }
-
-
 
 /* =====================================================================
    32. Presentaciones y envíos: enlaces en las respuestas, botones de un
@@ -9763,19 +9744,8 @@ a.pc-correo__accion:hover {
 }
 .pc-hoy {
   display: grid;
-  gap: 16px;
-  margin-top: 48px;
-}
-/* Cada parte de «Hoy» en su tarjeta (como en la referencia del dueño): borde fino, esquinas redondas */
-.pc-hoy__bloque {
-  padding: 16px 18px 10px;
-  border: 1px solid var(--pc-borde-suave);
-  border-radius: 20px;
-  background: var(--pc-tarjeta);
-}
-:root[data-tema="claro"] .pc-hoy__bloque {
-  border-color: transparent;
-  box-shadow: var(--pc-sombra);
+  gap: 48px;
+  margin-top: 56px;
 }
 /* Primeros pasos: el avance en una barrita azul */
 .pc-hoy-pasos__barra {
@@ -10969,50 +10939,9 @@ a.pc-correo__accion:hover {
 
 
 /* =====================================================================
-   50. EL ESTILO DE LA REFERENCIA DEL DUEÑO (30 nov): el menú como tarjeta que
-   flota, la sección donde estás en azul de Atendel y los números como
-   pastillas. Va al final para ganarle a los estilos de antes del menú.
-   Con el menú encogido a íconos (data-menu="oculto") no cambia nada.
+   50. Lo que queda de la fase 4 en el menú (la tarjeta flotante, el azul y
+   las pastillas de la compu se quitaron: el dueño pidió el diseño de antes).
    ===================================================================== */
-@media (min-width: 860px) {
-  .pc:not([data-menu="oculto"]) .pc-menu,
-  :root[data-tema="claro"] .pc:not([data-menu="oculto"]) .pc-menu {
-    padding: 12px 0 12px 12px;
-  }
-  .pc:not([data-menu="oculto"]) .pc-menu__tarjeta {
-    border: 1px solid var(--pc-borde-suave);
-    border-radius: 22px;
-    overflow: hidden;
-  }
-  :root[data-tema="claro"] .pc:not([data-menu="oculto"]) .pc-menu__tarjeta {
-    border-color: transparent;
-    box-shadow: var(--pc-sombra);
-  }
-}
-.pc .pc-menu__item[aria-current="page"] {
-  background: color-mix(in srgb, var(--pc-acento) 20%, transparent);
-  color: var(--pc-texto);
-}
-:root[data-tema="claro"] .pc .pc-menu__item[aria-current="page"] {
-  background: color-mix(in srgb, var(--pc-acento) 11%, transparent);
-}
-.pc .pc-menu__item[aria-current="page"] svg {
-  color: var(--pc-enlace);
-}
-.pc .pc-menu__cuenta {
-  min-width: 22px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--pc-activo);
-  color: var(--pc-texto);
-  font: 600 12px/20px var(--pc-sans);
-  text-align: center;
-}
-.pc .pc-menu__item[aria-current="page"] .pc-menu__cuenta {
-  background: var(--pc-acento);
-  color: #fff;
-}
 /* En el cajón del celular (oscuro): la tarjeta pegada a la orilla izquierda */
 @media (max-width: 859px) {
   :root:not([data-tema="claro"]) .pc-menu__tarjeta {
@@ -11314,15 +11243,6 @@ a.pc-correo__accion:hover {
   color: var(--pc-acento);
 }
 
-/* ===== 54. Ajustes › Avisos: los temas de «De qué te aviso» ===== */
-.pc .pc-aj-grupo__tema {
-  margin: 20px 0 0;
-  color: var(--pc-texto-2);
-  font: 500 12px/1.3 var(--pc-mono, var(--pc-sans));
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 /* ===== 55. Tu negocio › Reglas: plantillas para tu tipo de negocio ===== */
 .pc .pc-plantillas {
   display: grid;
@@ -11411,9 +11331,7 @@ a.pc-correo__accion:hover {
   flex: none;
   min-width: 64px;
   color: var(--pc-texto-2);
-  font: 500 11px/1.3 var(--pc-mono, var(--pc-sans));
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 .pc .pc-plantillas__rutina {
   display: grid;

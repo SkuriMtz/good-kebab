@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { MAX_DOCUMENTOS_POR_PLAN, MAX_MB_DOCUMENTOS_POR_PLAN } from "@/lib/nucleo-tipos";
 import type { IdPlan } from "@/lib/planes";
-import { Enlace, TituloSeccion } from "../Piezas";
+import { Pildoras, TituloSeccion } from "../Piezas";
 import { Seccion } from "../Secciones";
 import { AppsNegocio } from "./Apps";
 import { MemoriaNegocio, ProcesosNegocio, ReglasNegocio } from "./Cerebro";
@@ -55,13 +55,10 @@ export function TuNegocio({
         acciones={fuente.demo ? <span className="pc-estado">Datos de ejemplo</span> : undefined}
       />
       {arriba}
-      <nav className="pc-pestanas" aria-label="Partes de Tu negocio">
-        {PESTANAS_NEGOCIO.map((t) => (
-          <Enlace key={t} href={href(t)} className="pc-pestanas__tab" aria-current={tab === t ? "page" : undefined}>
-            {ETIQUETAS[t]}
-          </Enlace>
-        ))}
-      </nav>
+      {/* Las partes, con las píldoras de siempre */}
+      <div className="pc-filtros">
+        <Pildoras etiqueta="Partes de Tu negocio" activa={tab} opciones={PESTANAS_NEGOCIO.map((t) => ({ id: t, etiqueta: ETIQUETAS[t], href: href(t) }))} />
+      </div>
       {/* Cada pestaña entra de nuevo (key): su entrada escalonada vuelve a correr */}
       <div key={tab} className="pc-negocio" id="pc-negocio-panel">
         {tab === "como-va" ? (

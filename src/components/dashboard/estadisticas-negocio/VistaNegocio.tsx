@@ -7,7 +7,6 @@ import { enlaceNegocio, lunesDe, type Cifra, type DatosNegocio, type DestinoNego
 import { Calor } from "./Calor";
 import { cifra, cuenta, DIAS_CORTOS, fechaConDia, lista, rangoTexto } from "./formato";
 import { Grafica } from "./Grafica";
-import { FilaCifras } from "@/components/panel/negocio/TarjetaCifra";
 import "./negocio.css";
 
 /* =====================================================================
@@ -36,8 +35,8 @@ export type PropsVistaNegocio = {
   base: string;
   /** Junto al rango de fechas (en /pruebalo, la insignia "Datos de ejemplo"). */
   insignia?: ReactNode;
-  /** Dentro de Tu negocio > Cómo va: sin su buscador ni su título grande (los pone Tu negocio),
-   *  con las cifras arriba en tarjetas (FilaCifras, el código del dueño). */
+  /** Dentro de Tu negocio > Cómo va: sin su buscador (ya está en el menú). Las cifras, con el
+   *  diseño de antes (las tarjetas de vidrio de TarjetaCifra.tsx se quitaron a pedido del dueño). */
   enPestana?: boolean;
 };
 
@@ -60,79 +59,25 @@ export function VistaNegocio({ datos, periodo, base, insignia, enPestana = false
   const lunes = lunesDe(datos.hoy);
 
   return (
-    <section className="neg" aria-labelledby={enPestana ? undefined : "neg-titulo"} aria-label={enPestana ? `Cómo va ${datos.negocio}` : undefined}>
-      {enPestana ? (
-        // En Tu negocio: el rango y el periodo en una línea, y las cifras en tarjetas de vidrio
-        <>
-          <div className="neg-pestana">
+    <section className="neg" aria-labelledby="neg-titulo">
+      {/* En Tu negocio › Cómo va, el buscador ya está en el menú */}
+      {enPestana ? null : <BarraBuscar texto="Busca un cliente, un tema o una cita" />}
+
+      <div className="neg-cabeza">
+        <TituloSeccion
+          id="neg-titulo"
+          titulo={`Cómo va ${datos.negocio}`}
+          texto={
             <span className="neg-rango">
               {insignia}
               <span>
                 {rangoTexto(datos.actual.desde, datos.actual.hasta)} · {contra}
               </span>
             </span>
-            <Pildoras etiqueta="Periodo" activa={periodo} opciones={PERIODOS.map((p) => ({ id: p.id, etiqueta: p.etiqueta, href: ir({ tipo: "periodo", periodo: p.id }) }))} />
-          </div>
-          <FilaCifras
-            tarjetas={[
-              {
-                titulo: "Clientes atendidos",
-                valor: datos.clientes.valor === null ? null : cifra(datos.clientes.valor),
-                cambio: cambio(datos.clientes.valor, datos.clientes.antes),
-                icono: "usuarios",
-                degradado: "linear-gradient(135deg, #5fd09f, #2a9d72)",
-                detalle: datos.clientes.nuevos !== null ? `${cuenta(datos.clientes.nuevos, "nuevo", "nuevos")} · ${datos.clientes.regresan} ${datos.clientes.regresan === 1 ? "regresa" : "regresan"}` : CLARA_O_LOLA,
-              },
-              {
-                titulo: "Citas agendadas",
-                valor: datos.citas.agendadas.valor === null ? null : cifra(datos.citas.agendadas.valor),
-                cambio: cambio(datos.citas.agendadas.valor, datos.citas.agendadas.antes),
-                icono: "calendario",
-                degradado: "linear-gradient(135deg, #ff8a6b, #e05a3f)",
-                detalle: datos.citas.canceladas !== null ? cuenta(datos.citas.canceladas, "cancelada", "canceladas") : LOLA,
-                href: ir({ tipo: "citas" }),
-              },
-              {
-                titulo: "Correos respondidos",
-                valor: datos.correos.valor === null ? null : cifra(datos.correos.valor),
-                cambio: cambio(datos.correos.valor, datos.correos.antes),
-                icono: "correo",
-                degradado: "linear-gradient(135deg, #7fb2ff, #3a78e8)",
-                detalle: datos.correos.conAccion !== null ? `${cuenta(datos.correos.conAccion, "traía", "traían")} algo que hacer` : "Se llena cuando Altair lea tus correos.",
-                href: ir({ tipo: "correo" }),
-              },
-              {
-                titulo: "Mensajes contestados",
-                valor: datos.respuestas.valor === null ? null : cifra(datos.respuestas.valor),
-                cambio: cambio(datos.respuestas.valor, datos.respuestas.antes),
-                icono: "mensaje",
-                degradado: "linear-gradient(135deg, #f6c64a, #d99a12)",
-                detalle: datos.respuestas.conversaciones !== null ? `En ${cuenta(datos.respuestas.conversaciones, "conversación", "conversaciones")}` : LOLA,
-                href: ir({ tipo: "actividad" }),
-              },
-            ]}
-          />
-        </>
-      ) : (
-        <>
-          <BarraBuscar texto="Busca un cliente, un tema o una cita" />
-          <div className="neg-cabeza">
-            <TituloSeccion
-              id="neg-titulo"
-              titulo={`Cómo va ${datos.negocio}`}
-              texto={
-                <span className="neg-rango">
-                  {insignia}
-                  <span>
-                    {rangoTexto(datos.actual.desde, datos.actual.hasta)} · {contra}
-                  </span>
-                </span>
-              }
-              acciones={<Pildoras etiqueta="Periodo" activa={periodo} opciones={PERIODOS.map((p) => ({ id: p.id, etiqueta: p.etiqueta, href: ir({ tipo: "periodo", periodo: p.id }) }))} />}
-            />
-          </div>
-        </>
-      )}
+          }
+          acciones={<Pildoras etiqueta="Periodo" activa={periodo} opciones={PERIODOS.map((p) => ({ id: p.id, etiqueta: p.etiqueta, href: ir({ tipo: "periodo", periodo: p.id }) }))} />}
+        />
+      </div>
 
       {datos.recortado && <p className="neg-aviso">Tienes mucho movimiento: los números más viejos pueden quedarse un poco cortos.</p>}
 
@@ -140,10 +85,10 @@ export function VistaNegocio({ datos, periodo, base, insignia, enPestana = false
         {/* Clientes atendidos, con la gráfica (como el saldo de Mercury) */}
         <Tarjeta como="article" indice={siguiente()} className="neg-grande" etiqueta="Clientes atendidos">
           <div className="neg-grande__cabeza">
-            <h2 className="neg-etiqueta">{enPestana ? "Clientes por día" : "Clientes atendidos"}</h2>
-            {enPestana ? null : <Odometro valor={datos.clientes.valor} className="neg-cifra neg-cifra--grande" />}
+            <h2 className="neg-etiqueta">Clientes atendidos</h2>
+            <Odometro valor={datos.clientes.valor} className="neg-cifra neg-cifra--grande" />
             <div className="neg-grande__fila">
-              {enPestana ? null : <Cambio cifra={datos.clientes} contra={contra} />}
+              <Cambio cifra={datos.clientes} contra={contra} />
               {datos.clientes.nuevos !== null && (
                 <p className="neg-detalle neg-detalle--fuerte">
                   <span className="neg-punto neg-punto--nuevo" aria-hidden="true" />
@@ -215,8 +160,8 @@ export function VistaNegocio({ datos, periodo, base, insignia, enPestana = false
           )}
         </Tarjeta>
 
-        {/* Los otros tres números: cada uno lleva a su sección (en la pestaña ya van arriba, en tarjetas) */}
-        <div className="neg-numeros" hidden={enPestana}>
+        {/* Los otros tres números: cada uno lleva a su sección */}
+        <div className="neg-numeros">
           <Numero
             indice={siguiente()}
             href={ir({ tipo: "citas" })}
