@@ -78,7 +78,7 @@ const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { plan: "cuenta", uso: "cuen
 /** La parte que se ve para un id (las unidas llevan a donde viven ahora); null si no es de Ajustes. */
 export const parteVisible = (v: unknown): IdAjuste | null => (esIdAjuste(v) ? (UNIDAS[v] ?? v) : null);
 /** Los idiomas que se ofrecen (los demás siguen funcionando si alguien ya los tenía). */
-const IDIOMAS_VISIBLES: readonly string[] = ["es-MX", "es-419", "en-US"];
+const IDIOMAS_VISIBLES: readonly string[] = ["es-MX", "es-419", "en-US", "pt-BR"];
 
 /** Los campos del perfil del negocio que se editan aquí (los demás, en Tu negocio). */
 export const CAMPOS_AJUSTES: { id: CampoPerfil; etiqueta: string; texto: string; ejemplo: string }[] = [
