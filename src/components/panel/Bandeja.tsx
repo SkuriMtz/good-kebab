@@ -7,9 +7,9 @@ import { Enlace, TituloSeccion } from "./Piezas";
 
 /* =====================================================================
    La Bandeja: todo lo que tu equipo te deja, en un solo lugar y con tres
-   pestañas (antes eran «Por aprobar», la Oficina y Hecho, por separado).
-   - Por aprobar (?vista=pendientes): lo que requiere tu aprobación.
-   - Por revisar (&tab=revisar): la revisión del día, archivos e informes.
+   pestañas (antes eran «Para aprobar», la Oficina y Hecho, por separado).
+   - Para aprobar (?vista=pendientes): lo que requiere tu aprobación.
+   - Para revisar (&tab=revisar): la revisión del día, archivos e informes.
    - Hecho (&tab=hecho): lo que tu equipo ya terminó.
    Los números son los mismos del menú (ContextoCuentas).
    ===================================================================== */
@@ -32,7 +32,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
       <TituloSeccion titulo="Bandeja" texto={texto ?? TEXTO[activa]} />
       <nav className="pc-pestanas" aria-label="Partes de la Bandeja">
         <Enlace href={base} className="pc-pestanas__tab" aria-current={activa === "aprobar" ? "page" : undefined}>
-          Por aprobar
+          Para aprobar
           {pendientes ? (
             <span className="pc-pestanas__cuenta" aria-label={`${pendientes} por aprobar`}>
               {cifra(pendientes)}
@@ -40,7 +40,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
           ) : null}
         </Enlace>
         <Enlace href={`${base}&tab=revisar`} className="pc-pestanas__tab" aria-current={activa === "revisar" ? "page" : undefined}>
-          Por revisar
+          Para revisar
           {porRevisar ? (
             <span className="pc-pestanas__cuenta" aria-label={`${porRevisar} por revisar`}>
               {cifra(porRevisar)}
@@ -49,7 +49,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
         </Enlace>
         <Enlace href={`${base}&tab=hecho`} className="pc-pestanas__tab" aria-current={activa === "hecho" ? "page" : undefined}>
           <Icono nombre="check-doble" tam={16} />
-          Completado
+          Hecho
         </Enlace>
       </nav>
     </>

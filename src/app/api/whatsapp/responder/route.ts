@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(await responderWhatsapp(admin, id), { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("WhatsApp: no se pudo contestar", e instanceof Error ? e.message : e);
-    // Que no se quede "pensando": así aparece en Por aprobar
+    // Que no se quede "pensando": así aparece en Para aprobar
     await admin.from("whatsapp_mensajes").update({ estado: "sin_respuesta", motivo: "No le contesté: algo falló de mi lado." }).eq("id", id).eq("estado", "pensando");
     return error("No se pudo contestar.", 500);
   }

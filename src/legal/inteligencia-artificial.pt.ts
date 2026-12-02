@@ -195,7 +195,7 @@ As demais ações poderão estar sujeitas a controles adicionais conforme a conf
 
 ### 11. Configuração de autonomia
 
-A seção «Automatización» («O que faz sozinho»), disponível na configuração do negócio, permite determinar o alcance de determinadas ações que o Atendel pode realizar de maneira autônoma.
+A seção «Qué hace solo» («O que faz sozinho»), disponível na configuração do negócio, permite determinar o alcance de determinadas ações que o Atendel pode realizar de maneira autônoma.
 
 O usuário deverá revisar periodicamente:
 

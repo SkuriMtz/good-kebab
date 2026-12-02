@@ -90,7 +90,7 @@ No. Addebiti, pagamenti, sconti, rimborsi e trasferimenti richiedono sempre la t
 
 **Come decido che cosa fa Atendel in autonomia?**
 
-In Ajustes, alla voce «Automatización» («Cosa fa da solo»), scegli quali attività può svolgere senza chiederti nulla. Puoi cambiarlo quando vuoi.
+In Ajustes, alla voce «Qué hace solo» («Cosa fa da solo»), scegli quali attività può svolgere senza chiederti nulla. Puoi cambiarlo quando vuoi.
 
 **Che cosa succede se un'e-mail o un messaggio cerca di dare ordini ad Atendel?**
 

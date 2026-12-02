@@ -5,7 +5,7 @@ import { enlaceDarPermiso, puedeEscribir } from "../permisos-google";
 
 /**
  * GOOGLE: lo que Atendel HACE (no solo lee) en Calendar, Gmail y Tareas.
- * - Cada herramienta trae `hace` (su categoría de «Automatización» y una frase
+ * - Cada herramienta trae `hace` (su categoría de «Qué hace solo» y una frase
  *   de lo que va a hacer): el chat, las tareas y el trabajo por su cuenta la
  *   hacen al momento o la dejan en espera de tu aprobación (src/lib/acciones.ts).
  * - Las citas se buscan y se revisan por dentro (choques, cuál es): no hace

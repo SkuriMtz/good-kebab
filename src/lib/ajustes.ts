@@ -311,7 +311,7 @@ export type AjustesCuenta = {
   horaRevision: HoraRevision;
   /** Después de la revisión, la IA trabaja por su cuenta (borradores y plan del día, a la Oficina). */
   trabajoAutonomo: RevisionDiaria;
-  /** Automatización y qué te pregunta antes (AUTONOMIA). */
+  /** Qué hace solo y qué te pregunta antes (AUTONOMIA). */
   autonomia: Record<IdAutonomia, ModoAutonomia>;
   acento: Acento;
   letra: Letra;
@@ -500,8 +500,8 @@ export function bloqueParaAgentes(a: AjustesCuenta, agentes: readonly IdAgente[]
     a.firma ? `- Si escribes un mensaje para que el dueño lo mande a un cliente, fírmalo como: «${a.firma}».` : null,
     `- Zona horaria del negocio: ${zona} (${a.zonaHoraria}). Las horas que menciones van en esa zona.`,
     a.revisionDiaria === "activa"
-      ? `- Revisión diaria: prendida, todos los días a las ${a.horaRevision}. Trabajo por su cuenta en sus apps conectadas: ${a.trabajoAutonomo === "activa" ? "prendido" : "apagado (lo puede prender en Ajustes > Automatización)"}.`
-      : "- Revisión diaria: apagada (la puede prender en Ajustes > Automatización).",
+      ? `- Revisión diaria: prendida, todos los días a las ${a.horaRevision}. Trabajo por su cuenta en sus apps conectadas: ${a.trabajoAutonomo === "activa" ? "prendido" : "apagado (lo puede prender en Ajustes > Qué hace solo)"}.`
+      : "- Revisión diaria: apagada (la puede prender en Ajustes > Qué hace solo).",
     ...agentes.filter((id) => a.reglas[id]).map((id) => `- Reglas del dueño para ${AGENTE_POR_ID[id].nombre}: «${a.reglas[id]}»`),
   ].filter(Boolean);
   return `\n\nPREFERENCIAS DEL DUEÑO (las eligió en Ajustes; síguelas, salvo que pidan algo inseguro o que vaya contra tus reglas de solo lectura):\n${lineas.join("\n")}`;

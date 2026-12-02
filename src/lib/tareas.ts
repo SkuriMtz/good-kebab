@@ -283,7 +283,7 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
   await notificar(admin, dueno, {
     tipo: texto.trim() ? "tarea_termino" : "tarea_fallo",
     agente: "iris",
-    chat: `${texto.trim() ? "Hice" : "Intenté hacer"} tu rutina «${citar(t.titulo, 120)}».\n\n${citarLineas(resultado, 900)}\n\nCompleta en tu [Bandeja › Por revisar](/panel?vista=pendientes&tab=revisar).`,
+    chat: `${texto.trim() ? "Hice" : "Intenté hacer"} tu rutina «${citar(t.titulo, 120)}».\n\n${citarLineas(resultado, 900)}\n\nCompleta en tu [Bandeja › Para revisar](/panel?vista=pendientes&tab=revisar).`,
     corto: texto.trim() ? `Hice tu rutina «${limpiarCorto(t.titulo, 80)}». Está en tu Bandeja.` : `No alcancé a hacer tu rutina «${limpiarCorto(t.titulo, 80)}»; la intento la próxima vez.`,
     enlace: "/panel?vista=pendientes&tab=revisar",
   });

@@ -261,7 +261,7 @@ type DefHerramienta = {
   esquema: Record<string, unknown>;
   /** Nombre del proveedor para los mensajes ("Dropbox", "Slack"…). */
   proveedor: string;
-  /** Solo en las que HACEN algo: su categoría de «Automatización» y la frase de lo que van a hacer. */
+  /** Solo en las que HACEN algo: su categoría de «Qué hace solo» y la frase de lo que van a hacer. */
   hace?: Herramienta["hace"];
   ejecutar(args: Record<string, unknown>, ctx: { token: () => Promise<Tokens>; senal: AbortSignal; zona?: string }): Promise<string>;
 };

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { VistaNegocio } from "@/components/dashboard/estadisticas-negocio/VistaNegocio";
 import { ActividadReal, type ConvActividad, type ResumenActividad } from "@/components/panel/Actividad";
 import { Hecho } from "@/components/panel/Hecho";
+import { Hoy, TuEquipoHoy } from "@/components/panel/Hoy";
 import { OficinaReal, type ItemOficina, type Revision, type TipoArchivo } from "@/components/panel/Oficina";
 import { partesDe } from "@/components/panel/revision";
 import { TareasVista } from "@/components/panel/Tareas";
@@ -19,6 +20,7 @@ import { saludoDeHora } from "@/components/panel/pedidos";
 import { esIdAgente } from "@/lib/agentes";
 import { cargarCuenta } from "@/lib/cuenta";
 import { vozDisponible } from "@/lib/elevenlabs";
+import { cargarHoy } from "@/lib/hoy";
 import { cargarDestacadas } from "@/lib/tablero-datos";
 import { BannerImportante } from "@/components/panel/tablero/Tablero";
 import { leerUso } from "@/lib/uso";
@@ -42,7 +44,7 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  * - /panel?vista=chat (&pide=texto, &area=citas): la Oficina: el saludo y la caja (un chat nuevo).
  * - /panel?c=ID: esa conversación, en el mismo lugar.
  * - ?vista=pendientes: la Bandeja, con tres pestañas:
- *   - Por aprobar (&tipo=correos|pasos, &de=remitente, &accion=…): lo que requiere tu aprobación.
+ *   - Para aprobar (&tipo=correos|pasos, &de=remitente, &accion=…): lo que requiere tu aprobación.
  *   - &tab=revisar: la revisión del día, archivos e informes (antes, la Oficina).
  *   - &tab=hecho (o ?vista=hecho): lo que el equipo ya terminó.
  * - ?vista=citas (&de=cliente, &dia=AAAA-MM-DD): la agenda de Aura (vacía hasta conectar WhatsApp).
@@ -50,7 +52,7 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  * - ?vista=estadisticas (&periodo=7d|30d|mes): cómo va el negocio (VistaNegocio, del trabajador B).
  * - ?vista=actividad (&hora=10 o &dia=AAAA-MM-DD): lo que pasó (se llega desde Estadísticas).
  * - ?vista=correo (&de=remitente): Correo con Altair (modo de prueba, Gmail e historial).
- * - ?vista=oficina: lleva a Bandeja > Por revisar (los enlaces viejos y los avisos siguen sirviendo).
+ * - ?vista=oficina: lleva a Bandeja > Para revisar (los enlaces viejos y los avisos siguen sirviendo).
  * - ?vista=tareas: Tareas: arriba Te necesita, Lo que viene y Lo que ya hizo; abajo lo que Atendel hace solo, a su hora.
  * - ?vista=equipo: Tu equipo: los cuatro empleados, en qué está cada uno y qué hizo hoy.
  * - ?vista=ajustes: el Inicio con la ventana de Ajustes abierta (la abre el armazón).
@@ -73,17 +75,33 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
 
   if (searchParams.vista === "tareas") {
     const ahora = Date.now();
-    const { data: filaAjustes } = await supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle();
+    const [{ data: filaAjustes }, cuentaTareas] = await Promise.all([
+      supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
+      cargarCuenta(supabase, user.id),
+    ]);
+    const hoy = await cargarHoy(supabase, user.id, cuentaTareas, conGmail, ahora);
     return (
       <TareasVista
         zona={limpiarAjustes(filaAjustes?.datos).zonaHoraria}
         ahora={ahora}
         base="/panel"
+        resumen={
+          <Hoy
+            teNecesita={hoy.teNecesita}
+            total={hoy.total}
+            hrefTeNecesita="/panel?vista=pendientes"
+            viene={hoy.viene}
+            hrefPiloto="/panel?vista=tareas"
+            hrefCitas="/panel?vista=citas"
+            hecho={hoy.hecho}
+            hrefHecho="/panel?vista=hecho"
+          />
+        }
       />
     );
   }
 
-  // La Oficina ahora es Bandeja > Por revisar: los enlaces viejos (y los avisos ya mandados) llevan ahí
+  // La Oficina ahora es Bandeja > Para revisar: los enlaces viejos (y los avisos ya mandados) llevan ahí
   if (searchParams.vista === "oficina") redirect("/panel?vista=pendientes&tab=revisar");
 
   if (searchParams.vista === "pendientes" && searchParams.tab === "revisar") {
@@ -245,7 +263,10 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  // Las conversaciones: el chat. Debajo de la caja ya no va «Hoy» (el dueño lo quitó; luego va un tutorial)
+  // Las conversaciones: el chat. En el Inicio (sin conversación abierta), «Hoy» va debajo de la caja
+  const enInicio = !searchParams.c && !searchParams.pide && searchParams.avisos !== "1";
+  const ahoraInicio = Date.now();
+  const [datosHoy, fichasHoy] = enInicio ? await Promise.all([cargarHoy(supabase, user.id, cuenta, conGmail, ahoraInicio), cargarEquipo(supabase, user.id, cuenta.activos, ahoraInicio)]) : [null, null];
   const { data: convs } = await supabase
     .from("conversaciones")
     .select("id, agente, titulo, actualizado_en, participantes, tema")
@@ -273,6 +294,22 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
       saludo={nombre ? `${saludoDeHora()}, ${nombre}` : saludoDeHora()}
       conGmail={conGmail}
       vozDisponible={vozDisponible()}
+      hoy={
+        datosHoy ? (
+          <Hoy
+            teNecesita={datosHoy.teNecesita}
+            total={datosHoy.total}
+            hrefTeNecesita="/panel?vista=pendientes"
+            viene={datosHoy.viene}
+            hrefPiloto="/panel?vista=tareas"
+            hrefCitas="/panel?vista=citas"
+            hecho={datosHoy.hecho}
+            hrefHecho="/panel?vista=pendientes&tab=hecho"
+            pasos={datosHoy.pasos}
+            equipo={fichasHoy ? <TuEquipoHoy equipo={fichasHoy.map((f) => ({ agente: f.agente, trabajando: f.trabajando, hoy: f.hoy }))} href="/panel?vista=equipo" /> : undefined}
+          />
+        ) : undefined
+      }
     />
   );
 }

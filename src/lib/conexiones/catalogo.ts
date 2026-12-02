@@ -12,7 +12,7 @@ import type { IdAgente } from "@/lib/agentes";
  *
  * `puede` dice, en una línea y sin exagerar, qué hace la IA con la app. Casi
  * todo es de solo lectura; las que también HACEN algo (calendario, correo y
- * tareas) lo hacen según «Automatización» (Ajustes): lo demás requiere tu aprobación.
+ * tareas) lo hacen según «Qué hace solo» (Ajustes): lo demás requiere tu aprobación.
  * `requiereAprobacion`: el proveedor pide revisar o aprobar la app antes de
  * que funcione con cualquier cuenta.
  *
@@ -124,7 +124,7 @@ export const esIdApp = (v: unknown): v is IdApp => typeof v === "string" && Obje
 
 /**
  * Las apps donde Atendel también HACE cosas (mandar correos; crear, mover y cancelar citas;
- * crear y completar tareas, tarjetas y registros), según «Automatización». Las demás solo se leen.
+ * crear y completar tareas, tarjetas y registros), según «Qué hace solo». Las demás solo se leen.
  * Si se agrega una acción nueva en conexiones/proveedores, va aquí también.
  */
 export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable"];

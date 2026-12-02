@@ -196,7 +196,7 @@ Las demás acciones podrán estar sujetas a controles adicionales según la conf
 
 ### 11. Configuración de autonomía
 
-El apartado «Automatización», disponible en la configuración del negocio, permite determinar el alcance de determinadas acciones que Atendel puede realizar de manera autónoma.
+El apartado «Qué hace solo», disponible en la configuración del negocio, permite determinar el alcance de determinadas acciones que Atendel puede realizar de manera autónoma.
 
 El usuario deberá revisar periódicamente:
 

@@ -292,7 +292,7 @@ L'une des principales fonctionnalités d'Atendel consiste à exécuter certaines
 
 **10.1. Configuration des automatisations**
 
-L'utilisateur peut déterminer les activités qu'il souhaite qu'Atendel réalise automatiquement au moyen de la section «Automatización» (« Ce qu'il fait seul »), disponible dans Ajustes (Réglages).
+L'utilisateur peut déterminer les activités qu'il souhaite qu'Atendel réalise automatiquement au moyen de la section «Qué hace solo» (« Ce qu'il fait seul »), disponible dans Ajustes (Réglages).
 
 Les configurations établies peuvent comprendre des autorisations de consulter des informations, d'organiser des communications, de préparer des réponses et d'exécuter des tâches préalablement autorisées.
 

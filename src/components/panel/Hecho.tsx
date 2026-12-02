@@ -14,7 +14,7 @@ import { Seccion } from "./Secciones";
 
 /* =====================================================================
    Bandeja > Hecho: lo que tu equipo ya terminó (la tercera pestaña de la
-   Bandeja, después de «Por aprobar» y «Por revisar»). Por día, con quién
+   Bandeja, después de «Para aprobar» y «Para revisar»). Por día, con quién
    lo hizo, qué entregó y con qué apps. Se filtra por agente.
    ===================================================================== */
 

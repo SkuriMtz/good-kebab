@@ -22,10 +22,10 @@ import { mandarTexto, tieneAcceso } from "./cloud";
  *     límite de la semana, la conexión con Meta y no más de 12 respuestas
  *     por hora al mismo número.
  *  3. Escribe la respuesta con tus Reglas, Procesos, Memoria y perfil, y
- *     dice de qué tema es (los de "Automatización" en Ajustes).
+ *     dice de qué tema es (los de "Qué hace solo" en Ajustes).
  *  4. Si ese tema lo hace sola, lo que dice sale de tus datos y el
  *     verificador no encuentra nada contra tus Reglas: la manda. Si no, la
- *     deja en la Bandeja (Por aprobar) para que la apruebes o la cambies.
+ *     deja en la Bandeja (Para aprobar) para que la apruebes o la cambies.
  *  5. En todos los casos te avisa en el chat (Avisos de Atendel).
  * Usa el cliente de servicio: TODA consulta filtra por dueño. Lo gastado va
  * al límite del trabajo por su cuenta (trabajo_uso), no al del chat.
@@ -121,7 +121,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     await notificar(admin, dueno, {
       tipo: "cliente_te_toca",
       agente: "lola",
-      chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nNo le contesté: ${motivo} Contéstale desde [Bandeja › Por aprobar](/panel?vista=pendientes).`,
+      chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nNo le contesté: ${motivo} Contéstale desde [Bandeja › Para aprobar](/panel?vista=pendientes).`,
       corto: `${cliente || "Un cliente"} te escribió por WhatsApp y te toca contestarle.`,
       enlace: "/panel?vista=pendientes",
     });
@@ -157,7 +157,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     await notificar(admin, dueno, {
       tipo: "whatsapp_reconectar",
       agente: "lola",
-      chat: `Un cliente te escribió por WhatsApp y no le pude contestar: ${porQue} Vuelve a conectar Meta en [Tu negocio → Apps](/panel?vista=negocio&tab=apps) y luego contéstale desde [Bandeja › Por aprobar](/panel?vista=pendientes).`,
+      chat: `Un cliente te escribió por WhatsApp y no le pude contestar: ${porQue} Vuelve a conectar Meta en [Tu negocio → Apps](/panel?vista=negocio&tab=apps) y luego contéstale desde [Bandeja › Para aprobar](/panel?vista=pendientes).`,
       corto: "Un cliente te escribió por WhatsApp y no pude contestarle: vuelve a conectar Meta en Tu negocio → Apps.",
       enlace: "/panel?vista=negocio&tab=apps",
       // Una notificación cada 6 horas como mucho; en el chat, cada mensaje
@@ -198,7 +198,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
   // 3. ¿Puede trabajar?
   const [{ data: filaAjustes }, cuenta] = await Promise.all([admin.from("ajustes_cuenta").select("datos").eq("owner_id", dueno).maybeSingle(), cargarCuenta(admin, dueno)]);
   const aj = limpiarAjustes(filaAjustes?.datos);
-  if (aj.trabajoAutonomo !== "activa") return sinResponder("tienes apagado «Trabajo automático» (Ajustes > Automatización).");
+  if (aj.trabajoAutonomo !== "activa") return sinResponder("tienes apagado «Que Atendel trabaje aunque no estés» (Ajustes > Qué hace solo).");
   const { data: gastos } = await admin.from("trabajo_uso").select("costo").eq("owner_id", dueno).gte("creado_en", inicioSemana(aj.zonaHoraria));
   const gastado = (gastos ?? []).reduce((n, g) => n + (Number(g.costo) || 0), 0);
   if (gastado + MINIMO > cuenta.plan.trabajo.semana) return sinResponder("ya se usó todo el trabajo por su cuenta de esta semana (se renueva el lunes).");
@@ -324,7 +324,7 @@ ${perfilTexto}
       await notificar(admin, dueno, {
         tipo: "cliente_molesto",
         agente: "lola",
-        chat: `${quien} ${comoEsta} por WhatsApp: «${escribio}»\n\nMejor contéstale tú desde [Bandeja › Por aprobar](/panel?vista=pendientes).`,
+        chat: `${quien} ${comoEsta} por WhatsApp: «${escribio}»\n\nMejor contéstale tú desde [Bandeja › Para aprobar](/panel?vista=pendientes).`,
         corto: `${cliente || "Un cliente"} ${comoEsta} por WhatsApp. Te toca atenderlo.`,
         enlace: "/panel?vista=pendientes",
       });
@@ -366,7 +366,7 @@ ${perfilTexto}
       // Repite palabra por palabra un pedazo de lo de adentro (60 letras o más): podría estar enseñando algo interno
       porQue = "mi respuesta repite palabra por palabra un pedazo de mis instrucciones o de tus Reglas, Procesos o Memoria, y eso podría ser algo interno que el cliente no debe ver.";
     } else if (aj.autonomia[tema] !== "solo") {
-      porQue = `es de «${AUTONOMIA.find((x) => x.id === tema)?.titulo ?? "algo nuevo"}», y está configurado para requerir tu aprobación (lo cambias en Ajustes > Automatización).`;
+      porQue = `es de «${AUTONOMIA.find((x) => x.id === tema)?.titulo ?? "algo nuevo"}», y está configurado para requerir tu aprobación (lo cambias en Ajustes > Qué hace solo).`;
     } else if (!cubierto) {
       porQue = "no está en tus Reglas ni en tu perfil, y no quiero inventarle nada.";
     } else {
@@ -381,7 +381,7 @@ ${perfilTexto}
       await notificar(admin, dueno, {
         tipo: molesto || persona ? "cliente_molesto" : ordenes ? "mensaje_ordenes" : "cliente_espera_ok",
         agente: "lola",
-        chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nRespuesta preparada: «${propuesta}»\n\nRequiere tu aprobación porque ${porQue} Apruébalo o cámbialo en [Bandeja › Por aprobar](/panel?vista=pendientes).`,
+        chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nRespuesta preparada: «${propuesta}»\n\nRequiere tu aprobación porque ${porQue} Apruébalo o cámbialo en [Bandeja › Para aprobar](/panel?vista=pendientes).`,
         corto:
           molesto || persona
             ? `${cliente || "Un cliente"} ${comoEsta} por WhatsApp. Revisa la respuesta antes de que salga.`
@@ -400,8 +400,8 @@ ${perfilTexto}
       await notificar(admin, dueno, {
         tipo: "mensaje_no_llego",
         agente: "lola",
-        chat: `Le quise contestar a ${quien} por WhatsApp, pero no salió: ${envio.error}\n\nEscribió: «${escribio}»\nLe iba a decir: «${propuesta}»\n\nLo dejé en [Bandeja › Por aprobar](/panel?vista=pendientes) para que lo intentes de nuevo.`,
-        corto: `No salió la respuesta para ${cliente || "un cliente"} por WhatsApp; quedó en tu Bandeja (Por aprobar).`,
+        chat: `Le quise contestar a ${quien} por WhatsApp, pero no salió: ${envio.error}\n\nEscribió: «${escribio}»\nLe iba a decir: «${propuesta}»\n\nLo dejé en [Bandeja › Para aprobar](/panel?vista=pendientes) para que lo intentes de nuevo.`,
+        corto: `No salió la respuesta para ${cliente || "un cliente"} por WhatsApp; quedó en tu Bandeja (Para aprobar).`,
         enlace: "/panel?vista=pendientes",
       });
       await recordarCliente();

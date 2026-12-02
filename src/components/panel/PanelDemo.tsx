@@ -20,6 +20,8 @@ import { Oficina, type ItemOficina } from "./Oficina";
 import { oficinaDeEjemplo, revisionDeEjemplo } from "./oficina-demo";
 import { RevisionDiaria } from "./RevisionDiaria";
 import { TareasVista, tareasDeEjemplo } from "./Tareas";
+import { Hoy, TuEquipoHoy, haceTexto } from "./Hoy";
+import { pasosPanel } from "@/lib/pasos";
 import { cuandoEnPalabras } from "@/lib/tareas-tiempo";
 import { EncabezadoBandeja } from "./Bandeja";
 import { hechoDeEjemplo } from "@/lib/hecho";
@@ -189,8 +191,8 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
       { id: "s-inicio", grupo: "Secciones", titulo: "Chat con Atendel", detalle: "Platica con Atendel y pídele cosas", icono: "documento", claves: "chat nueva conversacion pedir escribir", href: "/pruebalo" },
       { id: "s-equipo", grupo: "Secciones", titulo: "Tu equipo", detalle: "Aura, Altair, Rigel y Mira: qué hace cada uno", icono: "usuarios", claves: "equipo empleados agentes aura altair rigel mira trabajando", href: "/pruebalo?vista=equipo" },
       { id: "s-tareas", grupo: "Secciones", titulo: "Rutinas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio", href: "/pruebalo?vista=tareas" },
-      { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Por aprobar", detalle: "Lo que requiere tu aprobación", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/pruebalo?vista=pendientes" },
-      { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Por revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/pruebalo?vista=pendientes&tab=revisar" },
+      { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que requiere tu aprobación", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/pruebalo?vista=pendientes" },
+      { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/pruebalo?vista=pendientes&tab=revisar" },
       { id: "s-hecho", grupo: "Secciones", titulo: "Bandeja · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/pruebalo?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
       { id: "s-citas", grupo: "Secciones", titulo: "Agenda", detalle: "La agenda de mañana", icono: "calendario", claves: "citas calendario agenda", href: "/pruebalo?vista=citas" },
       { id: "s-negocio", grupo: "Secciones", titulo: "Tu negocio", detalle: "Perfil, documentos y apps de Estudio Luna", icono: "negocio", claves: "perfil documentos apps gmail calendar drive conectar subir", href: "/pruebalo?vista=negocio" },
@@ -246,6 +248,31 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         />
       );
 
+  // «Hoy» (debajo de la caja del Inicio y arriba de Tareas): lo que requiere tu aprobación, lo que viene, lo
+  // que ya hice y en qué anda tu equipo
+  const hoyDemo = (
+    <Hoy
+      teNecesita={tablero.filter((i) => i.columna === "revisar").map((i) => ({ id: i.id, titulo: i.titulo, detalle: i.para, agente: i.agente, href: "/pruebalo?vista=pendientes" }))}
+      total={porRevisar}
+      hrefTeNecesita="/pruebalo?vista=pendientes"
+      viene={tareasDeEjemplo(ahora, "America/Mexico_City").flatMap((t) => (t.proxima ? [{ id: t.id, titulo: t.titulo, cuando: cuandoEnPalabras(t.proxima, t.zona).replace(/^./, (c) => c.toUpperCase()) }] : []))}
+      hrefPiloto="/pruebalo?vista=tareas"
+      hrefCitas="/pruebalo?vista=citas"
+      hecho={hechoDeEjemplo(ahora).slice(0, 5).map((h) => ({ id: h.id, titulo: h.titulo, agente: h.agente, hace: haceTexto(h.en, ahora), href: "/pruebalo?vista=pendientes&tab=hecho" }))}
+      hrefHecho="/pruebalo?vista=pendientes&tab=hecho"
+      // Los primeros pasos de un negocio que ya empezó: falta elegir su tipo de negocio (las plantillas)
+      pasos={pasosPanel({ activos: ["lola", "clara", "victor", "iris"], conGmail: true, conConversaciones: true, conGrupo: false, conGrupos: false, camposPerfil: 5, conApp: true, conReglas: false }).map((p) => ({
+        ...p,
+        href: p.href.replace(/^\/panel/, "/pruebalo"),
+      }))}
+      equipo={
+        <TuEquipoHoy
+          equipo={equipoDeEjemplo(ahora, tablero.filter((i) => i.columna === "revisar")).map((f) => ({ agente: f.agente, trabajando: f.trabajando, hoy: f.hoy }))}
+          href="/pruebalo?vista=equipo"
+        />
+      }
+    />
+  );
 
   let contenido;
   if (valida === "agentes") {
@@ -267,6 +294,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         zona="America/Mexico_City"
         ahora={ahora}
         base="/pruebalo"
+        resumen={hoyDemo}
       />
     );
   } else if (valida === "oficina" || (valida === "pendientes" && params.get("tab") === "revisar")) {
@@ -343,7 +371,9 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         agentePedido={esIdAgente(agente) ? agente : null}
         pide={texto("pide", 2000)}
         alEmpezar={(id) => navegar(`/pruebalo?con=${id}`)}
-      />
+      >
+        {hoyDemo}
+      </InicioDemo>
     );
     if (con)
       contenido = (

@@ -10,10 +10,10 @@ import { clienteServicio } from "./supabase/servicio";
 
 /**
  * LO QUE ATENDEL HACE EN TUS APPS (crear, mover o cancelar citas, mandar
- * correos, crear tareas…), según «Automatización» (Ajustes > Autonomía):
+ * correos, crear tareas…), según «Qué hace solo» (Ajustes > Autonomía):
  * - Si esa categoría la hace sola, se hace al momento y queda en el historial.
  * - Si no (o si en esa misma respuesta leyó algo de fuera: correos, mensajes
- *   de clientes, datos de apps), NO se hace: queda en «Por aprobar»
+ *   de clientes, datos de apps), NO se hace: queda en «Para aprobar»
  *   (tabla acciones, migración 0023) y se hace con un clic tuyo.
  * - Un correo que saldría solo pasa además por el verificador de Reglas.
  * - Lo que pasa fuera del chat (tareas, trabajo por su cuenta) te lo avisa en
@@ -30,7 +30,7 @@ export type OpcionesAcciones = {
   externo: () => boolean;
   zona: string;
   conversacionId?: string | null;
-  /** Por revisar lo que sale solo a otras personas (correos). */
+  /** Para revisar lo que sale solo a otras personas (correos). */
   reglas?: Regla[];
 };
 
@@ -144,7 +144,7 @@ async function avisarPermisos(dueno: string, e: ErrorPermiso, agente: "lola" | "
 }
 
 /**
- * Una herramienta que HACE algo, con la regla de «Automatización» encima.
+ * Una herramienta que HACE algo, con la regla de «Qué hace solo» encima.
  * `hacer` la corre de verdad (con el token de la persona). Al modelo le
  * regresa "HECHO: …" o "NO SE HIZO TODAVÍA: …" para que nunca diga que hizo
  * algo que no se hizo.

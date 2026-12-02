@@ -277,7 +277,7 @@ export function armarTablero(e: EntradaTablero): DatosTablero {
   const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
   const mosaicos = (
     [
-      { id: "ok", titulo: "Por aprobar", dato: e.totalOk ? plural(e.totalOk, "requiere tu aprobación", "requieren tu aprobación") : "Nada pendiente", cuenta: e.totalOk, href: v(b, "vista=pendientes"), icono: "check-doble", color: "lila" },
+      { id: "ok", titulo: "Para aprobar", dato: e.totalOk ? plural(e.totalOk, "requiere tu aprobación", "requieren tu aprobación") : "Nada pendiente", cuenta: e.totalOk, href: v(b, "vista=pendientes"), icono: "check-doble", color: "lila" },
       { id: "citas", titulo: "Citas", dato: e.citas ? `${plural(e.citas.semana, "agendada", "agendadas")} esta semana` : "Tu agenda", href: v(b, "vista=citas"), icono: "calendario", color: "amarillo" },
       e.whatsapp && { id: "clientes", titulo: "Clientes", dato: `${plural(e.whatsapp.semana, "mensaje", "mensajes")} esta semana`, cuenta: e.whatsapp.esperan, href: v(b, "vista=pendientes"), icono: "mensaje", color: "verde" },
       e.correo && { id: "correo", titulo: "Correo", dato: `${plural(e.correo.semana, "correo", "correos")} esta semana`, cuenta: e.correo.conAccion, href: v(b, "vista=correo"), icono: "correo", color: "azul" },

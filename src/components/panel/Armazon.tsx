@@ -51,7 +51,7 @@ type Props = {
   /** La conversación abierta (se marca en Fijados o Recientes). */
   chatActual?: string | null;
   hrefs: { inicio: string; equipo: string; tareas: string; pendientes: string; citas: string; negocio: string; estadisticas: string; ajustes: string; oficina?: string; correo?: string; apps?: string };
-  /** Lo que Atendel dejó para revisar (Bandeja > Por revisar; se suma al número de la Bandeja). */
+  /** Lo que Atendel dejó para revisar (Bandeja > Para revisar; se suma al número de la Bandeja). */
   porRevisar?: number | null;
   /** Lo que espera algo de ti (null: no se pudo leer). */
   pendientes: number | null;
@@ -471,15 +471,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   /** El número de la Bandeja: lo que requiere tu aprobación y lo que hay que revisar. */
   const enBandeja = (pendientes ?? 0) + (porRevisar ?? 0);
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
-  const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode, alTocar?: () => void) => (
-    <Enlace
-      href={href}
-      className="pc-menu__item"
-      // «Nuevo chat» es una acción, no un lugar: no se marca como la sección donde estás
-      aria-current={seccion === id && id !== "inicio" ? "page" : undefined}
-      title={oculto ? etiqueta : undefined}
-      onClick={alTocar}
-    >
+  const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => (
+    <Enlace href={href} className="pc-menu__item" aria-current={seccion === id ? "page" : undefined} title={oculto ? etiqueta : undefined}>
       <Icono nombre={icono} tam={20} />
       <span className="pc-menu__item-texto">{etiqueta}</span>
       {extra}
@@ -556,10 +549,10 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           </div>
 
           <nav className="pc-menu__nav" aria-label="Secciones">
-            {/* «+ Nuevo chat» y las secciones: Bandeja (un solo número: lo que espera aprobación y lo que
-                hay que revisar), Agenda, Correo y Tu negocio. Estadísticas y Apps son parte de Tu negocio.
-                Abajo, tus pláticas */}
-            {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
+            {/* Las 5 secciones: Atendel (el chat, con «Hoy» debajo), Bandeja (un solo número: lo que espera
+                tu aprobación y lo que hay que revisar), Agenda, Correo y Tu negocio. Tu equipo y Tareas se ven desde
+                «Hoy»; Estadísticas y Apps son parte de Tu negocio. Abajo, tus pláticas */}
+            {item("inicio", "Atendel", "conversaciones", hrefs.inicio)}
             {item("pendientes", "Bandeja", "bandeja", hrefs.pendientes, enBandeja ? <span className="pc-menu__cuenta" aria-label={`${enBandeja} en tu Bandeja`}>{enBandeja > 99 ? "99+" : enBandeja}</span> : null)}
             {item("citas", "Agenda", "calendario", hrefs.citas)}
             {item("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}

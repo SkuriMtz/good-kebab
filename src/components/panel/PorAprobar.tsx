@@ -17,10 +17,10 @@ export function PorAprobar({ total, items, href }: { total: number; items: { id:
     );
   }
   return (
-    <section className="pc-poraprobar" aria-label="Por aprobar">
+    <section className="pc-poraprobar" aria-label="Para aprobar">
       <div className="pc-poraprobar__cabeza">
         <h2 className="pc-poraprobar__titulo">
-          Por aprobar <span className="pc-poraprobar__cuenta">{total}</span>
+          Para aprobar <span className="pc-poraprobar__cuenta">{total}</span>
         </h2>
         <Enlace href={href} className={claseBoton("principal", true)}>
           Ver y aprobar

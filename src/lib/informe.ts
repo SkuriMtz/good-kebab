@@ -200,7 +200,7 @@ async function informeSemana(admin: SupabaseClient, dueno: string): Promise<bool
     ...(cosecha ? ["", "**Cosecha del mes:** esto aprendí de ti este mes. Toca «Guardarla» para dejarla como Regla (nada se guarda solo):", cosecha] : []),
   ].join("\n");
   const r = await notificar(admin, dueno, { tipo: "informe_semana", agente: "iris", chat, corto: corto(n, "Tu semana"), clave });
-  // La cosecha también queda en tu Bandeja (Por revisar), para verla con calma; una sola vez
+  // La cosecha también queda en tu Bandeja (Para revisar), para verla con calma; una sola vez
   if (cosecha && r !== "repetido") {
     const { error } = await admin.from("trabajos").insert({
       owner_id: dueno,

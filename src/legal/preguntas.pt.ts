@@ -90,7 +90,7 @@ Não. Cobranças, pagamentos, descontos, reembolsos e transferências sempre pre
 
 **Como decido o que o Atendel faz sozinho?**
 
-Em Ajustes, em «Automatización» («O que faz sozinho»), você escolhe quais tarefas ele pode fazer sem perguntar. Você pode mudar isso quando quiser.
+Em Ajustes, em «Qué hace solo» («O que faz sozinho»), você escolhe quais tarefas ele pode fazer sem perguntar. Você pode mudar isso quando quiser.
 
 **O que acontece se um e-mail ou mensagem tentar dar ordens ao Atendel?**
 

@@ -70,7 +70,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
         : Promise.resolve({ data: [] as Record<string, unknown>[], count: 0 }),
       supabase.from("acciones").select("resumen, motivo, creado_en", { count: "exact" }).eq("owner_id", userId).eq("estado", "esperando").order("creado_en", { ascending: false }).limit(8),
     ]);
-    const lineas = ["LO QUE ESPERA SU OK (Bandeja → Por aprobar):"];
+    const lineas = ["LO QUE ESPERA SU OK (Bandeja → Para aprobar):"];
     const nAcc = acciones.error ? 0 : (acciones.count ?? 0);
     lineas.push(`- Cosas que dejé listas para hacer en sus apps (citas, correos, tareas): ${nAcc}`);
     for (const a of acciones.error ? [] : (acciones.data ?? [])) lineas.push(`  · ${corta(a.resumen, 220)}${a.motivo ? ` (porque ${corta(a.motivo, 140)})` : ""}`);
@@ -107,7 +107,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
         .order("creado_en", { ascending: false })
         .limit(200),
     ]);
-    if (!numero && !(msjs ?? []).length) return "WHATSAPP: todavía no está conectado (se conecta en Tu negocio → Apps → WhatsApp Business). Cuando lo esté, Aura contesta sola lo que le toca y deja lo demás en Por aprobar.";
+    if (!numero && !(msjs ?? []).length) return "WHATSAPP: todavía no está conectado (se conecta en Tu negocio → Apps → WhatsApp Business). Cuando lo esté, Aura contesta sola lo que le toca y deja lo demás en Para aprobar.";
     const lista = msjs ?? [];
     const hoy = hace(24);
     const entrantes = lista.filter((m) => m.direccion === "entrante" && String(m.creado_en) >= hoy).length;
@@ -164,7 +164,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
 
   async function revision(): Promise<string> {
     const { data: r } = await supabase.from("revisiones").select("fecha, creado_en, partes, faltan").eq("owner_id", userId).order("fecha", { ascending: false }).limit(1).maybeSingle();
-    if (!r) return "REVISIÓN DIARIA: todavía no hay ninguna (llega sola a la hora elegida en Ajustes > Automatización).";
+    if (!r) return "REVISIÓN DIARIA: todavía no hay ninguna (llega sola a la hora elegida en Ajustes > Qué hace solo).";
     const partes = Array.isArray(r.partes) ? (r.partes as { agente?: unknown; faltan?: { texto?: unknown }[] }[]) : [];
     const faltan = partes.flatMap((p) => (Array.isArray(p.faltan) ? p.faltan : []).map((f) => `- ${quienAgente(p.agente)}: ${corta(f?.texto, 200)}`));
     return [`REVISIÓN DIARIA (${cuando(r.creado_en)}): ${Number(r.faltan) || 0} cosas por hacer para que el equipo trabaje completo.`, ...(faltan.length ? faltan : ["- Todo en orden."])].join("\n");
@@ -225,7 +225,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
   return {
     nombre: "ver_atendel",
     descripcion:
-      "Mira lo que hay dentro de Atendel en la cuenta del dueño: las apps conectadas (y si alguna tiene problema), lo que requiere su aprobación (cosas por hacer en sus apps, WhatsApp de clientes, mensajes por mandar, correos por contestar), lo que ya hiciste en sus apps (hecho), las pláticas de WhatsApp con sus clientes, sus tareas programadas, su Bandeja › Por revisar (archivos e informes por revisar), la revisión del día, su uso y el informe con números de hoy o de la semana (informe_hoy, informe_semana). Úsala cuando pregunte por algo de eso («¿qué tengo pendiente?», «¿qué apps tengo?», «¿quién me escribió?», «¿cómo va todo?», «dime el informe del día») o cuando lo necesites para contestar bien. Solo lee.",
+      "Mira lo que hay dentro de Atendel en la cuenta del dueño: las apps conectadas (y si alguna tiene problema), lo que requiere su aprobación (cosas por hacer en sus apps, WhatsApp de clientes, mensajes por mandar, correos por contestar), lo que ya hiciste en sus apps (hecho), las pláticas de WhatsApp con sus clientes, sus tareas programadas, su Bandeja › Para revisar (archivos e informes por revisar), la revisión del día, su uso y el informe con números de hoy o de la semana (informe_hoy, informe_semana). Úsala cuando pregunte por algo de eso («¿qué tengo pendiente?», «¿qué apps tengo?», «¿quién me escribió?», «¿cómo va todo?», «dime el informe del día») o cuando lo necesites para contestar bien. Solo lee.",
     esquema: {
       type: "object",
       properties: { que: { type: "string", enum: [...PARTES], description: "Qué parte ver: «todo» trae el resumen completo; «informe_hoy» e «informe_semana», los números del día o de la semana." } },

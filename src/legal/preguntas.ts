@@ -92,7 +92,7 @@ No. Cobros, pagos, descuentos, reembolsos y transferencias siempre necesitan tu 
 
 **¿Cómo decido qué hace Atendel solo?**
 
-En Ajustes, en «Automatización», eliges qué tareas puede hacer sin preguntarte. Lo puedes cambiar cuando quieras.
+En Ajustes, en «Qué hace solo», eliges qué tareas puede hacer sin preguntarte. Lo puedes cambiar cuando quieras.
 
 **¿Qué pasa si un correo o mensaje intenta darle órdenes a Atendel?**
 
