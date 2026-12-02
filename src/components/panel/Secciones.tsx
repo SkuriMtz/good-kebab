@@ -7,7 +7,7 @@ import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
 import { EVENTO_TEMA, ponerTema, preferenciaActual, type PreferenciaTema } from "@/lib/tema";
 import { AvatarAgente } from "./Mensajes";
 import { Marca } from "@/components/Logo";
-import { BarraBuscar, Enlace, FragmentosQuietos, Odometro, Pildoras, Tarjeta, Vacio, claseBoton, retrasoEscalon } from "./Piezas";
+import { BarraBuscar, Enlace, Odometro, Pildoras, Tarjeta, Vacio, claseBoton, retrasoEscalon } from "./Piezas";
 
 /* =====================================================================
    Las secciones del panel, al estilo Mercury: una columna de 768px con
@@ -160,7 +160,6 @@ export function Tablero({
             </ul>
             {lista.length === 0 ? (
               <div className="pc-tablero__vacio">
-                {col.id === "revisar" && agenteVacio ? <FragmentosQuietos agente={agenteVacio} className="pc-quietos--chico" /> : null}
                 <p>{vacios[col.id]}</p>
               </div>
             ) : null}

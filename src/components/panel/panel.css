@@ -11381,3 +11381,72 @@ a.pc-correo__accion:hover {
     display: inline;
   }
 }
+
+/* =====================================================================
+   57. MÁS LIMPIO Y FORMAL (2 dic, lo eligió el dueño):
+   - Pantallas vacías: el personaje chico a la izquierda, título, texto y
+     botón; borde fino sólido, sin recuadro punteado ni triangulitos.
+   - Bandeja: una lista con líneas finas (Por aprobar, Aprobado y Enviado,
+     una debajo de otra), no tres columnas de tarjetas.
+   ===================================================================== */
+.pc .pc-vacio {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: start;
+  padding: 20px 24px;
+  border: 1px solid var(--pc-borde-suave);
+  border-radius: 12px;
+  background: var(--pc-tarjeta);
+}
+.pc .pc-vacio > .pc-vacio__icono,
+.pc .pc-vacio > .pc-vacio__avatar {
+  grid-row: 1 / span 3;
+  margin: 0;
+}
+.pc .pc-vacio > :not(.pc-vacio__icono):not(.pc-vacio__avatar) {
+  grid-column: 2;
+}
+.pc .pc-vacio__avatar {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+}
+.pc .pc-vacio__avatar > svg {
+  width: 100%;
+  height: 100%;
+}
+.pc .pc-tablero {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.pc .pc-tablero__columna,
+:root[data-tema="claro"] .pc .pc-tablero__columna {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.pc .pc-tablero__titulo {
+  height: auto;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--pc-division);
+  font-size: 14px;
+}
+.pc .pc-tablero__lista {
+  gap: 0;
+  margin: 0;
+}
+.pc .pc-tablero__item + .pc-tablero__item {
+  border-top: 1px solid var(--pc-division);
+}
+.pc .pc-pendiente,
+:root[data-tema="claro"] .pc .pc-pendiente {
+  padding: 14px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.pc .pc-tablero__vacio {
+  padding: 14px 4px;
+}

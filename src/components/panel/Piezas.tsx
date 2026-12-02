@@ -347,8 +347,11 @@ export function Modal({
 export function Vacio({ icono = "check-circulo", agente, titulo, texto, accion }: { icono?: NombreIcono; agente?: IdAgente; titulo: ReactNode; texto?: ReactNode; accion?: ReactNode }) {
   return (
     <div className="pc-vacio">
+      {/* Sobrio: el personaje chico, sin triangulitos ni recuadro punteado */}
       {agente ? (
-        <FragmentosQuietos agente={agente} />
+        <span className="pc-vacio__avatar" aria-hidden="true">
+          <Personaje agente={agente} avatar />
+        </span>
       ) : (
         <span className="pc-vacio__icono" aria-hidden="true">
           <Icono nombre={icono} tam={20} />

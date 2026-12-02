@@ -471,8 +471,15 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   /** El número de la Bandeja: lo que requiere tu aprobación y lo que hay que revisar. */
   const enBandeja = (pendientes ?? 0) + (porRevisar ?? 0);
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
-  const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => (
-    <Enlace href={href} className="pc-menu__item" aria-current={seccion === id ? "page" : undefined} title={oculto ? etiqueta : undefined}>
+  const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode, alTocar?: () => void) => (
+    <Enlace
+      href={href}
+      className="pc-menu__item"
+      // «Nuevo chat» es una acción, no un lugar: no se marca como la sección donde estás
+      aria-current={seccion === id && id !== "inicio" ? "page" : undefined}
+      title={oculto ? etiqueta : undefined}
+      onClick={alTocar}
+    >
       <Icono nombre={icono} tam={20} />
       <span className="pc-menu__item-texto">{etiqueta}</span>
       {extra}
@@ -552,7 +559,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
             {/* Las 5 secciones: Atendel (el chat, con «Hoy» debajo), Bandeja (un solo número: lo que espera
                 tu aprobación y lo que hay que revisar), Agenda, Correo y Tu negocio. Tu equipo y Tareas se ven desde
                 «Hoy»; Estadísticas y Apps son parte de Tu negocio. Abajo, tus pláticas */}
-            {item("inicio", "Atendel", "conversaciones", hrefs.inicio)}
+            {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
             {item("pendientes", "Bandeja", "bandeja", hrefs.pendientes, enBandeja ? <span className="pc-menu__cuenta" aria-label={`${enBandeja} en tu Bandeja`}>{enBandeja > 99 ? "99+" : enBandeja}</span> : null)}
             {item("citas", "Agenda", "calendario", hrefs.citas)}
             {item("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}

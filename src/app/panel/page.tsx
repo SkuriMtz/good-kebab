@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { VistaNegocio } from "@/components/dashboard/estadisticas-negocio/VistaNegocio";
 import { ActividadReal, type ConvActividad, type ResumenActividad } from "@/components/panel/Actividad";
 import { Hecho } from "@/components/panel/Hecho";
-import { Hoy, TuEquipoHoy } from "@/components/panel/Hoy";
+import { Hoy } from "@/components/panel/Hoy";
 import { OficinaReal, type ItemOficina, type Revision, type TipoArchivo } from "@/components/panel/Oficina";
 import { partesDe } from "@/components/panel/revision";
 import { TareasVista } from "@/components/panel/Tareas";
@@ -263,10 +263,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  // Las conversaciones: el chat. En el Inicio (sin conversación abierta), «Hoy» va debajo de la caja
-  const enInicio = !searchParams.c && !searchParams.pide && searchParams.avisos !== "1";
-  const ahoraInicio = Date.now();
-  const [datosHoy, fichasHoy] = enInicio ? await Promise.all([cargarHoy(supabase, user.id, cuenta, conGmail, ahoraInicio), cargarEquipo(supabase, user.id, cuenta.activos, ahoraInicio)]) : [null, null];
+  // Las conversaciones: el chat (sin «Hoy» debajo: el dueño lo quitó; después va un tutorial)
   const { data: convs } = await supabase
     .from("conversaciones")
     .select("id, agente, titulo, actualizado_en, participantes, tema")
@@ -294,22 +291,6 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
       saludo={nombre ? `${saludoDeHora()}, ${nombre}` : saludoDeHora()}
       conGmail={conGmail}
       vozDisponible={vozDisponible()}
-      hoy={
-        datosHoy ? (
-          <Hoy
-            teNecesita={datosHoy.teNecesita}
-            total={datosHoy.total}
-            hrefTeNecesita="/panel?vista=pendientes"
-            viene={datosHoy.viene}
-            hrefPiloto="/panel?vista=tareas"
-            hrefCitas="/panel?vista=citas"
-            hecho={datosHoy.hecho}
-            hrefHecho="/panel?vista=pendientes&tab=hecho"
-            pasos={datosHoy.pasos}
-            equipo={fichasHoy ? <TuEquipoHoy equipo={fichasHoy.map((f) => ({ agente: f.agente, trabajando: f.trabajando, hoy: f.hoy }))} href="/panel?vista=equipo" /> : undefined}
-          />
-        ) : undefined
-      }
     />
   );
 }

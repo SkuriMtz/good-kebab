@@ -371,9 +371,7 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         agentePedido={esIdAgente(agente) ? agente : null}
         pide={texto("pide", 2000)}
         alEmpezar={(id) => navegar(`/pruebalo?con=${id}`)}
-      >
-        {hoyDemo}
-      </InicioDemo>
+      />
     );
     if (con)
       contenido = (
