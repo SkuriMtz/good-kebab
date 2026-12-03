@@ -1220,3 +1220,39 @@
   --tb-radio-grande: 16px;
   margin: 4px 0 20px;
 }
+
+/* ---------- Modo claro (3 dic, pedido del dueño): el aviso de arriba de Tu negocio
+   también es blanco, con el texto y los controles oscuros ---------- */
+:root[data-tema="claro"] .tb-banner {
+  border: 1px solid var(--pc-borde-suave, #d8dee4);
+  background: #fff;
+  color: #1f2328;
+}
+:root[data-tema="claro"] .tb-banner__etiqueta {
+  border-color: rgb(31 35 40 / 0.16);
+  background: rgb(31 35 40 / 0.04);
+}
+:root[data-tema="claro"] .tb-banner__detalle {
+  color: rgb(31 35 40 / 0.72);
+}
+:root[data-tema="claro"] .tb-banner__boton {
+  background: #1f2328;
+  color: #fff;
+}
+:root[data-tema="claro"] .tb-banner__boton:hover {
+  background: #000;
+}
+:root[data-tema="claro"] .tb-banner__flecha {
+  border-color: rgb(31 35 40 / 0.16);
+  background: rgb(31 35 40 / 0.04);
+  color: #1f2328;
+}
+:root[data-tema="claro"] .tb-banner__flecha:hover {
+  background: rgb(31 35 40 / 0.08);
+}
+:root[data-tema="claro"] .tb-banner__punto::before {
+  background: rgb(31 35 40 / 0.25);
+}
+:root[data-tema="claro"] .tb-banner__punto[aria-current="true"]::before {
+  background: #1f2328;
+}
