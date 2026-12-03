@@ -135,7 +135,7 @@ export function PendientesReal({
   ];
 
   return (
-    <Seccion ancha>
+    <Seccion>
       <EncabezadoBandeja base="/panel?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y requiere tu aprobación: mensajes para mandar, correos que piden algo y pasos por hacer." />
       <div className="pc-filtros">
         <Pildoras

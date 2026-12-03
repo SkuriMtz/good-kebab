@@ -47,7 +47,7 @@ export function TuNegocio({
   const fuente = useFuenteNegocio();
   const href = (t: PestanaNegocio) => `${fuente.base}?vista=negocio&tab=${t}`;
   return (
-    <Seccion ancha={tab === "como-va"}>
+    <Seccion>
       <TituloSeccion titulo="Tu negocio" texto="Cómo va y lo que sabe Atendel de ti." acciones={fuente.demo ? <span className="pc-estado">Datos de ejemplo</span> : undefined} />
       {/* Las partes: pestañas con ícono y línea debajo; un separador fino después de Cómo va */}
       <nav className="pc-pestanas" aria-label="Partes de Tu negocio">

@@ -134,7 +134,7 @@ export function PendientesDemo({
   const visibles = area === "todo" ? base : base.filter((i) => i.agente && AREA_DE_AGENTE[i.agente] === area);
   const cuenta = (a: IdArea) => items.filter((i) => i.columna === "revisar" && (a === "todo" || (i.agente && AREA_DE_AGENTE[i.agente] === a))).length;
   return (
-    <Seccion ancha>
+    <Seccion>
       <EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y requiere tu aprobación. Apruébalo con el botón o arrástralo a Aprobado." />
       <div className="pc-filtros">
         <Pildoras

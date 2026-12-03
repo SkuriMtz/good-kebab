@@ -11512,3 +11512,71 @@ a.pc-correo__accion:hover {
   font-size: 14px;
   text-wrap: pretty;
 }
+
+/* =====================================================================
+   60. BANDEJA PAREJA (3 dic, el dueño): «Para revisar» y «Hecho» como
+   «Para aprobar»: una lista con líneas finas, sin cajas, en la misma
+   columna que el resto de Atendel.
+   ===================================================================== */
+/* La revisión del día: sin caja; una línea fina bajo su título */
+.pc .pc-revision,
+:root[data-tema="claro"] .pc .pc-revision {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.pc .pc-revision__cabeza {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pc-division);
+}
+.pc .pc-revision__titulo {
+  font-size: 15px;
+}
+/* Archivos: una fila por archivo, con líneas finas */
+.pc .pc-oficina {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--pc-division);
+}
+.pc .pc-oficina > li + li {
+  border-top: 1px solid var(--pc-division);
+}
+.pc .pc-oficina__tarjeta,
+:root[data-tema="claro"] .pc .pc-oficina__tarjeta {
+  gap: 14px;
+  padding: 14px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pc .pc-oficina__mini {
+  width: 48px;
+  height: 58px;
+  border-radius: 8px;
+}
+.pc .pc-oficina__mini-tipo {
+  display: none;
+}
+.pc .pc-oficina__mini :is(.pc-oficina__mini-tabla, .pc-oficina__mini-lamina, .pc-oficina__mini-hoja) {
+  margin-bottom: 0;
+  transform: scale(0.62);
+}
+/* Hecho: cada día con su título y una línea fina; sin caja */
+.pc .pc-hecho {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.pc .pc-hecho__titulo-dia {
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--pc-division);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pc .pc-hecho__fila {
+  padding: 14px 4px;
+  border-radius: 8px;
+}
