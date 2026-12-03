@@ -138,3 +138,19 @@
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 13px;
 }
+.uso__video {
+  margin: 0 0 var(--spacing-80);
+}
+.uso__video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--c-borde);
+  border-radius: 16px;
+  background: #000;
+}
+.uso__video-pie {
+  margin-top: var(--spacing-12);
+  color: var(--c-tenue);
+  font-size: var(--t-chico);
+}

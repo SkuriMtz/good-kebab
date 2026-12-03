@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * /como-se-usa: la guía de Atendel paso a paso (la abre «Cómo se usa» de la
  * barra). A la izquierda el índice por partes (Empieza, Día a día, Ajústalo);
  * a la derecha cada cosa con sus pasos y un botón para verla en el negocio de
- * ejemplo (/pruebalo). Líneas finas, sin cajas. Describe solo lo que Atendel
+ * ejemplo (/pruebalo). Arriba, el video de minuto y medio (public/video, grabado
+ * del negocio de ejemplo). Líneas finas, sin cajas. Describe solo lo que Atendel
  * hace hoy.
  */
 export default async function ComoSeUsa() {
@@ -32,6 +33,14 @@ export default async function ComoSeUsa() {
           </h1>
           <p className="t-intro">{g.texto}</p>
         </header>
+
+        {/* El video (sin sonido; los textos van dentro): se carga solo al darle play */}
+        <figure className="uso__video">
+          <video controls playsInline preload="none" poster="/video/como-se-usa.jpg" aria-label={g.video.etiqueta}>
+            <source src="/video/como-se-usa.mp4" type="video/mp4" />
+          </video>
+          <figcaption className="uso__video-pie">{g.video.pie}</figcaption>
+        </figure>
 
         <div className="uso__cuerpo">
           <nav className="uso__indice" aria-label={g.titulo}>

@@ -39,7 +39,7 @@ type Textos = {
 };
 
 export type PasoGuia = { id: string; titulo: string; corto: string; intro: string; pasos: string[]; nota?: string; demo: { href: string; texto: string } };
-export type Guia = { titulo: string; texto: string; partes: { id: string; titulo: string; pasos: PasoGuia[] }[]; ayuda: [string, string] };
+export type Guia = { titulo: string; texto: string; video: { etiqueta: string; pie: string }; partes: { id: string; titulo: string; pasos: PasoGuia[] }[]; ayuda: [string, string] };
 
 const ES: Textos = {
   pruebalo: "Pruébalo",
@@ -54,7 +54,7 @@ const ES: Textos = {
     ia: ["Cómo usa la IA", "Qué hace con tus datos y qué no"],
     abajo: ["¿Quieres verlo funcionando?", "Pruébalo con un negocio de ejemplo, sin crear cuenta"],
   },
-  como: { arriba: ["Guía de uso", "Todo Atendel, paso a paso"], abajo: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos"] },
+  como: { arriba: ["Guía de uso", "Todo Atendel paso a paso, con video"], abajo: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos"] },
   precios: { arriba: ["Planes y precios", "Compara los tres planes"], planes: "Planes", abajo: ["Empieza gratis", "Atendel Free, con todo el equipo"] },
   ayuda: {
     arriba: ["Posibles preguntas", "Lo que quizá te preguntes antes de empezar"],
@@ -82,6 +82,7 @@ const ES: Textos = {
   guia: {
     titulo: "Cómo se usa",
     texto: "Todo lo que hace Atendel, paso a paso. Cada parte tiene un botón para verla en el negocio de ejemplo.",
+    video: { etiqueta: "Video: así se usa Atendel", pie: "Un minuto y medio, sin sonido. Muestra el negocio de ejemplo." },
     ayuda: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos."],
     partes: [
       {
@@ -192,7 +193,7 @@ const EN: Textos = {
     ia: ["How it uses AI", "What it does with your data, and what it doesn't"],
     abajo: ["Want to see it working?", "Try it with a sample business, no account needed"],
   },
-  como: { arriba: ["User guide", "All of Atendel, step by step"], abajo: ["Stuck on something?", "Write to us and we'll help"] },
+  como: { arriba: ["User guide", "All of Atendel step by step, with a video"], abajo: ["Stuck on something?", "Write to us and we'll help"] },
   precios: { arriba: ["Plans and pricing", "Compare the three plans"], planes: "Plans", abajo: ["Start for free", "Atendel Free, with the whole team"] },
   ayuda: {
     arriba: ["Questions you may have", "What you might ask before you start"],
@@ -220,6 +221,7 @@ const EN: Textos = {
   guia: {
     titulo: "How to use Atendel",
     texto: "Everything Atendel does, step by step. Each part has a button to see it in the sample business.",
+    video: { etiqueta: "Video: how to use Atendel", pie: "A minute and a half, no sound. It shows the sample business (in Spanish)." },
     ayuda: ["Stuck on something?", "Write to us and we'll help."],
     partes: [
       {
