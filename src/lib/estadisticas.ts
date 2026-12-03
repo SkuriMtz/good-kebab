@@ -23,18 +23,24 @@ export const ZONA = "America/Mexico_City";
 
 /* ---------- Periodos ---------- */
 
-export type Periodo = "7d" | "30d" | "mes";
+/** Los que se eligen en Cómo va son hoy, semana y mes; 7d y 30d siguen valiendo en las direcciones viejas. */
+export type Periodo = "hoy" | "semana" | "mes" | "7d" | "30d";
 
 export const PERIODOS: readonly { id: Periodo; etiqueta: string; contra: string }[] = [
+  { id: "hoy", etiqueta: "Hoy", contra: "vs. ayer" },
+  { id: "semana", etiqueta: "Esta semana", contra: "vs. semana ant." },
+  { id: "mes", etiqueta: "Este mes", contra: "vs. mes ant." },
+];
+/** Los de antes (7 y 30 días), por si llegan en una dirección guardada. */
+export const PERIODOS_ANTES: readonly { id: Periodo; etiqueta: string; contra: string }[] = [
   { id: "7d", etiqueta: "7 días", contra: "vs. los 7 días antes" },
   { id: "30d", etiqueta: "30 días", contra: "vs. los 30 días antes" },
-  { id: "mes", etiqueta: "Este mes", contra: "vs. el mes pasado" },
 ];
 
-export const PERIODO_INICIAL: Periodo = "30d";
+export const PERIODO_INICIAL: Periodo = "semana";
 
 export function esPeriodo(valor: unknown): valor is Periodo {
-  return valor === "7d" || valor === "30d" || valor === "mes";
+  return valor === "hoy" || valor === "semana" || valor === "mes" || valor === "7d" || valor === "30d";
 }
 
 /** Lo que venga en la URL (?periodo=…) convertido en un periodo válido. */
@@ -216,7 +222,18 @@ export function rangos(periodo: Periodo, hoy: Dia): { actual: Rango; anterior: R
   let desde: Dia;
   let antesDesde: Dia;
   let antesHasta: Dia;
-  if (periodo === "mes") {
+  if (periodo === "hoy") {
+    // Hoy contra ayer
+    desde = hoy;
+    antesDesde = sumarDias(hoy, -1);
+    antesHasta = antesDesde;
+  } else if (periodo === "semana") {
+    // De lunes a hoy, contra los mismos días de la semana pasada
+    const dow = (new Date(`${hoy}T12:00:00Z`).getUTCDay() + 6) % 7;
+    desde = sumarDias(hoy, -dow);
+    antesDesde = sumarDias(desde, -7);
+    antesHasta = sumarDias(hoy, -7);
+  } else if (periodo === "mes") {
     const [y, m, d] = hoy.split("-").map(Number);
     desde = `${y}-${dos(m)}-01`;
     const ya = m === 1 ? y - 1 : y;

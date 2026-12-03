@@ -32,7 +32,7 @@ export type RespuestaGrafica = {
 
 export const MAX_PREGUNTA = 300;
 export const DIAS_SEMANA = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
-const FRASE_PERIODO: Record<Periodo, string> = { "7d": "en los últimos 7 días", "30d": "en los últimos 30 días", mes: "este mes" };
+const FRASE_PERIODO: Record<Periodo, string> = { hoy: "hoy", semana: "esta semana", "7d": "en los últimos 7 días", "30d": "en los últimos 30 días", mes: "este mes" };
 
 const numero = new Intl.NumberFormat("es-MX");
 const formatoDia = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });

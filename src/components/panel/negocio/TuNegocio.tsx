@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { MAX_DOCUMENTOS_POR_PLAN, MAX_MB_DOCUMENTOS_POR_PLAN } from "@/lib/nucleo-tipos";
 import type { IdPlan } from "@/lib/planes";
 import { Icono, type NombreIcono } from "@/components/base/Iconos";
@@ -34,7 +34,6 @@ export function TuNegocio({
   conectada,
   error,
   app,
-  arriba,
   comoVa,
 }: {
   tab: PestanaNegocio;
@@ -42,30 +41,27 @@ export function TuNegocio({
   conectada?: string | null;
   error?: string | null;
   app?: string | null;
-  /** Lo importante (el banner que antes iba en el Tablero), arriba de todo. */
-  arriba?: ReactNode;
-  /** La pestaña Cómo va ya armada (VistaNegocio con enPestana). */
+  /** La pestaña Cómo va ya armada (VistaNegocio). */
   comoVa?: ReactNode;
 }) {
   const fuente = useFuenteNegocio();
   const href = (t: PestanaNegocio) => `${fuente.base}?vista=negocio&tab=${t}`;
   return (
     <Seccion ancha={tab === "como-va"}>
-      <TituloSeccion
-        titulo="Tu negocio"
-        texto="Cómo va y lo que Atendel sabe de tu negocio. Mientras más le cuentes, mejor trabaja."
-        acciones={fuente.demo ? <span className="pc-estado">Datos de ejemplo</span> : undefined}
-      />
-      {arriba}
-      {/* Las partes: pestañas con ícono y línea debajo */}
-        <nav className="pc-pestanas" aria-label="Partes de Tu negocio">
-          {PESTANAS_NEGOCIO.map((t) => (
-            <Enlace key={t} href={href(t)} className="pc-pestanas__tab" aria-current={tab === t ? "page" : undefined}>
+      <TituloSeccion titulo="Tu negocio" texto="Cómo va y lo que sabe Atendel de ti." acciones={fuente.demo ? <span className="pc-estado">Datos de ejemplo</span> : undefined} />
+      {/* Las partes: pestañas con ícono y línea debajo; un separador fino después de Cómo va */}
+      <nav className="pc-pestanas" aria-label="Partes de Tu negocio">
+        {PESTANAS_NEGOCIO.map((t) => (
+          <Fragment key={t}>
+            <Enlace href={href(t)} className="pc-pestanas__tab" aria-current={tab === t ? "page" : undefined}>
               <Icono nombre={ICONOS[t]} tam={16} />
               {ETIQUETAS[t]}
             </Enlace>
-          ))}
-        </nav>
+            {t === "como-va" ? <span className="pc-pestanas__separador" aria-hidden="true" /> : null}
+          </Fragment>
+        ))}
+      </nav>
+      {tab === "perfil" || tab === "reglas" || tab === "memoria" ? <p className="pc-negocio__nota">Esto es lo que sabe Atendel de tu negocio. Mientras más completo, mejor contesta.</p> : null}
       {/* Cada pestaña entra de nuevo (key): su entrada escalonada vuelve a correr */}
       <div key={tab} className="pc-negocio" id="pc-negocio-panel">
         {tab === "como-va" ? (

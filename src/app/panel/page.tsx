@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { VistaNegocio } from "@/components/dashboard/estadisticas-negocio/VistaNegocio";
 import { ActividadReal, type ConvActividad, type ResumenActividad } from "@/components/panel/Actividad";
+import { esAppActividad, filasActividadReal } from "@/components/panel/actividad-filas";
 import { Hecho } from "@/components/panel/Hecho";
 import { Hoy } from "@/components/panel/Hoy";
 import { OficinaReal, type ItemOficina, type Revision, type TipoArchivo } from "@/components/panel/Oficina";
@@ -21,8 +23,6 @@ import { esIdAgente } from "@/lib/agentes";
 import { cargarCuenta } from "@/lib/cuenta";
 import { vozDisponible } from "@/lib/elevenlabs";
 import { cargarHoy } from "@/lib/hoy";
-import { cargarDestacadas } from "@/lib/tablero-datos";
-import { BannerImportante } from "@/components/panel/tablero/Tablero";
 import { leerUso } from "@/lib/uso";
 import { bloqueoConHora } from "@/lib/uso-estado";
 import { inicioDia, periodoDe, sumarDias } from "@/lib/estadisticas";
@@ -48,9 +48,9 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  *   - &tab=revisar: la revisión del día, archivos e informes (antes, la Oficina).
  *   - &tab=hecho (o ?vista=hecho): lo que el equipo ya terminó.
  * - ?vista=citas (&de=cliente, &dia=AAAA-MM-DD): la agenda de Aura (vacía hasta conectar WhatsApp).
- * - ?vista=negocio (&tab=perfil|documentos|apps; al regresar del permiso &conectada=app o &error=código&app=app): Tu negocio.
- * - ?vista=estadisticas (&periodo=7d|30d|mes): cómo va el negocio (VistaNegocio, del trabajador B).
- * - ?vista=actividad (&hora=10 o &dia=AAAA-MM-DD): lo que pasó (se llega desde Estadísticas).
+ * - ?vista=negocio (&tab=como-va|perfil|reglas|memoria|apps; al regresar del permiso &conectada=app o &error=código&app=app): Tu negocio.
+ *   En Cómo va, &periodo=hoy|semana|mes (también 7d y 30d de las direcciones viejas).
+ * - ?vista=actividad (&hora=10 o &dia=AAAA-MM-DD, &agente=lola…, &app=whatsapp|correo|chat): lo que pasó (se llega desde Cómo va).
  * - ?vista=correo (&de=remitente): Correo con Altair (modo de prueba, Gmail e historial).
  * - ?vista=oficina: lleva a Bandeja > Para revisar (los enlaces viejos y los avisos siguen sirviendo).
  * - ?vista=tareas: Tareas: arriba Te necesita, Lo que viene y Lo que ya hizo; abajo lo que Atendel hace solo, a su hora.
@@ -205,6 +205,8 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
         resumenes={(resumenes.data ?? []) as ResumenActividad[]}
         hora={hora}
         dia={dia}
+        agente={esIdAgente(searchParams.agente) ? searchParams.agente : undefined}
+        app={esAppActividad(searchParams.app) ? searchParams.app : undefined}
       />
     );
   }
@@ -213,22 +215,32 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   const bloqueo = bloqueoConHora(await leerUso(supabase, user.id, cuenta.plan));
 
   if (searchParams.vista === "negocio") {
-    // Arriba, lo importante (el banner que antes iba en el Tablero); en Cómo va, las cifras del negocio
+    // En Cómo va: las cifras del periodo y lo último que pasó (conversaciones y correos)
     const tab = pestanaDe(searchParams.tab);
     const periodo = periodoDe(searchParams.periodo);
-    const [destacadas, datosNegocio] = await Promise.all([
-      cargarDestacadas(supabase, user.id, { cuenta, conGmail }).catch(() => []),
-      tab === "como-va" ? cargarNegocio(supabase, user.id, periodo, Promise.resolve(cuenta)) : null,
-    ]);
+    let comoVa: ReactNode;
+    if (tab === "como-va") {
+      const ids = await negociosDe(supabase, user.id);
+      const [datosNegocio, convs, resumenes] = await Promise.all([
+        cargarNegocio(supabase, user.id, periodo, Promise.resolve(cuenta)),
+        supabase.from("conversaciones").select("id, agente, titulo, actualizado_en").eq("owner_id", user.id).order("actualizado_en", { ascending: false }).limit(6),
+        supabase.from("resumenes_correo").select("id, remitente, asunto, accion_sugerida, creado_en").in("negocio_id", ids).order("creado_en", { ascending: false }).limit(6),
+      ]);
+      const actividad = filasActividadReal({
+        conversaciones: ((convs.data ?? []) as ConvActividad[]).filter((c) => esIdAgente(c.agente)),
+        resumenes: (resumenes.data ?? []) as ResumenActividad[],
+        tope: 6,
+      });
+      comoVa = <VistaNegocio datos={datosNegocio} periodo={periodo} base="/panel" actividad={actividad} />;
+    }
     return (
       <TuNegocio
         tab={tab}
-        comoVa={datosNegocio ? <VistaNegocio datos={datosNegocio} periodo={periodo} base="/panel" enPestana /> : undefined}
+        comoVa={comoVa}
         plan={cuenta.plan.id}
         conectada={texto(searchParams.conectada, 40)}
         error={texto(searchParams.error, 40)}
         app={texto(searchParams.app, 40)}
-        arriba={<BannerImportante destacadas={destacadas} />}
       />
     );
   }

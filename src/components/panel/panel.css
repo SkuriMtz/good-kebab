@@ -11492,3 +11492,23 @@ a.pc-correo__accion:hover {
     gap: 20px;
   }
 }
+
+/* =====================================================================
+   59. TU NEGOCIO (documento «Cómo se ve cada pantalla», 8): un separador
+   fino entre «Cómo va» y lo que sabe Atendel, y la línea gris arriba de
+   Perfil, Reglas y Memoria.
+   ===================================================================== */
+.pc-pestanas__separador {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 20px;
+  margin: 0 -8px;
+  background: var(--pc-borde);
+}
+.pc-negocio__nota {
+  margin: -8px 0 20px;
+  color: var(--pc-texto-2);
+  font-size: 14px;
+  text-wrap: pretty;
+}

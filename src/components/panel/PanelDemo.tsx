@@ -15,6 +15,7 @@ import { responderConReglas, type RespuestaGrafica } from "@/lib/pregunta-grafic
 import { PLAN_POR_ID } from "@/lib/planes";
 import { conTransicion, rutaPintada } from "@/lib/transiciones";
 import { ActividadDemo } from "./Actividad";
+import { actividadEjemplo, esAppActividad } from "./actividad-filas";
 import { Hecho } from "./Hecho";
 import { Oficina, type ItemOficina } from "./Oficina";
 import { oficinaDeEjemplo, revisionDeEjemplo } from "./oficina-demo";
@@ -41,8 +42,6 @@ import { TuNegocio } from "./negocio/TuNegocio";
 import { TuEquipo, escritoriosDe, type FichaEmpleado } from "./TuEquipo";
 import { pestanaDe } from "./negocio/pestanas";
 import { usoDeEjemplo } from "@/lib/uso-estado";
-import { tableroDeEjemplo } from "@/lib/tablero-demo";
-import { BannerImportante } from "./tablero/Tablero";
 
 /* =====================================================================
    /pruebalo: el mismo panel con DATOS DE EJEMPLO de un negocio inventado
@@ -338,19 +337,26 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
       <TuNegocio
         tab={tab}
         plan={DEMO_NEGOCIO.plan}
-        arriba={<BannerImportante destacadas={tableroDeEjemplo().destacadas} />}
-        comoVa={tab === "como-va" ? <VistaNegocio datos={datosNegocioEjemplo(periodo, new Date(ahora))} periodo={periodo} base="/pruebalo" enPestana /> : undefined}
+        comoVa={
+          tab === "como-va" ? (
+            <VistaNegocio datos={datosNegocioEjemplo(periodo, new Date(ahora))} periodo={periodo} base="/pruebalo" actividad={actividadEjemplo({ periodo, ahora, tope: 6 }).filas} />
+          ) : undefined
+        }
       />
     );
   } else if (valida === "actividad") {
     const h = Number(params.get("hora"));
     const dia = texto("dia", 10);
+    const ag = params.get("agente");
+    const ap = params.get("app");
     contenido = (
       <ActividadDemo
         hora={params.get("hora") !== null && Number.isInteger(h) && h >= 0 && h <= 23 ? h : undefined}
         dia={dia && /^\d{4}-\d{2}-\d{2}$/.test(dia) ? dia : undefined}
         periodo={periodoDe(params.get("periodo"))}
         ahora={ahora}
+        agente={esIdAgente(ag) ? ag : undefined}
+        app={esAppActividad(ap) ? ap : undefined}
       />
     );
   } else if (valida === "correo") {
