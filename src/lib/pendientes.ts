@@ -181,7 +181,8 @@ export const cargarPendientes = cache(async function cargarPendientes(
     whatsapp: listaWhatsapp,
     acciones: listaAcciones,
     todosLosPasos,
-    total: n === null ? null : n + pasos.length + listaEnvios.length + totalWhatsapp + totalAcciones,
+    // Lo que hay en «Para aprobar» (los primeros pasos ya no van ahí)
+    total: n === null ? null : n + listaEnvios.length + totalWhatsapp + totalAcciones,
   };
 });
 

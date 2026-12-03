@@ -469,7 +469,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   // El menú tiene 5 secciones: lo demás es el escritorio de un empleado (Tu equipo) o parte de Tu negocio
   const deQuien = ESCRITORIO[activa];
   /** El número de la Bandeja: lo que requiere tu aprobación y lo que hay que revisar. */
-  const enBandeja = (pendientes ?? 0) + (porRevisar ?? 0);
+  // El número de la Bandeja es solo «Para aprobar»; lo nuevo por revisar se marca con un punto
+  const enBandeja = pendientes ?? 0;
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
   const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode, alTocar?: () => void) => (
     <Enlace
@@ -560,7 +561,19 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
                 tu aprobación y lo que hay que revisar), Agenda, Correo y Tu negocio. Tu equipo y Tareas se ven desde
                 «Hoy»; Estadísticas y Apps son parte de Tu negocio. Abajo, tus pláticas */}
             {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
-            {item("pendientes", "Bandeja", "bandeja", hrefs.pendientes, enBandeja ? <span className="pc-menu__cuenta" aria-label={`${enBandeja} en tu Bandeja`}>{enBandeja > 99 ? "99+" : enBandeja}</span> : null)}
+            {item(
+              "pendientes",
+              "Bandeja",
+              "bandeja",
+              hrefs.pendientes,
+              enBandeja ? (
+                <span className="pc-menu__cuenta" aria-label={`${enBandeja} por aprobar${porRevisar ? "; hay algo nuevo por revisar" : ""}`}>
+                  {enBandeja > 99 ? "99+" : enBandeja}
+                </span>
+              ) : porRevisar ? (
+                <span className="pc-menu__punto" role="img" aria-label="Hay algo nuevo por revisar" />
+              ) : null,
+            )}
             {item("citas", "Agenda", "calendario", hrefs.citas)}
             {item("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}
             {item("negocio", "Tu negocio", "negocio", hrefs.negocio)}

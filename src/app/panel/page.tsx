@@ -29,6 +29,7 @@ import { inicioDia, periodoDe, sumarDias } from "@/lib/estadisticas";
 import { cargarNegocio } from "@/lib/estadisticas-negocio";
 import { cargarPendientes, correosFiltrados, negociosDe, opcionesPendientes } from "@/lib/pendientes";
 import { createClient } from "@/lib/supabase/server";
+import { whatsappListo } from "@/lib/envios/whatsapp";
 import { Chat, type Conversacion } from "./chat/Chat";
 import { Panel } from "./Panel";
 import { gmailConectado } from "@/lib/conexiones/tokens";
@@ -105,13 +106,14 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   if (searchParams.vista === "oficina") redirect("/panel?vista=pendientes&tab=revisar");
 
   if (searchParams.vista === "pendientes" && searchParams.tab === "revisar") {
-    const [{ data }, { data: rev }, { data: filaAjustes }, { data: hechos }] = await Promise.all([
+    const [{ data }, { data: rev }, { data: filaAjustes }, { data: hechos }, cuentaRevisar] = await Promise.all([
       supabase.from("archivos").select("id, nombre, tipo, agente, conversacion_id, creado_en, revision").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(100),
       // La revisión diaria más reciente (la arma la base de datos sola, migración 0015)
       supabase.from("revisiones").select("id, fecha, creado_en, partes, faltan, leido_en").eq("owner_id", user.id).order("fecha", { ascending: false }).limit(1).maybeSingle(),
       supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
       // Lo que hicieron por su cuenta (migración 0016)
       supabase.from("trabajos").select("id, agente, titulo, detalle, partes, revision, creado_en").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(50),
+      cargarCuenta(supabase, user.id),
     ]);
     const aj = limpiarAjustes(filaAjustes?.datos);
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: aj.zonaHoraria }).format(new Date());
@@ -155,6 +157,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
         hora={aj.horaRevision}
         zona={aj.zonaHoraria}
         encabezado={<EncabezadoBandeja base="/panel?vista=pendientes" activa="revisar" />}
+        plan={cuentaRevisar.plan.id}
         activa={aj.revisionDiaria === "activa"}
         revision={
           rev
@@ -171,15 +174,17 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   if (searchParams.vista === "hecho" || (searchParams.vista === "pendientes" && searchParams.tab === "hecho")) {
     // Lo que el equipo ya terminó: cada pedido con respuesta y los correos que Altair resumió
     const ids = await negociosDe(supabase, user.id);
-    const [{ data: msjs }, { data: convs }, { data: res }, { data: archivos }, { data: envios }] = await Promise.all([
+    const [{ data: msjs }, { data: convs }, { data: res }, { data: archivos }, { data: envios }, { data: trabajos }] = await Promise.all([
       supabase.from("mensajes").select("conversacion_id, rol, contenido, agente, creado_en").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(400),
       supabase.from("conversaciones").select("id, agente").eq("owner_id", user.id).order("actualizado_en", { ascending: false }).limit(200),
       supabase.from("resumenes_correo").select("id, remitente, asunto, creado_en").in("negocio_id", ids).order("creado_en", { ascending: false }).limit(30),
       // Lo que armó tu equipo y lo que aprobaste mandar (migración 0009; sin ella, nada)
-      supabase.from("archivos").select("id, nombre, agente, conversacion_id, creado_en").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(60),
+      supabase.from("archivos").select("id, nombre, agente, conversacion_id, creado_en, revision").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(60),
       supabase.from("envios").select("id, agente, destinatarios, estado, creado_en, resuelto_en, archivos(nombre)").eq("owner_id", user.id).in("estado", ["aprobado", "enviado"]).order("creado_en", { ascending: false }).limit(40),
+      // Lo que hicieron por su cuenta y ya revisaste (Para revisar › Abrir)
+      supabase.from("trabajos").select("id, agente, titulo, revisado_en, creado_en").eq("owner_id", user.id).eq("revision", "aprobado").order("creado_en", { ascending: false }).limit(30),
     ]);
-    return <Hecho items={armarHecho(msjs ?? [], convs ?? [], res ?? [], archivos ?? [], envios ?? [])} ahora={Date.now()} base="/panel?vista=pendientes" />;
+    return <Hecho items={armarHecho(msjs ?? [], convs ?? [], res ?? [], archivos ?? [], envios ?? [], trabajos ?? [])} ahora={Date.now()} base="/panel?vista=pendientes" />;
   }
 
   if (searchParams.vista === "actividad") {
@@ -263,12 +268,11 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     return (
       <PendientesReal
         correos={filtrados ?? pendientes.lista}
-        pasos={pendientes.pasos}
         envios={pendientes.envios}
         whatsapp={pendientes.whatsapp}
         acciones={pendientes.acciones}
         totalCorreos={pendientes.correos}
-        tipo={texto(searchParams.tipo)}
+        whatsappListo={whatsappListo()}
         de={texto(searchParams.de)}
         accion={texto(searchParams.accion)}
       />

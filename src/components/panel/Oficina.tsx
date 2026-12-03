@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Icono, type NombreIcono } from "@/components/base/Iconos";
 import { Texto } from "@/components/Texto";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
+import type { IdPlan } from "@/lib/planes";
 import { createClient } from "@/lib/supabase/client";
 import { AvatarAgente } from "./Mensajes";
 import { enlacePide } from "@/lib/datos-fuera";
-import { Enlace, Modal, Tarjeta, TituloSeccion, Vacio, claseBoton, retrasoEscalon } from "./Piezas";
+import { Desplegable, Enlace, Modal, TituloSeccion, Vacio, claseBoton } from "./Piezas";
+import { FilaBandeja } from "./Bandeja";
 import { Seccion } from "./Secciones";
 import { RevisionDiaria, type DatosRevision } from "./RevisionDiaria";
 
@@ -53,7 +55,7 @@ const TIPOS: Record<TipoArchivo, { nombre: string; icono: NombreIcono }> = {
   xlsx: { nombre: "Excel", icono: "documento" },
   docx: { nombre: "Documento", icono: "documento" },
   pdf: { nombre: "PDF", icono: "documento" },
-  informe: { nombre: "Por su cuenta", icono: "documento" },
+  informe: { nombre: "Informe", icono: "documento" },
 };
 
 const ESTADO: Record<Revision, { texto: string; clase: string }> = {
@@ -163,81 +165,78 @@ function Previa({ vista }: { vista: VistaPrevia }) {
   );
 }
 
+/** El filtro de «Para revisar»: qué es cada cosa. */
+type Clase = "informes" | "presentaciones" | "borradores" | "reglas";
+const CLASES: { id: "todos" | Clase; etiqueta: string }[] = [
+  { id: "todos", etiqueta: "Todos" },
+  { id: "informes", etiqueta: "Informes" },
+  { id: "presentaciones", etiqueta: "Presentaciones" },
+  { id: "borradores", etiqueta: "Borradores" },
+  { id: "reglas", etiqueta: "Reglas propuestas" },
+];
+const claseDe = (i: ItemOficina): Clase => (i.tipo === "pptx" ? "presentaciones" : /^reglas propuestas/i.test(i.nombre) ? "reglas" : /^borrador/i.test(i.nombre) ? "borradores" : "informes");
+
+/** Línea 2: qué es («Presentación · 8 diapositivas», «Informe»). */
+function tipoDe(i: ItemOficina) {
+  if (claseDe(i) === "reglas") return "Reglas propuestas · De lo que me dijiste este mes";
+  if (claseDe(i) === "borradores") return "Borrador";
+  const n = i.vista?.tipo === "laminas" ? i.vista.laminas.length : 0;
+  return [TIPOS[i.tipo].nombre, n ? `${n} ${n === 1 ? "diapositiva" : "diapositivas"}` : null].filter(Boolean).join(" · ");
+}
+
 /**
- * La Oficina (sin datos): pestañas Por revisar y Revisado, las tarjetas y
- * las ventanas de revisar y de pedir cambios. Quien la usa decide qué pasa
- * al aprobar o al pedir cambios (guardar en la cuenta o solo en pantalla).
+ * Bandeja › Para revisar (documento «Cómo se ve cada pantalla», 5.2): arriba
+ * la revisión del día; abajo lo que tu equipo preparó, con el mismo renglón
+ * de «Para aprobar». «Abrir» lo muestra; al cerrarlo sin pedir cambios pasa a
+ * Hecho como revisado. «Pedir cambios» lleva al chat con el archivo nombrado.
  */
 export function Oficina({
   items,
   ahora,
   alAprobar,
   alPedirCambios,
-  hrefChat,
-  demo = false,
+  hrefPedir,
   arriba,
   encabezado,
 }: {
   /** Arriba de los archivos: la revisión diaria de tu equipo. */
   arriba?: ReactNode;
-  /** En lugar del título «Oficina» (en la Bandeja: su título y sus pestañas). */
+  /** El título «Bandeja» y sus pestañas. */
   encabezado?: ReactNode;
   items: ItemOficina[];
   ahora: number;
-  /** Devuelve un error o null. */
+  /** Lo marca revisado (pasa a Hecho). Devuelve un error o null. */
   alAprobar: (id: string) => Promise<string | null> | string | null;
-  alPedirCambios: (item: ItemOficina, texto: string) => Promise<string | null> | string | null;
-  hrefChat: string;
-  demo?: boolean;
+  /** Lo marca «Pediste cambios» (después se abre el chat). Devuelve un error o null. */
+  alPedirCambios: (item: ItemOficina) => Promise<string | null> | string | null;
+  /** El chat con un texto ya escrito. */
+  hrefPedir: (texto: string) => string;
 }) {
-  const [tab, setTab] = useState<"revisar" | "revisado">("revisar");
+  const [clase, setClase] = useState<"todos" | Clase>("todos");
   const [abierto, setAbierto] = useState<ItemOficina | null>(null);
-  const [cambios, setCambios] = useState<ItemOficina | null>(null);
-  const [texto, setTexto] = useState("");
-  const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ tono: "ok" | "error"; texto: string } | null>(null);
 
-  const porRevisar = items.filter((i) => i.revision === "revisar");
-  const revisados = items.filter((i) => i.revision !== "revisar");
-  const lista = tab === "revisar" ? porRevisar : revisados;
+  const pendientes = items.filter((i) => i.revision !== "aprobado");
+  const lista = clase === "todos" ? pendientes : pendientes.filter((i) => claseDe(i) === clase);
 
-  async function aprobar(i: ItemOficina) {
-    setOcupado(true);
+  /** Ya lo viste (o lo descartas): pasa a Hecho como revisado. */
+  async function revisado(i: ItemOficina, texto: string) {
     const e = await alAprobar(i.id);
-    setOcupado(false);
-    setAbierto(null);
-    setAviso(e ? { tono: "error", texto: e } : { tono: "ok", texto: `Aprobaste «${i.nombre}».` });
+    setAviso(e ? { tono: "error", texto: e } : { tono: "ok", texto });
   }
-  async function mandarCambios() {
-    if (!cambios || !texto.trim()) return;
-    setOcupado(true);
-    const e = await alPedirCambios(cambios, texto.trim());
-    setOcupado(false);
-    if (e) return setAviso({ tono: "error", texto: e });
-    setAviso({ tono: "ok", texto: demo ? `Le pasaste tus cambios de «${cambios.nombre}» a Atendel. En la cuenta real lo corrige y te lo vuelve a dejar aquí.` : `Le pasaste tus cambios de «${cambios.nombre}» a Atendel.` });
-    setCambios(null);
-    setTexto("");
-  }
-  const pedirCambios = (i: ItemOficina) => {
+  const cerrar = () => {
+    if (abierto && abierto.revision === "revisar") void revisado(abierto, `«${abierto.nombre}» pasó a Hecho como revisado.`);
     setAbierto(null);
-    setTexto("");
-    setCambios(i);
   };
 
   return (
     <Seccion>
-      {encabezado ?? <TituloSeccion titulo="Para revisar" texto="La revisión del día y lo que Atendel te dejó para revisar." />}
+      {encabezado ?? <TituloSeccion titulo="Para revisar" texto="La revisión del día y lo que tu equipo preparó." />}
       {arriba}
-      <h2 className="pc-oficina__titulo">Archivos</h2>
-      <div className="pc-filtros" role="group" aria-label="Qué ver">
-        <button type="button" className="pc-pildora" aria-pressed={tab === "revisar"} onClick={() => setTab("revisar")}>
-          Por revisar
-          {porRevisar.length ? <span className="pc-pildora__cuenta">{porRevisar.length}</span> : null}
-        </button>
-        <button type="button" className="pc-pildora" aria-pressed={tab === "revisado"} onClick={() => setTab("revisado")}>
-          Revisado
-          {revisados.length ? <span className="pc-pildora__cuenta">{revisados.length}</span> : null}
-        </button>
+      <div className="pc-bandeja__barra">
+        <div className="pc-bandeja__filtros">
+          <Desplegable etiqueta="Qué ver" activa={clase} alElegir={(id) => setClase(id as "todos" | Clase)} opciones={CLASES.map((c) => ({ ...c, cuenta: (c.id === "todos" ? pendientes.length : pendientes.filter((i) => claseDe(i) === c.id).length) || undefined }))} />
+        </div>
       </div>
       {aviso ? (
         <p className={`pc-citas-aviso${aviso.tono === "error" ? " pc-citas-aviso--error" : ""}`} role={aviso.tono === "error" ? "alert" : "status"}>
@@ -247,121 +246,87 @@ export function Oficina({
       ) : null}
 
       {lista.length ? (
-        <ul className="pc-oficina">
+        <div className="pc-bandeja__lista">
           {lista.map((i, n) => {
-            const quien = i.agente ? AGENTE_POR_ID[i.agente] : null;
+            const reglas = claseDe(i) === "reglas";
+            const pedir = hrefPedir(`Corrige «${i.nombre}» que me dejaste: `);
+            const abrir = i.vista ? (
+              <button type="button" className={claseBoton("principal", true)} onClick={() => setAbierto(i)}>
+                {reglas ? "Ver" : "Abrir"}
+              </button>
+            ) : i.abrir ? (
+              <a href={i.abrir} className={claseBoton("principal", true)} onClick={() => void revisado(i, `«${i.nombre}» pasó a Hecho como revisado.`)}>
+                Abrir
+              </a>
+            ) : null;
             return (
-              <li key={i.id} className="pc-entra" style={{ "--d": `${retrasoEscalon(n)}ms` } as CSSProperties}>
-                <Tarjeta como="article" className="pc-oficina__tarjeta" etiqueta={i.nombre}>
-                  <Miniatura tipo={i.tipo} />
-                  <div className="pc-oficina__cuerpo">
-                    <div className="pc-oficina__arriba">
-                      <span className={ESTADO[i.revision].clase}>{ESTADO[i.revision].texto}</span>
-                      <span className="pc-oficina__tipo">{TIPOS[i.tipo].nombre}</span>
-                    </div>
-                    <p className="pc-oficina__nombre">{i.nombre}</p>
-                    {i.detalle ? <p className="pc-oficina__detalle">{i.detalle}</p> : null}
-                    <p className="pc-oficina__quien">
-                      {i.agente ? <AvatarAgente agente={i.agente} tam={18} /> : null}
-                      {quien ? `${quien.nombre} · ` : ""}
-                      {cuando(i.en, ahora)}
-                    </p>
-                    <div className="pc-oficina__acciones">
-                      {i.vista ? (
-                        <button type="button" className={claseBoton("borde", true)} onClick={() => setAbierto(i)}>
-                          Revisar
-                        </button>
-                      ) : i.abrir ? (
+              <FilaBandeja
+                key={i.id}
+                indice={n}
+                agente={i.agente}
+                titulo={i.nombre}
+                hace={cuando(i.en, ahora)}
+                tipo={tipoDe(i)}
+                texto={i.detalle}
+                etiquetas={i.revision === "cambios" ? <span className="pc-estado">Pediste cambios</span> : <span className="pc-estado pc-estado--azul">Nuevo</span>}
+                acciones={
+                  reglas ? (
+                    <>
+                      <button type="button" className={claseBoton("fantasma", true)} onClick={() => void revisado(i, "Descartaste las reglas propuestas.")}>
+                        Descartar
+                      </button>
+                      {abrir}
+                    </>
+                  ) : (
+                    <>
+                      <Enlace href={pedir} className={claseBoton("borde", true)} onClick={() => void alPedirCambios(i)}>
+                        Pedir cambios
+                      </Enlace>
+                      {i.tipo === "pptx" && i.abrir && i.vista ? (
                         <a href={i.abrir} className={claseBoton("borde", true)}>
-                          <Icono nombre="flecha-arriba-derecha" tam={14} />
-                          Abrir
+                          Descargar
                         </a>
                       ) : null}
-                      {i.revision !== "aprobado" ? (
-                        <button type="button" className={claseBoton("borde", true)} disabled={ocupado} onClick={() => aprobar(i)}>
-                          <Icono nombre="check" tam={14} trazo={2} />
-                          Aprobar
-                        </button>
-                      ) : null}
-                      <button type="button" className={claseBoton("fantasma", true)} onClick={() => pedirCambios(i)}>
-                        Pedir cambios
-                      </button>
-                    </div>
-                  </div>
-                </Tarjeta>
-              </li>
+                      {abrir}
+                    </>
+                  )
+                }
+              />
             );
           })}
-        </ul>
+        </div>
       ) : (
-        <Vacio
-          agente="iris"
-          titulo={tab === "revisar" ? "Nada por revisar" : "Todavía no revisas nada"}
-          texto={
-            tab === "revisar"
-              ? "Cuando tu equipo te deje algo (una presentación, un Excel, un informe), aparece aquí para que lo revises."
-              : "Lo que apruebes o mandes a corregir se queda aquí."
-          }
-          accion={
-            <Enlace href={hrefChat} className={claseBoton("borde", true)}>
-              Pedirle algo a Atendel
-            </Enlace>
-          }
-        />
+        <Vacio agente="iris" titulo={clase === "todos" ? "Nada por revisar" : "Nada de eso por revisar"} texto="Aquí llega lo que tu equipo prepara." />
       )}
 
-      {/* Revisar (en la demostración): lo que trae y los botones */}
+      {/* Abrir: lo que trae; al cerrarlo sin pedir cambios, pasa a Hecho como revisado */}
       <Modal
         abierto={abierto !== null}
-        alCerrar={() => setAbierto(null)}
+        alCerrar={cerrar}
         ancho="ancho"
         titulo={abierto?.nombre ?? ""}
-        descripcion={abierto ? `${abierto.agente ? `${AGENTE_POR_ID[abierto.agente].nombre} · ` : ""}${TIPOS[abierto.tipo].nombre} · ${cuando(abierto.en, ahora)}` : undefined}
+        descripcion={abierto ? `${abierto.agente ? `${AGENTE_POR_ID[abierto.agente].nombre} · ` : ""}${tipoDe(abierto)} · ${cuando(abierto.en, ahora)}` : undefined}
         pie={
           abierto ? (
             <>
-              <button type="button" className={claseBoton("fantasma")} onClick={() => pedirCambios(abierto)}>
+              <Enlace
+                href={hrefPedir(`Corrige «${abierto.nombre}» que me dejaste: `)}
+                className={claseBoton("fantasma")}
+                onClick={() => {
+                  void alPedirCambios(abierto);
+                  setAbierto(null);
+                }}
+              >
                 Pedir cambios
+              </Enlace>
+              <button type="button" className={claseBoton("principal")} onClick={cerrar}>
+                Listo
               </button>
-              {abierto.revision !== "aprobado" ? (
-                <button type="button" className={claseBoton("principal")} disabled={ocupado} onClick={() => aprobar(abierto)}>
-                  Aprobar
-                </button>
-              ) : null}
             </>
           ) : null
         }
       >
         {abierto?.vista ? <Previa vista={abierto.vista} /> : null}
-      </Modal>
-
-      {/* Pedir cambios: qué le cambia; va a Atendel */}
-      <Modal
-        abierto={cambios !== null}
-        alCerrar={() => setCambios(null)}
-        titulo="Pedir cambios"
-        descripcion={cambios ? `Dile a Atendel qué cambiarle a «${cambios.nombre}». Lo corrige y te lo vuelve a dejar aquí.` : undefined}
-        pie={
-          <>
-            <button type="button" className={claseBoton("fantasma")} onClick={() => setCambios(null)}>
-              Cancelar
-            </button>
-            <button type="button" className={claseBoton("principal")} disabled={!texto.trim() || ocupado} onClick={mandarCambios}>
-              Mandar a Atendel
-            </button>
-          </>
-        }
-      >
-        <label className="pc-campo">
-          <span className="pc-campo__etiqueta">Qué le cambio</span>
-          <textarea
-            className="pc-campo__entrada pc-campo__entrada--largo"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Ej.: agrega una lámina con los precios y quita la última."
-            maxLength={1500}
-          />
-        </label>
       </Modal>
     </Seccion>
   );
@@ -378,7 +343,9 @@ export function OficinaReal({
   zona,
   porAprobar,
   encabezado,
+  plan,
 }: {
+  plan: IdPlan;
   /** "Para aprobar": lo que espera tu visto bueno (va arriba de todo). */
   porAprobar?: ReactNode;
   /** En lugar del título «Oficina» (en la Bandeja: su título y sus pestañas). */
@@ -410,7 +377,6 @@ export function OficinaReal({
     <Oficina
       items={lista}
       ahora={ahora}
-      hrefChat="/panel?vista=chat"
       encabezado={encabezado}
       arriba={
         <>
@@ -421,6 +387,7 @@ export function OficinaReal({
           hora={hora}
           activa={activa}
           zona={zona}
+          plan={plan}
           hrefAjustes="/panel?vista=ajustes&seccion=autonomia"
           alRevisar={async () => {
             const { error } = await createClient().rpc("revisar_ahora");
@@ -432,12 +399,8 @@ export function OficinaReal({
         </>
       }
       alAprobar={(id) => marcar(id, "aprobado")}
-      alPedirCambios={async (item, texto) => {
-        const e = await marcar(item.id, "cambios");
-        if (e) return e;
-        router.push(enlacePide(`Corrige «${item.nombre}» que me dejaste: ${texto}`, true));
-        return null;
-      }}
+      alPedirCambios={(item) => marcar(item.id, "cambios")}
+      hrefPedir={(t) => enlacePide(t, true)}
     />
   );
 }

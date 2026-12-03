@@ -17,6 +17,8 @@ export type ItemHecho = {
   detalle?: string;
   /** Las apps que usó (IdApp), si se sabe. */
   apps?: string[];
+  /** Salió con tu aprobación (Bandeja › Para aprobar) o lo revisaste tú (Para revisar). */
+  aprobado?: boolean;
   /** El archivo que entregó, si hubo, y dónde se descarga. */
   archivo?: string;
   archivoHref?: string;
@@ -26,7 +28,9 @@ export type ItemHecho = {
 type Msj = { conversacion_id: string; rol: string; contenido: string; agente: string | null; creado_en: string };
 type Conv = { id: string; agente: string | null };
 type Resumen = { id: string; remitente: string | null; asunto: string | null; creado_en: string };
-type Archivo = { id: string; nombre: string; agente: string | null; conversacion_id: string | null; creado_en: string };
+type Archivo = { id: string; nombre: string; agente: string | null; conversacion_id: string | null; creado_en: string; revision?: string | null };
+/** Lo que hicieron por su cuenta (tabla trabajos) y ya revisaste en Bandeja › Para revisar. */
+type Trabajo = { id: string; agente: string | null; titulo: string; revisado_en: string | null; creado_en: string };
 type Envio = { id: string; agente: string | null; destinatarios: unknown; estado: string; creado_en: string; resuelto_en: string | null; archivos?: { nombre?: string } | { nombre?: string }[] | null };
 
 /** Una línea legible: sin marcas de formato, sin saltos y recortada. */
@@ -44,7 +48,7 @@ function linea(texto: string, max: number) {
   return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
 }
 
-export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: Resumen[], archivos: Archivo[] = [], envios: Envio[] = []): ItemHecho[] {
+export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: Resumen[], archivos: Archivo[] = [], envios: Envio[] = [], trabajos: Trabajo[] = []): ItemHecho[] {
   const usados = new Set<string>();
   const agenteDe = new Map(conversaciones.map((c) => [c.id, c.agente]));
   const porConv = new Map<string, Msj[]>();
@@ -75,14 +79,27 @@ export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: R
         titulo: pedido,
         detalle: linea(resp.contenido, 170),
         href: `/panel?c=${encodeURIComponent(conv)}`,
-        ...(arch ? { archivo: arch.nombre, archivoHref: `/api/archivos/${arch.id}` } : {}),
+        ...(arch ? { archivo: arch.nombre, archivoHref: `/api/archivos/${arch.id}`, ...(arch.revision === "aprobado" ? { aprobado: true } : {}) } : {}),
       });
     });
   }
   // Los archivos que no quedaron junto a un pedido
   for (const a of archivos) {
     if (usados.has(a.id)) continue;
-    items.push({ id: `a-${a.id}`, en: a.creado_en, agente: esIdAgente(a.agente) ? a.agente : "iris", titulo: `Armó «${a.nombre}»`, archivo: a.nombre, archivoHref: `/api/archivos/${a.id}`, href: a.conversacion_id ? `/panel?c=${encodeURIComponent(a.conversacion_id)}` : undefined });
+    items.push({
+      id: `a-${a.id}`,
+      en: a.creado_en,
+      agente: esIdAgente(a.agente) ? a.agente : "iris",
+      titulo: `Armó «${a.nombre}»`,
+      archivo: a.nombre,
+      archivoHref: `/api/archivos/${a.id}`,
+      href: a.conversacion_id ? `/panel?c=${encodeURIComponent(a.conversacion_id)}` : undefined,
+      ...(a.revision === "aprobado" ? { aprobado: true, detalle: "Revisado" } : {}),
+    });
+  }
+  // Lo que hicieron por su cuenta y ya revisaste
+  for (const t of trabajos) {
+    items.push({ id: `t-${t.id}`, en: t.revisado_en ?? t.creado_en, agente: esIdAgente(t.agente) ? t.agente : "iris", titulo: linea(t.titulo, 120) || "Trabajo por su cuenta", detalle: "Revisado", aprobado: true, href: "/panel?vista=pendientes&tab=revisar" });
   }
   // Los envíos que aprobaste
   for (const e of envios) {
@@ -90,8 +107,8 @@ export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: R
     const arch = Array.isArray(e.archivos) ? e.archivos[0]?.nombre : e.archivos?.nombre;
     const que = arch ? `«${arch}»` : "un mensaje";
     const quien = esIdAgente(e.agente) ? e.agente : "lola";
-    if (e.estado === "enviado") items.push({ id: `e-${e.id}`, en: e.resuelto_en ?? e.creado_en, agente: quien, titulo: `Mandó ${que} por WhatsApp`, detalle: `A ${n} ${n === 1 ? "persona" : "personas"} de tu equipo, con tu visto bueno.`, apps: ["whatsapp_business"] });
-    else if (e.estado === "aprobado") items.push({ id: `e-${e.id}`, en: e.resuelto_en ?? e.creado_en, agente: quien, titulo: `Aprobaste mandar ${que} por WhatsApp`, detalle: `A ${n} ${n === 1 ? "persona" : "personas"}. Sale en cuanto WhatsApp quede conectado.`, apps: ["whatsapp_business"] });
+    if (e.estado === "enviado") items.push({ id: `e-${e.id}`, en: e.resuelto_en ?? e.creado_en, agente: quien, titulo: `Mandó ${que} por WhatsApp`, detalle: `A ${n} ${n === 1 ? "persona" : "personas"} de tu equipo.`, apps: ["whatsapp_business"], aprobado: true });
+    else if (e.estado === "aprobado") items.push({ id: `e-${e.id}`, en: e.resuelto_en ?? e.creado_en, agente: quien, titulo: `Aprobaste mandar ${que} por WhatsApp`, detalle: `A ${n} ${n === 1 ? "persona" : "personas"}. Sale en cuanto WhatsApp quede conectado.`, apps: ["whatsapp_business"], aprobado: true });
   }
   for (const r of resumenes) {
     const quien = nombreRemitente(r.remitente);
@@ -105,12 +122,12 @@ export function hechoDeEjemplo(ahora: number): ItemHecho[] {
   const hace = (min: number) => new Date(ahora - min * 60_000).toISOString();
   return [
     { id: "e1", en: hace(25), agente: "iris", titulo: "Hazme el reporte de ventas del mes en Excel", detalle: "Listo: ventas por semana y por servicio, con lo que subió contra el mes pasado.", apps: ["excel"], archivo: "Reporte-noviembre.xlsx" },
-    { id: "e2", en: hace(70), agente: "lola", titulo: "Confirma las citas de mañana", detalle: "Te dejó listos 6 mensajes de confirmación; los aprobaste y 5 clientes ya contestaron.", apps: ["whatsapp_business", "google_calendar"] },
+    { id: "e2", en: hace(70), agente: "lola", titulo: "Confirma las citas de mañana", detalle: "Te dejó listos 6 mensajes de confirmación; 5 clientes ya contestaron.", apps: ["whatsapp_business", "google_calendar"], aprobado: true },
     { id: "e3", en: hace(190), agente: "clara", titulo: "Lo importante del correo de hoy", detalle: "Leyó 14 correos: 2 urgentes y una factura por pagar el viernes.", apps: ["gmail"] },
     { id: "e4", en: hace(60 * 21), agente: "victor", titulo: "¿Quién no ha vuelto en 3 meses?", detalle: "Encontró 8 clientes y te dejó un mensaje para cada uno.", apps: ["whatsapp_business"] },
     { id: "e5", en: hace(60 * 23), agente: "iris", titulo: "Compara precios de 3 proveedores", detalle: "Tabla lista: con el más barato ahorras $1,240 al mes.", apps: ["google_sheets"], archivo: "Proveedores.xlsx" },
     { id: "e6", en: hace(60 * 26), agente: "lola", titulo: "Agenda a Mariana el jueves a las 5", detalle: "La cita quedó en tu calendario.", apps: ["google_calendar"] },
-    { id: "e7", en: hace(60 * 50), agente: "clara", titulo: "Contesta lo del proveedor de la factura", detalle: "Borrador listo; lo revisaste y lo mandaste tú.", apps: ["gmail"] },
+    { id: "e7", en: hace(60 * 50), agente: "clara", titulo: "Contesta lo del proveedor de la factura", detalle: "Borrador listo; lo revisaste y salió desde tu correo.", apps: ["gmail"], aprobado: true },
     { id: "e8", en: hace(60 * 74), agente: "iris", titulo: "Resume la semana en una página", detalle: "Documento de una página con citas, ventas y pendientes.", apps: ["google_drive"], archivo: "Resumen-semana.pdf" },
   ];
 }

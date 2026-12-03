@@ -8,7 +8,7 @@ import { DEMO_CORREOS, DEMO_ESTADOS, DEMO_SEMANA_AGENTE, type CorreoDemo } from 
 import { diaLocal, sumarDias } from "@/lib/estadisticas";
 import { AREAS, AREA_DE_AGENTE, type IdArea } from "./pedidos";
 import { Enlace, Modal, Odometro, Pildoras, Tarjeta, TituloSeccion, Vacio, claseBoton, retrasoEscalon } from "./Piezas";
-import { EncabezadoBandeja } from "./Bandeja";
+import { EncabezadoBandeja, ListaAprobar, type ItemAprobar } from "./Bandeja";
 import { ListaCitas, ListaCorreos, Seccion, Tablero, TarjetaAgente, type ColumnaTablero, type FilaCitaDatos, type ItemTablero } from "./Secciones";
 
 /* =====================================================================
@@ -91,105 +91,90 @@ export function AgentesDemo({ enfocado }: { enfocado?: IdAgente }) {
   );
 }
 
-/* ---------- Pendientes (el tablero, con lo que se apruebe en esta visita) ---------- */
+/* ---------- Bandeja › Para aprobar (lo que se apruebe en esta visita pasa a Hecho) ---------- */
+
+/** Línea 2 del renglón en el ejemplo: qué es y por dónde sale. */
+const TIPO_DEMO: Record<IdAgente, string> = { lola: "Mensaje · WhatsApp Business", victor: "Mensaje · WhatsApp Business", clara: "Correo · Gmail", iris: "Tarea" };
 
 export function PendientesDemo({
   items,
   area,
   accion,
   alMover,
-  alEditar,
+  alDescartar,
 }: {
   items: ItemTablero[];
   area: IdArea;
-  /** ?accion=: los correos de Altair que piden eso (desde Estadísticas o Correo). */
+  /** ?accion=: los correos de Altair que piden eso (desde Cómo va o Correo). */
   accion?: string;
-  alMover: (id: string, c: ColumnaTablero) => void;
-  alEditar: (id: string, texto: string) => void;
+  /** Aprobar (después de los 5 segundos de «Deshacer»), con el texto como quedó. */
+  alMover: (id: string, c: ColumnaTablero, texto?: string) => void;
+  alDescartar: (id: string) => void;
 }) {
-  const [editando, setEditando] = useState<ItemTablero | null>(null);
-  const [borrador, setBorrador] = useState("");
-  const porAccion: ItemTablero[] = accion
+  const porAccion: ItemAprobar[] = accion
     ? DEMO_CORREOS.filter((c) => c.accion && c.accion.trim() === accion.trim()).map((c) => ({
         id: `correo-${c.id}`,
-        columna: "revisar",
         agente: "clara",
         titulo: c.asunto,
-        para: `Correo de ${c.remitente}`,
-        texto: c.accion,
+        tipo: `Correo · De ${c.remitente}`,
         hace: haceTexto(c.haceMin),
-        acciones: (
+        texto: c.accion,
+        otros: (
           <>
             <Enlace href={`/pruebalo?vista=correo&de=${encodeURIComponent(c.remitente)}`} className={claseBoton("borde", true)}>
               Ver en Correo
             </Enlace>
-            <Enlace href={`/pruebalo?pide=${encodeURIComponent(`Ayúdame con el correo de ${c.remitente}: ${c.accion}`)}`} className={claseBoton("fantasma", true)}>
-              Pedírselo a Atendel
+            <Enlace href={`/pruebalo?pide=${encodeURIComponent(`Escríbeme una respuesta para el correo de ${c.remitente}: ${c.accion}`)}`} className={claseBoton("principal", true)}>
+              Pedirle una respuesta a Altair
             </Enlace>
           </>
         ),
       }))
     : [];
-  const base = accion ? porAccion : items;
-  const visibles = area === "todo" ? base : base.filter((i) => i.agente && AREA_DE_AGENTE[i.agente] === area);
-  const cuenta = (a: IdArea) => items.filter((i) => i.columna === "revisar" && (a === "todo" || (i.agente && AREA_DE_AGENTE[i.agente] === a))).length;
+  const lista: ItemAprobar[] = accion
+    ? porAccion
+    : items
+        .filter((i) => i.columna === "revisar")
+        .map((i) => {
+          // El correo de Andrea viene de fuera: se ve lo que pidió (el resumen de Altair), plegado
+          const correo = i.agente === "clara" ? DEMO_CORREOS.find((c) => i.titulo.endsWith(c.remitente)) : undefined;
+          return {
+            id: i.id,
+            agente: i.agente,
+            titulo: i.titulo,
+            tipo: [i.agente ? TIPO_DEMO[i.agente] : "Tarea", i.para].filter(Boolean).join(" · "),
+            hace: i.hace,
+            texto: i.texto,
+            original: correo ? { de: correo.remitente, texto: correo.resumen, etiqueta: "Ver el correo que llegó (resumen)" } : undefined,
+            nota: i.nota,
+            editable: Boolean(i.texto),
+            aprobar: async (texto?: string) => {
+              alMover(i.id, "enviado", texto);
+              return null;
+            },
+            descartar: async () => {
+              alDescartar(i.id);
+              return null;
+            },
+          };
+        });
+  const agenteInicial = area === "todo" ? undefined : AGENTES_INFO.find((a) => AREA_DE_AGENTE[a.id] === area)?.id;
   return (
     <Seccion>
-      <EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="aprobar" texto="Lo que tu equipo dejó listo y requiere tu aprobación. Apruébalo con el botón o arrástralo a Aprobado." />
-      <div className="pc-filtros">
-        <Pildoras
-          etiqueta="Filtrar por área"
-          activa={area}
-          opciones={AREAS.map((a) => ({ id: a.id, etiqueta: a.etiqueta, href: a.id === "todo" ? "/pruebalo?vista=pendientes" : `/pruebalo?vista=pendientes&area=${a.id}`, cuenta: cuenta(a.id) || undefined }))}
-        />
-        {accion ? (
-          <Enlace href="/pruebalo?vista=pendientes" className="pc-pildora pc-pildora--quitar" aria-label={`Quitar el filtro: ${accion}`}>
-            Acción: {accion}
-            <Icono nombre="cerrar" tam={14} />
-          </Enlace>
-        ) : null}
-      </div>
-      <Tablero
-        agenteVacio="victor"
-        items={visibles}
-        alMover={alMover}
-        alCambiar={(id) => {
-          const it = items.find((x) => x.id === id);
-          if (!it) return;
-          setBorrador(it.texto ?? "");
-          setEditando(it);
-        }}
-        vacios={{ revisar: "Nada por revisar. Todo al día.", aprobado: "Lo que apruebes aparece aquí.", enviado: "Aquí verás lo que tu equipo ya mandó." }}
-      />
-      <Modal
-        abierto={editando !== null}
-        alCerrar={() => setEditando(null)}
-        titulo="Cambiar algo"
-        descripcion={editando ? `${editando.agente ? AGENTE_POR_ID[editando.agente].nombre : "Tu equipo"} lo manda así. Cámbialo y queda listo para aprobar.` : undefined}
-        pie={
-          <>
-            <button type="button" className={claseBoton("fantasma")} onClick={() => setEditando(null)}>
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className={claseBoton("principal")}
-              disabled={!borrador.trim()}
-              onClick={() => {
-                if (editando) alEditar(editando.id, borrador.trim());
-                setEditando(null);
-              }}
-            >
-              Guardar el cambio
-            </button>
-          </>
+      <EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="aprobar" />
+      <ListaAprobar
+        key={agenteInicial ?? "todos"}
+        items={lista}
+        agenteInicial={agenteInicial}
+        arriba={
+          accion ? (
+            <Enlace href="/pruebalo?vista=pendientes" className="pc-pildora pc-pildora--quitar" aria-label={`Quitar el filtro: ${accion}`}>
+              Acción: {accion}
+              <Icono nombre="cerrar" tam={14} />
+            </Enlace>
+          ) : null
         }
-      >
-        <label className="pc-campo">
-          <span className="pc-campo__etiqueta">{editando?.titulo}</span>
-          <textarea className="pc-campo__entrada pc-campo__entrada--largo" rows={5} value={borrador} onChange={(e) => setBorrador(e.target.value)} maxLength={600} />
-        </label>
-      </Modal>
+      />
     </Seccion>
   );
 }

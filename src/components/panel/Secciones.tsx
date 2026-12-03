@@ -47,6 +47,8 @@ export type ItemTablero = {
   hace?: string;
   /** Se puede aprobar y cambiar (en /pruebalo). */
   movible?: boolean;
+  /** Cuándo lo aprobaste (ISO), en /pruebalo: así aparece en Hecho. */
+  resuelto?: string;
   editado?: boolean;
   /** Enlaces propios (en /panel: "Ver en Correo", "Pedírselo a Atendel"). */
   acciones?: ReactNode;

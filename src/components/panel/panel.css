@@ -11580,3 +11580,402 @@ a.pc-correo__accion:hover {
   padding: 14px 4px;
   border-radius: 8px;
 }
+
+/* =====================================================================
+   61. BANDEJA COMO EL DOCUMENTO (5): el renglón con el borde del color de
+   su agente, el desplegable («Todos ▾»), el aviso «Aprobado · Deshacer», la
+   revisión del día en una línea por agente y Hecho con la hora a la izquierda.
+   ===================================================================== */
+/* Desplegable (pieza común: Bandeja, Hecho y Cómo va) */
+.pc-desplegable {
+  position: relative;
+}
+.pc-desplegable > .pc-boton {
+  gap: 6px;
+}
+.pc-desplegable__flecha {
+  color: var(--pc-texto-2);
+  transition: transform var(--pc-micro) var(--pc-sale);
+}
+.pc-desplegable > [aria-expanded="true"] .pc-desplegable__flecha {
+  transform: rotate(180deg);
+}
+.pc-desplegable__menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 190px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--pc-flota-borde);
+  border-radius: 10px;
+  background: var(--pc-flota);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+.pc .pc-desplegable__opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--pc-texto);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pc-desplegable__opcion > span:first-child {
+  flex: 1;
+}
+.pc-desplegable__cuenta {
+  color: var(--pc-texto-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pc .pc-desplegable__opcion:hover,
+.pc .pc-desplegable__opcion:focus-visible {
+  background: var(--pc-flota-hover);
+  outline: none;
+}
+
+/* El punto de «Para revisar» (hay algo nuevo) */
+.pc-pestanas__punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pc-acento);
+}
+
+/* Arriba de la lista: el filtro y «Aprobar todo lo de…» */
+.pc-bandeja__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.pc-bandeja__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pc-bandeja__lista {
+  border-top: 1px solid var(--pc-division);
+}
+
+/* El renglón */
+.pc-bfila {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 14px 4px 14px 18px;
+  border-bottom: 1px solid var(--pc-division);
+  transition: opacity 200ms ease;
+}
+.pc-bfila::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--pc-borde);
+}
+.pc-bfila[data-agente="lola"]::before {
+  background: var(--agente-lola);
+}
+.pc-bfila[data-agente="clara"]::before {
+  background: var(--agente-clara);
+}
+.pc-bfila[data-agente="victor"]::before {
+  background: var(--agente-victor);
+}
+.pc-bfila[data-agente="iris"]::before {
+  background: var(--agente-iris);
+}
+.pc-bfila[data-mandando] {
+  opacity: 0.5;
+}
+.pc-bfila__linea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pc-bfila__marca {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.pc-bfila__agente {
+  flex: none;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pc .pc-bfila__titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--pc-texto);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pc-bfila__hace {
+  flex: none;
+  margin-left: auto;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pc-bfila > :not(.pc-bfila__linea) {
+  margin-left: 28px;
+}
+.pc-bfila__tipo {
+  margin: 0;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+}
+.pc .pc-bfila__previa {
+  display: -webkit-box;
+  margin-top: 2px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--pc-texto);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.pc .pc-bfila__previa[data-abierta] {
+  display: block;
+  white-space: pre-line;
+}
+.pc .pc-bfila__previa:focus-visible {
+  outline: 2px solid var(--pc-foco);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.pc-bfila__original summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--pc-enlace);
+  font-size: 13px;
+  list-style: none;
+  cursor: pointer;
+}
+.pc-bfila__original summary::-webkit-details-marker {
+  display: none;
+}
+.pc-bfila__original[open] summary svg {
+  transform: rotate(90deg);
+}
+.pc-bfila__original blockquote {
+  margin: 6px 0 0;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--pc-borde);
+  color: var(--pc-texto-2);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.pc-bfila__nota {
+  margin: 0;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+}
+.pc-bfila__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--pc-error);
+  font-size: 13px;
+}
+.pc-bfila__edicion {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pc-bfila__edicion > * {
+  margin-left: 0;
+}
+.pc-bfila__ayuda {
+  margin: 0;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+}
+.pc-bfila__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .pc-bfila__linea {
+    flex-wrap: wrap;
+  }
+  .pc .pc-bfila__titulo {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .pc-bfila > :not(.pc-bfila__linea) {
+    margin-left: 0;
+  }
+  .pc-bfila__acciones {
+    justify-content: flex-start;
+  }
+}
+
+/* «Aprobado · Deshacer»: abajo, unos segundos */
+.pc-bandeja__aviso {
+  position: fixed;
+  z-index: 60;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 16px;
+  border-radius: 10px;
+  background: var(--pc-pildora-llena);
+  color: var(--pc-pildora-llena-texto);
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  transform: translateX(-50%);
+  animation: pc-aviso-entra 200ms var(--pc-sale);
+}
+.pc .pc-bandeja__deshacer {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@keyframes pc-aviso-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-bandeja__aviso {
+    animation: none;
+  }
+}
+
+/* La revisión del día: título chico en gris y una línea por agente */
+.pc .pc-revision__titulo {
+  color: var(--pc-texto-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pc .pc-revision__cabeza {
+  align-items: center;
+}
+.pc-revision__lineas {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pc .pc-revision__linea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  color: var(--pc-texto);
+  font-size: 14px;
+  text-decoration: none;
+}
+.pc .pc-revision__linea:hover {
+  background: var(--pc-hover);
+}
+.pc-revision__linea-texto {
+  flex: 1;
+  min-width: 0;
+}
+.pc-revision__linea-texto strong {
+  font-weight: 600;
+}
+
+/* Hecho: HOY / AYER en gris; hora a la izquierda, app a la derecha */
+.pc .pc-hecho__titulo-dia {
+  color: var(--pc-texto-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pc .pc-hecho__fila {
+  grid-template-columns: 44px 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 12px 4px;
+}
+.pc .pc-hecho__hora {
+  display: block;
+  margin-top: 2px;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+}
+.pc-hecho__que {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.pc-hecho__tuyo {
+  padding: 1px 8px;
+  border: 1px solid var(--pc-borde);
+  border-radius: 999px;
+  color: var(--pc-texto-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pc-hecho__apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 240px;
+}
+.pc .pc-hecho__archivo {
+  justify-self: start;
+  width: fit-content;
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .pc .pc-hecho__fila {
+    grid-template-columns: 40px 22px minmax(0, 1fr);
+  }
+  .pc-hecho__apps {
+    grid-column: 3;
+    justify-content: flex-start;
+  }
+}

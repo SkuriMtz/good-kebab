@@ -5,36 +5,44 @@ import { Icono } from "@/components/base/Iconos";
 import { AGENTE_POR_ID, AGENTES_INFO, type IdAgente } from "@/lib/agentes";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { LOGO_APP } from "@/lib/conexiones/logos";
+import { PERIODOS, rangos, type Periodo } from "@/lib/estadisticas";
 import type { ItemHecho } from "@/lib/hecho";
 import type { IdApp } from "@/lib/nucleo-tipos";
 import { AvatarAgente } from "./Mensajes";
 import { EncabezadoBandeja } from "./Bandeja";
-import { Enlace, Pildoras, Vacio, retrasoEscalon } from "./Piezas";
+import { Desplegable, Enlace, Vacio, retrasoEscalon } from "./Piezas";
 import { Seccion } from "./Secciones";
 
 /* =====================================================================
-   Bandeja > Hecho: lo que tu equipo ya terminó (la tercera pestaña de la
-   Bandeja, después de «Para aprobar» y «Para revisar»). Por día, con quién
-   lo hizo, qué entregó y con qué apps. Se filtra por agente.
+   Bandeja › Hecho (documento «Cómo se ve cada pantalla», 5.3): lo que tu
+   equipo ya terminó, agrupado por día con su título gris (HOY, AYER,
+   LUNES 30). Cada renglón: hora, agente, qué hizo, si lo aprobaste tú y la
+   app. Sin botones: al tocarlo se abre el detalle. Se filtra por agente y
+   por periodo (Hoy · Esta semana · Este mes).
    ===================================================================== */
 
 const zona = "America/Mexico_City";
 const diaDe = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date(iso));
 const formatoHora = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zona });
-const formatoDia = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: zona });
+const formatoDia = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", timeZone: zona });
 
 function nombreDia(dia: string, hoy: string, ayer: string) {
   if (dia === hoy) return "Hoy";
   if (dia === ayer) return "Ayer";
-  const t = formatoDia.format(new Date(`${dia}T18:00:00Z`));
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  return formatoDia.format(new Date(`${dia}T18:00:00Z`)).replace(",", "");
 }
 
 export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]; ahora: number; /** La dirección de la Bandeja (?vista=pendientes). */ base: string; demo?: boolean }) {
-  const [quien, setQuien] = useState<"todo" | IdAgente>("todo");
-  const filtrados = quien === "todo" ? items : items.filter((i) => i.agente === quien);
+  const [quien, setQuien] = useState<"todos" | IdAgente>("todos");
+  const [periodo, setPeriodo] = useState<Periodo>("semana");
   const hoy = diaDe(new Date(ahora).toISOString());
   const ayer = diaDe(new Date(ahora - 86_400_000).toISOString());
+  const { desde, hasta } = rangos(periodo, hoy).actual;
+  const enPeriodo = items.filter((i) => {
+    const d = diaDe(i.en);
+    return d >= desde && d <= hasta;
+  });
+  const filtrados = quien === "todos" ? enPeriodo : enPeriodo.filter((i) => i.agente === quien);
   const dias = useMemo(() => {
     const grupos = new Map<string, ItemHecho[]>();
     for (const it of filtrados) {
@@ -43,26 +51,23 @@ export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]
     }
     return [...grupos.entries()];
   }, [filtrados]);
-  const semana = items.filter((i) => ahora - Date.parse(i.en) < 7 * 86_400_000).length;
   let n = 0;
 
   return (
     <Seccion>
-      <EncabezadoBandeja
-        base={base}
-        activa="hecho"
-        texto={`Lo que tu equipo ya terminó: lo que le pediste y lo que entregó.${items.length ? ` ${semana.toLocaleString("es-MX")} ${semana === 1 ? "cosa" : "cosas"} en los últimos 7 días.` : ""}${demo ? " (Datos de ejemplo.)" : ""}`}
-      />
-      {items.length ? (
-        <div className="pc-filtros">
-          <Pildoras
-            etiqueta="Quién lo hizo"
+      <EncabezadoBandeja base={base} activa="hecho" />
+      <div className="pc-bandeja__barra">
+        <div className="pc-bandeja__filtros">
+          <Desplegable
+            etiqueta="Agente"
             activa={quien}
-            alElegir={(id) => setQuien(id as "todo" | IdAgente)}
-            opciones={[{ id: "todo", etiqueta: "Todo" }, ...AGENTES_INFO.map((a) => ({ id: a.id, etiqueta: a.nombre }))]}
+            alElegir={(id) => setQuien(id as "todos" | IdAgente)}
+            opciones={[{ id: "todos", etiqueta: "Todos" }, ...AGENTES_INFO.map((a) => ({ id: a.id, etiqueta: a.nombre }))]}
           />
+          <Desplegable etiqueta="Periodo" activa={periodo} alElegir={(id) => setPeriodo(id as Periodo)} opciones={PERIODOS.map((p) => ({ id: p.id, etiqueta: p.etiqueta }))} />
         </div>
-      ) : null}
+        {demo ? <span className="pc-estado">Datos de ejemplo</span> : null}
+      </div>
       {dias.length ? (
         dias.map(([dia, lista]) => (
           <section key={dia} className="pc-hecho__dia" aria-label={nombreDia(dia, hoy, ayer)}>
@@ -71,49 +76,49 @@ export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]
               {lista.map((it) => {
                 const fila = (
                   <>
-                    <span className="pc-hecho__check" aria-label="Hecho">
-                      <Icono nombre="check" tam={14} />
-                    </span>
-                    <AvatarAgente agente={it.agente} tam={26} />
+                    <span className="pc-hecho__hora cifras">{formatoHora.format(new Date(it.en))}</span>
+                    <AvatarAgente agente={it.agente} tam={22} />
                     <span className="pc-hecho__textos">
-                      {it.archivoHref && it.href ? (
-                        <Enlace href={it.href} className="pc-hecho__que pc-hecho__que--enlace">
-                          {it.titulo}
-                        </Enlace>
-                      ) : (
-                        <span className="pc-hecho__que">{it.titulo}</span>
-                      )}
+                      <span className="pc-hecho__que">
+                        {it.archivoHref && it.href ? (
+                          <Enlace href={it.href} className="pc-hecho__que--enlace">
+                            {it.titulo}
+                          </Enlace>
+                        ) : (
+                          it.titulo
+                        )}
+                        {it.aprobado ? <span className="pc-hecho__tuyo">Aprobado por ti</span> : null}
+                      </span>
                       {it.detalle ? (
                         <span className="pc-hecho__detalle">
                           <strong>{AGENTE_POR_ID[it.agente].nombre}:</strong> {it.detalle}
                         </span>
                       ) : null}
-                      {it.archivo || it.apps?.length ? (
-                        <span className="pc-hecho__extras">
-                          {it.archivo && it.archivoHref ? (
-                            <a href={it.archivoHref} className="pc-hecho__archivo pc-hecho__archivo--enlace" title={`Descargar ${it.archivo}`}>
-                              <Icono nombre="documento" tam={14} />
-                              {it.archivo}
-                            </a>
-                          ) : it.archivo ? (
-                            <span className="pc-hecho__archivo">
-                              <Icono nombre="documento" tam={14} />
-                              {it.archivo}
-                            </span>
-                          ) : null}
-                          {(it.apps ?? []).map((a) =>
-                            a in LOGO_APP ? (
-                              <span key={a} className="pc-hecho__app">
-                                {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo */}
-                                <img src={LOGO_APP[a as IdApp]} alt="" width={14} height={14} />
-                                {APP_POR_ID[a as IdApp]?.nombre ?? a}
-                              </span>
-                            ) : null,
-                          )}
-                        </span>
+                      {it.archivo ? (
+                        it.archivoHref ? (
+                          <a href={it.archivoHref} className="pc-hecho__archivo pc-hecho__archivo--enlace" title={`Descargar ${it.archivo}`}>
+                            <Icono nombre="documento" tam={14} />
+                            {it.archivo}
+                          </a>
+                        ) : (
+                          <span className="pc-hecho__archivo">
+                            <Icono nombre="documento" tam={14} />
+                            {it.archivo}
+                          </span>
+                        )
                       ) : null}
                     </span>
-                    <span className="pc-hecho__hora cifras">{formatoHora.format(new Date(it.en))}</span>
+                    <span className="pc-hecho__apps">
+                      {(it.apps ?? []).map((a) =>
+                        a in LOGO_APP ? (
+                          <span key={a} className="pc-hecho__app">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo */}
+                            <img src={LOGO_APP[a as IdApp]} alt="" width={14} height={14} />
+                            {APP_POR_ID[a as IdApp]?.nombre ?? a}
+                          </span>
+                        ) : null,
+                      )}
+                    </span>
                   </>
                 );
                 return (
@@ -135,8 +140,8 @@ export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]
       ) : (
         <Vacio
           agente="iris"
-          titulo={items.length ? "Nada de ese agente todavía" : "Todavía no hay nada hecho"}
-          texto={items.length ? "Prueba con otro o con Todo." : "Pídele algo a Atendel en el chat: lo que tu equipo termine aparece aquí, con lo que entregó."}
+          titulo={items.length ? "Nada en este periodo" : "Todavía no hay nada hecho"}
+          texto={items.length ? "Prueba con otro periodo o con otro agente." : "Pídele algo a Atendel en el chat: lo que tu equipo termine aparece aquí, con lo que entregó."}
         />
       )}
     </Seccion>

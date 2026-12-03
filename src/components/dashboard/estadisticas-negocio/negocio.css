@@ -808,53 +808,6 @@
   margin: 0 0 20px;
 }
 
-/* El periodo: un botón con su menú (Hoy · Esta semana · Este mes) */
-.neg3-periodo {
-  position: relative;
-}
-.neg3-periodo > summary {
-  gap: 6px;
-  list-style: none;
-  cursor: pointer;
-}
-.neg3-periodo > summary::-webkit-details-marker {
-  display: none;
-}
-.neg3-periodo__flecha {
-  color: var(--pc-texto-2);
-  transition: transform var(--pc-micro) var(--pc-sale);
-}
-.neg3-periodo[open] .neg3-periodo__flecha {
-  transform: rotate(180deg);
-}
-.neg3-periodo__menu {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 180px;
-  padding: 4px;
-  border: 1px solid var(--pc-flota-borde);
-  border-radius: 10px;
-  background: var(--pc-flota);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
-}
-.neg3-periodo__opcion {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 6px;
-  color: var(--pc-texto);
-  font-size: 14px;
-}
-.neg3-periodo__opcion:hover,
-.neg3-periodo__opcion:focus-visible {
-  background: var(--pc-flota-hover);
-}
-
 /* Las 4 cifras, en tarjetas iguales */
 .neg3-cifras {
   display: grid;

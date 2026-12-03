@@ -306,16 +306,17 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
       <Oficina
         items={oficina}
         ahora={ahora}
-        hrefChat="/pruebalo"
-        demo
+        hrefPedir={(t) => `/pruebalo?pide=${encodeURIComponent(t)}`}
         encabezado={<EncabezadoBandeja base="/pruebalo?vista=pendientes" activa="revisar" />}
-        arriba={<RevisionDiaria revision={revision} hoy={revision.fecha} hora="08:00" activa zona="America/Mexico_City" hrefAjustes="/pruebalo?vista=ajustes&seccion=autonomia" alRevisar={() => null} />}
+        arriba={<RevisionDiaria revision={revision} hoy={revision.fecha} hora="08:00" activa zona="America/Mexico_City" plan="max" hrefAjustes="/pruebalo?vista=ajustes&seccion=autonomia" alRevisar={() => null} />}
         alAprobar={(id) => marcar(id, "aprobado")}
         alPedirCambios={(item) => marcar(item.id, "cambios")}
       />
     );
   } else if (valida === "hecho" || (valida === "pendientes" && params.get("tab") === "hecho")) {
-    contenido = <Hecho items={hechoDeEjemplo(ahora)} ahora={ahora} base="/pruebalo?vista=pendientes" demo />;
+    // Lo que aprobaste en esta visita va primero, con «Aprobado por ti»
+    const aprobados = tablero.flatMap((i) => (i.resuelto && i.agente ? [{ id: `t-${i.id}`, en: i.resuelto, agente: i.agente, titulo: i.titulo, detalle: i.para, aprobado: true }] : []));
+    contenido = <Hecho items={[...aprobados, ...hechoDeEjemplo(ahora)]} ahora={ahora} base="/pruebalo?vista=pendientes" demo />;
   } else if (valida === "pendientes") {
     const area = params.get("area");
     contenido = (
@@ -323,8 +324,8 @@ export function PanelDemo({ saludo, ahora }: { saludo: string; /** La hora de la
         items={tablero}
         area={esArea(area) ? area : "todo"}
         accion={texto("accion")}
-        alMover={(id, columna) => setTablero((t) => t.map((i) => (i.id === id ? { ...i, columna } : i)))}
-        alEditar={(id, nuevo) => setTablero((t) => t.map((i) => (i.id === id ? { ...i, texto: nuevo, editado: true } : i)))}
+        alMover={(id, columna, nuevo) => setTablero((t) => t.map((i) => (i.id === id ? { ...i, columna, resuelto: new Date().toISOString(), ...(nuevo ? { texto: nuevo, editado: true } : {}) } : i)))}
+        alDescartar={(id) => setTablero((t) => t.filter((i) => i.id !== id))}
       />
     );
   } else if (valida === "citas") {

@@ -11,6 +11,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type AnchorHTMLAttributes,
   type CSSProperties,
   type MouseEvent,
@@ -159,6 +160,91 @@ export function Tarjeta({
   );
 }
 
+
+/* ---------- Desplegable («Todos ▾», «Esta semana ▾») ---------- */
+
+/**
+ * Un botón con borde que abre una lista corta para elegir (el periodo de
+ * Cómo va, el agente de la Bandeja…). Con `href` las opciones son enlaces;
+ * con `alElegir`, botones. Se cierra al elegir, con Escape o al picar fuera.
+ */
+export function Desplegable({ opciones, activa, alElegir, etiqueta }: { opciones: OpcionPildora[]; activa: string; alElegir?: (id: string) => void; /** Qué se elige ("Periodo", "Agente"): para lectores de pantalla. */ etiqueta: string }) {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const elegida = opciones.find((o) => o.id === activa) ?? opciones[0];
+
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => {
+      if (!caja.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAbierto(false);
+      boton.current?.focus();
+    };
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("pointerdown", fuera);
+      document.removeEventListener("keydown", tecla);
+    };
+  }, [abierto]);
+
+  return (
+    <div className="pc-desplegable" ref={caja}>
+      <button
+        ref={boton}
+        type="button"
+        className={claseBoton("borde", true)}
+        aria-expanded={abierto}
+        aria-controls={id}
+        aria-label={`${etiqueta}: ${elegida?.etiqueta ?? ""}. Cambiar`}
+        onClick={() => setAbierto((a) => !a)}
+      >
+        {elegida?.etiqueta}
+        <Icono nombre="chevron" tam={14} className="pc-desplegable__flecha" />
+      </button>
+      {abierto ? (
+        <ul id={id} className="pc-desplegable__menu" aria-label={etiqueta}>
+          {opciones.map((o) => {
+            const es = o.id === activa;
+            const contenido = (
+              <>
+                <span>{o.etiqueta}</span>
+                {o.cuenta ? <span className="pc-desplegable__cuenta">{o.cuenta}</span> : null}
+                {es ? <Icono nombre="check" tam={14} /> : null}
+              </>
+            );
+            return (
+              <li key={o.id}>
+                {o.href ? (
+                  <Enlace href={o.href} scroll={false} className="pc-desplegable__opcion" aria-current={es ? "true" : undefined} onClick={() => setAbierto(false)}>
+                    {contenido}
+                  </Enlace>
+                ) : (
+                  <button
+                    type="button"
+                    className="pc-desplegable__opcion"
+                    aria-pressed={es}
+                    onClick={() => {
+                      setAbierto(false);
+                      alElegir?.(o.id);
+                    }}
+                  >
+                    {contenido}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
 
 /* ---------- Píldoras (filtros y periodos) ---------- */
 

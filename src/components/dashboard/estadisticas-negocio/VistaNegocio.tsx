@@ -1,7 +1,7 @@
 import { Icono } from "@/components/base/Iconos";
 import { ListaActividad } from "@/components/panel/Actividad";
 import type { FilaActividad } from "@/components/panel/actividad-filas";
-import { Enlace, Odometro, Tarjeta } from "@/components/panel/Piezas";
+import { Desplegable, Enlace, Odometro, Tarjeta } from "@/components/panel/Piezas";
 import { claseBoton } from "@/components/panel/piezas-estilo";
 import { PERIODOS, type Periodo } from "@/lib/estadisticas";
 import { enlaceNegocio, type Cifra, type DatosNegocio, type DestinoNegocio } from "@/lib/estadisticas-negocio";
@@ -81,23 +81,7 @@ export function VistaNegocio({ datos, periodo, base, actividad = [] }: PropsVist
   return (
     <section className="neg neg3" aria-label={`Cómo va ${datos.negocio}`}>
       <div className="neg3-barra">
-        {/* key: al cambiar de periodo, el menú vuelve cerrado */}
-        <details key={periodo} className="neg3-periodo">
-          <summary className={claseBoton("borde", true)} aria-label={`Periodo: ${elegido?.etiqueta ?? "Esta semana"}. Cambiar`}>
-            {elegido?.etiqueta ?? "Esta semana"}
-            <Icono nombre="chevron" tam={14} className="neg3-periodo__flecha" />
-          </summary>
-          <ul className="neg3-periodo__menu" aria-label="Periodo">
-            {PERIODOS.map((p) => (
-              <li key={p.id}>
-                <Enlace href={ir({ tipo: "periodo", periodo: p.id })} scroll={false} className="neg3-periodo__opcion" aria-current={p.id === periodo ? "true" : undefined}>
-                  {p.etiqueta}
-                  {p.id === periodo ? <Icono nombre="check" tam={14} /> : null}
-                </Enlace>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <Desplegable etiqueta="Periodo" activa={periodo} opciones={PERIODOS.map((p) => ({ id: p.id, etiqueta: p.etiqueta, href: ir({ tipo: "periodo", periodo: p.id }) }))} />
         <Enlace href={`${base}?pide=${encodeURIComponent(pregunta)}`} className={claseBoton("principal", true)}>
           Pregúntale a tus cifras
         </Enlace>

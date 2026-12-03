@@ -78,7 +78,7 @@ export async function cargarHoy(
     })),
   ];
   // Los pasos no cuentan aquí: van en su propio bloque de «Hoy»
-  const totalOk = Math.max(0, (pend.total ?? 0) - pend.pasos.length);
+  const totalOk = Math.max(0, pend.total ?? 0);
   const totalOficina = (archivos.count ?? 0) + (trabajos.count ?? 0) + (rev.data ? 1 : 0);
   const total = totalOk;
 
