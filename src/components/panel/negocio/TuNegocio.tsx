@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { MAX_DOCUMENTOS_POR_PLAN, MAX_MB_DOCUMENTOS_POR_PLAN } from "@/lib/nucleo-tipos";
 import type { IdPlan } from "@/lib/planes";
-import { Pildoras, TituloSeccion } from "../Piezas";
+import { Icono, type NombreIcono } from "@/components/base/Iconos";
+import { Enlace, TituloSeccion } from "../Piezas";
 import { Seccion } from "../Secciones";
 import { AppsNegocio } from "./Apps";
 import { MemoriaNegocio, ProcesosNegocio, ReglasNegocio } from "./Cerebro";
@@ -15,6 +16,7 @@ import { PESTANAS_NEGOCIO, type PestanaNegocio } from "./pestanas";
 export { PESTANAS_NEGOCIO, pestanaDe, type PestanaNegocio } from "./pestanas";
 
 const ETIQUETAS: Record<PestanaNegocio, string> = { "como-va": "Cómo va", perfil: "Perfil y documentos", reglas: "Reglas", memoria: "Memoria", apps: "Apps" };
+const ICONOS: Record<PestanaNegocio, NombreIcono> = { "como-va": "grafica", perfil: "documento", reglas: "escudo", memoria: "estrella", apps: "enlace" };
 
 /**
  * Tu negocio (?vista=negocio&tab=como-va|perfil|reglas|memoria|apps), con 5 pestañas:
@@ -55,10 +57,15 @@ export function TuNegocio({
         acciones={fuente.demo ? <span className="pc-estado">Datos de ejemplo</span> : undefined}
       />
       {arriba}
-      {/* Las partes, con las píldoras de siempre */}
-      <div className="pc-filtros">
-        <Pildoras etiqueta="Partes de Tu negocio" activa={tab} opciones={PESTANAS_NEGOCIO.map((t) => ({ id: t, etiqueta: ETIQUETAS[t], href: href(t) }))} />
-      </div>
+      {/* Las partes: pestañas con ícono y línea debajo */}
+        <nav className="pc-pestanas" aria-label="Partes de Tu negocio">
+          {PESTANAS_NEGOCIO.map((t) => (
+            <Enlace key={t} href={href(t)} className="pc-pestanas__tab" aria-current={tab === t ? "page" : undefined}>
+              <Icono nombre={ICONOS[t]} tam={16} />
+              {ETIQUETAS[t]}
+            </Enlace>
+          ))}
+        </nav>
       {/* Cada pestaña entra de nuevo (key): su entrada escalonada vuelve a correr */}
       <div key={tab} className="pc-negocio" id="pc-negocio-panel">
         {tab === "como-va" ? (

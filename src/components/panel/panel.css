@@ -11450,3 +11450,45 @@ a.pc-correo__accion:hover {
 .pc .pc-tablero__vacio {
   padding: 14px 4px;
 }
+
+/* =====================================================================
+   58. PESTAÑAS CON ÍCONO Y LÍNEA (3 dic, referencia del dueño): debajo del
+   título, a todo lo ancho, ícono + texto; la activa en azul con su línea.
+   Y las secciones anchas (Tu negocio › Cómo va) usan más pantalla.
+   ===================================================================== */
+.pc .pc-pestanas {
+  gap: 28px;
+  margin: 8px 0 24px;
+}
+.pc .pc-pestanas__tab {
+  gap: 8px;
+  padding: 12px 2px;
+  color: var(--pc-texto-2);
+}
+.pc .pc-pestanas__tab svg {
+  flex: none;
+  opacity: 0.85;
+}
+.pc .pc-pestanas__tab:hover {
+  color: var(--pc-texto);
+}
+.pc .pc-pestanas__tab[aria-current="page"] {
+  border-bottom-color: var(--pc-acento);
+  color: var(--pc-enlace);
+}
+.pc .pc-pestanas__tab[aria-current="page"] svg {
+  opacity: 1;
+}
+.pc .pc-pestanas__tab:focus-visible {
+  outline: 2px solid var(--pc-foco);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.pc .pc-seccion--ancha {
+  width: min(100% - 48px, 1180px);
+}
+@media (max-width: 859px) {
+  .pc .pc-pestanas {
+    gap: 20px;
+  }
+}

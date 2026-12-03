@@ -32,6 +32,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
       <TituloSeccion titulo="Bandeja" texto={texto ?? TEXTO[activa]} />
       <nav className="pc-pestanas" aria-label="Partes de la Bandeja">
         <Enlace href={base} className="pc-pestanas__tab" aria-current={activa === "aprobar" ? "page" : undefined}>
+          <Icono nombre="check-circulo" tam={16} />
           Para aprobar
           {pendientes ? (
             <span className="pc-pestanas__cuenta" aria-label={`${pendientes} por aprobar`}>
@@ -40,6 +41,7 @@ export function EncabezadoBandeja({ base, activa, texto }: { base: string; activ
           ) : null}
         </Enlace>
         <Enlace href={`${base}&tab=revisar`} className="pc-pestanas__tab" aria-current={activa === "revisar" ? "page" : undefined}>
+          <Icono nombre="documento" tam={16} />
           Para revisar
           {porRevisar ? (
             <span className="pc-pestanas__cuenta" aria-label={`${porRevisar} por revisar`}>
