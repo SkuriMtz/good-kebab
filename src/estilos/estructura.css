@@ -973,3 +973,25 @@
   border-radius: 6px;
   background: rgb(255 255 255 / 0.1);
 }
+
+/* El pie con las mismas secciones que la barra: cinco columnas en computadora,
+   títulos chicos en mayúsculas; abajo, el idioma junto al tema */
+.pie-sitio__titulo {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-tenue);
+}
+@media (min-width: 1024px) {
+  .pie-sitio__columnas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.pie-sitio__ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-12);
+}
