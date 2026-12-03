@@ -82,7 +82,7 @@ const ES: Textos = {
   guia: {
     titulo: "Cómo se usa",
     texto: "Todo lo que hace Atendel, paso a paso. Cada parte tiene un botón para verla en el negocio de ejemplo.",
-    video: { etiqueta: "Video: así se usa Atendel", pie: "Un minuto y medio, sin sonido. Muestra el negocio de ejemplo." },
+    video: { etiqueta: "Video: así se usa Atendel", pie: "Minuto y medio, sin sonido. Muestra el negocio de ejemplo." },
     ayuda: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos."],
     partes: [
       {
