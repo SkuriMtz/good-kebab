@@ -6,18 +6,21 @@ import * as E from './escenas/Escenas';
 // Una escena del video. `base` es su número en la versión de siempre (las voces y los sonidos se
 // colocan con ese número, así sirven igual en la versión con fotos); `sfx`, sonidos propios.
 type EscenaVideo = { C: React.FC; dur: number; base?: number; sfx?: { f: number; src: string; vol: number }[] };
+// (el número de cada escena no cambia aunque se agreguen otras: la 10, «responde tus WhatsApp», va después del chat)
 const BASE: EscenaVideo[] = [
-  { C: E.Apertura, dur: E.DUR_APERTURA },
-  { C: E.Equipo, dur: E.DUR_EQUIPO },
-  { C: E.Montaje, dur: E.DUR_MONTAJE },
-  { C: E.Chat, dur: E.DUR_CHAT },
-  { C: E.Apps, dur: E.DUR_APPS },
-  { C: E.Presenta, dur: E.DUR_PRESENTA },
-  { C: E.Rutinas, dur: E.DUR_RUTINAS },
-  { C: E.Bandeja, dur: E.DUR_BANDEJA },
-  { C: E.Avisos, dur: E.DUR_AVISOS },
-  { C: E.Cierre, dur: E.DUR_CIERRE },
-].map((e, i) => ({ ...e, base: i }));
+  { C: E.Apertura, dur: E.DUR_APERTURA, base: 0 },
+  { C: E.Equipo, dur: E.DUR_EQUIPO, base: 1 },
+  { C: E.Montaje, dur: E.DUR_MONTAJE, base: 2 },
+  { C: E.Chat, dur: E.DUR_CHAT, base: 3 },
+  { C: E.Whatsapp, dur: E.DUR_WHATSAPP, base: 10 },
+  { C: E.Apps, dur: E.DUR_APPS, base: 4 },
+  { C: E.Presenta, dur: E.DUR_PRESENTA, base: 5 },
+  { C: E.Rutinas, dur: E.DUR_RUTINAS, base: 6 },
+  { C: E.Bandeja, dur: E.DUR_BANDEJA, base: 7 },
+  { C: E.Avisos, dur: E.DUR_AVISOS, base: 8 },
+  { C: E.Cierre, dur: E.DUR_CIERRE, base: 9 },
+];
+const escenaBase = (n: number) => BASE.find((e) => e.base === n) as EscenaVideo;
 
 // Voz (ElevenLabs, voz «Sarah»): una frase por escena; la de hojas y PowerPoint (l5) empieza al
 // final de la escena de apps (sobre Google Sheets y Excel) y sigue en la de la presentación.
@@ -26,6 +29,7 @@ const VOCES: { escena: number; f: number; linea: number }[] = [
   { escena: 1, f: E.VOZ, linea: 1 },
   { escena: 2, f: E.VOZ, linea: 2 },
   { escena: 3, f: E.VOZ, linea: 3 },
+  { escena: 10, f: E.VOZ, linea: 10 },
   { escena: 4, f: E.VOZ, linea: 4 },
   { escena: 4, f: 342, linea: 5 },
   { escena: 6, f: E.VOZ, linea: 6 },
@@ -66,6 +70,11 @@ const SFX: Sfx[] = [
   { escena: 2, f: 370, src: WHOOSH, vol: 0.4 },
   // la respuesta
   pop(3, 16, 0.3),
+  // responde tus WhatsApp: llega el mensaje del cliente y sale cada respuesta
+  pop(10, 30, 0.3),
+  pop(10, 88, 0.32),
+  pop(10, 146, 0.3),
+  pop(10, 178, 0.32),
   // apps
   { escena: 4, f: 92, src: SWISH, vol: 0.5 },
   { escena: 4, f: 238, src: SWISH, vol: 0.45 },
@@ -148,11 +157,11 @@ const FotoTelefono: React.FC = () => <E.Foto src="foto/telefono.jpg" dur={E.DUR_
 const FotoNoche: React.FC = () => <E.Foto src="foto/noche.jpg" dur={E.DUR_FOTO} origen="40% 55%" />;
 const conFotos = armar([
   { C: FotoRecepcion, dur: E.DUR_FOTO_INICIO },
-  ...BASE.slice(0, 8),
+  ...BASE.slice(0, BASE.indexOf(escenaBase(8))),
   { C: FotoTelefono, dur: E.DUR_FOTO, sfx: [{ f: 34, src: POP, vol: 0.32 }] },
-  BASE[8],
+  escenaBase(8),
   { C: FotoNoche, dur: E.DUR_FOTO },
-  BASE[9],
+  escenaBase(9),
 ]);
 export const VideoFotos = conFotos.Componente;
 export const DURACION_FOTOS = conFotos.duracion;

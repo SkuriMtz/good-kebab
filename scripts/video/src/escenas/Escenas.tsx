@@ -1006,3 +1006,117 @@ export const Foto: React.FC<{ src: string; dur: number; origen?: string; aparece
     </AbsoluteFill>
   );
 };
+
+// =====================================================================================
+// WhatsApp — responde tus WhatsApp por ti: el WhatsApp del negocio de ejemplo, de noche;
+// Sofía Ramírez pregunta y Aura le contesta al momento con los horarios y precios del perfil
+// (src/lib/demo-negocio.ts). La cita no se da por hecha: le dice que se la confirma, como
+// hace de verdad (src/lib/whatsapp/responder.ts). Preguntas, precios y citas: los hace sola de entrada.
+// =====================================================================================
+export const DUR_WHATSAPP = 300;
+type MsjWa = { yo: boolean; lineas: string[]; hora: string; s: number };
+const CONVERSACION: MsjWa[] = [
+  { yo: false, lineas: ['Hola, ¿a qué hora abren mañana?', '¿Y cuánto cuesta el servicio básico?'], hora: '21:48', s: 30 },
+  { yo: true, lineas: ['¡Hola, Sofía! Mañana abrimos de', '10:00 a 19:00 y el servicio básico', 'cuesta $350. ¿Te aparto un lugar?'], hora: '21:48', s: 88 },
+  { yo: false, lineas: ['Sí, a las 4 porfa'], hora: '21:49', s: 146 },
+  { yo: true, lineas: ['Va. Te confirmo tu cita de', 'mañana a las 4:00 en un momento.'], hora: '21:49', s: 178 },
+];
+const TEMAS_WA = [
+  { t: 'Al momento', f: 136 },
+  { t: 'A cualquier hora', f: 164 },
+  { t: 'Con tus horarios y precios', f: 209 },
+];
+const altoMsj = (m: MsjWa) => 10 + 29 * m.lineas.length + 22 + 6 + (m.yo ? 28 : 0);
+
+const Palomitas: React.FC = () => (
+  <svg width={20} height={13} viewBox="0 0 20 13" fill="none" stroke="#53bdeb" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: 4 }}>
+    <path d="M1 7l3.5 3.5L11 3M8 10.5L14.5 4M11.5 10.5L18 4" />
+  </svg>
+);
+
+export const Whatsapp: React.FC = () => {
+  const f = useCurrentFrame();
+  const tel = spring({ frame: f - 6, fps: 30, config: { damping: 16, stiffness: 110 } });
+  let y = 62;
+  const tops = CONVERSACION.map((m) => {
+    const t = y;
+    y += altoMsj(m) + 12;
+    return t;
+  });
+  return (
+    <AbsoluteFill style={{ background: C.negro }}>
+      <Fragmentos semilla={33} opacidad={0.7} />
+      {/* a la izquierda: lo que hace (se enciende con la voz) */}
+      <div style={{ position: 'absolute', left: 170, top: 250, width: 900 }}>
+        <Img src={staticFile('tex/personaje-aura.png')} style={{ width: 96, height: 101, opacity: rampa(f, 10, 18), transform: `translateY(${(1 - rampa(f, 10, 18)) * 16}px)` }} />
+        <Palabras texto="Responde tus WhatsApp por ti" desde={18} gap={4} dur={22} style={{ marginTop: 20, fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.05 }} />
+        <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {TEMAS_WA.map((tema, i) => {
+            const aparece = rampa(f, 70 + i * 5, 18);
+            const prende = rampa(f, tema.f - 2, 10);
+            return (
+              <div key={tema.t} style={{ fontFamily: SANS, fontSize: 42, letterSpacing: '-0.025em', lineHeight: 1.15, color: gris(64 + (245 - 64) * prende), opacity: aparece, transform: `translateY(${(1 - aparece) * 12}px)` }}>
+                {tema.t}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {/* el teléfono: el WhatsApp del negocio */}
+      <div style={{ position: 'absolute', left: TEL.x, top: TEL.y, width: TEL.w, height: TEL.h, borderRadius: 72, background: '#0a0a0a', boxShadow: '0 0 0 2px #2c2c2c, 0 40px 120px rgba(0,0,0,0.6)', opacity: Math.min(1, tel * 1.3), transform: `translateY(${(1 - Math.min(1, tel)) * 70}px)` }}>
+        <div style={{ position: 'absolute', left: 12, top: 12, width: PANT.w, height: PANT.h, borderRadius: 60, overflow: 'hidden', background: '#0b141a' }}>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56, background: '#1f2c34' }}>
+            <div style={{ position: 'absolute', left: 46, top: 17, fontFamily: SANS, fontSize: 21, fontWeight: 600, color: '#fff' }}>{f < 146 ? '21:48' : '21:49'}</div>
+            <div style={{ position: 'absolute', left: PANT.w / 2 - 60, top: 12, width: 120, height: 32, borderRadius: 16, background: '#000' }} />
+          </div>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 80, background: '#1f2c34', display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px' }}>
+            <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#e9edef" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            <div style={{ width: 50, height: 50, borderRadius: 25, background: '#6b7c85', display: 'grid', placeItems: 'center', fontFamily: SANS, fontSize: 20, fontWeight: 600, color: '#fff' }}>SR</div>
+            <div>
+              <div style={{ fontFamily: SANS, fontSize: 24, fontWeight: 500, color: '#e9edef', letterSpacing: '-0.01em' }}>Sofía Ramírez</div>
+              <div style={{ fontFamily: SANS, fontSize: 17, color: '#8696a0' }}>en línea</div>
+            </div>
+          </div>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ARRIBA, height: CHAT_ABAJO - CHAT_ARRIBA, overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 16, display: 'flex', justifyContent: 'center' }}>
+              <div style={{ padding: '6px 14px', borderRadius: 9, background: '#182229', fontFamily: SANS, fontSize: 17, color: '#8696a0' }}>Hoy</div>
+            </div>
+            {CONVERSACION.map((m, i) => {
+              if (f < m.s) return null;
+              const k = spring({ frame: f - m.s, fps: 30, config: { damping: 15, stiffness: 170 } });
+              const e = Math.min(1, k);
+              return (
+                <div key={i} style={{ position: 'absolute', top: tops[i] + (1 - e) * 20, ...(m.yo ? { right: 16 } : { left: 16 }), display: 'flex', flexDirection: 'column', alignItems: m.yo ? 'flex-end' : 'flex-start', opacity: Math.min(1, k * 1.3) }}>
+                  <div style={{ borderRadius: m.yo ? '14px 4px 14px 14px' : '4px 14px 14px 14px', background: m.yo ? '#005c4b' : '#202c33', padding: '10px 14px 6px', fontFamily: SANS, fontSize: 21, lineHeight: '29px', color: '#e9edef', boxShadow: '0 1px 1px rgba(0,0,0,0.25)' }}>
+                    {m.lineas.map((l, j) => (
+                      <div key={j} style={{ whiteSpace: 'nowrap' }}>
+                        {l}
+                      </div>
+                    ))}
+                    <div style={{ height: 22, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', fontSize: 15, color: m.yo ? '#8fb8ad' : '#8696a0' }}>
+                      {m.hora}
+                      {m.yo ? <Palomitas /> : null}
+                    </div>
+                  </div>
+                  {/* quién contestó (para que se vea que no fuiste tú) */}
+                  {m.yo ? (
+                    <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6, fontFamily: SANS, fontSize: 15, color: C.agentes[0], opacity: rampa(f, m.s + 8, 10) }}>
+                      <Img src={staticFile('tex/personaje-aura.png')} style={{ width: 18, height: 19 }} />
+                      Respondió Aura · Atendel
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ABAJO, bottom: 0, background: '#0b141a', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px 10px' }}>
+            <div style={{ flex: 1, height: 54, borderRadius: 27, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 20px', fontFamily: SANS, fontSize: 21, color: '#8696a0' }}>Mensaje</div>
+            <div style={{ width: 54, height: 54, borderRadius: 27, background: '#00a884' }} />
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
