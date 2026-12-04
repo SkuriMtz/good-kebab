@@ -13,6 +13,8 @@ LINEAS = [
     "Y tú decides qué hace solo, y qué te deja en tu Bandeja para que lo apruebes.",
     "Además, te avisa por WhatsApp de lo importante: citas nuevas, pagos, reseñas, lo que espera tu aprobación… y hasta las noticias de tu sector.",
     "Atendel: el asistente de tu negocio, trabajando aunque no estés. Empieza gratis.",
+    # l10 suena después de la frase del chat (escena «Responde tus WhatsApp por ti»)
+    "Y responde tus WhatsApp por ti: les contesta a tus clientes al momento, a cualquier hora, con tus horarios y tus precios.",
 ]
 dur = []
 for i, t in enumerate(LINEAS):

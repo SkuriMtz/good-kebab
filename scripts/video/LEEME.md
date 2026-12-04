@@ -13,7 +13,7 @@ capturas.
    `node capturar4.mjs`, `node capturar5.mjs` (Apps compacto), `node personajes.mjs` y `node equipo-auto.mjs`
    (dejan `public/tex/*.png` y `src/layout.json`).
    Los logos de las apps: copia los que usa `src/escenas/Escenas.tsx` de `public/apps/` del sitio a `public/logos/`.
-4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l9.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
+4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l10.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
    la 0, la 1, la 5 y la 8 con el tiempo de cada palabra (para la rueda de la portada, los personajes, la escena
    de PowerPoint y los avisos por WhatsApp)
    (ElevenLabs, voz «Sarah» de la cuenta; la clave sale de `ELEVENLABS_API_KEY`, nunca del código).
@@ -35,7 +35,8 @@ capturas.
 - `src/escenas/Escenas.tsx`: portada («El asistente de tu ___» con la palabra que rueda), tu equipo
   (los 4 personajes y sus apps), ¿cómo funciona? (una barra de chat: escribes una petición y luego
   salen otras cada vez más rápido, hasta que ya no se leen; las primeras las toma alguien del equipo),
-  la respuesta real del chat, el directorio de Apps (Google Sheets y Excel), la presentación
+  la respuesta real del chat, «Responde tus WhatsApp por ti» (Aura le contesta a una clienta de noche con los
+  horarios y precios del perfil), el directorio de Apps (Google Sheets y Excel), la presentación
   en PowerPoint, rutinas, Bandeja, los avisos por WhatsApp (un teléfono con los avisos reales de Atendel: cada
   uno llega cuando la voz lo nombra, a lo largo de los días: Miércoles, Ayer, Hoy) y el cierre. Las pantallas van a pantalla completa y el título
   abajo, encima, con una sombra suave. Los tiempos están medidos sobre la voz.
