@@ -3,7 +3,10 @@ import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion
 import { CL, Escena, Fuentes, TRANS } from './piezas/base';
 import * as E from './escenas/Escenas';
 
-const ESCENAS = [
+// Una escena del video. `base` es su número en la versión de siempre (las voces y los sonidos se
+// colocan con ese número, así sirven igual en la versión con fotos); `sfx`, sonidos propios.
+type EscenaVideo = { C: React.FC; dur: number; base?: number; sfx?: { f: number; src: string; vol: number }[] };
+const BASE: EscenaVideo[] = [
   { C: E.Apertura, dur: E.DUR_APERTURA },
   { C: E.Equipo, dur: E.DUR_EQUIPO },
   { C: E.Montaje, dur: E.DUR_MONTAJE },
@@ -14,14 +17,7 @@ const ESCENAS = [
   { C: E.Bandeja, dur: E.DUR_BANDEJA },
   { C: E.Avisos, dur: E.DUR_AVISOS },
   { C: E.Cierre, dur: E.DUR_CIERRE },
-];
-// cada escena empieza TRANS cuadros antes de que termine la anterior (se enciman en la transición)
-const INICIOS: number[] = [];
-ESCENAS.reduce((t, e) => {
-  INICIOS.push(t);
-  return t + e.dur - TRANS;
-}, 0);
-export const DURACION = INICIOS[INICIOS.length - 1] + ESCENAS[ESCENAS.length - 1].dur;
+].map((e, i) => ({ ...e, base: i }));
 
 // Voz (ElevenLabs, voz «Sarah»): una frase por escena; la de hojas y PowerPoint (l5) empieza al
 // final de la escena de apps (sobre Google Sheets y Excel) y sigue en la de la presentación.
@@ -49,7 +45,6 @@ type Sfx = { escena: number; f: number; src: string; vol: number; dur?: number }
 const c = (escena: number, f: number, vol = 0.4): Sfx => ({ escena, f, src: CLIC, vol });
 const pop = (escena: number, f: number, vol = 0.5): Sfx => ({ escena, f, src: POP, vol });
 const SFX: Sfx[] = [
-  ...ESCENAS.slice(1).map((_, i) => ({ escena: i + 1, f: -4, src: WHOOSH, vol: 0.3 })),
   // tu equipo: un «pop» suave cuando se enciende cada uno
   pop(1, 99, 0.35),
   pop(1, 194, 0.35),
@@ -98,28 +93,66 @@ const SFX: Sfx[] = [
   pop(9, 155, 0.6),
 ];
 
-export const Video: React.FC<{ bgm: boolean }> = ({ bgm }) => (
-  <AbsoluteFill style={{ background: '#000' }}>
-    <Fuentes />
-    {ESCENAS.map(({ C: Comp, dur }, i) => (
-      <Sequence key={i} from={INICIOS[i]} durationInFrames={dur}>
-        <Escena dur={dur} entra={i > 0} sale={i < ESCENAS.length - 1}>
-          <Comp />
-        </Escena>
-      </Sequence>
-    ))}
-    {VOCES.map((v, i) => (
-      <Sequence key={`v${i}`} from={INICIOS[v.escena] + v.f}>
-        <Audio src={staticFile(`voz/l${v.linea}.mp3`)} />
-      </Sequence>
-    ))}
-    {SFX.map((s, i) => (
-      <Sequence key={`s${i}`} from={INICIOS[s.escena] + s.f} durationInFrames={s.dur ?? 60}>
-        <Audio src={staticFile(s.src)} volume={(f) => (s.dur ? s.vol * interpolate(f, [s.dur - 8, s.dur], [1, 0], CL) : s.vol)} />
-      </Sequence>
-    ))}
-    {bgm ? (
-      <Audio src={staticFile('audio/house-vibez.mp3')} volume={(f) => 0.12 * interpolate(f, [0, 45], [0, 1], CL) * interpolate(f, [DURACION - 75, DURACION], [1, 0], CL)} />
-    ) : null}
-  </AbsoluteFill>
-);
+/** Arma un video con una lista de escenas (cada una empieza TRANS cuadros antes de que termine la anterior). */
+function armar(escenas: EscenaVideo[]) {
+  const inicios: number[] = [];
+  escenas.reduce((t, e) => {
+    inicios.push(t);
+    return t + e.dur - TRANS;
+  }, 0);
+  const duracion = inicios[inicios.length - 1] + escenas[escenas.length - 1].dur;
+  const posicion = new Map(escenas.flatMap((e, i) => (e.base === undefined ? [] : [[e.base, i] as const])));
+  const desde = (base: number) => inicios[posicion.get(base) ?? 0];
+  const sonidos = [
+    ...escenas.slice(1).map((_, i) => ({ en: inicios[i + 1] - 4, src: WHOOSH, vol: 0.3, dur: undefined as number | undefined })),
+    ...escenas.flatMap((e, i) => (e.sfx ?? []).map((x) => ({ en: inicios[i] + x.f, src: x.src, vol: x.vol, dur: undefined as number | undefined }))),
+    ...SFX.map((x) => ({ en: desde(x.escena) + x.f, src: x.src, vol: x.vol, dur: x.dur })),
+  ];
+  const Componente: React.FC<{ bgm: boolean }> = ({ bgm }) => (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <Fuentes />
+      {escenas.map(({ C: Comp, dur }, i) => (
+        <Sequence key={i} from={inicios[i]} durationInFrames={dur}>
+          <Escena dur={dur} entra={i > 0} sale={i < escenas.length - 1}>
+            <Comp />
+          </Escena>
+        </Sequence>
+      ))}
+      {VOCES.map((v, i) => (
+        <Sequence key={`v${i}`} from={desde(v.escena) + v.f}>
+          <Audio src={staticFile(`voz/l${v.linea}.mp3`)} />
+        </Sequence>
+      ))}
+      {sonidos.map((s, i) => (
+        <Sequence key={`s${i}`} from={s.en} durationInFrames={s.dur ?? 60}>
+          <Audio src={staticFile(s.src)} volume={(f) => (s.dur ? s.vol * interpolate(f, [s.dur - 8, s.dur], [1, 0], CL) : s.vol)} />
+        </Sequence>
+      ))}
+      {bgm ? (
+        <Audio src={staticFile('audio/house-vibez.mp3')} volume={(f) => 0.12 * interpolate(f, [0, 45], [0, 1], CL) * interpolate(f, [duracion - 75, duracion], [1, 0], CL)} />
+      ) : null}
+    </AbsoluteFill>
+  );
+  return { Componente, duracion };
+}
+
+// La versión de siempre
+const deSiempre = armar(BASE);
+export const Video = deSiempre.Componente;
+export const DURACION = deSiempre.duracion;
+
+// La versión con fotos (Higgsfield, sin caras): abre con la recepción en la mañana, el teléfono
+// en el mostrador antes de los avisos por WhatsApp y las manos con el teléfono de noche antes del cierre
+const FotoRecepcion: React.FC = () => <E.Foto src="foto/recepcion.jpg" dur={E.DUR_FOTO_INICIO} origen="62% 55%" aparece />;
+const FotoTelefono: React.FC = () => <E.Foto src="foto/telefono.jpg" dur={E.DUR_FOTO} origen="58% 58%" />;
+const FotoNoche: React.FC = () => <E.Foto src="foto/noche.jpg" dur={E.DUR_FOTO} origen="40% 55%" />;
+const conFotos = armar([
+  { C: FotoRecepcion, dur: E.DUR_FOTO_INICIO },
+  ...BASE.slice(0, 8),
+  { C: FotoTelefono, dur: E.DUR_FOTO, sfx: [{ f: 34, src: POP, vol: 0.32 }] },
+  BASE[8],
+  { C: FotoNoche, dur: E.DUR_FOTO },
+  BASE[9],
+]);
+export const VideoFotos = conFotos.Componente;
+export const DURACION_FOTOS = conFotos.duracion;

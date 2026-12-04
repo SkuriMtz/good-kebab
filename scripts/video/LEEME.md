@@ -22,6 +22,10 @@ capturas.
 7. Render: `npx remotion render src/index.ts ComoSeUsa out/sin-musica.mp4 --props='{"bgm":false}'`
    (con `"bgm":true` sale con música de fondo).
 8. Copia el resultado a `public/video/como-se-usa.mp4` y un cuadro de la portada a `public/video/como-se-usa.jpg`.
+9. Versión con fotos (aparte; no reemplaza la de siempre): `npx remotion render src/index.ts ComoSeUsaFotos out/con-fotos.mp4`.
+   Las 3 fotos de `public/foto/` (recepción en la mañana, teléfono en el mostrador y manos con el teléfono de noche)
+   salieron de Higgsfield (modelo Z Image, sin caras ni marcas) y abren el video, van antes de los avisos por
+   WhatsApp y antes del cierre.
 
 ## Cómo está armado
 

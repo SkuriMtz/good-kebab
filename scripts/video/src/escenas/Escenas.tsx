@@ -988,3 +988,21 @@ export const Cierre: React.FC = () => {
   );
 };
 
+
+// =====================================================================================
+// Fotos (solo en la versión con fotos): una toma quieta con un acercamiento lento, un poco
+// más oscura para que case con el resto, y una viñeta suave. Fotos de Higgsfield, sin caras.
+// =====================================================================================
+export const DUR_FOTO = 95;
+export const DUR_FOTO_INICIO = 105;
+export const Foto: React.FC<{ src: string; dur: number; origen?: string; aparece?: boolean }> = ({ src, dur, origen = '50% 50%', aparece }) => {
+  const f = useCurrentFrame();
+  const t = interpolate(f, [0, dur], [0, 1], CL);
+  const z = 1.03 + 0.09 * t;
+  return (
+    <AbsoluteFill style={{ background: C.negro, overflow: 'hidden', opacity: aparece ? rampa(f, 0, 26, Easing.inOut(Easing.quad)) : 1 }}>
+      <Img src={staticFile(src)} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, objectFit: 'cover', transformOrigin: origen, transform: `scale(${z})`, filter: 'brightness(0.8) saturate(0.92)' }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)' }} />
+    </AbsoluteFill>
+  );
+};
