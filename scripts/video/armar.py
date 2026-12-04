@@ -27,6 +27,23 @@ for i in range(1, len(clips)):
     prev = sal
 cmd = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y']
 for c in clips: cmd += ['-i', c]
-cmd += ['-filter_complex', ';'.join(partes), '-map', prev, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-tune', 'stillimage', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'final.mp4']
+# La voz (si hay): l0.mp3, l1.mp3… en la carpeta del 2.º argumento
+voz = sys.argv[2] if len(sys.argv) > 2 else None
+mapa_audio = []
+if voz:
+    inicios = [0.0]
+    for i in range(1, len(clips)):
+        inicios.append(inicios[-1] + dur[i - 1] - X)
+    n = len(clips)
+    for i in range(n):
+        cmd += ['-i', f'{voz}/l{i}.mp3']
+    pistas = []
+    for i in range(n):
+        ms = int((inicios[i] + (0.3 if i == 0 else 0.5)) * 1000)
+        partes.append(f'[{n + i}:a]adelay={ms}|{ms},aresample=48000[a{i}]')
+        pistas.append(f'[a{i}]')
+    partes.append(f"{''.join(pistas)}amix=inputs={n}:normalize=0,alimiter=limit=0.95[voz]")
+    mapa_audio = ['-map', '[voz]', '-c:a', 'aac', '-b:a', '128k']
+cmd += ['-filter_complex', ';'.join(partes), '-map', prev] + mapa_audio + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-tune', 'stillimage', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-shortest', 'final.mp4']
 subprocess.run(cmd, check=True)
 print('escenas:', len(clips), 'duraciones:', [round(d, 1) for d in dur])

@@ -1,6 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const OUT = process.argv[2];
+// Cuánto dura la voz de cada escena (segundos): la escena dura al menos eso
+const VOZ = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 const BASE = 'http://localhost:3107';
 const W = 1280, H = 720;
 
@@ -104,6 +106,9 @@ const capa = () => {
   const picar = async (loc, ms) => { const [x, y] = await centro(loc); await ir(x, y, ms); await espera(160); await p.mouse.down(); await espera(110); await p.mouse.up(); await espera(250); };
   const escribir = async (t) => { for (const c of t) { await p.keyboard.type(c); await espera(38 + Math.random() * 40); } };
   const marcas = [];
+  let inicioEscena = Date.now();
+  // Espera a que la voz de la escena termine (empieza medio segundo después de que entra la escena)
+  const completar = async (i, extra = 0.4) => { const falta = inicioEscena + (0.5 + VOZ[i] + extra) * 1000 - Date.now(); if (falta > 0) await espera(falta); };
   const escena = async (url) => {
     await p.evaluate(() => window.__texto()).catch(() => {});
     await espera(350);
@@ -116,6 +121,7 @@ const capa = () => {
     await p.mouse.move(cx, cy);
     await espera(100);
     marcas.push({ tipo: 'inicio', t: Date.now() / 1000 });
+    inicioEscena = Date.now();
     await espera(500);
     await p.evaluate(() => window.__entrar());
     await espera(1250);
@@ -124,18 +130,15 @@ const capa = () => {
   const camara = (x, y, s) => p.evaluate(([x, y, s]) => window.__camara(x, y, s), [x, y, s]);
   const rueda = async (total, pasos = 18) => { for (let i = 0; i < pasos; i++) { await p.mouse.wheel(0, total / pasos); await espera(28); } };
 
-  // Empieza a grabar
+  // Empieza a grabar ya en la portada «Así se usa Atendel» (sin la entrada de antes)
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
   await p.mouse.move(W + 40, H + 40);
+  await p.evaluate(() => { window.__entrar(); window.__portada('Guía rápida', 'Así se usa Atendel', 'Cinco pasos para que tu equipo de IA trabaje por ti'); });
+  await espera(2200);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
+  inicioEscena = Date.now();
   await espera(300);
-
-  // 0. Portada: la página llega desenfocada y regresa a su tamaño
-  await espera(300);
-  await p.evaluate(() => window.__entrar());
-  await espera(1600);
-  await p.evaluate(() => window.__portada('Guía rápida', 'Así se usa Atendel', 'Cinco pasos para que tu equipo de IA trabaje por ti'));
-  await espera(3400);
+  await completar(0, 0.5);
   await p.evaluate(() => window.__portada());
   await espera(300);
 
@@ -156,6 +159,7 @@ const capa = () => {
   await espera(3400);
   await camara(780, 420, 1);
   await espera(900);
+  await completar(1);
 
   // 2. Bandeja
   await escena('/pruebalo?vista=pendientes');
@@ -178,6 +182,7 @@ const capa = () => {
   await espera(500);
   await camara(rx, ry, 1);
   await espera(2600);
+  await completar(2);
 
   // 3. Cómo va
   await escena('/pruebalo?vista=negocio&tab=como-va');
@@ -190,6 +195,7 @@ const capa = () => {
   await ir(760, 470, 500);
   await rueda(420);
   await espera(2600);
+  await completar(3);
 
   // 4. Reglas
   await escena('/pruebalo?vista=negocio&tab=reglas');
@@ -213,6 +219,7 @@ const capa = () => {
   await espera(3000);
   await camara(nx, ny, 1);
   await espera(800);
+  await completar(4);
 
   // 5. Qué hace solo
   await escena('/pruebalo?vista=ajustes&seccion=autonomia');
@@ -223,6 +230,7 @@ const capa = () => {
   await espera(1200);
   await texto(5, 'Tú decides qué hace solo', 'Lo de dinero siempre espera tu aprobación.');
   await espera(3200);
+  await completar(5);
 
   // Cierre
   await p.evaluate(() => window.__texto());
@@ -230,6 +238,7 @@ const capa = () => {
   await espera(1000);
   await p.evaluate(() => window.__portada('Atendel', 'Tu equipo de IA, listo', 'Atiende tu WhatsApp, tu correo y tus clientes aunque no estés', 'Empieza gratis'));
   await espera(3800);
+  await completar(6, 1.2);
   await p.evaluate(() => window.__velo(1));
   await espera(900);
   await cdp.send('Page.stopScreencast');
