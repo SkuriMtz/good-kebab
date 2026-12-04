@@ -223,7 +223,7 @@ export const NOMBRE_MODO_AVISO: Record<ModoAviso, string> = { todo: "Todo", impo
 
 /**
  * De qué te avisa (Ajustes › Avisos): los avisos de src/lib/notificar.ts,
- * juntos por tema en 17 interruptores. Todo viene prendido; lo que apagues ya
+ * juntos por tema en 18 interruptores. Todo viene prendido; lo que apagues ya
  * no te llega al celular ni por WhatsApp, pero en el chat «Avisos de Atendel»
  * siempre queda. Los de seguridad, «Cambió tu plan», el resumen del día y el
  * informe de la semana (con su propio interruptor) no están aquí.
@@ -252,6 +252,13 @@ export const GRUPOS_AVISO = [
     tipos: ["app_desconectada", "app_permisos", "app_conectada", "app_falla", "whatsapp_reconectar", "whatsapp_sin_mensajes", "whatsapp_avisos_problema", "error_encontrado"],
   },
   { id: "limite", tema: "Apps y uso", titulo: "Tu límite de uso", texto: "Cuando vas en el 80 % de tu semana o se pausa el trabajo por su cuenta.", tipos: ["uso_80", "limite_trabajo"] },
+  {
+    id: "afuera",
+    tema: "Tu negocio",
+    titulo: "Lo que pasa afuera y puede afectarte",
+    texto: "Solo por WhatsApp: clima fuerte, calles cerradas, cortes, días festivos, reglas nuevas o noticias de tu giro.",
+    tipos: ["afecta_negocio"],
+  },
 ] as const satisfies readonly { id: string; tema: string; titulo: string; texto?: string; tipos: readonly string[] }[];
 export type IdGrupoAviso = (typeof GRUPOS_AVISO)[number]["id"];
 const IDS_GRUPO_AVISO: readonly string[] = GRUPOS_AVISO.map((g) => g.id);

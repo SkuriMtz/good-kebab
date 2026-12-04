@@ -89,6 +89,8 @@ export const AVISOS = {
   plan_cambio: { nivel: "importante", titulo: "Cambió tu plan" }, // 48 (lo pone la base: migración 0026)
   resumen_dia: { nivel: "info", titulo: "Tu resumen del día", grupo: "informe" }, // 49
   informe_semana: { nivel: "importante", titulo: "Tu informe de la semana", grupo: "informe" }, // 50
+  // Lo que pasa afuera y puede afectar tu negocio (solo por WhatsApp; src/lib/afuera.ts)
+  afecta_negocio: { nivel: "importante", titulo: "Algo que puede afectar tu negocio", grupo: "afuera" },
   prueba: { nivel: "urgente", titulo: "Aviso de prueba", siempre: true },
 } satisfies Record<string, DefAviso>;
 export type TipoAviso = keyof typeof AVISOS;
@@ -342,6 +344,8 @@ export async function notificar(
     excepto?: string | null;
     /** Solo a la app, no a WhatsApp (la prueba de los aparatos y los avisos sobre el propio WhatsApp). */
     soloApp?: boolean;
+    /** Solo a WhatsApp, no a la app (lo que pasa afuera y puede afectar tu negocio). En el chat sí queda. */
+    soloWhatsapp?: boolean;
   },
 ): Promise<ResultadoAviso> {
   const def: DefAviso = AVISOS[a.tipo];
@@ -365,7 +369,7 @@ export async function notificar(
     const base = a.despues && a.despues.getTime() > ahora.getTime() ? a.despues : ahora;
     // Lo que apagaste en Ajustes › Avisos no sale (en el chat sí queda)
     const apagado = !def.siempre && !a.forzar && avisoApagado(aj.avisos, a.tipo);
-    let cuando = !aparatos || apagado ? "nunca" : a.forzar ? "ahora" : decidirApp({ nivel: def.nivel, siempre: def.siempre, av: aj.avisos, ahora: base, zona: aj.zonaHoraria, ultimoInfo });
+    let cuando = !aparatos || apagado || a.soloWhatsapp ? "nunca" : a.forzar ? "ahora" : decidirApp({ nivel: def.nivel, siempre: def.siempre, av: aj.avisos, ahora: base, zona: aj.zonaHoraria, ultimoInfo });
     if (cuando === "ahora" && base !== ahora) cuando = base;
     // WhatsApp: su propio nivel (por omisión, lo importante), las mismas horas de silencio y un tope por día
     let cuandoWa: "ahora" | "nunca" | Date = "nunca";

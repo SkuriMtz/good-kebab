@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revisarAfuera } from "@/lib/afuera";
 import { citar } from "@/lib/avisos";
 import { mandarInformes } from "@/lib/informe";
 import { limpiarCorto, notificar, soltarAvisos } from "@/lib/notificar";
@@ -73,6 +74,12 @@ export async function POST(req: NextRequest) {
       }
     }
     return NextResponse.json({ cuentas: correos.length, avisos: correos.reduce((n, c) => n + c.avisos, 0) }, { headers: { "Cache-Control": "no-store" } });
+  }
+  // Lo que pasa afuera y puede afectar tu negocio (cada hora, migración 0042): en la mañana de cada cuenta
+  // con su WhatsApp de avisos conectado, una vez al día (src/lib/afuera.ts)
+  if (que === "afuera") {
+    const r = await revisarAfuera(admin, 270_000);
+    return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
   }
   // Tu agenda (cada 10 minutos, migración 0029): de las cuentas con Google Calendar o el calendario de Outlook
   if (que === "agenda") {
