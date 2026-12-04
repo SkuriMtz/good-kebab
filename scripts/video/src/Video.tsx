@@ -87,13 +87,12 @@ const SFX: Sfx[] = [
   // bandeja
   c(7, 118),
   pop(7, 160, 0.5),
-  // avisos por WhatsApp: cada uno llega con un «pop» suave; luego decenas
+  // avisos por WhatsApp: cada uno llega con un «pop» suave
   pop(8, 60, 0.3),
   pop(8, 116, 0.3),
   pop(8, 148, 0.3),
   pop(8, 172, 0.3),
   pop(8, 204, 0.3),
-  { escena: 8, f: 220, src: SWISH, vol: 0.45 },
   pop(8, 283, 0.45),
   // cierre
   pop(9, 155, 0.6),

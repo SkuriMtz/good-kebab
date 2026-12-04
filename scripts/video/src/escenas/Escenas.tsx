@@ -690,6 +690,8 @@ export const Rutinas: React.FC = () => {
 // =====================================================================================
 export const DUR_BANDEJA = 205;
 const ROSA: Rect = { x: 720, y: 409, w: 768, h: 165 };
+// la captura tiene el aviso centrado en la ventana (x = 960); el contenido está centrado en x = 1104
+const TOSTADA_DX = 1104 - 960;
 const CAM_BANDEJA: Clave[] = [
   { f: 0, cx: 1104, cy: 505, z: 1.35 },
   { f: 20, cx: 1104, cy: 505, z: 1.37, ease: lineal },
@@ -707,8 +709,11 @@ export const Bandeja: React.FC = () => {
       <Pagina cam={cam}>
         <Textura tex="band0" />
         <Textura tex="band3" opacity={fundido(f, 122, 7)} />
+        {/* «Aprobado · Deshacer» centrado en el contenido, como queda en el panel (antes salía centrado en toda la ventana) */}
+        <Parche r={{ x: 852, y: 1004, w: 216, h: 84 }} color={C.lienzo} style={{ opacity: fundido(f, 122, 7) }} />
+        <Recorte tex="band3" r={{ x: 861, y: 1013, w: 198, h: 66 }} style={{ opacity: fundido(f, 122, 7), transform: `translateX(${TOSTADA_DX}px)` }} />
         <Foco hueco={ROSA} opacidad={foco} />
-        <Aro r={{ x: 874, y: 1013, w: 172, h: 44 }} desde={160} radio={14} />
+        <Aro r={{ x: 875 + TOSTADA_DX, y: 1025, w: 170, h: 41 }} desde={160} radio={12} />
       </Pagina>
       <Cursor
         cam={cam}
@@ -720,7 +725,7 @@ export const Bandeja: React.FC = () => {
           { f: 56, x: 1560, y: 720 },
           { f: 84, x: 1446, y: 543 },
           { f: 128, x: 1446, y: 543 },
-          { f: 160, x: 999, y: 1036 },
+          { f: 160, x: 999 + TOSTADA_DX, y: 1045 },
         ]}
       />
       <Leyenda texto="Tú decides qué aprobar" />
@@ -729,65 +734,42 @@ export const Bandeja: React.FC = () => {
 };
 
 // =====================================================================================
-// 8 · Avisos — te escribe por WhatsApp lo importante. Los textos son los avisos reales de
-//     Atendel (src/lib/notificar.ts y los «corto» de cada aviso) con los datos del negocio de
-//     ejemplo; cada uno llega cuando la voz lo nombra y luego decenas: de todo te avisa.
+// 8 · Avisos — te escribe por WhatsApp lo importante, a lo largo de los días (Miércoles,
+//     Ayer, Hoy). Los textos son los avisos reales de Atendel (los «corto» de cada aviso,
+//     src/lib/notificar.ts) con los datos del negocio de ejemplo; cada uno llega cuando la voz
+//     lo nombra, con «escribiendo…» arriba, la hora del teléfono al día y una vibración suave.
 // =====================================================================================
 export const DUR_AVISOS = 350;
-type Aviso = { lineas: string[]; hora: string; s: number; boton: boolean; dur: number };
-// el mensaje de cuando conectas tu WhatsApp y los avisos que la voz va nombrando
-const AV_LENTOS: Aviso[] = [
-  { lineas: ['Listo: aquí te llegarán los', 'avisos de Atendel de lo', 'importante. Para dejar de', 'recibirlos, responde PARAR.'], hora: '09:00', s: 60, boton: false, dur: 12 },
-  { lineas: ['Se agendó una cita nueva para', 'el jue 10 de dic, 11:00.'], hora: '10:02', s: 116, boton: true, dur: 12 },
-  { lineas: ['Entró un pago en tus apps.'], hora: '11:15', s: 148, boton: true, dur: 12 },
-  { lineas: ['Te dejaron una reseña mala.'], hora: '12:40', s: 172, boton: true, dur: 12 },
-  { lineas: ['Necesito tu aprobación para:', 'cambiar la cita de Carla Díaz', 'a las 17:00.'], hora: '13:05', s: 204, boton: true, dur: 12 },
+type Aviso = { lineas: string[]; hora: string; boton: boolean };
+type ItemAv = { s: number; fecha?: string; aviso?: Aviso };
+const ITEMS_AV: ItemAv[] = [
+  { s: 50, fecha: 'Miércoles' },
+  // el mensaje de cuando conectas tu WhatsApp para avisos
+  { s: 60, aviso: { lineas: ['Listo: aquí te llegarán los', 'avisos de Atendel de lo', 'importante. Para dejar de', 'recibirlos, responde PARAR.'], hora: '09:00', boton: false } },
+  { s: 116, aviso: { lineas: ['Se agendó una cita nueva para', 'el jue 10 de dic, 11:00.'], hora: '10:02', boton: true } },
+  { s: 140, fecha: 'Ayer' },
+  { s: 148, aviso: { lineas: ['Entró un pago en tus apps.'], hora: '11:15', boton: true } },
+  { s: 172, aviso: { lineas: ['Te dejaron una reseña mala.'], hora: '18:40', boton: true } },
+  { s: 196, fecha: 'Hoy' },
+  { s: 204, aviso: { lineas: ['Necesito tu aprobación para:', 'cambiar la cita de Carla Díaz', 'a las 17:00.'], hora: '09:05', boton: true } },
+  { s: 283, aviso: { lineas: ['Hice tu rutina «Noticias de mi', 'sector». Está en tu Bandeja.'], hora: '10:00', boton: true } },
 ];
-const AV_RAPIDOS: string[][] = [
-  ['Sofía Ramírez te escribió por', 'WhatsApp y te toca contestarle.'],
-  ['Aura le contestó a Rosa Peña', 'por WhatsApp.'],
-  ['Mañana tienes 12 citas', 'en tu agenda.'],
-  ['Te llegaron 3 correos que', 'necesitan algo de ti; te dejé 2', 'respuestas listas para aprobar.'],
-  ['Tu próxima cita empieza', 'a las 16:00.'],
-  ['Revisé todo por mi cuenta y te', 'dejé 3 cosas en tu Bandeja.'],
-  ['Un pago falló o lo rechazaron.', 'Revisa los detalles.'],
-  ['Tienes una factura vencida', 'o que vence esta semana.'],
-  ['Hice tu rutina «Recuérdales su', 'cita a los clientes de esta', 'semana». Está en tu Bandeja.'],
-  ['Frené un correo que intentaba', 'darme órdenes. No le hice caso.'],
-  ['Rosa Peña sigue esperando', 'respuesta por WhatsApp.'],
-  ['Dos citas de tu agenda chocan', 'el vie 11 de dic, 10:00.'],
-  ['Hay un pedido pendiente', 'sin atender.'],
-  ['Hoy: 9 cosas hechas, 23 correos', 'revisados, 2 esperan tu', 'respuesta u OK.'],
-  ['Se desconectó Google Calendar.', 'Vuelve a conectarla en', 'Tu negocio → Apps.'],
-  ['Te abrieron una disputa o te', 'pidieron un reembolso.'],
-];
-const AV_PASOS = [8, 6, 5, 4, 3, 3, 2, 2, 2, 2, ...Array<number>(18).fill(1)];
-const AV_FINAL: Aviso = { lineas: ['Hice tu rutina «Noticias de mi', 'sector». Está en tu Bandeja.'], hora: '18:00', s: 283, boton: true, dur: 12 };
-const AVISOS_TODOS: Aviso[] = (() => {
-  const out = [...AV_LENTOS];
-  let t = 222;
-  AV_PASOS.forEach((paso, k) => {
-    const min = 13 * 60 + 12 + k * 9;
-    const hora = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
-    out.push({ lineas: AV_RAPIDOS[k % AV_RAPIDOS.length], hora, s: t, boton: true, dur: Math.max(3, Math.min(8, paso * 1.5)) });
-    t += paso;
-  });
-  out.push(AV_FINAL);
-  return out;
-})();
 const LINEA_AV = 29;
 const altoAviso = (a: Aviso) => 10 + LINEA_AV * a.lineas.length + 22 + (a.boton ? 49 : 6);
-const HUECO_AV = 10;
+const ALTO_FECHA = 40;
+const altoItem = (it: ItemAv) => (it.aviso ? altoAviso(it.aviso) : ALTO_FECHA);
+const HUECO_AV = 12;
 // el teléfono y su pantalla (coordenadas de la pantalla del teléfono)
 const TEL = { x: 1150, y: 70, w: 500, h: 940 };
 const PANT = { w: TEL.w - 24, h: TEL.h - 24 };
 const CHAT_ARRIBA = 136;
 const CHAT_ABAJO = PANT.h - 84;
-const INICIO_AV = 60; // dónde empiezan los mensajes (abajo del «Hoy»)
-const entraAviso = (a: Aviso, f: number) => Easing.out(Easing.cubic)(Math.min(1, Math.max(0, (f - a.s) / a.dur)));
+const INICIO_AV = 16;
+const ESCRIBE = 24; // cuadros de «escribiendo…» antes de cada aviso
+const entraItem = (it: ItemAv, f: number) => Easing.out(Easing.cubic)(Math.min(1, Math.max(0, (f - it.s) / 12)));
 const recorridoAvisos = (f: number) => {
-  const alto = AVISOS_TODOS.reduce((t, a) => t + (altoAviso(a) + HUECO_AV) * entraAviso(a, f), 0) - HUECO_AV;
-  const sobra = INICIO_AV + alto - (CHAT_ABAJO - CHAT_ARRIBA - 14);
+  const alto = ITEMS_AV.reduce((t, it) => t + (altoItem(it) + HUECO_AV) * entraItem(it, f), 0) - HUECO_AV;
+  const sobra = INICIO_AV + alto - (CHAT_ABAJO - CHAT_ARRIBA - 16);
   const k = 24;
   return k * Math.log(1 + Math.exp(sobra / k));
 };
@@ -827,7 +809,7 @@ const MensajeWa: React.FC<{ a: Aviso; style?: React.CSSProperties }> = ({ a, sty
       <div style={{ height: 22, textAlign: 'right', fontSize: 15, lineHeight: '22px', color: '#8696a0' }}>{a.hora}</div>
     </div>
     {a.boton ? (
-      <div style={{ marginTop: 0, height: 48, borderTop: '1px solid #2f3b43', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#53bdeb', fontSize: 21, fontWeight: 500 }}>
+      <div style={{ height: 48, borderTop: '1px solid #2f3b43', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#53bdeb', fontSize: 21, fontWeight: 500 }}>
         <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#53bdeb" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
         </svg>
@@ -843,17 +825,16 @@ export const Avisos: React.FC = () => {
   const f = useCurrentFrame();
   const tel = spring({ frame: f - 6, fps: 30, config: { damping: 16, stiffness: 110 } });
   const desplazado = recorridoAvisos(f);
-  const desenfoque = Math.min(30, Math.abs(desplazado - recorridoAvisos(f - 1)) * 0.22);
+  // «escribiendo…» un momento antes de cada aviso
+  const escribe = ITEMS_AV.reduce((m, it) => (it.aviso ? Math.max(m, rampa(f, it.s - ESCRIBE, 5, lineal) * (1 - rampa(f, it.s - 3, 4, lineal))) : m), 0);
+  // la hora del teléfono: la del último aviso que llegó
+  const ultimo = [...ITEMS_AV].reverse().find((it) => it.aviso && f >= it.s);
+  const reloj = ultimo?.aviso?.hora ?? '08:58';
+  // vibra tantito cuando llega un aviso
+  const vibra = ITEMS_AV.reduce((v, it) => (it.aviso && f >= it.s && f < it.s + 9 ? Math.sin((f - it.s) * 2.6) * 2.4 * (1 - (f - it.s) / 9) : v), 0);
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       <Fragmentos semilla={29} opacidad={0.7} />
-      <svg width={0} height={0} style={{ position: 'absolute' }}>
-        <defs>
-          <filter id="avisos-movimiento" x="-5%" y="-30%" width="110%" height="160%">
-            <feGaussianBlur stdDeviation={`0 ${desenfoque.toFixed(2)}`} />
-          </filter>
-        </defs>
-      </svg>
       {/* a la izquierda: qué te avisa (se enciende lo que la voz va nombrando) */}
       <div style={{ position: 'absolute', left: 170, top: 300 }}>
         <Palabras texto="Te avisa por WhatsApp" desde={38} gap={4} dur={22} style={{ fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.1 }} />
@@ -894,13 +875,13 @@ export const Avisos: React.FC = () => {
           background: '#0a0a0a',
           boxShadow: '0 0 0 2px #2c2c2c, 0 40px 120px rgba(0,0,0,0.6)',
           opacity: Math.min(1, tel * 1.3),
-          transform: `translateY(${(1 - Math.min(1, tel)) * 70}px)`,
+          transform: `translateY(${(1 - Math.min(1, tel)) * 70}px) translateX(${vibra}px)`,
         }}
       >
         <div style={{ position: 'absolute', left: 12, top: 12, width: PANT.w, height: PANT.h, borderRadius: 60, overflow: 'hidden', background: '#0b141a' }}>
           {/* barra de estado */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56, background: '#1f2c34' }}>
-            <div style={{ position: 'absolute', left: 46, top: 17, fontFamily: SANS, fontSize: 21, fontWeight: 600, color: '#fff' }}>10:02</div>
+            <div style={{ position: 'absolute', left: 46, top: 17, fontFamily: SANS, fontSize: 21, fontWeight: 600, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{reloj}</div>
             <div style={{ position: 'absolute', left: PANT.w / 2 - 60, top: 12, width: 120, height: 32, borderRadius: 16, background: '#000' }} />
             <svg style={{ position: 'absolute', right: 40, top: 20 }} width={66} height={18} viewBox="0 0 66 18">
               {[0, 1, 2, 3].map((i) => (
@@ -911,7 +892,7 @@ export const Avisos: React.FC = () => {
               <rect x={61.5} y={6.5} width={2.5} height={5} rx={1} fill="#fff" fillOpacity={0.6} />
             </svg>
           </div>
-          {/* encabezado del chat */}
+          {/* encabezado del chat: «escribiendo…» cuando viene un aviso */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 80, background: '#1f2c34', display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px' }}>
             <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#e9edef" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
               <path d="M15 5l-7 7 7 7" />
@@ -919,36 +900,29 @@ export const Avisos: React.FC = () => {
             <div style={{ width: 50, height: 50, borderRadius: 25, background: '#0f0f0f', display: 'grid', placeItems: 'center', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}>
               <Marca tam={30} />
             </div>
-            <div style={{ fontFamily: SANS, fontSize: 24, fontWeight: 500, color: '#e9edef', letterSpacing: '-0.01em' }}>Atendel</div>
-          </div>
-          {/* la conversación */}
-          <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ARRIBA, height: CHAT_ABAJO - CHAT_ARRIBA, overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', inset: 0, filter: desenfoque > 0.4 ? 'url(#avisos-movimiento)' : undefined }}>
-              <div
-                style={{
-                  position: 'absolute',
-                  left: PANT.w / 2 - 34,
-                  top: 16 - desplazado,
-                  padding: '5px 12px',
-                  borderRadius: 8,
-                  background: '#182229',
-                  fontFamily: SANS,
-                  fontSize: 17,
-                  color: '#8696a0',
-                  opacity: rampa(f, 24, 14),
-                }}
-              >
-                Hoy
-              </div>
-              {AVISOS_TODOS.map((a, i) => {
-                const e = entraAviso(a, f);
-                if (e <= 0) return null;
-                const antes = AVISOS_TODOS.slice(0, i).reduce((t, q) => t + (altoAviso(q) + HUECO_AV) * entraAviso(q, f), 0);
-                const y = INICIO_AV + antes - desplazado + (1 - e) * 16;
-                if (y + altoAviso(a) < -20 || y > CHAT_ABAJO - CHAT_ARRIBA + 20) return null;
-                return <MensajeWa key={i} a={a} style={{ top: y, opacity: e, transform: `scale(${0.94 + 0.06 * e})`, transformOrigin: '0 0' }} />;
-              })}
+            <div style={{ position: 'relative', height: 50, flex: 1 }}>
+              <div style={{ position: 'absolute', left: 0, top: 12 - 11 * escribe, fontFamily: SANS, fontSize: 24, fontWeight: 500, color: '#e9edef', letterSpacing: '-0.01em' }}>Atendel</div>
+              <div style={{ position: 'absolute', left: 0, top: 30, fontFamily: SANS, fontSize: 17, color: '#00a884', opacity: escribe }}>escribiendo…</div>
             </div>
+          </div>
+          {/* la conversación, con la fecha de cada día */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ARRIBA, height: CHAT_ABAJO - CHAT_ARRIBA, overflow: 'hidden' }}>
+            {ITEMS_AV.map((it, i) => {
+              const e = entraItem(it, f);
+              if (e <= 0) return null;
+              const antes = ITEMS_AV.slice(0, i).reduce((t, q) => t + (altoItem(q) + HUECO_AV) * entraItem(q, f), 0);
+              const y = INICIO_AV + antes - desplazado;
+              if (y + altoItem(it) < -20 || y > CHAT_ABAJO - CHAT_ARRIBA + 20) return null;
+              if (it.fecha) {
+                return (
+                  <div key={i} style={{ position: 'absolute', left: 0, right: 0, top: y, height: ALTO_FECHA, display: 'flex', justifyContent: 'center', alignItems: 'center', opacity: e }}>
+                    <div style={{ padding: '6px 14px', borderRadius: 9, background: '#182229', fontFamily: SANS, fontSize: 17, color: '#8696a0', transform: `scale(${0.9 + 0.1 * e})` }}>{it.fecha}</div>
+                  </div>
+                );
+              }
+              const k = spring({ frame: f - it.s, fps: 30, config: { damping: 15, stiffness: 170 } });
+              return <MensajeWa key={i} a={it.aviso!} style={{ top: y + (1 - Math.min(1, k)) * 22, opacity: e, transform: `scale(${0.93 + 0.07 * Math.min(1.02, k)})`, transformOrigin: '0 0' }} />;
+            })}
           </div>
           {/* para escribir (como en cualquier chat) */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ABAJO, bottom: 0, background: '#0b141a', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px 10px' }}>

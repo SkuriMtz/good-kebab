@@ -11896,7 +11896,8 @@ a.pc-correo__accion:hover {
   position: fixed;
   z-index: 60;
   bottom: 24px;
-  left: 50%;
+  /* centrado en el contenido (entre el menú y el panel de la derecha), no en toda la ventana */
+  left: calc(50% + (var(--pc-fondo-izq, 0px) - var(--pc-fondo-der, 0px)) / 2);
   display: flex;
   align-items: center;
   gap: 14px;

@@ -30,7 +30,7 @@ capturas.
   salen otras cada vez más rápido, hasta que ya no se leen; las primeras las toma alguien del equipo),
   la respuesta real del chat, el directorio de Apps (Google Sheets y Excel), la presentación
   en PowerPoint, rutinas, Bandeja, los avisos por WhatsApp (un teléfono con los avisos reales de Atendel: cada
-  uno llega cuando la voz lo nombra y luego decenas) y el cierre. Las pantallas van a pantalla completa y el título
+  uno llega cuando la voz lo nombra, a lo largo de los días: Miércoles, Ayer, Hoy) y el cierre. Las pantallas van a pantalla completa y el título
   abajo, encima, con una sombra suave. Los tiempos están medidos sobre la voz.
 - `src/piezas/base.tsx`: cámara, cursor, tecleo, rótulo de cada paso, fragmentos del fondo
   y la transición entre pasos (acercamiento y regreso, suave).
