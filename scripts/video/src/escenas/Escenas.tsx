@@ -729,7 +729,245 @@ export const Bandeja: React.FC = () => {
 };
 
 // =====================================================================================
-// 8 · Cierre — el equipo, la marca y «Empieza gratis»
+// 8 · Avisos — te escribe por WhatsApp lo importante. Los textos son los avisos reales de
+//     Atendel (src/lib/notificar.ts y los «corto» de cada aviso) con los datos del negocio de
+//     ejemplo; cada uno llega cuando la voz lo nombra y luego decenas: de todo te avisa.
+// =====================================================================================
+export const DUR_AVISOS = 350;
+type Aviso = { lineas: string[]; hora: string; s: number; boton: boolean; dur: number };
+// el mensaje de cuando conectas tu WhatsApp y los avisos que la voz va nombrando
+const AV_LENTOS: Aviso[] = [
+  { lineas: ['Listo: aquí te llegarán los', 'avisos de Atendel de lo', 'importante. Para dejar de', 'recibirlos, responde PARAR.'], hora: '09:00', s: 60, boton: false, dur: 12 },
+  { lineas: ['Se agendó una cita nueva para', 'el jue 10 de dic, 11:00.'], hora: '10:02', s: 116, boton: true, dur: 12 },
+  { lineas: ['Entró un pago en tus apps.'], hora: '11:15', s: 148, boton: true, dur: 12 },
+  { lineas: ['Te dejaron una reseña mala.'], hora: '12:40', s: 172, boton: true, dur: 12 },
+  { lineas: ['Necesito tu aprobación para:', 'cambiar la cita de Carla Díaz', 'a las 17:00.'], hora: '13:05', s: 204, boton: true, dur: 12 },
+];
+const AV_RAPIDOS: string[][] = [
+  ['Sofía Ramírez te escribió por', 'WhatsApp y te toca contestarle.'],
+  ['Aura le contestó a Rosa Peña', 'por WhatsApp.'],
+  ['Mañana tienes 12 citas', 'en tu agenda.'],
+  ['Te llegaron 3 correos que', 'necesitan algo de ti; te dejé 2', 'respuestas listas para aprobar.'],
+  ['Tu próxima cita empieza', 'a las 16:00.'],
+  ['Revisé todo por mi cuenta y te', 'dejé 3 cosas en tu Bandeja.'],
+  ['Un pago falló o lo rechazaron.', 'Revisa los detalles.'],
+  ['Tienes una factura vencida', 'o que vence esta semana.'],
+  ['Hice tu rutina «Recuérdales su', 'cita a los clientes de esta', 'semana». Está en tu Bandeja.'],
+  ['Frené un correo que intentaba', 'darme órdenes. No le hice caso.'],
+  ['Rosa Peña sigue esperando', 'respuesta por WhatsApp.'],
+  ['Dos citas de tu agenda chocan', 'el vie 11 de dic, 10:00.'],
+  ['Hay un pedido pendiente', 'sin atender.'],
+  ['Hoy: 9 cosas hechas, 23 correos', 'revisados, 2 esperan tu', 'respuesta u OK.'],
+  ['Se desconectó Google Calendar.', 'Vuelve a conectarla en', 'Tu negocio → Apps.'],
+  ['Te abrieron una disputa o te', 'pidieron un reembolso.'],
+];
+const AV_PASOS = [8, 6, 5, 4, 3, 3, 2, 2, 2, 2, ...Array<number>(18).fill(1)];
+const AV_FINAL: Aviso = { lineas: ['Hice tu rutina «Noticias de mi', 'sector». Está en tu Bandeja.'], hora: '18:00', s: 283, boton: true, dur: 12 };
+const AVISOS_TODOS: Aviso[] = (() => {
+  const out = [...AV_LENTOS];
+  let t = 222;
+  AV_PASOS.forEach((paso, k) => {
+    const min = 13 * 60 + 12 + k * 9;
+    const hora = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+    out.push({ lineas: AV_RAPIDOS[k % AV_RAPIDOS.length], hora, s: t, boton: true, dur: Math.max(3, Math.min(8, paso * 1.5)) });
+    t += paso;
+  });
+  out.push(AV_FINAL);
+  return out;
+})();
+const LINEA_AV = 29;
+const altoAviso = (a: Aviso) => 10 + LINEA_AV * a.lineas.length + 22 + (a.boton ? 49 : 6);
+const HUECO_AV = 10;
+// el teléfono y su pantalla (coordenadas de la pantalla del teléfono)
+const TEL = { x: 1150, y: 70, w: 500, h: 940 };
+const PANT = { w: TEL.w - 24, h: TEL.h - 24 };
+const CHAT_ARRIBA = 136;
+const CHAT_ABAJO = PANT.h - 84;
+const INICIO_AV = 60; // dónde empiezan los mensajes (abajo del «Hoy»)
+const entraAviso = (a: Aviso, f: number) => Easing.out(Easing.cubic)(Math.min(1, Math.max(0, (f - a.s) / a.dur)));
+const recorridoAvisos = (f: number) => {
+  const alto = AVISOS_TODOS.reduce((t, a) => t + (altoAviso(a) + HUECO_AV) * entraAviso(a, f), 0) - HUECO_AV;
+  const sobra = INICIO_AV + alto - (CHAT_ABAJO - CHAT_ARRIBA - 14);
+  const k = 24;
+  return k * Math.log(1 + Math.exp(sobra / k));
+};
+const TEMAS_AV = [
+  { t: 'Citas nuevas', f: 116 },
+  { t: 'Pagos', f: 148 },
+  { t: 'Reseñas', f: 172 },
+  { t: 'Lo que espera tu aprobación', f: 204 },
+  { t: 'Noticias de tu sector', f: 283 },
+];
+const gris = (v: number) => {
+  const c = Math.round(Math.max(0, Math.min(255, v)));
+  return `rgb(${c},${c},${c})`;
+};
+
+const MensajeWa: React.FC<{ a: Aviso; style?: React.CSSProperties }> = ({ a, style }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: 16,
+      width: 384,
+      borderRadius: '4px 14px 14px 14px',
+      background: '#202c33',
+      boxShadow: '0 1px 1px rgba(0,0,0,0.25)',
+      fontFamily: SANS,
+      color: '#e9edef',
+      overflow: 'hidden',
+      ...style,
+    }}
+  >
+    <div style={{ padding: '10px 14px 0', fontSize: 21, lineHeight: `${LINEA_AV}px`, letterSpacing: '-0.005em' }}>
+      {a.lineas.map((l, i) => (
+        <div key={i} style={{ whiteSpace: 'nowrap' }}>
+          {l}
+        </div>
+      ))}
+      <div style={{ height: 22, textAlign: 'right', fontSize: 15, lineHeight: '22px', color: '#8696a0' }}>{a.hora}</div>
+    </div>
+    {a.boton ? (
+      <div style={{ marginTop: 0, height: 48, borderTop: '1px solid #2f3b43', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#53bdeb', fontSize: 21, fontWeight: 500 }}>
+        <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#53bdeb" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+        </svg>
+        Abrir Atendel
+      </div>
+    ) : (
+      <div style={{ height: 6 }} />
+    )}
+  </div>
+);
+
+export const Avisos: React.FC = () => {
+  const f = useCurrentFrame();
+  const tel = spring({ frame: f - 6, fps: 30, config: { damping: 16, stiffness: 110 } });
+  const desplazado = recorridoAvisos(f);
+  const desenfoque = Math.min(30, Math.abs(desplazado - recorridoAvisos(f - 1)) * 0.22);
+  return (
+    <AbsoluteFill style={{ background: C.negro }}>
+      <Fragmentos semilla={29} opacidad={0.7} />
+      <svg width={0} height={0} style={{ position: 'absolute' }}>
+        <defs>
+          <filter id="avisos-movimiento" x="-5%" y="-30%" width="110%" height="160%">
+            <feGaussianBlur stdDeviation={`0 ${desenfoque.toFixed(2)}`} />
+          </filter>
+        </defs>
+      </svg>
+      {/* a la izquierda: qué te avisa (se enciende lo que la voz va nombrando) */}
+      <div style={{ position: 'absolute', left: 170, top: 300 }}>
+        <Palabras texto="Te avisa por WhatsApp" desde={38} gap={4} dur={22} style={{ fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.1 }} />
+        <div style={{ marginTop: 44, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {TEMAS_AV.map((tema, i) => {
+            const aparece = rampa(f, 60 + i * 5, 18);
+            const prende = rampa(f, tema.f - 2, 10);
+            const siguiente = TEMAS_AV[i + 1];
+            const baja = siguiente ? rampa(f, siguiente.f - 2, 10) : 0;
+            return (
+              <div
+                key={tema.t}
+                style={{
+                  fontFamily: SANS,
+                  fontSize: 42,
+                  letterSpacing: '-0.025em',
+                  lineHeight: 1.15,
+                  color: gris(64 + (245 - 64) * prende - (245 - 140) * baja),
+                  opacity: aparece,
+                  transform: `translateY(${(1 - aparece) * 12}px)`,
+                }}
+              >
+                {tema.t}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {/* el teléfono con el chat de avisos de Atendel */}
+      <div
+        style={{
+          position: 'absolute',
+          left: TEL.x,
+          top: TEL.y,
+          width: TEL.w,
+          height: TEL.h,
+          borderRadius: 72,
+          background: '#0a0a0a',
+          boxShadow: '0 0 0 2px #2c2c2c, 0 40px 120px rgba(0,0,0,0.6)',
+          opacity: Math.min(1, tel * 1.3),
+          transform: `translateY(${(1 - Math.min(1, tel)) * 70}px)`,
+        }}
+      >
+        <div style={{ position: 'absolute', left: 12, top: 12, width: PANT.w, height: PANT.h, borderRadius: 60, overflow: 'hidden', background: '#0b141a' }}>
+          {/* barra de estado */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56, background: '#1f2c34' }}>
+            <div style={{ position: 'absolute', left: 46, top: 17, fontFamily: SANS, fontSize: 21, fontWeight: 600, color: '#fff' }}>10:02</div>
+            <div style={{ position: 'absolute', left: PANT.w / 2 - 60, top: 12, width: 120, height: 32, borderRadius: 16, background: '#000' }} />
+            <svg style={{ position: 'absolute', right: 40, top: 20 }} width={66} height={18} viewBox="0 0 66 18">
+              {[0, 1, 2, 3].map((i) => (
+                <rect key={i} x={i * 6} y={12 - i * 3.5} width={4} height={5 + i * 3.5} rx={1} fill="#fff" />
+              ))}
+              <rect x={32} y={2} width={28} height={14} rx={4} fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={1.5} />
+              <rect x={35} y={5} width={19} height={8} rx={2} fill="#fff" />
+              <rect x={61.5} y={6.5} width={2.5} height={5} rx={1} fill="#fff" fillOpacity={0.6} />
+            </svg>
+          </div>
+          {/* encabezado del chat */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 80, background: '#1f2c34', display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px' }}>
+            <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#e9edef" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            <div style={{ width: 50, height: 50, borderRadius: 25, background: '#0f0f0f', display: 'grid', placeItems: 'center', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}>
+              <Marca tam={30} />
+            </div>
+            <div style={{ fontFamily: SANS, fontSize: 24, fontWeight: 500, color: '#e9edef', letterSpacing: '-0.01em' }}>Atendel</div>
+          </div>
+          {/* la conversación */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ARRIBA, height: CHAT_ABAJO - CHAT_ARRIBA, overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', inset: 0, filter: desenfoque > 0.4 ? 'url(#avisos-movimiento)' : undefined }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  left: PANT.w / 2 - 34,
+                  top: 16 - desplazado,
+                  padding: '5px 12px',
+                  borderRadius: 8,
+                  background: '#182229',
+                  fontFamily: SANS,
+                  fontSize: 17,
+                  color: '#8696a0',
+                  opacity: rampa(f, 24, 14),
+                }}
+              >
+                Hoy
+              </div>
+              {AVISOS_TODOS.map((a, i) => {
+                const e = entraAviso(a, f);
+                if (e <= 0) return null;
+                const antes = AVISOS_TODOS.slice(0, i).reduce((t, q) => t + (altoAviso(q) + HUECO_AV) * entraAviso(q, f), 0);
+                const y = INICIO_AV + antes - desplazado + (1 - e) * 16;
+                if (y + altoAviso(a) < -20 || y > CHAT_ABAJO - CHAT_ARRIBA + 20) return null;
+                return <MensajeWa key={i} a={a} style={{ top: y, opacity: e, transform: `scale(${0.94 + 0.06 * e})`, transformOrigin: '0 0' }} />;
+              })}
+            </div>
+          </div>
+          {/* para escribir (como en cualquier chat) */}
+          <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ABAJO, bottom: 0, background: '#0b141a', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px 10px' }}>
+            <div style={{ flex: 1, height: 54, borderRadius: 27, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 20px', fontFamily: SANS, fontSize: 21, color: '#8696a0' }}>Mensaje</div>
+            <div style={{ width: 54, height: 54, borderRadius: 27, background: '#00a884', display: 'grid', placeItems: 'center' }}>
+              <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#0b141a" strokeWidth={2.2} strokeLinecap="round">
+                <rect x={9} y={3} width={6} height={11} rx={3} fill="#0b141a" />
+                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 9 · Cierre — el equipo, la marca y «Empieza gratis»
 // =====================================================================================
 export const DUR_CIERRE = 270;
 export const Cierre: React.FC = () => {

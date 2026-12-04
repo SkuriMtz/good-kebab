@@ -12,6 +12,7 @@ const ESCENAS = [
   { C: E.Presenta, dur: E.DUR_PRESENTA },
   { C: E.Rutinas, dur: E.DUR_RUTINAS },
   { C: E.Bandeja, dur: E.DUR_BANDEJA },
+  { C: E.Avisos, dur: E.DUR_AVISOS },
   { C: E.Cierre, dur: E.DUR_CIERRE },
 ];
 // cada escena empieza TRANS cuadros antes de que termine la anterior (se enciman en la transición)
@@ -34,6 +35,7 @@ const VOCES: { escena: number; f: number; linea: number }[] = [
   { escena: 6, f: E.VOZ, linea: 6 },
   { escena: 7, f: E.VOZ, linea: 7 },
   { escena: 8, f: E.VOZ, linea: 8 },
+  { escena: 9, f: E.VOZ, linea: 9 },
 ];
 
 // Efectos de sonido (Freesound, CC0; ver public/audio/sfx/FREESOUND-CREDITS.md), en cuadros dentro de cada escena
@@ -85,8 +87,16 @@ const SFX: Sfx[] = [
   // bandeja
   c(7, 118),
   pop(7, 160, 0.5),
+  // avisos por WhatsApp: cada uno llega con un «pop» suave; luego decenas
+  pop(8, 60, 0.3),
+  pop(8, 116, 0.3),
+  pop(8, 148, 0.3),
+  pop(8, 172, 0.3),
+  pop(8, 204, 0.3),
+  { escena: 8, f: 220, src: SWISH, vol: 0.45 },
+  pop(8, 283, 0.45),
   // cierre
-  pop(8, 155, 0.6),
+  pop(9, 155, 0.6),
 ];
 
 export const Video: React.FC<{ bgm: boolean }> = ({ bgm }) => (
