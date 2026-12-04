@@ -1495,8 +1495,8 @@ export function VentanaAjustes({
             </>
           }
         >
-          <p className="pc-modal__texto">Siempre sigue tus Reglas, pero un error aquí puede costarte dinero. Antes, revisa que tus precios, descuentos y reembolsos estén en tus Reglas.</p>
-          <p className="pc-modal__texto">Al confirmar, autorizas este cambio. Te avisamos en tus otros aparatos y puedes regresarlo a «Con aprobación» cuando quieras.</p>
+          <p className="pc-modal__texto">Siempre sigue tus Reglas, pero un error aquí puede costarte dinero: revisa antes que tus precios, descuentos y reembolsos estén en ellas.</p>
+          <p className="pc-modal__texto">Al confirmar, autorizas el cambio. Te avisamos en tus otros aparatos y lo puedes regresar cuando quieras.</p>
         </Modal>
         <Grupo titulo="Siempre requiere aprobación" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">
           {AUTONOMIA_FIJA.map((x) => (
