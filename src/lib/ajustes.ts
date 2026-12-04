@@ -63,35 +63,38 @@ export const REVISIONES = ["activa", "apagada"] as const;
 export type RevisionDiaria = (typeof REVISIONES)[number];
 /**
  * Atendel es tu socio: qué hace SOLO (y te avisa después) y qué te pregunta
- * antes: TODO lo que manda o hace por ti tiene aquí su interruptor (8 que tú
- * eliges, por grupo) y 2 van con candado:
- * - `fijo`: SIEMPRE te pregunta y no se puede cambiar (lo de dinero y lo que
- *   tus Reglas no cubren). limpiarAjustes lo fuerza, aunque llegue otra cosa.
+ * antes: TODO lo que manda o hace por ti tiene aquí su interruptor (9 que tú
+ * eliges, por grupo) y 1 va con candado:
+ * - `alerta`: se puede hacer automático, pero antes Ajustes te muestra una
+ *   advertencia que tienes que confirmar (lo de dinero). Empieza «Con
+ *   aprobación», y si lo cambias te llega aviso a tus otros aparatos.
+ * - `fijo`: SIEMPRE te pregunta y no se puede cambiar (lo que tus Reglas no
+ *   cubren). limpiarAjustes lo fuerza, aunque llegue otra cosa.
  * - `con`: no sale en Ajustes; va con otra (los precios y promociones, con
  *   «Contestar a clientes»). Si alguna de las dos estaba en «Con aprobación», se
  *   quedan las dos así (lo más cuidadoso).
  * El seguimiento empieza preguntando: le escribe a gente que no lo pidió.
  */
 export const AUTONOMIA = [
-  { id: "preguntas", grupo: "Con tus clientes", titulo: "Contestar preguntas", texto: "Horarios, servicios y cómo llegar: lo que está en tu perfil y tus Reglas.", inicio: "solo", fijo: false, con: null },
-  { id: "precios", grupo: "Con tus clientes", titulo: "Dar precios y promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, con: null },
-  { id: "citas", grupo: "Con tus clientes", titulo: "Agendar, confirmar, recordar y mover citas", texto: "Dentro de tu horario; también en tu calendario.", inicio: "solo", fijo: false, con: null },
-  { id: "seguimiento", grupo: "Con tus clientes", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, con: null },
-  { id: "pagos", grupo: "Con tus clientes", titulo: "Recordar pagos pendientes", texto: "Un anticipo o un saldo que te deben. Solo lo recuerda: no cobra nada.", inicio: "pregunta", fijo: false, con: null },
-  { id: "correos", grupo: "Correo y apps", titulo: "Mandar correos por ti", texto: "Desde tu Gmail u Outlook. Responder un correo recibido siempre requiere aprobación.", inicio: "pregunta", fijo: false, con: null },
-  { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, con: null },
-  { id: "equipo", grupo: "Con tu gente", titulo: "Mensajes a tu equipo", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, con: null },
-  { id: "dinero", grupo: "Siempre requiere aprobación", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer, como cancelar con cargo.", inicio: "pregunta", fijo: true, con: null },
-  { id: "nuevo", grupo: "Siempre requiere aprobación", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, con: null },
-] as const satisfies readonly { id: string; grupo: string; titulo: string; texto: string; inicio: "solo" | "pregunta"; fijo: boolean; con: string | null }[];
+  { id: "preguntas", grupo: "Con tus clientes", titulo: "Contestar preguntas", texto: "Horarios, servicios y cómo llegar: lo que está en tu perfil y tus Reglas.", inicio: "solo", fijo: false, alerta: false, con: null },
+  { id: "precios", grupo: "Con tus clientes", titulo: "Dar precios y promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, alerta: false, con: null },
+  { id: "citas", grupo: "Con tus clientes", titulo: "Agendar, confirmar, recordar y mover citas", texto: "Dentro de tu horario; también en tu calendario.", inicio: "solo", fijo: false, alerta: false, con: null },
+  { id: "seguimiento", grupo: "Con tus clientes", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, alerta: false, con: null },
+  { id: "pagos", grupo: "Con tus clientes", titulo: "Recordar pagos pendientes", texto: "Un anticipo o un saldo que te deben. Solo lo recuerda: no cobra nada.", inicio: "pregunta", fijo: false, alerta: false, con: null },
+  { id: "correos", grupo: "Correo y apps", titulo: "Mandar correos por ti", texto: "Desde tu Gmail u Outlook. Responder un correo recibido siempre requiere aprobación.", inicio: "pregunta", fijo: false, alerta: false, con: null },
+  { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, alerta: false, con: null },
+  { id: "equipo", grupo: "Con tu gente", titulo: "Mensajes a tu equipo", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, alerta: false, con: null },
+  { id: "dinero", grupo: "Dinero", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer, como cancelar con cargo.", inicio: "pregunta", fijo: false, alerta: true, con: null },
+  { id: "nuevo", grupo: "Siempre requiere aprobación", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, alerta: false, con: null },
+] as const satisfies readonly { id: string; grupo: string; titulo: string; texto: string; inicio: "solo" | "pregunta"; fijo: boolean; alerta: boolean; con: string | null }[];
 export type IdAutonomia = (typeof AUTONOMIA)[number]["id"];
 export const MODOS_AUTONOMIA = ["solo", "pregunta"] as const;
 export type ModoAutonomia = (typeof MODOS_AUTONOMIA)[number];
-/** Las que tú eliges en Ajustes (8). */
+/** Las que tú eliges en Ajustes (9; la de dinero, con advertencia). */
 export const AUTONOMIA_ELEGIBLE = AUTONOMIA.filter((x) => !x.fijo && !x.con);
 /** Los grupos de «Qué te pregunta antes», en orden. */
 export const GRUPOS_AUTONOMIA = [...new Set(AUTONOMIA_ELEGIBLE.map((x) => x.grupo))];
-/** Las que siempre te preguntan, con candado (2). */
+/** Las que siempre te preguntan, con candado (1). */
 export const AUTONOMIA_FIJA = AUTONOMIA.filter((x) => x.fijo);
 
 /** Cambiar una: también cambian las que van con ella (`con`). */
