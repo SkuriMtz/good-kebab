@@ -359,17 +359,20 @@ export const Rotulo: React.FC<{ n: number; etiqueta: string; titulo: string; col
   );
 };
 
-// ---------------------------------------------------------------- título debajo de la ventana (uno por escena, sin etiquetas)
+// ---------------------------------------------------------------- título de la escena (uno por escena, sin etiquetas), abajo y encima de la pantalla
 export const Leyenda: React.FC<{ texto: string; desde?: number; personaje?: string }> = ({ texto, desde = 14, personaje }) => {
   const f = useCurrentFrame();
   const p = rampa(f, desde, 18);
   return (
-    <div style={{ position: 'absolute', left: MARCO.x, top: MARCO.y + MARCO.h + 34, display: 'flex', alignItems: 'center', gap: 18 }}>
-      {personaje ? (
-        <Img src={staticFile(personaje)} style={{ width: 62, height: 65, opacity: p, transform: `translateY(${(1 - p) * 10}px) scale(${0.9 + 0.1 * p})` }} />
-      ) : null}
-      <Palabras texto={texto} desde={desde + 2} gap={3} dur={20} dy={0.3} blur={12} style={{ fontFamily: SANS, fontWeight: 500, fontSize: 54, letterSpacing: '-0.025em', color: '#f2f2f2', lineHeight: 1.1 }} />
-    </div>
+    <AbsoluteFill style={{ pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 360, background: 'linear-gradient(to top, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0) 100%)', opacity: p }} />
+      <div style={{ position: 'absolute', left: 120, bottom: 92, display: 'flex', alignItems: 'center', gap: 18 }}>
+        {personaje ? (
+          <Img src={staticFile(personaje)} style={{ width: 66, height: 69, opacity: p, transform: `translateY(${(1 - p) * 10}px) scale(${0.9 + 0.1 * p})` }} />
+        ) : null}
+        <Palabras texto={texto} desde={desde + 2} gap={3} dur={20} dy={0.3} blur={12} style={{ fontFamily: SANS, fontWeight: 500, fontSize: 58, letterSpacing: '-0.025em', color: '#f2f2f2', lineHeight: 1.1 }} />
+      </div>
+    </AbsoluteFill>
   );
 };
 

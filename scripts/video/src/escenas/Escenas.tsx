@@ -12,7 +12,6 @@ import {
   Fragmentos,
   Lavado,
   Leyenda,
-  MARCO,
   Marca,
   Palabras,
   Pagina,
@@ -83,10 +82,10 @@ const Escenario: React.FC<{ children: React.ReactNode; semilla?: number }> = ({ 
 // 0 · Apertura — «El asistente de tu ___»: la palabra rueda por los tipos de negocio al
 //     ritmo de la voz (vertical-word-roll-blur-cycle) y regresa a «negocio».
 // =====================================================================================
-export const DUR_APERTURA = 330;
-const RUEDA = ['negocio', 'consultorio', 'estética', 'spa', 'veterinaria', 'negocio'];
+export const DUR_APERTURA = 280;
+const RUEDA = ['consultorio', 'estética', 'spa', 'veterinaria', 'negocio'];
 // cada cambio empieza 4 cuadros antes de que la voz diga la palabra (tiempos de ElevenLabs)
-const CAMBIOS = [99, 129, 160, 180, 236];
+const CAMBIOS = [97, 131, 161, 203];
 const VENTANA_CAMBIO = 16;
 const salidaQuint = Easing.out(Easing.poly(5));
 const salidaBack = Easing.out(Easing.back(1.6));
@@ -97,17 +96,17 @@ export const Apertura: React.FC = () => {
   const f = useCurrentFrame();
   const p = CAMBIOS.reduce((t, c) => t + mezclaRueda(Math.min(1, Math.max(0, (f - c) / VENTANA_CAMBIO))), 0);
   const marca = spring({ frame: f - 6, fps: 30, config: { damping: 13, stiffness: 140 } });
-  const rueda = rampa(f, 72, 18);
+  const rueda = rampa(f, 62, 16);
   const texto: React.CSSProperties = { fontFamily: SANS, fontWeight: 400, fontSize: 124, letterSpacing: '-0.045em', lineHeight: `${FILA}px` };
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       <Fragmentos opacidad={rampa(f, 0, 30)} />
-      <div style={{ position: 'absolute', left: 160, top: 262 }}>
+      <div style={{ position: 'absolute', left: 160, top: 340 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, opacity: Math.min(1, marca * 1.3), transform: `translateY(${(1 - Math.min(1, marca)) * 10}px)` }}>
           <Marca tam={34} />
           <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 32, letterSpacing: '-0.02em', color: C.texto }}>Atendel</span>
         </div>
-        <Palabras texto="El asistente de tu" desde={26} gap={5} dur={24} style={{ ...texto, marginTop: 34, color: '#f5f5f5' }} />
+        <Palabras texto="El asistente de tu" desde={30} gap={5} dur={24} style={{ ...texto, marginTop: 34, color: '#f5f5f5' }} />
         {/* la rueda: la palabra de en medio en blanco; la siguiente se asoma abajo, gris y desenfocada */}
         <div
           style={{
@@ -136,15 +135,6 @@ export const Apertura: React.FC = () => {
             })}
           </div>
         </div>
-        <Palabras
-          texto="Para cualquier negocio con citas."
-          desde={228}
-          gap={2.6}
-          dur={20}
-          dy={0.4}
-          blur={9}
-          style={{ marginTop: 8, fontFamily: SANS, fontSize: 42, letterSpacing: '-0.015em', color: C.texto2 }}
-        />
       </div>
     </AbsoluteFill>
   );
@@ -228,8 +218,8 @@ const CAM_CHAT: Clave[] = [
   { f: 0, cx: 1104, cy: 515, z: 1.75 },
   { f: 94, cx: 1104, cy: 517, z: 1.82, ease: lineal },
   { f: 100, cx: 1104, cy: 517, z: 1.82, ease: lineal },
-  { f: 136, cx: 1110, cy: 330, z: 1.5 },
-  { f: 250, cx: 1110, cy: 338, z: 1.54, ease: lineal },
+  { f: 136, cx: 1110, cy: 350, z: 1.45 },
+  { f: 250, cx: 1110, cy: 356, z: 1.48, ease: lineal },
 ];
 const R_CHAT: Rect[] = [
   { x: 1120, y: 74, w: 360, h: 56 },
@@ -243,7 +233,7 @@ export const Chat: React.FC = () => {
   const t = L.chat0.tipeo;
   return (
     <Escenario>
-      <Pagina cam={cam} marco={MARCO}>
+      <Pagina cam={cam}>
         {f >= 100 ? (
           <>
             <Textura tex="chat1" />
@@ -257,7 +247,7 @@ export const Chat: React.FC = () => {
       </Pagina>
       <Cursor
         cam={cam}
-        marco={MARCO}
+       
         entra={6}
         sale={104}
         clics={[22, 94]}
@@ -277,7 +267,7 @@ export const Chat: React.FC = () => {
 // 3 · Las apps que ya usas — el directorio real de Apps: baja hasta «Documentos y hojas»,
 //     se abre para ver cuántas hay y termina en Google Sheets y Excel (con el «+»).
 // =====================================================================================
-export const DUR_APPS = 490;
+export const DUR_APPS = 474;
 const FILAS_APPS = L.apps.filas as Record<string, Rect>;
 const SHEETS = FILAS_APPS['Google Sheets'];
 const EXCEL = FILAS_APPS['Excel'];
@@ -291,7 +281,7 @@ const CAM_APPS: Clave[] = [
   { f: 312, cx: 1306, cy: 1590, z: 2.0 },
   { f: 338, cx: 1306, cy: 1592, z: 2.02, ease: lineal },
   { f: 368, cx: 1306, cy: 1645, z: 1.9 },
-  { f: 490, cx: 1306, cy: 1648, z: 1.94, ease: lineal },
+  { f: 474, cx: 1306, cy: 1648, z: 1.94, ease: lineal },
 ];
 export const Apps: React.FC = () => {
   const f = useCurrentFrame();
@@ -300,7 +290,7 @@ export const Apps: React.FC = () => {
   const sobre = fundido(f, 306, 6) * (1 - fundido(f, 360, 10));
   return (
     <Escenario semilla={13}>
-      <Pagina cam={cam} marco={MARCO}>
+      <Pagina cam={cam}>
         <Textura tex="apps" alto={L.apps.pageH} />
         {/* con el mouse encima: el renglón de Google Sheets se ilumina y sale el «+» */}
         {sobre > 0 ? (
@@ -311,12 +301,12 @@ export const Apps: React.FC = () => {
         <Lavado r={{ ...FILAS_APPS['Gmail'], h: 115 }} desde={100} radio={12} borde={false} />
         <Lavado r={FILAS_APPS['Google Calendar']} desde={126} radio={12} borde={false} />
         <Lavado r={SHEETS} desde={190} radio={12} />
-        <Lavado r={EXCEL} desde={378} radio={12} />
-        <Lavado r={SHEETS} desde={408} radio={12} />
+        <Lavado r={EXCEL} desde={368} radio={12} />
+        <Lavado r={SHEETS} desde={388} radio={12} />
       </Pagina>
       <Cursor
         cam={cam}
-        marco={MARCO}
+       
         entra={290}
         sale={360}
         clics={[]}
@@ -331,35 +321,73 @@ export const Apps: React.FC = () => {
 };
 
 // =====================================================================================
-// 4 · Presentaciones — Mira la arma en PowerPoint; la tarjeta aparece cuando la voz lo dice
+// 4 · Presentaciones — Mira la arma en PowerPoint; y si «Mensajes a tu equipo» está en
+//     «Automático», se la manda a tu equipo por WhatsApp sin que hagas nada (el ajuste real).
 // =====================================================================================
-export const DUR_PRESENTA = 130;
+export const DUR_PRESENTA = 270;
 const TARJETA_PPT: Rect = { x: 734, y: 202, w: 520, h: 173 };
+const AUTE = L.aute;
 const CAM_PRESENTA: Clave[] = [
   { f: 0, cx: 1060, cy: 246, z: 1.86 },
-  { f: 130, cx: 1052, cy: 262, z: 1.95, ease: lineal },
+  { f: 80, cx: 1052, cy: 262, z: 1.95, ease: lineal },
+];
+const CAM_EQUIPO_AUTO: Clave[] = [
+  { f: 76, cx: 1070, cy: 560, z: 2.3 },
+  { f: 100, cx: 1070, cy: 566, z: 2.0, ease: Easing.out(Easing.cubic) },
+  { f: 270, cx: 1076, cy: 568, z: 2.06, ease: lineal },
 ];
 export const Presenta: React.FC = () => {
   const f = useCurrentFrame();
-  const cam = camara(CAM_PRESENTA, f);
-  const k = spring({ frame: f - 22, fps: 30, config: { damping: 13, stiffness: 170 } });
+  const k = spring({ frame: f - 44, fps: 30, config: { damping: 13, stiffness: 170 } });
+  // a mitad de la escena, acercamiento y regreso al ajuste de «Qué hace solo»
+  const sale = rampa(f, 72, 14, Easing.in(Easing.cubic));
+  const entra = rampa(f, 78, 16, Easing.out(Easing.cubic));
+  const camA = camara(CAM_PRESENTA, f);
+  const camB = camara(CAM_EQUIPO_AUTO, f);
   return (
-    <Escenario semilla={17}>
-      <Pagina cam={cam} marco={MARCO}>
-        <Textura tex="presenta" />
-        <Revela
-          tex="presenta"
-          partes={[
-            { r: { x: 1040, y: 70, w: 442, h: 60 }, f: 0 },
-            { r: { x: 726, y: 140, w: 756, h: 60 }, f: 8 },
-          ]}
-        />
-        <Parche r={TARJETA_PPT} color={C.lienzo} />
-        {f >= 22 ? <Recorte tex="presenta" r={TARJETA_PPT} style={{ borderRadius: 12, opacity: Math.min(1, k * 1.3), transform: `scale(${0.9 + 0.1 * k}) translateY(${(1 - k) * 12}px)` }} /> : null}
-        <Aro r={TARJETA_PPT} desde={40} radio={14} />
-      </Pagina>
-      <Leyenda texto="Te arma presentaciones en PowerPoint" personaje="tex/personaje-mira.png" desde={4} />
-    </Escenario>
+    <AbsoluteFill style={{ background: C.negro }}>
+      {f < 90 ? (
+        <AbsoluteFill style={{ opacity: 1 - sale, transform: `scale(${1 + 0.12 * sale})`, filter: sale > 0 ? `blur(${12 * sale}px)` : undefined }}>
+          <Pagina cam={camA}>
+            <Textura tex="presenta" />
+            <Revela
+              tex="presenta"
+              partes={[
+                { r: { x: 1040, y: 70, w: 442, h: 60 }, f: 0 },
+                { r: { x: 726, y: 140, w: 756, h: 60 }, f: 8 },
+              ]}
+            />
+            <Parche r={TARJETA_PPT} color={C.lienzo} />
+            {f >= 44 ? <Recorte tex="presenta" r={TARJETA_PPT} style={{ borderRadius: 12, opacity: Math.min(1, k * 1.3), transform: `scale(${0.9 + 0.1 * k}) translateY(${(1 - k) * 12}px)` }} /> : null}
+            <Aro r={TARJETA_PPT} desde={58} hasta={72} radio={14} />
+          </Pagina>
+        </AbsoluteFill>
+      ) : null}
+      {f >= 76 ? (
+        <AbsoluteFill style={{ opacity: entra, filter: entra < 1 ? `blur(${10 * (1 - entra)}px)` : undefined }}>
+          <Pagina cam={camB}>
+            <Textura tex="aute0" />
+            {/* al tocar «Automático»: el selector de esa fila cambia (recorte de la captura ya cambiada) */}
+            <Recorte tex="aute1" r={{ x: AUTE.grupo.x - 4, y: AUTE.grupo.y - 4, w: AUTE.grupo.w + 8, h: AUTE.grupo.h + 8 }} style={{ opacity: fundido(f, 110, 4) }} />
+            {/* solo la fila de «Mensajes a tu equipo» (lo demás, incluido lo de dinero, queda oscuro) */}
+            <Foco hueco={{ x: AUTE.titulo.x - 18, y: AUTE.titulo.y - 16, w: AUTE.grupo.x + AUTE.grupo.w - AUTE.titulo.x + 36, h: 82 }} opacidad={1} color="rgba(0,0,0,0.97)" radio={14} />
+            <Aro r={AUTE.grupo} desde={118} radio={12} />
+            <Lavado r={{ x: AUTE.texto.x - 8, y: AUTE.texto.y - 4, w: AUTE.texto.w + 16, h: AUTE.texto.h + 8 }} desde={150} radio={6} borde={false} />
+          </Pagina>
+          <Cursor
+            cam={camB}
+            entra={86}
+            sale={150}
+            clics={[108]}
+            ruta={[
+              { f: 86, x: 1560, y: 720 },
+              { f: 104, x: AUTE.auto.x + AUTE.auto.w / 2, y: AUTE.auto.y + AUTE.auto.h / 2 },
+            ]}
+          />
+        </AbsoluteFill>
+      ) : null}
+      <Leyenda texto="Te arma presentaciones y se las manda a tu equipo" personaje="tex/personaje-mira.png" desde={4} />
+    </AbsoluteFill>
   );
 };
 
@@ -381,7 +409,7 @@ export const Rutinas: React.FC = () => {
   const t = L.tar0.tipeo;
   return (
     <Escenario semilla={21}>
-      <Pagina cam={cam} marco={MARCO}>
+      <Pagina cam={cam}>
         <Textura tex="tar1" />
         <Aro r={{ x: 720, y: 884, w: 768, h: 100 }} desde={214} hasta={268} radio={14} />
         <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 182, 10) }}>
@@ -398,7 +426,7 @@ export const Rutinas: React.FC = () => {
       </Pagina>
       <Cursor
         cam={cam}
-        marco={MARCO}
+       
         entra={6}
         sale={190}
         clics={[20, 104, 126, 178]}
@@ -437,7 +465,7 @@ export const Bandeja: React.FC = () => {
   const foco = rampa(f, 26, 18) * (1 - rampa(f, 122, 14));
   return (
     <Escenario semilla={25}>
-      <Pagina cam={cam} marco={MARCO}>
+      <Pagina cam={cam}>
         <Textura tex="band0" />
         <Textura tex="band3" opacity={fundido(f, 122, 7)} />
         <Foco hueco={ROSA} opacidad={foco} />
@@ -445,7 +473,7 @@ export const Bandeja: React.FC = () => {
       </Pagina>
       <Cursor
         cam={cam}
-        marco={MARCO}
+       
         entra={56}
         sale={176}
         clics={[118]}

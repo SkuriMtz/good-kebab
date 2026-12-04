@@ -1,7 +1,8 @@
 import json, subprocess, sys, base64
 VOZ = "EXAVITQu4vr4xnSDxMaL"
-LINEAS = {0: "Atendel es el asistente de tu negocio: consultorios, estéticas, spas, veterinarias, y cualquier negocio con citas.",
-          1: "Es un equipo de inteligencia artificial: Aura atiende tu WhatsApp y tus citas; Altair, tu correo; Rigel, a tus clientes; y Mira, tus documentos y tus cuentas."}
+LINEAS = {1: "Es un equipo de inteligencia artificial: Aura atiende tu WhatsApp y tus citas; Altair, tu correo; Rigel, a tus clientes; y Mira, tus documentos y tus cuentas.",
+          0: "Atendel es el asistente de tu consultorio, de tu estética, de tu spa, de tu veterinaria… de tu negocio.",
+          4: "Lee tus hojas de Excel y Google Sheets para sacarte las cuentas, te arma presentaciones en PowerPoint y, si así lo eliges, se las manda a tu equipo por WhatsApp sin que tengas que hacer nada."}
 out = {}
 for i, t in LINEAS.items():
     cuerpo = json.dumps({"text": t, "model_id": "eleven_multilingual_v2", "voice_settings": {"stability": 0.55, "similarity_boost": 0.8, "style": 0.12, "use_speaker_boost": True}})
@@ -23,4 +24,4 @@ for i, t in LINEAS.items():
     if actual: palabras.append((actual, round(ini, 2)))
     out[i] = palabras
     print(i, palabras)
-json.dump(out, open("palabras.json", "w"), ensure_ascii=False)
+json.dump(out, open("palabras2.json", "w"), ensure_ascii=False)

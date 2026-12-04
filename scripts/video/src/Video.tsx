@@ -57,8 +57,9 @@ const SFX: Sfx[] = [
   // apps
   { escena: 3, f: 92, src: SWISH, vol: 0.5 },
   { escena: 3, f: 238, src: SWISH, vol: 0.45 },
-  // presentación
-  pop(4, 22, 0.6),
+  // presentación y el ajuste de mandarla sola
+  pop(4, 44, 0.6),
+  c(4, 108, 0.42),
   // rutinas
   c(5, 20),
   { escena: 5, f: 22, src: TECLEO, vol: 0.9, dur: 50 },
