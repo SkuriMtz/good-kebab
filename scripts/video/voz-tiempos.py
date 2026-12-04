@@ -1,7 +1,7 @@
 import json, subprocess, sys, base64
 VOZ = "EXAVITQu4vr4xnSDxMaL"
 LINEAS = {1: "Es un equipo de inteligencia artificial: Aura atiende tu WhatsApp y tus citas; Altair, tu correo; Rigel, a tus clientes; y Mira, tus documentos y tus cuentas.",
-          0: "Atendel es el asistente de tu consultorio, de tu estética, de tu spa, de tu veterinaria… de tu negocio.",
+          0: "Atendel es el asistente de tu consultorio, de tu estética, de tu spa, de tu veterinaria, de tu negocio.",
           5: "Lee tus hojas de Excel y Google Sheets para sacarte las cuentas, te arma presentaciones en PowerPoint y, si así lo eliges, se las manda a tu equipo por WhatsApp sin que tengas que hacer nada.",
           8: "Además, te avisa por WhatsApp de lo importante: citas nuevas, pagos, reseñas, lo que espera tu aprobación… y hasta las noticias de tu sector."}
 out = {}

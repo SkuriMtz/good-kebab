@@ -28,6 +28,9 @@ import {
 } from '../piezas/base';
 
 export const VOZ = 15;
+/** Idioma del video: la versión en inglés (para EE. UU.) cambia textos y tiempos; las capturas del panel siguen en español. */
+export const Idioma = React.createContext<'es' | 'en'>('es');
+const useEn = () => React.useContext(Idioma) === 'en';
 const fundido = (f: number, a: number, d = 8) => rampa(f, a, d, Easing.inOut(Easing.quad));
 const lineal = (t: number) => t;
 
@@ -84,9 +87,12 @@ const Escenario: React.FC<{ children: React.ReactNode; semilla?: number }> = ({ 
 //     ritmo de la voz (vertical-word-roll-blur-cycle) y regresa a «negocio».
 // =====================================================================================
 export const DUR_APERTURA = 280;
-const RUEDA = ['consultorio', 'estética', 'spa', 'veterinaria', 'negocio'];
+export const DUR_APERTURA_EN = 230;
 // cada cambio empieza 4 cuadros antes de que la voz diga la palabra (tiempos de ElevenLabs)
-const CAMBIOS = [97, 131, 161, 203];
+const APERTURA = {
+  es: { frase: 'El asistente de tu', desde: 30, rueda: ['consultorio', 'estética', 'spa', 'veterinaria', 'negocio'], aparece: 66, cambios: [110, 145, 167, 202] },
+  en: { frase: 'The assistant for your', desde: 24, rueda: ['clinic', 'salon', 'spa', 'vet clinic', 'business'], aparece: 54, cambios: [85, 107, 128, 156] },
+};
 const VENTANA_CAMBIO = 16;
 const salidaQuint = Easing.out(Easing.poly(5));
 const salidaBack = Easing.out(Easing.back(1.6));
@@ -95,9 +101,10 @@ const FILA = 136;
 
 export const Apertura: React.FC = () => {
   const f = useCurrentFrame();
-  const p = CAMBIOS.reduce((t, c) => t + mezclaRueda(Math.min(1, Math.max(0, (f - c) / VENTANA_CAMBIO))), 0);
+  const A = useEn() ? APERTURA.en : APERTURA.es;
+  const p = A.cambios.reduce((t, c) => t + mezclaRueda(Math.min(1, Math.max(0, (f - c) / VENTANA_CAMBIO))), 0);
   const marca = spring({ frame: f - 6, fps: 30, config: { damping: 13, stiffness: 140 } });
-  const rueda = rampa(f, 62, 16);
+  const rueda = rampa(f, A.aparece, 16);
   const texto: React.CSSProperties = { fontFamily: SANS, fontWeight: 400, fontSize: 124, letterSpacing: '-0.045em', lineHeight: `${FILA}px` };
   return (
     <AbsoluteFill style={{ background: C.negro }}>
@@ -107,7 +114,7 @@ export const Apertura: React.FC = () => {
           <Marca tam={34} />
           <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 32, letterSpacing: '-0.02em', color: C.texto }}>Atendel</span>
         </div>
-        <Palabras texto="El asistente de tu" desde={30} gap={5} dur={24} style={{ ...texto, marginTop: 34, color: '#f5f5f5' }} />
+        <Palabras texto={A.frase} desde={A.desde} gap={5} dur={24} style={{ ...texto, marginTop: 34, color: '#f5f5f5' }} />
         {/* la rueda: la palabra de en medio en blanco; la siguiente se asoma abajo, gris y desenfocada */}
         <div
           style={{
@@ -122,7 +129,7 @@ export const Apertura: React.FC = () => {
           }}
         >
           <div style={{ position: 'absolute', left: 0, top: 6, transform: `translateY(${-p * FILA}px)` }}>
-            {RUEDA.map((w, i) => {
+            {A.rueda.map((w, i) => {
               const d = Math.abs(i - p);
               const blur = d < 1 ? 3 * d : 3 + 2 * Math.min(d - 1, 1);
               const op = d < 1 ? 1 - 0.65 * d : Math.max(0.1, 0.35 - 0.23 * (d - 1));
@@ -152,16 +159,29 @@ const EQUIPO = [
   { id: 'rigel', nombre: 'Rigel', rol: 'Clientes', color: C.agentes[2], f: 257, apps: 288, logos: ['hubspot.svg', 'mailchimp.svg', 'instagram.svg', 'googlebusiness.png'] },
   { id: 'mira', nombre: 'Mira', rol: 'Documentos y cuentas', color: C.agentes[3], f: 322, apps: 348, logos: ['googlesheets.svg', 'excel.png', 'googledrive.svg', 'mercadopago.svg'] },
 ];
+// en inglés: los nombres en el cuadro en que la voz los dice; los roles como en el sitio en inglés
+const EQUIPO_EN = EQUIPO.map((a, i) => ({
+  ...a,
+  ...[
+    { rol: 'WhatsApp & appointments', f: 74, apps: 106 },
+    { rol: 'Email', f: 149, apps: 178 },
+    { rol: 'Clients', f: 199, apps: 224 },
+    { rol: 'Documents & numbers', f: 255, apps: 284 },
+  ][i],
+}));
+export const DUR_EQUIPO_EN = 360;
+export const POPS_EQUIPO = { es: EQUIPO.map((a) => a.f), en: EQUIPO_EN.map((a) => a.f) };
 const ANCHO_COL = 360;
 const HUECO_COL = 40;
 
 export const Equipo: React.FC = () => {
   const f = useCurrentFrame();
-  const x0 = (1920 - (EQUIPO.length * ANCHO_COL + (EQUIPO.length - 1) * HUECO_COL)) / 2;
+  const equipo = useEn() ? EQUIPO_EN : EQUIPO;
+  const x0 = (1920 - (equipo.length * ANCHO_COL + (equipo.length - 1) * HUECO_COL)) / 2;
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       <Fragmentos semilla={9} opacidad={0.7} />
-      {EQUIPO.map((a, i) => {
+      {equipo.map((a, i) => {
         const entra = spring({ frame: f - (10 + i * 6), fps: 30, config: { damping: 16, stiffness: 110 } });
         const vivo = rampa(f, a.f, 12);
         const salto = spring({ frame: f - a.f, fps: 30, config: { damping: 10, stiffness: 180 } });
@@ -257,6 +277,42 @@ const RAPIDOS: [string, number][] = [
   ['Compara a mis proveedores de insumos', 3],
   ['Escríbeles a quienes preguntaron y no agendaron', 2],
 ];
+// en inglés: las mismas peticiones (mismo orden, mismos tiempos); los roles como en el sitio en inglés
+const ROL_EN = ['Front desk', 'Email', 'Clients', 'Office'];
+const LENTOS_EN = LENTOS.map((p, i) => ({
+  ...p,
+  texto: ["Confirm tomorrow's appointments on WhatsApp", "Summarize today's important emails", "Ask this week's clients for a review", "Build a presentation with this month's numbers"][i],
+}));
+const RAPIDOS_EN: [string, number][] = [
+  ['Move the 4 PM appointment to Friday', 0],
+  ['Reply to the supplier who sent the invoice', 1],
+  ["Write to the clients who haven't come back", 2],
+  ['Check in Stripe how much I made this month', 3],
+  ['Tell whoever canceled that a spot opened up', 0],
+  ['Find the email with the contract', 1],
+  ['Follow up with whoever asked about prices', 2],
+  ['Compare prices from 3 suppliers in a table', 3],
+  ['What times do I have open on Thursday?', 0],
+  ["Help me reply to yesterday's complaint", 2],
+  ['Which emails have gone days without a reply?', 1],
+  ['Sum up the week on one page', 3],
+  ['Remind the afternoon clients about their appointments', 0],
+  ['Who are the clients who buy the most?', 2],
+  ['Draft an email asking for a quote', 1],
+  ['Who has paid me the most in Stripe?', 3],
+  ['Book a new client Monday at 10', 0],
+  ['Send a promotion to my regular clients', 2],
+  ['Gather the invoices that came in this week', 1],
+  ["What's my balance in Stripe?", 3],
+  ['Reply to whoever asked about our hours', 0],
+  ['Who stopped coming in the last 3 months?', 2],
+  ['What urgent email do I have today?', 1],
+  ['Draft a notice about our December hours', 3],
+  ["Answer today's WhatsApp messages", 0],
+  ['Thank whoever referred us', 2],
+  ['Compare my supply vendors', 3],
+  ["Write to those who asked but didn't book", 2],
+];
 // cuadros entre una petición y la siguiente: cada vez menos, hasta una por cuadro (y no paran: se desvanecen)
 const PASOS = [9, 7, 6, 5, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, ...Array<number>(38).fill(1)];
 const INICIO_RAPIDOS = 296;
@@ -264,20 +320,23 @@ type Pieza = { tarjeta: boolean; texto: string; agente: number; s: number; alto:
 const ALTO_GLOBO = 76;
 const ALTO_TARJETA = 92;
 const HUECO = 16;
-const PIEZAS: Pieza[] = (() => {
+const piezasDe = (lentos: typeof LENTOS, rapidos: [string, number][]): Pieza[] => {
   const out: Pieza[] = [];
-  LENTOS.forEach((p, i) => {
+  lentos.forEach((p, i) => {
     out.push({ tarjeta: false, texto: p.texto, agente: p.agente, s: p.s, alto: ALTO_GLOBO, dur: 12, rapido: false });
     out.push({ tarjeta: true, texto: '', agente: p.agente, s: p.s + (i === 3 ? 8 : 14), alto: ALTO_TARJETA, dur: 12, rapido: false });
   });
   let t = INICIO_RAPIDOS;
   PASOS.forEach((paso, k) => {
-    const [texto, agente] = RAPIDOS[k % RAPIDOS.length];
+    const [texto, agente] = rapidos[k % rapidos.length];
     out.push({ tarjeta: false, texto, agente, s: t, alto: ALTO_GLOBO, dur: Math.max(3, Math.min(10, paso * 1.5)), rapido: true });
     t += paso;
   });
   return out;
-})();
+};
+// (las dos versiones tienen las mismas alturas y tiempos; solo cambia el texto)
+const PIEZAS = piezasDe(LENTOS, RAPIDOS);
+const PIEZAS_EN = piezasDe(LENTOS_EN, RAPIDOS_EN);
 const ARRIBA = 96; // donde empieza la conversación
 // la barra: al centro, baja cuando mandas la primera y al final sube debajo de la frase
 const yBarraDe = (f: number) => interpolate(f, [100, 128, 374, 404], [498, 912, 912, 566], { ...CL, easing: Easing.inOut(Easing.cubic) });
@@ -290,15 +349,15 @@ const recorrido = (f: number) => {
   const k = 30;
   return k * Math.log(1 + Math.exp(sobra / k));
 };
-const textoEnBarra = (f: number): { texto: string; escribiendo: boolean; rapido: boolean } => {
-  for (const p of LENTOS) {
+const textoEnBarra = (f: number, lentos: typeof LENTOS, piezas: Pieza[]): { texto: string; escribiendo: boolean; rapido: boolean } => {
+  for (const p of lentos) {
     if (f >= p.teclea && f < p.s) {
       const fin = p.s - 6;
       const n = Math.round(p.texto.length * Math.min(1, (f - p.teclea) / Math.max(1, fin - p.teclea)));
       return { texto: p.texto.slice(0, n), escribiendo: f < fin, rapido: false };
     }
   }
-  const rapidos = PIEZAS.filter((p) => p.rapido);
+  const rapidos = piezas.filter((p) => p.rapido);
   for (let k = 0; k < rapidos.length; k++) {
     const desde = k === 0 ? 288 : rapidos[k - 1].s;
     if (f >= desde && f < rapidos[k].s) return { texto: rapidos[k].texto, escribiendo: false, rapido: true };
@@ -314,9 +373,12 @@ const Flecha: React.FC<{ color: string }> = ({ color }) => (
 
 export const Montaje: React.FC = () => {
   const f = useCurrentFrame();
+  const en = useEn();
+  const piezas = en ? PIEZAS_EN : PIEZAS;
+  const rol = en ? ROL_EN : ROL;
   const aparece = rampa(f, 4, 24);
   const yBarra = yBarraDe(f);
-  const enBarra = textoEnBarra(f);
+  const enBarra = textoEnBarra(f, en ? LENTOS_EN : LENTOS, piezas);
   const lleno = enBarra.texto.length > 0;
   const envio = LENTOS.reduce((m, p) => Math.max(m, 1 - Math.abs(f - p.s) / 3), 0);
   const desplazado = recorrido(f);
@@ -347,10 +409,10 @@ export const Montaje: React.FC = () => {
               WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 84px)',
             }}
           >
-            {PIEZAS.map((p, i) => {
+            {piezas.map((p, i) => {
               const e = entraPieza(p, f);
               if (e <= 0) return null;
-              const antes = PIEZAS.slice(0, i).reduce((t, q) => t + (q.alto + HUECO) * entraPieza(q, f), 0);
+              const antes = piezas.slice(0, i).reduce((t, q) => t + (q.alto + HUECO) * entraPieza(q, f), 0);
               const y = ARRIBA + antes - desplazado + (1 - e) * 18;
               if (y + p.alto < -40 || y > 1100) return null;
               if (p.tarjeta) {
@@ -379,9 +441,9 @@ export const Montaje: React.FC = () => {
                     <div>
                       <div>
                         <span style={{ fontWeight: 500, color: C.texto }}>{NOMBRE[p.agente]}</span>
-                        <span style={{ color: C.texto2 }}> · {ROL[p.agente]}</span>
+                        <span style={{ color: C.texto2 }}> · {rol[p.agente]}</span>
                       </div>
-                      <div style={{ marginTop: 4, color: C.texto2, opacity: 0.55 + 0.45 * Math.abs(Math.sin((f - p.s) / 9)) }}>Trabajando…</div>
+                      <div style={{ marginTop: 4, color: C.texto2, opacity: 0.55 + 0.45 * Math.abs(Math.sin((f - p.s) / 9)) }}>{en ? 'Working…' : 'Trabajando…'}</div>
                     </div>
                   </div>
                 );
@@ -448,7 +510,7 @@ export const Montaje: React.FC = () => {
           >
             {lleno ? enBarra.texto : null}
             {caret ? <span style={{ display: 'inline-block', width: 2, height: 34, marginLeft: 2, background: C.texto }} /> : null}
-            {lleno ? null : <span style={{ marginLeft: caret ? 2 : 4 }}>Pídele algo a Atendel…</span>}
+            {lleno ? null : <span style={{ marginLeft: caret ? 2 : 4 }}>{en ? 'Ask Atendel anything…' : 'Pídele algo a Atendel…'}</span>}
           </div>
           <div
             style={{
@@ -466,7 +528,7 @@ export const Montaje: React.FC = () => {
         </div>
         {/* al final: la idea en una frase, arriba de la barra */}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 404 }}>
-          <Palabras texto="Un solo chat para todo tu negocio." desde={398} gap={4} dur={22} centrado style={{ fontFamily: SANS, fontWeight: 400, fontSize: 80, letterSpacing: '-0.04em', color: '#f5f5f5' }} />
+          <Palabras texto={en ? 'One chat for your whole business.' : 'Un solo chat para todo tu negocio.'} desde={398} gap={4} dur={22} centrado style={{ fontFamily: SANS, fontWeight: 400, fontSize: 80, letterSpacing: '-0.04em', color: '#f5f5f5' }} />
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -496,7 +558,7 @@ export const Chat: React.FC = () => {
         <Textura tex="chat1" />
         <Revela tex="chat1" partes={R_CHAT.map((r, i) => ({ r, f: [4, 16, 30, 46][i] }))} />
       </Pagina>
-      <Leyenda texto="Te contesta con lo que hizo" />
+      <Leyenda texto={useEn() ? 'It tells you what it did' : 'Te contesta con lo que hizo'} />
     </Escenario>
   );
 };
@@ -554,7 +616,7 @@ export const Apps: React.FC = () => {
           { f: 312, x: SHEETS.x + SHEETS.w - 32, y: SHEETS.y + SHEETS.h / 2 },
         ]}
       />
-      <Leyenda texto="Trabaja con las apps que ya usas" />
+      <Leyenda texto={useEn() ? 'Works with the apps you already use' : 'Trabaja con las apps que ya usas'} />
     </Escenario>
   );
 };
@@ -625,7 +687,7 @@ export const Presenta: React.FC = () => {
           />
         </AbsoluteFill>
       ) : null}
-      <Leyenda texto="Te arma presentaciones y se las manda a tu equipo" personaje="tex/personaje-mira.png" desde={4} />
+      <Leyenda texto={useEn() ? 'Builds presentations and sends them to your team' : 'Te arma presentaciones y se las manda a tu equipo'} personaje="tex/personaje-mira.png" desde={4} />
     </AbsoluteFill>
   );
 };
@@ -680,7 +742,7 @@ export const Rutinas: React.FC = () => {
           { f: 172, x: 1408, y: 885 },
         ]}
       />
-      <Leyenda texto="Programa lo que se repite" />
+      <Leyenda texto={useEn() ? 'Schedule what repeats' : 'Programa lo que se repite'} />
     </Escenario>
   );
 };
@@ -713,7 +775,7 @@ export const Bandeja: React.FC = () => {
         <Parche r={{ x: 852, y: 1004, w: 216, h: 84 }} color={C.lienzo} style={{ opacity: fundido(f, 122, 7) }} />
         <Recorte tex="band3" r={{ x: 861, y: 1013, w: 198, h: 66 }} style={{ opacity: fundido(f, 122, 7), transform: `translateX(${TOSTADA_DX}px)` }} />
         <Foco hueco={ROSA} opacidad={foco} />
-        <Aro r={{ x: 875 + TOSTADA_DX, y: 1025, w: 170, h: 41 }} desde={160} radio={12} />
+        <Aro r={{ x: 875 + TOSTADA_DX, y: 1016, w: 170, h: 38 }} desde={160} radio={12} />
       </Pagina>
       <Cursor
         cam={cam}
@@ -728,7 +790,7 @@ export const Bandeja: React.FC = () => {
           { f: 160, x: 999 + TOSTADA_DX, y: 1045 },
         ]}
       />
-      <Leyenda texto="Tú decides qué aprobar" />
+      <Leyenda texto={useEn() ? 'You decide what to approve' : 'Tú decides qué aprobar'} />
     </Escenario>
   );
 };
@@ -754,6 +816,20 @@ const ITEMS_AV: ItemAv[] = [
   { s: 204, aviso: { lineas: ['Necesito tu aprobación para:', 'cambiar la cita de Carla Díaz', 'a las 17:00.'], hora: '09:05', boton: true } },
   { s: 283, aviso: { lineas: ['Hice tu rutina «Noticias de mi', 'sector». Está en tu Bandeja.'], hora: '10:00', boton: true } },
 ];
+// en inglés: los mismos avisos, cada uno cuando la voz en inglés lo nombra, con hora de 12 horas
+export const DUR_AVISOS_EN = 300;
+const ITEMS_AV_EN: ItemAv[] = [
+  { s: 50, fecha: 'Wednesday' },
+  { s: 60, aviso: { lineas: ["Done: Atendel's important", 'alerts will reach you here.', 'To stop receiving them,', 'reply STOP.'], hora: '9:00 AM', boton: false } },
+  { s: 104, aviso: { lineas: ['A new appointment was booked', 'for Thu, Dec 10 at 11:00 AM.'], hora: '10:02 AM', boton: true } },
+  { s: 118, fecha: 'Yesterday' },
+  { s: 128, aviso: { lineas: ['New payment in your apps.'], hora: '11:15 AM', boton: true } },
+  { s: 148, aviso: { lineas: ['You got a bad review.'], hora: '6:40 PM', boton: true } },
+  { s: 158, fecha: 'Today' },
+  { s: 168, aviso: { lineas: ['I need your approval to', "move Carla Díaz's appointment", 'to 5:00 PM.'], hora: '9:05 AM', boton: true } },
+  { s: 228, aviso: { lineas: ['I ran your routine “Industry', 'news.” It’s in your Inbox.'], hora: '10:00 AM', boton: true } },
+];
+export const POPS_AVISOS = { es: ITEMS_AV.filter((it) => it.aviso).map((it) => it.s), en: ITEMS_AV_EN.filter((it) => it.aviso).map((it) => it.s) };
 const LINEA_AV = 29;
 const altoAviso = (a: Aviso) => 10 + LINEA_AV * a.lineas.length + 22 + (a.boton ? 49 : 6);
 const ALTO_FECHA = 40;
@@ -767,8 +843,8 @@ const CHAT_ABAJO = PANT.h - 84;
 const INICIO_AV = 16;
 const ESCRIBE = 24; // cuadros de «escribiendo…» antes de cada aviso
 const entraItem = (it: ItemAv, f: number) => Easing.out(Easing.cubic)(Math.min(1, Math.max(0, (f - it.s) / 12)));
-const recorridoAvisos = (f: number) => {
-  const alto = ITEMS_AV.reduce((t, it) => t + (altoItem(it) + HUECO_AV) * entraItem(it, f), 0) - HUECO_AV;
+const recorridoAvisos = (f: number, items: ItemAv[]) => {
+  const alto = items.reduce((t, it) => t + (altoItem(it) + HUECO_AV) * entraItem(it, f), 0) - HUECO_AV;
   const sobra = INICIO_AV + alto - (CHAT_ABAJO - CHAT_ARRIBA - 16);
   const k = 24;
   return k * Math.log(1 + Math.exp(sobra / k));
@@ -780,12 +856,19 @@ const TEMAS_AV = [
   { t: 'Lo que espera tu aprobación', f: 204 },
   { t: 'Noticias de tu sector', f: 283 },
 ];
+const TEMAS_AV_EN = [
+  { t: 'New appointments', f: 104 },
+  { t: 'Payments', f: 128 },
+  { t: 'Reviews', f: 148 },
+  { t: 'What needs your approval', f: 168 },
+  { t: 'News from your industry', f: 228 },
+];
 const gris = (v: number) => {
   const c = Math.round(Math.max(0, Math.min(255, v)));
   return `rgb(${c},${c},${c})`;
 };
 
-const MensajeWa: React.FC<{ a: Aviso; style?: React.CSSProperties }> = ({ a, style }) => (
+const MensajeWa: React.FC<{ a: Aviso; abrir: string; style?: React.CSSProperties }> = ({ a, abrir, style }) => (
   <div
     style={{
       position: 'absolute',
@@ -813,7 +896,7 @@ const MensajeWa: React.FC<{ a: Aviso; style?: React.CSSProperties }> = ({ a, sty
         <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#53bdeb" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
         </svg>
-        Abrir Atendel
+        {abrir}
       </div>
     ) : (
       <div style={{ height: 6 }} />
@@ -824,25 +907,28 @@ const MensajeWa: React.FC<{ a: Aviso; style?: React.CSSProperties }> = ({ a, sty
 export const Avisos: React.FC = () => {
   const f = useCurrentFrame();
   const tel = spring({ frame: f - 6, fps: 30, config: { damping: 16, stiffness: 110 } });
-  const desplazado = recorridoAvisos(f);
+  const en = useEn();
+  const items = en ? ITEMS_AV_EN : ITEMS_AV;
+  const temas = en ? TEMAS_AV_EN : TEMAS_AV;
+  const desplazado = recorridoAvisos(f, items);
   // «escribiendo…» un momento antes de cada aviso
-  const escribe = ITEMS_AV.reduce((m, it) => (it.aviso ? Math.max(m, rampa(f, it.s - ESCRIBE, 5, lineal) * (1 - rampa(f, it.s - 3, 4, lineal))) : m), 0);
-  // la hora del teléfono: la del último aviso que llegó
-  const ultimo = [...ITEMS_AV].reverse().find((it) => it.aviso && f >= it.s);
-  const reloj = ultimo?.aviso?.hora ?? '08:58';
+  const escribe = items.reduce((m, it) => (it.aviso ? Math.max(m, rampa(f, it.s - ESCRIBE, 5, lineal) * (1 - rampa(f, it.s - 3, 4, lineal))) : m), 0);
+  // la hora del teléfono: la del último aviso que llegó (en inglés, sin AM/PM, como en el iPhone)
+  const ultimo = [...items].reverse().find((it) => it.aviso && f >= it.s);
+  const reloj = ultimo?.aviso?.hora.replace(/ [AP]M$/, '') ?? (en ? '8:58' : '08:58');
   // vibra tantito cuando llega un aviso
-  const vibra = ITEMS_AV.reduce((v, it) => (it.aviso && f >= it.s && f < it.s + 9 ? Math.sin((f - it.s) * 2.6) * 2.4 * (1 - (f - it.s) / 9) : v), 0);
+  const vibra = items.reduce((v, it) => (it.aviso && f >= it.s && f < it.s + 9 ? Math.sin((f - it.s) * 2.6) * 2.4 * (1 - (f - it.s) / 9) : v), 0);
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       <Fragmentos semilla={29} opacidad={0.7} />
       {/* a la izquierda: qué te avisa (se enciende lo que la voz va nombrando) */}
       <div style={{ position: 'absolute', left: 170, top: 300 }}>
-        <Palabras texto="Te avisa por WhatsApp" desde={38} gap={4} dur={22} style={{ fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.1 }} />
+        <Palabras texto={en ? 'Alerts you on WhatsApp' : 'Te avisa por WhatsApp'} desde={38} gap={4} dur={22} style={{ fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.1 }} />
         <div style={{ marginTop: 44, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {TEMAS_AV.map((tema, i) => {
+          {temas.map((tema, i) => {
             const aparece = rampa(f, 60 + i * 5, 18);
             const prende = rampa(f, tema.f - 2, 10);
-            const siguiente = TEMAS_AV[i + 1];
+            const siguiente = temas[i + 1];
             const baja = siguiente ? rampa(f, siguiente.f - 2, 10) : 0;
             return (
               <div
@@ -902,15 +988,15 @@ export const Avisos: React.FC = () => {
             </div>
             <div style={{ position: 'relative', height: 50, flex: 1 }}>
               <div style={{ position: 'absolute', left: 0, top: 12 - 11 * escribe, fontFamily: SANS, fontSize: 24, fontWeight: 500, color: '#e9edef', letterSpacing: '-0.01em' }}>Atendel</div>
-              <div style={{ position: 'absolute', left: 0, top: 30, fontFamily: SANS, fontSize: 17, color: '#00a884', opacity: escribe }}>escribiendo…</div>
+              <div style={{ position: 'absolute', left: 0, top: 30, fontFamily: SANS, fontSize: 17, color: '#00a884', opacity: escribe }}>{en ? 'typing…' : 'escribiendo…'}</div>
             </div>
           </div>
           {/* la conversación, con la fecha de cada día */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ARRIBA, height: CHAT_ABAJO - CHAT_ARRIBA, overflow: 'hidden' }}>
-            {ITEMS_AV.map((it, i) => {
+            {items.map((it, i) => {
               const e = entraItem(it, f);
               if (e <= 0) return null;
-              const antes = ITEMS_AV.slice(0, i).reduce((t, q) => t + (altoItem(q) + HUECO_AV) * entraItem(q, f), 0);
+              const antes = items.slice(0, i).reduce((t, q) => t + (altoItem(q) + HUECO_AV) * entraItem(q, f), 0);
               const y = INICIO_AV + antes - desplazado;
               if (y + altoItem(it) < -20 || y > CHAT_ABAJO - CHAT_ARRIBA + 20) return null;
               if (it.fecha) {
@@ -921,12 +1007,12 @@ export const Avisos: React.FC = () => {
                 );
               }
               const k = spring({ frame: f - it.s, fps: 30, config: { damping: 15, stiffness: 170 } });
-              return <MensajeWa key={i} a={it.aviso!} style={{ top: y + (1 - Math.min(1, k)) * 22, opacity: e, transform: `scale(${0.93 + 0.07 * Math.min(1.02, k)})`, transformOrigin: '0 0' }} />;
+              return <MensajeWa key={i} a={it.aviso!} abrir={en ? 'Open Atendel' : 'Abrir Atendel'} style={{ top: y + (1 - Math.min(1, k)) * 22, opacity: e, transform: `scale(${0.93 + 0.07 * Math.min(1.02, k)})`, transformOrigin: '0 0' }} />;
             })}
           </div>
           {/* para escribir (como en cualquier chat) */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ABAJO, bottom: 0, background: '#0b141a', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px 10px' }}>
-            <div style={{ flex: 1, height: 54, borderRadius: 27, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 20px', fontFamily: SANS, fontSize: 21, color: '#8696a0' }}>Mensaje</div>
+            <div style={{ flex: 1, height: 54, borderRadius: 27, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 20px', fontFamily: SANS, fontSize: 21, color: '#8696a0' }}>{en ? 'Message' : 'Mensaje'}</div>
             <div style={{ width: 54, height: 54, borderRadius: 27, background: '#00a884', display: 'grid', placeItems: 'center' }}>
               <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#0b141a" strokeWidth={2.2} strokeLinecap="round">
                 <rect x={9} y={3} width={6} height={11} rx={3} fill="#0b141a" />
@@ -941,14 +1027,13 @@ export const Avisos: React.FC = () => {
 };
 
 // =====================================================================================
-// 9 · Cierre — el equipo, la marca y «Empieza gratis»
+// 9 · Cierre — el equipo y la marca
 // =====================================================================================
-export const DUR_CIERRE = 270;
+export const DUR_CIERRE = 240;
 export const Cierre: React.FC = () => {
   const f = useCurrentFrame();
   const marca = spring({ frame: f - 14, fps: 30, config: { damping: 14, stiffness: 90 } });
-  const boton = spring({ frame: f - 155, fps: 30, config: { damping: 12, stiffness: 170 } });
-  const alNegro = rampa(f, 255, 15, Easing.inOut(Easing.quad));
+  const alNegro = rampa(f, 222, 18, Easing.inOut(Easing.quad));
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       <Fragmentos semilla={3} opacidad={rampa(f, 0, 30) * 0.8} />
@@ -964,24 +1049,7 @@ export const Cierre: React.FC = () => {
             <Marca tam={100} />
             <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 136, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1 }}>Atendel</span>
           </div>
-          <Palabras texto="El asistente de tu negocio" desde={47} gap={4} dur={20} dy={0.4} blur={9} centrado style={{ marginTop: 34, fontFamily: SANS, fontSize: 46, letterSpacing: '-0.02em', color: C.texto2 }} />
-          <div
-            style={{
-              marginTop: 52,
-              padding: '22px 46px',
-              borderRadius: 12,
-              background: C.accion,
-              color: '#ffffff',
-              fontFamily: SANS,
-              fontWeight: 500,
-              fontSize: 34,
-              letterSpacing: '-0.01em',
-              opacity: f < 155 ? 0 : Math.min(1, boton * 1.4),
-              transform: `scale(${0.8 + 0.2 * boton})`,
-            }}
-          >
-            Empieza gratis
-          </div>
+          <Palabras texto={useEn() ? 'The assistant for your business' : 'El asistente de tu negocio'} desde={47} gap={4} dur={20} dy={0.4} blur={9} centrado style={{ marginTop: 34, fontFamily: SANS, fontSize: 46, letterSpacing: '-0.02em', color: C.texto2 }} />
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -1026,6 +1094,18 @@ const TEMAS_WA = [
   { t: 'A cualquier hora', f: 164 },
   { t: 'Con tus horarios y precios', f: 209 },
 ];
+// en inglés: la misma plática (mismos tiempos); las palabras de la izquierda, cuando la voz en inglés las dice
+const CONVERSACION_EN: MsjWa[] = [
+  { yo: false, lineas: ['Hi! What time do you open', 'tomorrow? And how much is the', 'basic service?'], hora: '9:48 PM', s: 30 },
+  { yo: true, lineas: ["Hi Sofía! Tomorrow we're open", 'from 10 AM to 7 PM, and the', 'basic service is $35. Want me', 'to save you a spot?'], hora: '9:48 PM', s: 88 },
+  { yo: false, lineas: ['Yes, at 4 please'], hora: '9:49 PM', s: 146 },
+  { yo: true, lineas: ["Sure! I'll confirm your", 'appointment for tomorrow at', '4:00 PM in just a moment.'], hora: '9:49 PM', s: 178 },
+];
+const TEMAS_WA_EN = [
+  { t: 'Instantly', f: 125 },
+  { t: 'Any time of day', f: 148 },
+  { t: 'With your hours and prices', f: 186 },
+];
 const altoMsj = (m: MsjWa) => 10 + 29 * m.lineas.length + 22 + 6 + (m.yo ? 28 : 0);
 
 const Palomitas: React.FC = () => (
@@ -1037,8 +1117,10 @@ const Palomitas: React.FC = () => (
 export const Whatsapp: React.FC = () => {
   const f = useCurrentFrame();
   const tel = spring({ frame: f - 6, fps: 30, config: { damping: 16, stiffness: 110 } });
+  const en = useEn();
+  const conversacion = en ? CONVERSACION_EN : CONVERSACION;
   let y = 62;
-  const tops = CONVERSACION.map((m) => {
+  const tops = conversacion.map((m) => {
     const t = y;
     y += altoMsj(m) + 12;
     return t;
@@ -1049,9 +1131,9 @@ export const Whatsapp: React.FC = () => {
       {/* a la izquierda: lo que hace (se enciende con la voz) */}
       <div style={{ position: 'absolute', left: 170, top: 250, width: 900 }}>
         <Img src={staticFile('tex/personaje-aura.png')} style={{ width: 96, height: 101, opacity: rampa(f, 10, 18), transform: `translateY(${(1 - rampa(f, 10, 18)) * 16}px)` }} />
-        <Palabras texto="Responde tus WhatsApp por ti" desde={18} gap={4} dur={22} style={{ marginTop: 20, fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.05 }} />
+        <Palabras texto={en ? 'Answers your WhatsApp for you' : 'Responde tus WhatsApp por ti'} desde={18} gap={4} dur={22} style={{ marginTop: 20, fontFamily: SANS, fontWeight: 400, fontSize: 84, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1.05 }} />
         <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {TEMAS_WA.map((tema, i) => {
+          {(en ? TEMAS_WA_EN : TEMAS_WA).map((tema, i) => {
             const aparece = rampa(f, 70 + i * 5, 18);
             const prende = rampa(f, tema.f - 2, 10);
             return (
@@ -1066,7 +1148,7 @@ export const Whatsapp: React.FC = () => {
       <div style={{ position: 'absolute', left: TEL.x, top: TEL.y, width: TEL.w, height: TEL.h, borderRadius: 72, background: '#0a0a0a', boxShadow: '0 0 0 2px #2c2c2c, 0 40px 120px rgba(0,0,0,0.6)', opacity: Math.min(1, tel * 1.3), transform: `translateY(${(1 - Math.min(1, tel)) * 70}px)` }}>
         <div style={{ position: 'absolute', left: 12, top: 12, width: PANT.w, height: PANT.h, borderRadius: 60, overflow: 'hidden', background: '#0b141a' }}>
           <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 56, background: '#1f2c34' }}>
-            <div style={{ position: 'absolute', left: 46, top: 17, fontFamily: SANS, fontSize: 21, fontWeight: 600, color: '#fff' }}>{f < 146 ? '21:48' : '21:49'}</div>
+            <div style={{ position: 'absolute', left: 46, top: 17, fontFamily: SANS, fontSize: 21, fontWeight: 600, color: '#fff' }}>{en ? (f < 146 ? '9:48' : '9:49') : f < 146 ? '21:48' : '21:49'}</div>
             <div style={{ position: 'absolute', left: PANT.w / 2 - 60, top: 12, width: 120, height: 32, borderRadius: 16, background: '#000' }} />
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: 56, height: 80, background: '#1f2c34', display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px' }}>
@@ -1076,14 +1158,14 @@ export const Whatsapp: React.FC = () => {
             <div style={{ width: 50, height: 50, borderRadius: 25, background: '#6b7c85', display: 'grid', placeItems: 'center', fontFamily: SANS, fontSize: 20, fontWeight: 600, color: '#fff' }}>SR</div>
             <div>
               <div style={{ fontFamily: SANS, fontSize: 24, fontWeight: 500, color: '#e9edef', letterSpacing: '-0.01em' }}>Sofía Ramírez</div>
-              <div style={{ fontFamily: SANS, fontSize: 17, color: '#8696a0' }}>en línea</div>
+              <div style={{ fontFamily: SANS, fontSize: 17, color: '#8696a0' }}>{en ? 'online' : 'en línea'}</div>
             </div>
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ARRIBA, height: CHAT_ABAJO - CHAT_ARRIBA, overflow: 'hidden' }}>
             <div style={{ position: 'absolute', left: 0, right: 0, top: 16, display: 'flex', justifyContent: 'center' }}>
-              <div style={{ padding: '6px 14px', borderRadius: 9, background: '#182229', fontFamily: SANS, fontSize: 17, color: '#8696a0' }}>Hoy</div>
+              <div style={{ padding: '6px 14px', borderRadius: 9, background: '#182229', fontFamily: SANS, fontSize: 17, color: '#8696a0' }}>{en ? 'Today' : 'Hoy'}</div>
             </div>
-            {CONVERSACION.map((m, i) => {
+            {conversacion.map((m, i) => {
               if (f < m.s) return null;
               const k = spring({ frame: f - m.s, fps: 30, config: { damping: 15, stiffness: 170 } });
               const e = Math.min(1, k);
@@ -1104,7 +1186,7 @@ export const Whatsapp: React.FC = () => {
                   {m.yo ? (
                     <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6, fontFamily: SANS, fontSize: 15, color: C.agentes[0], opacity: rampa(f, m.s + 8, 10) }}>
                       <Img src={staticFile('tex/personaje-aura.png')} style={{ width: 18, height: 19 }} />
-                      Respondió Aura · Atendel
+                      {en ? 'Replied by Aura · Atendel' : 'Respondió Aura · Atendel'}
                     </div>
                   ) : null}
                 </div>
@@ -1112,7 +1194,7 @@ export const Whatsapp: React.FC = () => {
             })}
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: CHAT_ABAJO, bottom: 0, background: '#0b141a', display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px 10px' }}>
-            <div style={{ flex: 1, height: 54, borderRadius: 27, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 20px', fontFamily: SANS, fontSize: 21, color: '#8696a0' }}>Mensaje</div>
+            <div style={{ flex: 1, height: 54, borderRadius: 27, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 20px', fontFamily: SANS, fontSize: 21, color: '#8696a0' }}>{en ? 'Message' : 'Mensaje'}</div>
             <div style={{ width: 54, height: 54, borderRadius: 27, background: '#00a884' }} />
           </div>
         </div>

@@ -34,10 +34,10 @@ export default async function ComoSeUsa() {
           <p className="t-intro">{g.texto}</p>
         </header>
 
-        {/* El video (sin sonido; los textos van dentro): se carga solo al darle play */}
+        {/* El video (con voz; en inglés, su versión en inglés): se carga solo al darle play */}
         <figure className="uso__video">
-          <video controls playsInline preload="none" poster="/video/como-se-usa.jpg" aria-label={g.video.etiqueta}>
-            <source src="/video/como-se-usa.mp4" type="video/mp4" />
+          <video controls playsInline preload="none" poster={`/video/${g.video.archivo}.jpg`} aria-label={g.video.etiqueta}>
+            <source src={`/video/${g.video.archivo}.mp4`} type="video/mp4" />
           </video>
           <figcaption className="uso__video-pie">{g.video.pie}</figcaption>
         </figure>

@@ -49,11 +49,6 @@ type Sfx = { escena: number; f: number; src: string; vol: number; dur?: number }
 const c = (escena: number, f: number, vol = 0.4): Sfx => ({ escena, f, src: CLIC, vol });
 const pop = (escena: number, f: number, vol = 0.5): Sfx => ({ escena, f, src: POP, vol });
 const SFX: Sfx[] = [
-  // tu equipo: un «pop» suave cuando se enciende cada uno
-  pop(1, 99, 0.35),
-  pop(1, 194, 0.35),
-  pop(1, 257, 0.35),
-  pop(1, 322, 0.35),
   // ¿cómo funciona?: se escribe, se manda, alguien del equipo la toma… y luego cientos
   { escena: 2, f: 50, src: TECLEO, vol: 0.9, dur: 44 },
   c(2, 100),
@@ -91,19 +86,16 @@ const SFX: Sfx[] = [
   // bandeja
   c(7, 118),
   pop(7, 160, 0.5),
-  // avisos por WhatsApp: cada uno llega con un «pop» suave
-  pop(8, 60, 0.3),
-  pop(8, 116, 0.3),
-  pop(8, 148, 0.3),
-  pop(8, 172, 0.3),
-  pop(8, 204, 0.3),
-  pop(8, 283, 0.45),
-  // cierre
-  pop(9, 155, 0.6),
+];
+// los que siguen a la voz cambian con el idioma: el «pop» de cada personaje del equipo y el de cada aviso
+const sfxDe = (idioma: 'es' | 'en'): Sfx[] => [
+  ...SFX,
+  ...E.POPS_EQUIPO[idioma].map((f) => pop(1, f, 0.35)),
+  ...E.POPS_AVISOS[idioma].map((f, i, todos) => pop(8, f, i === todos.length - 1 ? 0.45 : 0.3)),
 ];
 
 /** Arma un video con una lista de escenas (cada una empieza TRANS cuadros antes de que termine la anterior). */
-function armar(escenas: EscenaVideo[]) {
+function armar(escenas: EscenaVideo[], idioma: 'es' | 'en' = 'es') {
   const inicios: number[] = [];
   escenas.reduce((t, e) => {
     inicios.push(t);
@@ -115,10 +107,11 @@ function armar(escenas: EscenaVideo[]) {
   const sonidos = [
     ...escenas.slice(1).map((_, i) => ({ en: inicios[i + 1] - 4, src: WHOOSH, vol: 0.3, dur: undefined as number | undefined })),
     ...escenas.flatMap((e, i) => (e.sfx ?? []).map((x) => ({ en: inicios[i] + x.f, src: x.src, vol: x.vol, dur: undefined as number | undefined }))),
-    ...SFX.map((x) => ({ en: desde(x.escena) + x.f, src: x.src, vol: x.vol, dur: x.dur })),
+    ...sfxDe(idioma).map((x) => ({ en: desde(x.escena) + x.f, src: x.src, vol: x.vol, dur: x.dur })),
   ];
   const Componente: React.FC<{ bgm: boolean }> = ({ bgm }) => (
     <AbsoluteFill style={{ background: '#000' }}>
+      <E.Idioma.Provider value={idioma}>
       <Fuentes />
       {escenas.map(({ C: Comp, dur }, i) => (
         <Sequence key={i} from={inicios[i]} durationInFrames={dur}>
@@ -129,7 +122,7 @@ function armar(escenas: EscenaVideo[]) {
       ))}
       {VOCES.map((v, i) => (
         <Sequence key={`v${i}`} from={desde(v.escena) + v.f}>
-          <Audio src={staticFile(`voz/l${v.linea}.mp3`)} />
+          <Audio src={staticFile(`${idioma === 'en' ? 'voz-en' : 'voz'}/l${v.linea}.mp3`)} />
         </Sequence>
       ))}
       {sonidos.map((s, i) => (
@@ -140,6 +133,7 @@ function armar(escenas: EscenaVideo[]) {
       {bgm ? (
         <Audio src={staticFile('audio/house-vibez.mp3')} volume={(f) => 0.12 * interpolate(f, [0, 45], [0, 1], CL) * interpolate(f, [duracion - 75, duracion], [1, 0], CL)} />
       ) : null}
+      </E.Idioma.Provider>
     </AbsoluteFill>
   );
   return { Componente, duracion };
@@ -149,6 +143,16 @@ function armar(escenas: EscenaVideo[]) {
 const deSiempre = armar(BASE);
 export const Video = deSiempre.Componente;
 export const DURACION = deSiempre.duracion;
+
+// La versión en inglés (para EE. UU.): voz y textos en inglés; las capturas del panel siguen en español.
+// Algunas escenas duran menos porque la voz en inglés es más corta.
+const DUR_EN: Record<number, number> = { 0: E.DUR_APERTURA_EN, 1: E.DUR_EQUIPO_EN, 8: E.DUR_AVISOS_EN };
+const enIngles = armar(
+  BASE.map((e) => ({ ...e, dur: DUR_EN[e.base ?? -1] ?? e.dur })),
+  'en',
+);
+export const VideoEn = enIngles.Componente;
+export const DURACION_EN = enIngles.duracion;
 
 // La versión con fotos (Higgsfield, sin caras): abre con la recepción en la mañana, el teléfono
 // en el mostrador antes de los avisos por WhatsApp y las manos con el teléfono de noche antes del cierre

@@ -39,7 +39,7 @@ type Textos = {
 };
 
 export type PasoGuia = { id: string; titulo: string; corto: string; intro: string; pasos: string[]; nota?: string; demo: { href: string; texto: string } };
-export type Guia = { titulo: string; texto: string; video: { etiqueta: string; pie: string }; partes: { id: string; titulo: string; pasos: PasoGuia[] }[]; ayuda: [string, string] };
+export type Guia = { titulo: string; texto: string; video: { etiqueta: string; pie: string; archivo: string }; partes: { id: string; titulo: string; pasos: PasoGuia[] }[]; ayuda: [string, string] };
 
 const ES: Textos = {
   pruebalo: "Pruébalo",
@@ -82,7 +82,7 @@ const ES: Textos = {
   guia: {
     titulo: "Cómo se usa",
     texto: "Todo lo que hace Atendel, paso a paso. Cada parte tiene un botón para verla en el negocio de ejemplo.",
-    video: { etiqueta: "Video: así se usa Atendel", pie: "Poco menos de dos minutos, con voz. Muestra el negocio de ejemplo." },
+    video: { etiqueta: "Video: así se usa Atendel", pie: "Poco menos de dos minutos, con voz. Muestra el negocio de ejemplo.", archivo: "como-se-usa" },
     ayuda: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos."],
     partes: [
       {
@@ -221,7 +221,7 @@ const EN: Textos = {
   guia: {
     titulo: "How to use Atendel",
     texto: "Everything Atendel does, step by step. Each part has a button to see it in the sample business.",
-    video: { etiqueta: "Video: how to use Atendel", pie: "Just under two minutes, with voice-over in Spanish. It shows the sample business." },
+    video: { etiqueta: "Video: how to use Atendel", pie: "Just under two minutes, with voice-over. It shows the sample business (its screens are in Spanish).", archivo: "como-se-usa-en" },
     ayuda: ["Stuck on something?", "Write to us and we'll help."],
     partes: [
       {
