@@ -26,6 +26,9 @@ capturas.
    Las 3 fotos de `public/foto/` (recepción en la mañana, teléfono en el mostrador y manos con el teléfono de noche)
    salieron de Higgsfield (modelo Z Image, sin caras ni marcas) y abren el video, van antes de los avisos por
    WhatsApp y antes del cierre.
+10. Anuncio corto (17 s, aparte): `npx remotion render src/index.ts Anuncio out/anuncio.mp4`. La toma de la estética
+   (`public/anuncio/salon.mp4`, MiniMax Hailuo) y la foto del café (`public/anuncio/cafe.jpg`, Z Image) salieron de
+   Higgsfield; la voz (`public/anuncio/voz.mp3`) es de ElevenLabs. Las demás pantallas son las reales de Atendel.
 
 ## Cómo está armado
 
