@@ -65,21 +65,26 @@ const PIDE =
   /\b(ll[aá]m[aeo]\w*|marc[aá]\w* al|escr[ií]b\w* al|entr[aá] a|ingres[aá]\w*|haz clic|da(r)? clic|dale clic|descarg[aá]\w*|deposit[aá]\w*|transfi[eé]r\w*|env[ií]a(nos)? tu|comparte tu|actualiza tus datos|verific[aá] tu|contraseñ\w*|nip\b|c[oó]digo de (verificaci[oó]n|seguridad|acceso)|ganaste|gan[oó] un premio|premio)\b/i;
 
 /**
- * El titular que sale por WhatsApp: limpio y corto. Regresa null si trae
- * enlaces, correos, dominios o teléfonos, o si parece pedir algo (lo de
- * internet nunca le da órdenes a nadie, tampoco por esta vía).
+ * Un texto de fuera (lo que escribió la IA con lo que leyó en internet) que se
+ * le va a mostrar al dueño, limpio. Regresa null si trae enlaces, correos,
+ * dominios o teléfonos, o si parece pedir algo (lo de internet nunca le da
+ * órdenes a nadie, tampoco por esta vía). Se usa para TODO lo que se muestra:
+ * el WhatsApp y cada parte del aviso en el chat.
  */
-export function textoParaWhatsapp(t: unknown, max = 170): string | null {
+export function textoLimpio(t: unknown, max: number, minimo = 12): string | null {
   if (typeof t !== "string") return null;
-  const crudo = t.slice(0, 600).normalize("NFKC");
+  const crudo = t.slice(0, 1200).normalize("NFKC");
   if (tieneEnlace(crudo) || /[^\s@]+@[^\s@]+/.test(crudo) || /\b(?:[a-z0-9-]+\.)+(?:com|net|org|gob|mx|info|io|me|ly|co|app|site|online|xyz|link)\b/i.test(crudo)) return null;
   const limpio = limpiarCorto(crudo, max);
-  if (limpio.length < 12 || limpio.includes("…")) return null;
+  if (limpio.length < minimo || limpio.includes("…")) return null;
   // Teléfonos, cuentas o claves (7 o más dígitos seguidos, aunque lleven espacios o guiones)
   if (/(?:\d[\s.-]?){7,}/.test(limpio)) return null;
   if (PIDE.test(limpio)) return null;
   return limpio;
 }
+
+/** El titular que sale por WhatsApp: limpio y corto (ver textoLimpio). */
+export const textoParaWhatsapp = (t: unknown, max = 170) => textoLimpio(t, max);
 
 /** La dirección de una nota sin lo que cambia entre búsquedas (esquema, «www.», ?, # y la diagonal final). */
 export function normalizarUrl(u: string): { clave: string; host: string } | null {
@@ -117,13 +122,16 @@ export function leerHallazgos(x: unknown, urlsVistas: Iterable<string>, hoy: str
     const o = h as Record<string, unknown>;
     const n = normalizarUrl(s(o.url, 2000));
     if (!n || !vistas.has(n.clave)) continue;
-    const titular = s(o.titular, 220);
-    const por_que = s(o.por_que, 500);
-    if (titular.length < 12 || por_que.length < 12) continue;
+    // Todo lo que se muestra pasa por los mismos filtros que el WhatsApp: si el titular o el porqué
+    // traen enlaces, teléfonos o piden algo, ese aviso no sale; la sugerencia sola se quita y la
+    // fuente, si no pasa, se cambia por el sitio (que sí salió en las búsquedas)
+    const titular = textoLimpio(o.titular, 220);
+    const por_que = textoLimpio(o.por_que, 500);
+    if (!titular || !por_que) continue;
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(s(o.fecha, 10)) ? s(o.fecha, 10) : "";
     if (fecha && fecha < limite) continue;
     if (out.some((y) => y.url === n.clave)) continue;
-    out.push({ titular, por_que, que_hacer: s(o.que_hacer, 300), fecha, fuente: s(o.fuente, 80) || n.host, host: n.host, url: n.clave });
+    out.push({ titular, por_que, que_hacer: textoLimpio(o.que_hacer, 300, 6) ?? "", fecha, fuente: textoLimpio(o.fuente, 80, 2) ?? n.host, host: n.host, url: n.clave });
     if (out.length === 2) break;
   }
   return out;

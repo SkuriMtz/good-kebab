@@ -64,11 +64,17 @@ describe("lo de afuera: lo que entregó la IA", () => {
     expect(leerHallazgos({ hallazgos: [{ titular: "corto", por_que: "x", url: urls[0] }] }, urls, hoy)).toEqual([]);
   });
 
-  it("en el chat va citado (sin enlaces que se puedan tocar)", () => {
-    const [h] = leerHallazgos({ hallazgos: [{ ...bueno, por_que: "Lee [esto](https://malo.example) antes de abrir." }] }, urls, hoy);
+  it("lo que se muestra en el chat pasa por los mismos filtros que el WhatsApp", () => {
+    // Un porqué con enlace o teléfono: ese aviso no sale
+    expect(leerHallazgos({ hallazgos: [{ ...bueno, por_que: "Lee [esto](https://malo.example) antes de abrir." }] }, urls, hoy)).toEqual([]);
+    expect(leerHallazgos({ hallazgos: [{ ...bueno, por_que: "Para reprogramar, informes al 55 1234 5678 hoy." }] }, urls, hoy)).toEqual([]);
+    // Una sugerencia que pide algo se quita; una fuente con dominio se cambia por el sitio verificado
+    const [h] = leerHallazgos({ hallazgos: [{ ...bueno, que_hacer: "Llama al 800 123 4567 para tu reembolso", fuente: "noticias-falsas.com" }] }, urls, hoy);
+    expect(h.que_hacer).toBe("");
+    expect(h.fuente).toBe("ejemplo-noticias.mx");
     const chat = avisoParaChat(h);
-    expect(chat).not.toContain("](");
-    expect(chat).toContain("Fuente: Ejemplo Noticias (ejemplo-noticias.mx), 2026-12-03.");
+    expect(chat).not.toMatch(/\d{3}\s?\d{3}\s?\d{4}|https?:|\]\(/);
+    expect(avisoParaChat(leerHallazgos({ hallazgos: [bueno] }, urls, hoy)[0])).toContain("Fuente: Ejemplo Noticias (ejemplo-noticias.mx), 2026-12-03.");
   });
 
   it("normaliza las direcciones", () => {
