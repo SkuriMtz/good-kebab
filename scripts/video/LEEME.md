@@ -13,8 +13,9 @@ capturas.
    `node capturar4.mjs`, `node capturar5.mjs` (Apps compacto), `node personajes.mjs` y `node equipo-auto.mjs`
    (dejan `public/tex/*.png` y `src/layout.json`).
    Los logos de las apps: copia los que usa `src/escenas/Escenas.tsx` de `public/apps/` del sitio a `public/logos/`.
-4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l8.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
-   la 0, la 1 y la 5 con el tiempo de cada palabra (para la rueda de la portada, los personajes y la escena de PowerPoint)
+4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l9.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
+   la 0, la 1, la 5 y la 8 con el tiempo de cada palabra (para la rueda de la portada, los personajes, la escena
+   de PowerPoint y los avisos por WhatsApp)
    (ElevenLabs, voz «Sarah» de la cuenta; la clave sale de `ELEVENLABS_API_KEY`, nunca del código).
 5. Letra: copia `src/fonts/GeistVF.woff2` y `GeistMonoVF.woff2` del sitio a `public/fuentes/`.
 6. Música (opcional): `public/audio/house-vibez.mp3` (Mixkit, licencia libre; viene en la skill video-shotcraft).
@@ -28,7 +29,8 @@ capturas.
   (los 4 personajes y sus apps), ¿cómo funciona? (una barra de chat: escribes una petición y luego
   salen otras cada vez más rápido, hasta que ya no se leen; las primeras las toma alguien del equipo),
   la respuesta real del chat, el directorio de Apps (Google Sheets y Excel), la presentación
-  en PowerPoint, rutinas, Bandeja y el cierre. Las pantallas van a pantalla completa y el título
+  en PowerPoint, rutinas, Bandeja, los avisos por WhatsApp (un teléfono con los avisos reales de Atendel: cada
+  uno llega cuando la voz lo nombra y luego decenas) y el cierre. Las pantallas van a pantalla completa y el título
   abajo, encima, con una sombra suave. Los tiempos están medidos sobre la voz.
 - `src/piezas/base.tsx`: cámara, cursor, tecleo, rótulo de cada paso, fragmentos del fondo
   y la transición entre pasos (acercamiento y regreso, suave).

@@ -11,6 +11,7 @@ LINEAS = [
     "Lee tus hojas de Excel y Google Sheets para sacarte las cuentas, te arma presentaciones en PowerPoint y, si así lo eliges, se las manda a tu equipo por WhatsApp sin que tengas que hacer nada.",
     "Lo que se repite, déjalo programado: cada lunes a las ocho, que les recuerde su cita a tus clientes.",
     "Y tú decides qué hace solo, y qué te deja en tu Bandeja para que lo apruebes.",
+    "Además, te avisa por WhatsApp de lo importante: citas nuevas, pagos, reseñas, lo que espera tu aprobación… y hasta las noticias de tu sector.",
     "Atendel: el asistente de tu negocio, trabajando aunque no estés. Empieza gratis.",
 ]
 dur = []
