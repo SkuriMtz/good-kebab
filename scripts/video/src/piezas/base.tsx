@@ -64,11 +64,19 @@ export function camara(keys: Clave[], f: number): Cam {
   const t = a === b ? 1 : interpolate(f, [a.f, b.f], [0, 1], { ...CL, easing: b.ease ?? EASE_CAM });
   return { cx: lerp(a.cx, b.cx, t), cy: lerp(a.cy, b.cy, t), z: lerp(a.z, b.z, t), ay: lerp(a.ay ?? 450, b.ay ?? 450, t) };
 }
-export const aPantalla = (cam: Cam, x: number, y: number) => ({ x: 960 + (x - cam.cx) * cam.z, y: cam.ay + (y - cam.cy) * cam.z });
+/** De la página a la pantalla; con `marco`, la página se ve dentro de esa ventana. */
+export const aPantalla = (cam: Cam, x: number, y: number, m?: Rect) =>
+  m
+    ? { x: m.x + m.w / 2 + (x - cam.cx) * cam.z, y: m.y + cam.ay * (m.h / 1080) + (y - cam.cy) * cam.z }
+    : { x: 960 + (x - cam.cx) * cam.z, y: cam.ay + (y - cam.cy) * cam.z };
+/** La ventana donde se ven las pantallas (el título va debajo y no tapa nada). */
+export const MARCO: Rect = { x: 120, y: 48, w: 1680, h: 840 };
 
-/** Mundo de la página (coordenadas CSS de la captura) visto por la cámara. */
-export const Pagina: React.FC<{ cam: Cam; fondo?: string; children: React.ReactNode; style?: React.CSSProperties }> = ({ cam, fondo = C.lienzo, children, style }) => (
-  <AbsoluteFill style={{ background: fondo, overflow: 'hidden', ...style }}>
+/** Mundo de la página (coordenadas CSS de la captura) visto por la cámara; con `marco`, dentro de una ventana. */
+export const Pagina: React.FC<{ cam: Cam; fondo?: string; children: React.ReactNode; style?: React.CSSProperties; marco?: Rect }> = ({ cam, fondo = C.lienzo, children, style, marco }) => {
+  const w = marco?.w ?? 1920;
+  const h = marco?.h ?? 1080;
+  const mundo = (
     <div
       style={{
         position: 'absolute',
@@ -77,13 +85,32 @@ export const Pagina: React.FC<{ cam: Cam; fondo?: string; children: React.ReactN
         width: 1920,
         height: 1080,
         transformOrigin: '0 0',
-        transform: `translate(${960 - cam.cx * cam.z}px, ${cam.ay - cam.cy * cam.z}px) scale(${cam.z})`,
+        transform: `translate(${w / 2 - cam.cx * cam.z}px, ${cam.ay * (h / 1080) - cam.cy * cam.z}px) scale(${cam.z})`,
       }}
     >
       {children}
     </div>
-  </AbsoluteFill>
-);
+  );
+  if (!marco) return <AbsoluteFill style={{ background: fondo, overflow: 'hidden', ...style }}>{mundo}</AbsoluteFill>;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: marco.x,
+        top: marco.y,
+        width: w,
+        height: h,
+        borderRadius: 20,
+        overflow: 'hidden',
+        background: fondo,
+        boxShadow: '0 0 0 1px rgba(255,255,255,0.09), 0 40px 90px rgba(0,0,0,0.55)',
+        ...style,
+      }}
+    >
+      {mundo}
+    </div>
+  );
+};
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
@@ -195,7 +222,7 @@ export const Fragmentos: React.FC<{ opacidad?: number; semilla?: number }> = ({ 
 // ---------------------------------------------------------------- cursor (en pantalla; sigue a la interfaz aunque la cámara se mueva)
 export type PuntoCursor = { f: number; x: number; y: number };
 const EASE_MANO = Easing.bezier(0.3, 0, 0.1, 1);
-export const Cursor: React.FC<{ cam: Cam; ruta: PuntoCursor[]; clics: number[]; entra: number; sale: number; tam?: number }> = ({ cam, ruta, clics, entra, sale, tam = 34 }) => {
+export const Cursor: React.FC<{ cam: Cam; ruta: PuntoCursor[]; clics: number[]; entra: number; sale: number; tam?: number; marco?: Rect }> = ({ cam, ruta, clics, entra, sale, tam = 34, marco }) => {
   const f = useCurrentFrame();
   if (f < entra || f > sale + 10) return null;
   let a = ruta[0];
@@ -216,7 +243,7 @@ export const Cursor: React.FC<{ cam: Cam; ruta: PuntoCursor[]; clics: number[]; 
   const arco = Math.sin(Math.PI * t) * 0.08;
   const wx = a.x + dx * t - dy * arco;
   const wy = a.y + dy * t + dx * arco;
-  const p = aPantalla(cam, wx, wy);
+  const p = aPantalla(cam, wx, wy, marco);
   const op = Math.min(rampa(f, entra, 6), 1 - rampa(f, sale, 10));
   let esc = 1;
   for (const c of clics) {
@@ -228,7 +255,7 @@ export const Cursor: React.FC<{ cam: Cam; ruta: PuntoCursor[]; clics: number[]; 
       {clics.map((c) => {
         if (f < c || f > c + 18) return null;
         const k = interpolate(f, [c, c + 18], [0, 1], { ...CL, easing: Easing.out(Easing.quad) });
-        const pc = aPantalla(cam, wx, wy);
+        const pc = aPantalla(cam, wx, wy, marco);
         return (
           <div
             key={c}
@@ -329,6 +356,20 @@ export const Rotulo: React.FC<{ n: number; etiqueta: string; titulo: string; col
         <Palabras texto={titulo} desde={desde + 4} gap={3} dur={20} dy={0.3} blur={12} style={{ marginTop: 16, fontFamily: SANS, fontWeight: 500, fontSize: 62, letterSpacing: '-0.025em', color: '#f2f2f2', lineHeight: 1.05 }} />
       </div>
     </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- título debajo de la ventana (uno por escena, sin etiquetas)
+export const Leyenda: React.FC<{ texto: string; desde?: number; personaje?: string }> = ({ texto, desde = 14, personaje }) => {
+  const f = useCurrentFrame();
+  const p = rampa(f, desde, 18);
+  return (
+    <div style={{ position: 'absolute', left: MARCO.x, top: MARCO.y + MARCO.h + 34, display: 'flex', alignItems: 'center', gap: 18 }}>
+      {personaje ? (
+        <Img src={staticFile(personaje)} style={{ width: 62, height: 65, opacity: p, transform: `translateY(${(1 - p) * 10}px) scale(${0.9 + 0.1 * p})` }} />
+      ) : null}
+      <Palabras texto={texto} desde={desde + 2} gap={3} dur={20} dy={0.3} blur={12} style={{ fontFamily: SANS, fontWeight: 500, fontSize: 54, letterSpacing: '-0.025em', color: '#f2f2f2', lineHeight: 1.1 }} />
+    </div>
   );
 };
 

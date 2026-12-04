@@ -9,9 +9,11 @@ capturas.
 
 1. Levanta el sitio: `npm run build && npx next start -p 3107`.
 2. En esta carpeta: `npm ci`.
-3. Capturas y medidas: `node capturar.mjs`, `node medir.mjs`, `node capturar2.mjs` y `node medir3.mjs`
-   (dejan `public/tex/*.png` y `src/layout.json`).
-4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l6.mp3` a `public/voz/`
+3. Capturas y medidas: `node capturar.mjs`, `node medir.mjs`, `node capturar2.mjs`, `node medir3.mjs`,
+   `node capturar4.mjs` y `node personajes.mjs` (dejan `public/tex/*.png` y `src/layout.json`).
+   Los logos de las apps: copia los que usa `src/escenas/Escenas.tsx` de `public/apps/` del sitio a `public/logos/`.
+4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l7.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
+   las dos primeras con el tiempo de cada palabra (para la rueda de la portada y los personajes)
    (ElevenLabs, voz «Sarah» de la cuenta; la clave sale de `ELEVENLABS_API_KEY`, nunca del código).
 5. Letra: copia `src/fonts/GeistVF.woff2` y `GeistMonoVF.woff2` del sitio a `public/fuentes/`.
 6. Música (opcional): `public/audio/house-vibez.mp3` (Mixkit, licencia libre; viene en la skill video-shotcraft).
@@ -21,13 +23,12 @@ capturas.
 
 ## Cómo está armado
 
-- `src/escenas/Escenas.tsx`: portada, tu equipo, chat, correo, reporte, rutinas, «cuando no estás»,
-  Bandeja, qué hace solo, reglas, cómo va y el cierre. Los tiempos están medidos
-  sobre la voz (cada frase entra en el cuadro 15 de su escena).
+- `src/escenas/Escenas.tsx`: portada («El asistente de tu ___» con la palabra que rueda), tu equipo
+  (los 4 personajes y sus apps), chat, el directorio de Apps (Google Sheets y Excel), la presentación
+  en PowerPoint, rutinas, Bandeja y el cierre. Las pantallas van dentro de una ventana y el título
+  debajo. Los tiempos están medidos sobre la voz.
 - `src/piezas/base.tsx`: cámara, cursor, tecleo, rótulo de cada paso, fragmentos del fondo
   y la transición entre pasos (acercamiento y regreso, suave).
-- Tomas de la skill: título que sale del desenfoque (blur-slide), recorrido con cursor
-  (cursor-flyover), subida tipo grúa (crane-rise-reveal), renglón que baja y se encaja
-  (row-embed), el selector en grande (segmented-thumb-hero) y el cierre que se despeja
-  (ui-strip-away-outro).
+- Tomas de la skill: palabra que rueda (vertical-word-roll-blur-cycle), título que sale del
+  desenfoque (blur-slide) y recorrido con cursor (cursor-flyover).
 - Efectos de sonido: Freesound, licencia CC0 (ver `public/audio/sfx/FREESOUND-CREDITS.md`).

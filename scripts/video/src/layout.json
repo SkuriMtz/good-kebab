@@ -1426,5 +1426,151 @@
     "t": "AutomáticoCon aprobación"
    }
   ]
+ },
+ "apps": {
+  "pageH": 4038,
+  "filas": {
+   "Gmail": {
+    "x": 708,
+    "y": 376,
+    "w": 792,
+    "h": 115
+   },
+   "Google Calendar": {
+    "x": 708,
+    "y": 491,
+    "w": 792,
+    "h": 95
+   },
+   "Stripe": {
+    "x": 708,
+    "y": 586,
+    "w": 792,
+    "h": 95
+   },
+   "Google Sheets": {
+    "x": 1112,
+    "y": 1528,
+    "w": 388,
+    "h": 115
+   },
+   "Excel": {
+    "x": 1112,
+    "y": 1643,
+    "w": 388,
+    "h": 115
+   },
+   "Google Drive": {
+    "x": 708,
+    "y": 1528,
+    "w": 388,
+    "h": 115
+   },
+   "OneDrive": {
+    "x": 708,
+    "y": 1643,
+    "w": 388,
+    "h": 115
+   },
+   "WhatsApp Business": {
+    "x": 708,
+    "y": 1826,
+    "w": 388,
+    "h": 191
+   },
+   "Outlook": {
+    "x": 708,
+    "y": 749,
+    "w": 388,
+    "h": 115
+   }
+  },
+  "titulos": [
+   {
+    "t": "Tus appsVer las 3",
+    "y": 332
+   },
+   {
+    "t": "Correo1",
+    "y": 705
+   },
+   {
+    "t": "AgendaVer las 6",
+    "y": 888
+   },
+   {
+    "t": "Reservas y citasVer las 7",
+    "y": 1186
+   },
+   {
+    "t": "Documentos y hojasVer las 8",
+    "y": 1484
+   },
+   {
+    "t": "Mensajes5",
+    "y": 1782
+   },
+   {
+    "t": "ClientesVer las 9",
+    "y": 2346
+   },
+   {
+    "t": "Pagos y ventasVer las 9",
+    "y": 2644
+   },
+   {
+    "t": "Reseñas2",
+    "y": 3035
+   },
+   {
+    "t": "Facturación1",
+    "y": 3294
+   },
+   {
+    "t": "Contabilidad5",
+    "y": 3477
+   }
+  ],
+  "barra": {
+   "x": 720,
+   "y": 252,
+   "w": 768,
+   "h": 40
+  },
+  "hover": {
+   "fila": {
+    "x": 1112,
+    "y": 483,
+    "w": 388,
+    "h": 115
+   },
+   "scrollY": 1045
+  }
+ },
+ "presenta": {
+  "tu": {
+   "x": 302,
+   "y": 6,
+   "w": 403,
+   "h": 32
+  },
+  "listo": {
+   "x": 734,
+   "y": 148,
+   "w": 740,
+   "h": 50
+  },
+  "tarjeta": {
+   "x": 734,
+   "y": 202,
+   "w": 520,
+   "h": 173
+  },
+  "descargar": {
+   "x": 749,
+   "y": 329,
+   "w": 112,
+   "h": 32
+  }
  }
 }

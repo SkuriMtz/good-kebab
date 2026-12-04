@@ -3,18 +3,14 @@ import json, os, subprocess, sys
 S = sys.argv[1]
 VOZ = "EXAVITQu4vr4xnSDxMaL"  # Sarah (voz de la cuenta; en el plan gratis la API no deja usar voces de la biblioteca)
 LINEAS = [
-    "Atendel: el asistente de tu negocio.",
-    "Es un equipo de inteligencia artificial: Aura atiende tu WhatsApp y tu agenda; Altair, tu correo; Rigel cuida a tus clientes, y Mira lleva tu oficina.",
-    "Pídele lo que necesites, como a un socio. Por ejemplo: confirma por WhatsApp las citas de mañana. Atendel reparte el trabajo y te contesta con lo que hizo y lo que falta.",
-    "Altair lee tu correo y te dice solo lo importante. Y si alguien pide cambiar su cita, Aura la mueve y le avisa por WhatsApp.",
-    "¿Necesitas un reporte? Mira te arma el del mes, listo en Excel y PDF.",
-    "Lo que se repite, déjalo programado: cada lunes a las ocho, que les recuerde su cita a los clientes de la semana. Cuando toca, lo hace y te deja el resultado en tu Bandeja.",
-    "Y trabaja aunque no estés: contesta tu WhatsApp, revisa tu correo cada diez minutos, y cada día, a la hora que elijas, te deja el plan del día.",
-    "Lo que va a salir a tus clientes espera tu aprobación. Puedes cambiar el mensaje, y al aprobar, tienes unos segundos para deshacer.",
-    "Tú decides qué hace solo: automático, o con tu aprobación. Lo de dinero siempre te pregunta.",
-    "Enséñale tus reglas, lo que siempre o nunca debe hacer, y Atendel revisa cada mensaje contra ellas.",
-    "Y en Cómo va ves todo tu negocio: clientes, citas, correos y lo que hizo tu equipo.",
-    "Atendel: el asistente de tu negocio, atendiendo aunque no estés. Empieza gratis.",
+    "Atendel es el asistente de tu negocio: consultorios, estéticas, spas, veterinarias, y cualquier negocio con citas.",
+    "Es un equipo de inteligencia artificial: Aura atiende tu WhatsApp y tus citas; Altair, tu correo; Rigel, a tus clientes; y Mira, tus documentos y tus cuentas.",
+    "Le pides lo que necesites, como a un socio, y te contesta con lo que hizo y lo que falta.",
+    "Trabaja con las apps que ya usas: WhatsApp, Gmail, Google Calendar, Google Sheets, Excel, Stripe, y muchas más. Las conectas en un momento.",
+    "Lee tus hojas de Excel y Google Sheets para sacarte las cuentas, y te arma presentaciones en PowerPoint.",
+    "Lo que se repite, déjalo programado: cada lunes a las ocho, que les recuerde su cita a tus clientes.",
+    "Y tú decides qué hace solo, y qué te deja en tu Bandeja para que lo apruebes.",
+    "Atendel: el asistente de tu negocio, trabajando aunque no estés. Empieza gratis.",
 ]
 dur = []
 for i, t in enumerate(LINEAS):
