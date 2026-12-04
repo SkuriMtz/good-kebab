@@ -1,5 +1,5 @@
-// Las 7 escenas. Los tiempos (en cuadros a 30 fps) están medidos sobre la voz:
-// cada voz entra en el cuadro 15 de su escena (VOZ = 15).
+// Las escenas de «Atendel, el asistente de tu negocio». Los tiempos (cuadros a 30 fps)
+// están medidos sobre la voz: cada frase entra en el cuadro VOZ de su escena.
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from 'remotion';
 import L from '../layout.json';
@@ -29,173 +29,386 @@ import {
 
 export const VOZ = 15;
 const fundido = (f: number, a: number, d = 8) => rampa(f, a, d, Easing.inOut(Easing.quad));
+const lineal = (t: number) => t;
+
+const AZUL = C.agentes[1];
+const AMARILLO = C.agentes[3];
+
+/** Aro azul que se cierra sobre algo (para señalarlo sin taparlo). */
+const Aro: React.FC<{ r: Rect; desde: number; hasta?: number; radio?: number }> = ({ r, desde, hasta = 9999, radio = 12 }) => {
+  const f = useCurrentFrame();
+  if (f < desde || f > hasta + 14) return null;
+  const k = spring({ frame: f - desde, fps: 30, config: { damping: 14, stiffness: 160 } });
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: r.x - 6,
+        top: r.y - 6,
+        width: r.w + 12,
+        height: r.h + 12,
+        borderRadius: radio,
+        boxShadow: `0 0 0 2px ${C.enlace}`,
+        opacity: Math.min(1, k * 1.3) * (1 - rampa(f, hasta, 14)),
+        transform: `scale(${1.2 - 0.2 * k})`,
+      }}
+    />
+  );
+};
+
+/** Partes de una captura que aparecen una tras otra (como una respuesta que se va escribiendo). */
+const Revela: React.FC<{ tex: string; partes: { r: Rect; f: number }[] }> = ({ tex, partes }) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {partes.map(({ r, f: desde }, i) => {
+        const p = rampa(f, desde, 22);
+        return (
+          <React.Fragment key={i}>
+            <Parche r={r} color={C.lienzo} />
+            <Recorte tex={tex} r={r} style={{ opacity: p, transform: `translateY(${(1 - p) * 14}px)`, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined }} />
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
 
 // =====================================================================================
-// 0 · Portada — título que sale del desenfoque (blur-slide) sobre fragmentos discretos
+// 0 · Portada — «El asistente de tu negocio» sale del desenfoque (blur-slide)
 // =====================================================================================
-export const DUR_PORTADA = 240;
-const PASOS = ['Pídele algo', 'Apruébalo', 'Mira cómo va', 'Tus reglas', 'Qué hace solo'];
-
+export const DUR_PORTADA = 150;
 export const Portada: React.FC = () => {
   const f = useCurrentFrame();
-  const marca = useResorte(6, { damping: 13, stiffness: 140 });
+  const marca = useResorte(4, { damping: 13, stiffness: 140 });
+  const titulo: React.CSSProperties = { fontFamily: SANS, fontWeight: 400, fontSize: 150, letterSpacing: '-0.045em', lineHeight: 1.02, color: '#f5f5f5' };
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       <Fragmentos opacidad={rampa(f, 0, 30)} />
-      <div style={{ position: 'absolute', left: 160, top: 318, width: 1600 }}>
+      <div style={{ position: 'absolute', left: 160, top: 290, width: 1600 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <Marca tam={30} style={{ transform: `scale(${marca})`, opacity: Math.min(1, marca * 1.4) }} />
-          <Palabras texto="GUÍA RÁPIDA" desde={10} gap={4} dur={18} dy={0.3} blur={8} style={{ fontFamily: MONO, fontSize: 22, letterSpacing: '0.14em', color: C.texto2 }} />
+          <Palabras texto="ATENDEL" desde={10} dur={18} dy={0.3} blur={8} style={{ fontFamily: MONO, fontSize: 22, letterSpacing: '0.14em', color: C.texto2 }} />
         </div>
+        <Palabras texto="El asistente" desde={34} gap={5} dur={24} style={{ ...titulo, marginTop: 26 }} />
+        <Palabras texto="de tu negocio" desde={44} gap={5} dur={24} style={titulo} />
         <Palabras
-          texto="Así se usa Atendel"
-          desde={14}
-          gap={5}
-          dur={24}
-          style={{ marginTop: 26, fontFamily: SANS, fontWeight: 400, fontSize: 150, letterSpacing: '-0.045em', lineHeight: 1, color: '#f5f5f5' }}
-        />
-        <Palabras
-          texto="Cinco pasos para que tu equipo de IA trabaje por ti."
-          desde={74}
+          texto="Un equipo de inteligencia artificial que trabaja para ti."
+          desde={78}
           gap={2.4}
           dur={20}
           dy={0.4}
           blur={9}
-          style={{ marginTop: 34, fontFamily: SANS, fontSize: 44, letterSpacing: '-0.015em', color: C.texto2 }}
+          style={{ marginTop: 36, fontFamily: SANS, fontSize: 44, letterSpacing: '-0.015em', color: C.texto2 }}
         />
-        <div style={{ display: 'flex', gap: 14, marginTop: 64 }}>
-          {PASOS.map((p, i) => {
-            const k = rampa(f, 124 + i * 6, 20);
-            return (
-              <div
-                key={p}
-                style={{
-                  display: 'flex',
-                  alignItems: 'baseline',
-                  gap: 12,
-                  padding: '12px 22px',
-                  border: `1px solid ${C.borde}`,
-                  borderRadius: 999,
-                  fontFamily: SANS,
-                  fontSize: 24,
-                  color: C.texto,
-                  opacity: k,
-                  transform: `translateY(${(1 - k) * 14}px)`,
-                  filter: k < 1 ? `blur(${(1 - k) * 8}px)` : undefined,
-                }}
-              >
-                <span style={{ fontFamily: MONO, fontSize: 20, color: C.texto2 }}>{i + 1}</span>
-                {p}
-              </div>
-            );
-          })}
-        </div>
       </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================================
-// 1 · Pídele algo — el cursor escribe en la caja y la respuesta aparece por partes
+// 1 · Tu equipo — recorrido por los 4 agentes mientras la voz los nombra (cursor-flyover sin cursor)
 // =====================================================================================
-export const DUR_CHAT = 435;
-const CAM_CHAT: Clave[] = [
-  { f: 0, cx: 1104, cy: 500, z: 1.25 },
-  { f: 40, cx: 1104, cy: 500, z: 1.27, ease: (t) => t },
-  { f: 120, cx: 1104, cy: 515, z: 1.9 },
-  { f: 214, cx: 1104, cy: 517, z: 1.98, ease: (t) => t },
-  { f: 222, cx: 1104, cy: 517, z: 1.98, ease: (t) => t },
-  { f: 264, cx: 1110, cy: 322, z: 1.55 },
-  { f: 435, cx: 1110, cy: 336, z: 1.62, ease: (t) => t },
+export const DUR_EQUIPO = 390;
+const TARJ = { aura: L.equipo.aura, altair: L.equipo.altair, rigel: L.equipo.rigel, mira: L.equipo.mira } as Record<string, Rect>;
+const CAM_EQUIPO: Clave[] = [
+  { f: 0, cx: 1104, cy: 400, z: 1.3 },
+  { f: 98, cx: 1104, cy: 405, z: 1.36, ease: lineal },
+  { f: 118, cx: 909, cy: 285, z: 1.85 },
+  { f: 190, cx: 909, cy: 285, z: 1.88, ease: lineal },
+  { f: 208, cx: 1299, cy: 285, z: 1.85 },
+  { f: 242, cx: 1299, cy: 285, z: 1.87, ease: lineal },
+  { f: 260, cx: 909, cy: 563, z: 1.85 },
+  { f: 296, cx: 909, cy: 563, z: 1.87, ease: lineal },
+  { f: 314, cx: 1299, cy: 563, z: 1.85 },
+  { f: 346, cx: 1299, cy: 563, z: 1.87, ease: lineal },
+  { f: 376, cx: 1104, cy: 410, z: 1.33 },
+  { f: 390, cx: 1104, cy: 412, z: 1.34, ease: lineal },
 ];
-// partes de la respuesta (chat1), de arriba abajo
-const R_CHAT: Rect[] = [
-  { x: 1120, y: 74, w: 360, h: 56 }, // lo que escribiste
-  { x: 726, y: 148, w: 756, h: 94 }, // Aura · Atención
-  { x: 726, y: 244, w: 756, h: 94 }, // Rigel · Clientes
-  { x: 726, y: 346, w: 756, h: 216 }, // lo que hizo y lo que falta
+// el hueco del foco viaja con la cámara de una tarjeta a otra
+const PASEO: { f: number; r: Rect }[] = [
+  { f: 98, r: TARJ.aura },
+  { f: 190, r: TARJ.aura },
+  { f: 208, r: TARJ.altair },
+  { f: 242, r: TARJ.altair },
+  { f: 260, r: TARJ.rigel },
+  { f: 296, r: TARJ.rigel },
+  { f: 314, r: TARJ.mira },
 ];
-const REVELA_CHAT = [224, 272, 290, 318];
+const huecoEn = (f: number): Rect => {
+  if (f <= PASEO[0].f) return PASEO[0].r;
+  for (let i = 0; i < PASEO.length - 1; i++) {
+    const a = PASEO[i];
+    const b = PASEO[i + 1];
+    if (f >= a.f && f <= b.f) {
+      const t = interpolate(f, [a.f, b.f], [0, 1], { ...CL, easing: Easing.bezier(0.55, 0, 0.18, 1) });
+      return { x: a.r.x + (b.r.x - a.r.x) * t, y: a.r.y + (b.r.y - a.r.y) * t, w: a.r.w, h: a.r.h };
+    }
+  }
+  return PASEO[PASEO.length - 1].r;
+};
 
-export const Chat: React.FC = () => {
+export const Equipo: React.FC = () => {
   const f = useCurrentFrame();
-  const cam = camara(CAM_CHAT, f);
-  const t = L.chat0.tipeo;
-  const verRespuesta = f >= 222;
+  const cam = camara(CAM_EQUIPO, f);
+  const foco = rampa(f, 100, 16) * (1 - rampa(f, 346, 22));
   return (
     <AbsoluteFill>
       <Pagina cam={cam}>
-        {/* la conversación con la respuesta (debajo) */}
-        {verRespuesta ? (
-          <>
-            <Textura tex="chat1" />
-            {R_CHAT.map((r, i) => {
-              const p = rampa(f, REVELA_CHAT[i], 22);
-              return (
-                <React.Fragment key={i}>
-                  <Parche r={r} color={C.lienzo} />
-                  <Recorte tex="chat1" r={r} style={{ opacity: p, transform: `translateY(${(1 - p) * 14}px)`, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined }} />
-                </React.Fragment>
-              );
-            })}
-          </>
-        ) : null}
-        {/* el inicio del chat (encima, se desvanece al mandar) */}
-        <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 222, 12) }}>
-          <Textura tex="chat0" />
-          <Tecleo
-            tex="chat0b"
-            caja={{ x: 768, y: 500, w: 672, h: 46 }}
-            x0={t.x0}
-            ws={t.ws}
-            linea={{ x: 0, y: 509, w: 0, h: 28 }}
-            fondo={C.caja}
-            desde={134}
-            hasta={204}
-            fin={1392}
-          />
-        </div>
+        <Textura tex="equipo" />
+        <Foco hueco={huecoEn(f)} opacidad={foco} radio={12} />
       </Pagina>
-      <Cursor
-        cam={cam}
-        entra={92}
-        sale={226}
-        clics={[128, 214]}
-        ruta={[
-          { f: 92, x: 1330, y: 640 },
-          { f: 124, x: 990, y: 523 },
-          { f: 196, x: 990, y: 523 },
-          { f: 210, x: 1416, y: 523 },
-        ]}
-      />
-      <Rotulo n={1} titulo="Pídele algo, como a un socio" />
+      <Rotulo n={1} etiqueta="Tu equipo" titulo="Cuatro agentes, un solo asistente" />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================================
-// 2 · Apruébalo en tu Bandeja — foco en un renglón, editar, guardar, aprobar y deshacer
+// 2 · Pídele lo que necesites — el cursor escribe y la respuesta aparece por partes
 // =====================================================================================
-export const DUR_BANDEJA = 411;
+export const DUR_CHAT = 413;
+const D = 8; // la voz nueva pide el tecleo 8 cuadros después que la versión anterior
+const CAM_CHAT: Clave[] = [
+  { f: 0, cx: 1104, cy: 500, z: 1.25 },
+  { f: 40, cx: 1104, cy: 500, z: 1.27, ease: lineal },
+  { f: 120, cx: 1104, cy: 515, z: 1.9 },
+  { f: 214 + D, cx: 1104, cy: 517, z: 1.98, ease: lineal },
+  { f: 222 + D, cx: 1104, cy: 517, z: 1.98, ease: lineal },
+  { f: 264 + D, cx: 1110, cy: 322, z: 1.55 },
+  { f: 413, cx: 1110, cy: 334, z: 1.61, ease: lineal },
+];
+const R_CHAT: Rect[] = [
+  { x: 1120, y: 74, w: 360, h: 56 },
+  { x: 726, y: 148, w: 756, h: 94 },
+  { x: 726, y: 244, w: 756, h: 94 },
+  { x: 726, y: 346, w: 756, h: 216 },
+];
+
+export const Chat: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_CHAT, f);
+  const t = L.chat0.tipeo;
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        {f >= 222 + D ? (
+          <>
+            <Textura tex="chat1" />
+            <Revela tex="chat1" partes={R_CHAT.map((r, i) => ({ r, f: [224, 272, 290, 318][i] + D }))} />
+          </>
+        ) : null}
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 222 + D, 12) }}>
+          <Textura tex="chat0" />
+          <Tecleo tex="chat0b" caja={{ x: 768, y: 500, w: 672, h: 46 }} x0={t.x0} ws={t.ws} linea={{ x: 0, y: 509, w: 0, h: 28 }} fondo={C.caja} desde={134 + D} hasta={204 + D} fin={1392} />
+        </div>
+      </Pagina>
+      <Cursor
+        cam={cam}
+        entra={92}
+        sale={226 + D}
+        clics={[128, 214 + D]}
+        ruta={[
+          { f: 92, x: 1330, y: 640 },
+          { f: 124, x: 990, y: 523 },
+          { f: 196 + D, x: 990, y: 523 },
+          { f: 210 + D, x: 1416, y: 523 },
+        ]}
+      />
+      <Rotulo n={2} etiqueta="Chat" titulo="Pídele lo que necesites" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 3 · Correo — Altair resume lo importante y Aura mueve la cita que le pidieron cambiar
+// =====================================================================================
+export const DUR_CORREO = 304;
+const CAM_CORREO: Clave[] = [
+  { f: 0, cx: 1104, cy: 300, z: 1.72 },
+  { f: 150, cx: 1104, cy: 330, z: 1.62 },
+  { f: 304, cx: 1104, cy: 338, z: 1.66, ease: lineal },
+];
+export const Correo: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_CORREO, f);
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        <Textura tex="correo1" />
+        <Revela
+          tex="correo1"
+          partes={[
+            { r: { x: 726, y: 154, w: 756, h: 92 }, f: 12 },
+            { r: { x: 726, y: 346, w: 756, h: 176 }, f: 44 },
+            { r: { x: 726, y: 246, w: 756, h: 92 }, f: 182 },
+            { r: { x: 726, y: 524, w: 756, h: 60 }, f: 194 },
+          ]}
+        />
+        <Lavado r={{ x: 746, y: 418, w: 734, h: 33 }} desde={136} radio={6} />
+        <Lavado r={{ x: 726, y: 526, w: 756, h: 34 }} desde={210} radio={6} />
+      </Pagina>
+      <Rotulo n={3} etiqueta="Altair · Correo" color={AZUL} titulo="Te dice lo importante de tu correo" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 4 · Reporte — Mira arma el del mes; la tarjeta «Excel y PDF» aparece al decirlo
+// =====================================================================================
+export const DUR_REPORTE = 195;
+const ARCHIVO: Rect = { x: 734, y: 560, w: 520, h: 106 };
+const CAM_REPORTE: Clave[] = [
+  { f: 0, cx: 1104, cy: 330, z: 1.6 },
+  { f: 108, cx: 1104, cy: 360, z: 1.62, ease: lineal },
+  { f: 148, cx: 994, cy: 560, z: 2.05 },
+  { f: 195, cx: 994, cy: 566, z: 2.1, ease: lineal },
+];
+export const Reporte: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_REPORTE, f);
+  const k = spring({ frame: f - 128, fps: 30, config: { damping: 13, stiffness: 170 } });
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        <Textura tex="reporte1" />
+        <Revela
+          tex="reporte1"
+          partes={[
+            { r: { x: 726, y: 154, w: 756, h: 92 }, f: 10 },
+            { r: { x: 726, y: 246, w: 756, h: 92 }, f: 24 },
+            { r: { x: 726, y: 346, w: 756, h: 212 }, f: 34 },
+          ]}
+        />
+        <Parche r={ARCHIVO} color={C.lienzo} />
+        {f >= 128 ? (
+          <Recorte tex="reporte1" r={ARCHIVO} style={{ borderRadius: 12, opacity: Math.min(1, k * 1.3), transform: `scale(${0.9 + 0.1 * k}) translateY(${(1 - k) * 12}px)` }} />
+        ) : null}
+        <Aro r={ARCHIVO} desde={142} radio={14} />
+      </Pagina>
+      <Rotulo n={4} etiqueta="Mira · Oficina" color={AMARILLO} titulo="Te arma reportes en Excel y PDF" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 5 · Rutinas — «cada lunes a las 8» se escribe, se guarda y queda en la lista
+// =====================================================================================
+export const DUR_RUTINAS = 410;
+const CAM_RUTINAS: Clave[] = [
+  { f: 0, cx: 1104, cy: 600, z: 1.35 },
+  { f: 28, cx: 1104, cy: 560, z: 1.75 },
+  { f: 98, cx: 1104, cy: 562, z: 1.78, ease: lineal },
+  { f: 124, cx: 1104, cy: 700, z: 1.8 },
+  { f: 226, cx: 1104, cy: 742, z: 1.8, ease: lineal },
+  { f: 262, cx: 1104, cy: 935, z: 1.75 },
+  { f: 296, cx: 1104, cy: 935, z: 1.76, ease: lineal },
+  { f: 330, cx: 1104, cy: 712, z: 1.75 },
+  { f: 410, cx: 1104, cy: 716, z: 1.78, ease: lineal },
+];
+export const Rutinas: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_RUTINAS, f);
+  const t = L.tar0.tipeo;
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        {/* después de guardar: la rutina nueva en la lista */}
+        <Textura tex="tar1" />
+        <Aro r={{ x: 720, y: 884, w: 768, h: 100 }} desde={262} hasta={300} radio={14} />
+        <Lavado r={{ x: 734, y: 708, w: 750, h: 42 }} desde={312} radio={6} />
+        {/* antes de guardar: el formulario */}
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 226, 10) }}>
+          <Textura tex="tar0" />
+          <Tecleo tex="tar0b" caja={{ x: 737, y: 480, w: 734, h: 120 }} x0={t.x0} ws={t.ws} linea={{ x: 0, y: 489, w: 0, h: 24 }} fondo={C.lienzo} desde={32} hasta={98} fin={1104} />
+          {f >= 32 ? <Recorte tex="tar0b" r={{ x: 1330, y: 860, w: 150, h: 50 }} /> : null}
+          <Recorte tex="tar0c" r={{ x: 737, y: 755, w: 366, h: 48 }} style={{ opacity: fundido(f, 134, 5) }} />
+          <Recorte tex="tar0c" r={{ x: 737, y: 809, w: 736, h: 48 }} style={{ opacity: fundido(f, 134, 5) }} />
+          {f >= 134 ? <Recorte tex="tar0c" r={{ x: 1330, y: 860, w: 150, h: 50 }} /> : null}
+          <Lavado r={{ x: 943, y: 641, w: 113, h: 32 }} desde={101} radio={16} />
+          <Lavado r={{ x: 737, y: 687, w: 52, h: 32 }} desde={110} radio={16} />
+          <Lavado r={{ x: 737, y: 813, w: 734, h: 40 }} desde={160} radio={8} />
+        </div>
+      </Pagina>
+      <Cursor
+        cam={cam}
+        entra={14}
+        sale={236}
+        clics={[28, 112, 130, 222]}
+        ruta={[
+          { f: 14, x: 1560, y: 700 },
+          { f: 26, x: 900, y: 540 },
+          { f: 98, x: 900, y: 540 },
+          { f: 108, x: 763, y: 703 },
+          { f: 114, x: 763, y: 703 },
+          { f: 126, x: 917, y: 779 },
+          { f: 196, x: 917, y: 779 },
+          { f: 216, x: 1408, y: 885 },
+        ]}
+      />
+      <Rotulo n={5} etiqueta="Rutinas" titulo="Programa lo que se repite" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 6 · Cuando no estás — el interruptor se prende y aparece «A qué hora revisa todo»
+// =====================================================================================
+export const DUR_NOESTA = 348;
+const CAM_NOESTA: Clave[] = [
+  { f: 0, cx: 1070, cy: 450, z: 1.62 },
+  { f: 60, cx: 1070, cy: 462, z: 1.7 },
+  { f: 190, cx: 1110, cy: 500, z: 1.75 },
+  { f: 348, cx: 1110, cy: 505, z: 1.78, ease: lineal },
+];
+export const NoEsta: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_NOESTA, f);
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        <Textura tex="noesta0" />
+        <Textura tex="noesta1" opacity={fundido(f, 50, 8)} />
+        <Lavado r={{ x: 683, y: 414, w: 512, h: 90 }} desde={88} radio={8} />
+        <Lavado r={{ x: 683, y: 414, w: 512, h: 90 }} desde={131} radio={8} borde={false} />
+        <Lavado r={{ x: 689, y: 514, w: 762, h: 68 }} desde={196} radio={8} />
+        <Aro r={{ x: 1151, y: 525, w: 300, h: 32 }} desde={214} radio={10} />
+      </Pagina>
+      <Cursor
+        cam={cam}
+        entra={18}
+        sale={80}
+        clics={[48]}
+        ruta={[
+          { f: 18, x: 1600, y: 640 },
+          { f: 44, x: 1433, y: 448 },
+        ]}
+      />
+      <Rotulo n={6} etiqueta="Cuando no estás" titulo="Trabaja aunque no estés" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 7 · Bandeja — foco en un renglón, editar, guardar, aprobar y deshacer
+// =====================================================================================
+export const DUR_BANDEJA = 316;
 const CAM_BANDEJA: Clave[] = [
   { f: 0, cx: 1104, cy: 505, z: 1.3 },
-  { f: 100, cx: 1104, cy: 505, z: 1.38, ease: (t) => t },
-  { f: 160, cx: 1104, cy: 491, z: 1.95 },
-  { f: 222, cx: 1104, cy: 495, z: 1.98, ease: (t) => t },
-  { f: 250, cx: 1104, cy: 529, z: 1.95 },
-  { f: 268, cx: 1104, cy: 503, z: 1.95 },
-  { f: 296, cx: 1104, cy: 503, z: 1.95, ease: (t) => t },
-  { f: 338, cx: 1104, cy: 860, z: 1.5 },
-  { f: 411, cx: 1104, cy: 868, z: 1.56, ease: (t) => t },
+  { f: 30, cx: 1104, cy: 505, z: 1.34, ease: lineal },
+  { f: 80, cx: 1104, cy: 491, z: 1.95 },
+  { f: 132, cx: 1104, cy: 495, z: 1.98, ease: lineal },
+  { f: 150, cx: 1104, cy: 529, z: 1.95 },
+  { f: 174, cx: 1104, cy: 503, z: 1.95 },
+  { f: 198, cx: 1104, cy: 503, z: 1.95, ease: lineal },
+  { f: 236, cx: 1104, cy: 860, z: 1.5 },
+  { f: 316, cx: 1104, cy: 866, z: 1.55, ease: lineal },
 ];
 const ESTADOS_BANDEJA = [
   { tex: 'band0', desde: 0, rosa: { x: 720, y: 409, w: 768, h: 165 } },
-  { tex: 'band1', desde: 222, rosa: { x: 720, y: 409, w: 768, h: 240 } },
-  { tex: 'band2', desde: 266, rosa: { x: 720, y: 409, w: 768, h: 188 } },
-  { tex: 'band3', desde: 292, rosa: { x: 720, y: 409, w: 768, h: 165 } },
+  { tex: 'band1', desde: 132, rosa: { x: 720, y: 409, w: 768, h: 240 } },
+  { tex: 'band2', desde: 172, rosa: { x: 720, y: 409, w: 768, h: 188 } },
+  { tex: 'band3', desde: 196, rosa: { x: 720, y: 409, w: 768, h: 165 } },
 ];
-const TOAST: Rect = { x: 874, y: 1013, w: 172, h: 44 };
-
 export const Bandeja: React.FC = () => {
   const f = useCurrentFrame();
   const cam = camara(CAM_BANDEJA, f);
@@ -203,237 +416,56 @@ export const Bandeja: React.FC = () => {
   ESTADOS_BANDEJA.forEach((e, i) => {
     if (f >= e.desde) actual = i;
   });
-  const foco = rampa(f, 105, 22) * (1 - rampa(f, 292, 14));
-  const aro = rampa(f, 314, 16, Easing.out(Easing.back(1.4)));
+  const foco = rampa(f, 30, 20) * (1 - rampa(f, 196, 14));
   return (
     <AbsoluteFill>
       <Pagina cam={cam}>
-        {ESTADOS_BANDEJA.map((e, i) =>
-          i > actual ? null : <Textura key={e.tex} tex={e.tex} opacity={i === 0 ? 1 : fundido(f, e.desde, 7)} />,
-        )}
+        {ESTADOS_BANDEJA.map((e, i) => (i > actual ? null : <Textura key={e.tex} tex={e.tex} opacity={i === 0 ? 1 : fundido(f, e.desde, 7)} />))}
         {actual === 1 ? (
-          <Tecleo
-            tex="band1"
-            caja={{ x: 770, y: 521, w: 200, h: 26 }}
-            x0={L.band1.tipeo.x0}
-            ws={L.band1.tipeo.ws}
-            linea={{ x: 0, y: 522, w: 0, h: 24 }}
-            fondo={C.lienzo}
-            desde={226}
-            hasta={252}
-            fin={952}
-          />
+          <Tecleo tex="band1" caja={{ x: 770, y: 521, w: 200, h: 26 }} x0={L.band1.tipeo.x0} ws={L.band1.tipeo.ws} linea={{ x: 0, y: 522, w: 0, h: 24 }} fondo={C.lienzo} desde={136} hasta={160} fin={952} />
         ) : null}
         <Foco hueco={ESTADOS_BANDEJA[actual].rosa} opacidad={foco} />
-        {f >= 314 ? (
-          <div
-            style={{
-              position: 'absolute',
-              left: TOAST.x - 6,
-              top: TOAST.y - 6,
-              width: TOAST.w + 12,
-              height: TOAST.h + 12,
-              borderRadius: 14,
-              boxShadow: `0 0 0 2px ${C.enlace}`,
-              opacity: Math.min(1, aro) * (1 - rampa(f, 392, 14)),
-              transform: `scale(${1.25 - 0.25 * aro})`,
-            }}
-          />
-        ) : null}
+        <Aro r={{ x: 874, y: 1013, w: 172, h: 44 }} desde={218} hasta={300} radio={14} />
       </Pagina>
       <Cursor
         cam={cam}
-        entra={186}
-        sale={392}
-        clics={[218, 264, 288]}
+        entra={100}
+        sale={300}
+        clics={[128, 168, 192]}
         ruta={[
-          { f: 186, x: 1560, y: 720 },
-          { f: 212, x: 1370, y: 543 },
-          { f: 240, x: 1370, y: 543 },
-          { f: 258, x: 1446, y: 618 },
-          { f: 270, x: 1446, y: 618 },
-          { f: 282, x: 1446, y: 566 },
-          { f: 300, x: 1446, y: 566 },
-          { f: 334, x: 999, y: 1036 },
+          { f: 100, x: 1560, y: 720 },
+          { f: 124, x: 1370, y: 543 },
+          { f: 150, x: 1370, y: 543 },
+          { f: 162, x: 1446, y: 618 },
+          { f: 172, x: 1446, y: 618 },
+          { f: 186, x: 1446, y: 566 },
+          { f: 202, x: 1446, y: 566 },
+          { f: 232, x: 999, y: 1036 },
         ]}
       />
-      <Rotulo n={2} titulo="Apruébalo en tu Bandeja" />
+      <Rotulo n={7} etiqueta="Bandeja" titulo="Tú apruebas lo que sale" />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================================
-// 3 · Cómo va tu negocio — subida tipo grúa desde una cifra hasta la pantalla completa
+// 8 · Qué hace solo — acercamiento al selector, el selector en grande (segmented-thumb-hero)
+//     y regreso a lo que siempre te pregunta
 // =====================================================================================
-export const DUR_NEGOCIO = 311;
-const GRUA = Easing.bezier(0.2, 0, 0.25, 1);
-const CAM_NEGOCIO: Clave[] = [
-  { f: 0, cx: 811, cy: 303, z: 2.8, ay: 520 },
-  { f: 24, cx: 811, cy: 303, z: 2.84, ay: 520, ease: (t) => t },
-  { f: 126, cx: 1104, cy: 560, z: 1.25, ay: 450, ease: GRUA },
-  { f: 222, cx: 1104, cy: 572, z: 1.28, ay: 450, ease: (t) => t },
-  { f: 268, cx: 960, cy: 720, z: 1.0, ay: 540 },
-  { f: 311, cx: 960, cy: 726, z: 1.012, ay: 540, ease: (t) => t },
-];
-const CIFRAS: Rect[] = L.neg0.cifras.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h }));
-const LAVA_CIFRAS = [99, 124, 147, 172];
-
-export const Negocio: React.FC = () => {
-  const f = useCurrentFrame();
-  const cam = camara(CAM_NEGOCIO, f);
-  const enfoque = 1 - rampa(f, 30, 26, Easing.inOut(Easing.quad));
-  return (
-    <AbsoluteFill>
-      <Pagina cam={cam}>
-        <Textura tex="neg0" alto={L.neg0.pageH} />
-        <Foco hueco={CIFRAS[0]} opacidad={enfoque} radio={10} />
-        {CIFRAS.map((r, i) => (
-          <Lavado key={i} r={r} desde={LAVA_CIFRAS[i]} />
-        ))}
-      </Pagina>
-      <Rotulo n={3} titulo="Mira cómo va tu negocio" />
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================================
-// 4 · Tus reglas — elige «Nunca», escribe la regla y el renglón baja y se encaja (row-embed)
-// =====================================================================================
-export const DUR_REGLAS = 366;
-const CAM_REGLAS: Clave[] = [
-  { f: 0, cx: 1104, cy: 620, z: 1.3 },
-  { f: 90, cx: 1104, cy: 640, z: 1.36, ease: (t) => t },
-  { f: 122, cx: 1104, cy: 470, z: 1.9 },
-  { f: 206, cx: 1104, cy: 474, z: 1.96, ease: (t) => t },
-  { f: 248, cx: 1104, cy: 900, z: 1.75 },
-  { f: 262, cx: 1104, cy: 902, z: 1.76, ease: (t) => t },
-  { f: 296, cx: 1104, cy: 765, z: 1.42 },
-  { f: 366, cx: 1104, cy: 772, z: 1.45, ease: (t) => t },
-];
-const FILA_NUEVA: Rect = { x: 720, y: 895, w: 768, h: 50 };
-const FILAS_REGLAS = [569, 625, 715, 805, 895, 951];
-const CAIDA = Easing.bezier(0.5, 0, 0.8, 0.75);
-
-export const Reglas: React.FC = () => {
-  const f = useCurrentFrame();
-  const cam = camara(CAM_REGLAS, f);
-  const t = L.reg0.tipeo;
-  // renglón que baja y se encaja (12 cuadros de vuelo, aterriza en 250)
-  const vuelo = interpolate(f, [236, 250], [0, 1], { ...CL, easing: CAIDA });
-  const aire = 1 - vuelo;
-  const rebote = f >= 250 && f < 256 ? 1 - Math.sin(((f - 250) / 6) * Math.PI) * 0.012 : 1;
-  const escala = f < 250 ? 1.06 - 0.065 * vuelo : rebote;
-  const costura = rampa(f, 250, 5, Easing.out(Easing.cubic));
-  const costuraFuera = rampa(f, 255, 8);
-  return (
-    <AbsoluteFill>
-      <Pagina cam={cam}>
-        {/* después de agregar: la lista con la regla nueva */}
-        <Textura tex="reg1" />
-        {f < 252 ? (
-          <div
-            style={{
-              position: 'absolute',
-              left: FILA_NUEVA.x,
-              top: FILA_NUEVA.y,
-              width: FILA_NUEVA.w,
-              height: FILA_NUEVA.h,
-              background: C.lienzo,
-              borderRadius: 8,
-              border: '1px dashed rgba(232,232,232,0.2)',
-              boxSizing: 'border-box',
-            }}
-          />
-        ) : null}
-        {f >= 236 ? (
-          <div style={{ position: 'absolute', left: FILA_NUEVA.x, top: FILA_NUEVA.y, width: FILA_NUEVA.w, height: FILA_NUEVA.h, perspective: 900 }}>
-            <Recorte
-              tex="reg1"
-              r={FILA_NUEVA}
-              style={{
-                left: 0,
-                top: 0,
-                borderRadius: 8,
-                opacity: rampa(f, 236, 5),
-                transform: `translateY(${-72 * aire}px) rotateX(${16 * aire}deg) scale(${escala})`,
-                boxShadow: `0 ${10 * aire + 2}px ${24 * aire + 4}px rgba(0,0,0,${0.5 * vuelo})`,
-              }}
-            />
-            {f >= 250 ? (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: FILA_NUEVA.w / 2 - (FILA_NUEVA.w / 2) * costura,
-                  width: FILA_NUEVA.w * costura,
-                  bottom: 0,
-                  height: 2,
-                  borderRadius: 2,
-                  background: `linear-gradient(90deg, rgba(78,161,255,0), ${C.enlace} 20%, ${C.enlace} 80%, rgba(78,161,255,0))`,
-                  boxShadow: `0 0 4px ${C.enlace}`,
-                  opacity: 1 - costuraFuera,
-                }}
-              />
-            ) : null}
-          </div>
-        ) : null}
-        {/* «revisa contra ellas»: un barrido baja por las reglas */}
-        {FILAS_REGLAS.map((y, i) => (
-          <Lavado key={y} r={{ x: 720, y, w: 768, h: 50 }} desde={274 + i * 7} radio={8} borde={false} />
-        ))}
-        {/* antes de agregar (encima, se desvanece al tocar «Agregar») */}
-        <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 216, 10) }}>
-          <Textura tex="reg0" />
-          <Recorte tex="reg0b" r={{ x: 720, y: 424, w: 768, h: 46 }} style={{ opacity: fundido(f, 132, 4) }} />
-          <Tecleo
-            tex="reg0b"
-            caja={{ x: 730, y: 470, w: 652, h: 48 }}
-            x0={t.x0}
-            ws={t.ws}
-            linea={{ x: 0, y: 479, w: 0, h: 30 }}
-            fondo={C.lienzo}
-            desde={150}
-            hasta={204}
-            fin={1372}
-          />
-          {f >= 150 ? <Recorte tex="reg0b" r={{ x: 1384, y: 472, w: 92, h: 44 }} /> : null}
-        </div>
-      </Pagina>
-      <Cursor
-        cam={cam}
-        entra={104}
-        sale={232}
-        clics={[132, 146, 214]}
-        ruta={[
-          { f: 104, x: 1560, y: 640 },
-          { f: 128, x: 989, y: 448 },
-          { f: 134, x: 989, y: 448 },
-          { f: 143, x: 900, y: 494 },
-          { f: 196, x: 900, y: 494 },
-          { f: 210, x: 1430, y: 494 },
-        ]}
-      />
-      <Rotulo n={4} titulo="Enséñale tus reglas" />
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================================
-// 5 · Qué hace solo — acercamiento al selector, el selector en grande (segmented-thumb-hero)
-//     y regreso a lo que siempre espera tu aprobación
-// =====================================================================================
-export const DUR_SOLO = 359;
+export const DUR_SOLO = 251;
 const CAM_SOLO_A: Clave[] = [
-  { f: 0, cx: 1060, cy: 330, z: 1.45 },
-  { f: 104, cx: 1060, cy: 330, z: 1.52, ease: (t) => t },
-  { f: 128, cx: 1339, cy: 116, z: 3.6, ease: Easing.in(Easing.cubic) },
+  { f: 0, cx: 1060, cy: 330, z: 1.5 },
+  { f: 18, cx: 1060, cy: 330, z: 1.52, ease: lineal },
+  { f: 36, cx: 1339, cy: 116, z: 3.6, ease: Easing.in(Easing.cubic) },
 ];
 const CAM_SOLO_B: Clave[] = [
-  { f: 236, cx: 1384, cy: 516, z: 2.7 },
-  { f: 264, cx: 1150, cy: 500, z: 1.78, ease: Easing.out(Easing.cubic) },
-  { f: 359, cx: 1150, cy: 505, z: 1.83, ease: (t) => t },
+  { f: 156, cx: 1384, cy: 516, z: 2.7 },
+  { f: 184, cx: 1150, cy: 500, z: 1.78, ease: Easing.out(Easing.cubic) },
+  { f: 251, cx: 1150, cy: 505, z: 1.82, ease: lineal },
 ];
-const SEGS: Rect[] = (L.aut1.segs as Rect[]).filter((s) => s.y > 60 && s.y < 400);
 const FIJOS: Rect[] = L.aut1.fijos as Rect[];
+// tiempos del selector: latido en «automático», el cursor llega, toca, la píldora se desliza y sale el icono nuevo
+const T = { latido: 74, cursor: 92, toque: 116, desliza: 119, icono: 127 };
 
 const Rayo: React.FC<{ tam: number; color: string }> = ({ tam, color }) => (
   <svg width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
@@ -446,17 +478,15 @@ const Visto: React.FC<{ tam: number; color: string }> = ({ tam, color }) => (
     <path d="m8 12.5 2.8 2.7L16.5 9.5" />
   </svg>
 );
-
 const Selector: React.FC<{ f: number }> = ({ f }) => {
-  // 1080×200, la «píldora» blanca se desliza 8 cuadros al tocar «Con aprobación»
   const W = 1080;
   const H = 200;
   const pad = 14;
   const mitad = (W - pad * 2) / 2;
-  const desliza = interpolate(f, [197, 205], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
-  const latido = f >= 158 && f < 176 ? 1 + 0.03 * Math.sin(((f - 158) / 18) * Math.PI) : 1;
-  const nuevo = spring({ frame: f - 205, fps: 30, config: { damping: 10, stiffness: 220 } });
-  const viejo = 1 - interpolate(f, [205, 211], [0, 1], { ...CL, easing: Easing.in(Easing.quad) });
+  const desliza = interpolate(f, [T.desliza, T.desliza + 8], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
+  const latido = f >= T.latido && f < T.latido + 18 ? 1 + 0.03 * Math.sin(((f - T.latido) / 18) * Math.PI) : 1;
+  const nuevo = spring({ frame: f - T.icono, fps: 30, config: { damping: 10, stiffness: 220 } });
+  const viejo = 1 - interpolate(f, [T.icono, T.icono + 6], [0, 1], { ...CL, easing: Easing.in(Easing.quad) });
   const activo = desliza > 0.5 ? 1 : 0;
   const etiqueta = (i: number): React.CSSProperties => ({
     position: 'absolute',
@@ -476,18 +506,7 @@ const Selector: React.FC<{ f: number }> = ({ f }) => {
   });
   return (
     <div style={{ position: 'relative', width: W, height: H, borderRadius: H / 2, background: C.menu, boxShadow: `inset 0 0 0 1px ${C.borde}` }}>
-      <div
-        style={{
-          position: 'absolute',
-          top: pad,
-          left: pad + desliza * mitad,
-          width: mitad,
-          height: H - pad * 2,
-          borderRadius: (H - pad * 2) / 2,
-          background: C.texto,
-          transform: `scale(${latido})`,
-        }}
-      />
+      <div style={{ position: 'absolute', top: pad, left: pad + desliza * mitad, width: mitad, height: H - pad * 2, borderRadius: (H - pad * 2) / 2, background: C.texto, transform: `scale(${latido})` }} />
       <div style={etiqueta(0)}>
         <span style={{ display: 'inline-flex', width: 52 * Math.max(0, viejo), overflow: 'hidden', transform: `scale(${Math.max(0, viejo)})` }}>
           <Rayo tam={52} color={activo === 0 ? '#0f0f0f' : C.texto2} />
@@ -508,27 +527,22 @@ export const Solo: React.FC = () => {
   const f = useCurrentFrame();
   const camA = camara(CAM_SOLO_A, f);
   const camB = camara(CAM_SOLO_B, f);
-  // la página se va «dentro» del selector y el selector aparece en grande
-  const paginaA = f < 132 ? 1 - fundido(f, 112, 18) : 0;
-  const entraHero = rampa(f, 116, 24, Easing.out(Easing.cubic));
-  const saleHero = rampa(f, 236, 18, Easing.in(Easing.cubic));
-  const verHero = f >= 112 && f < 256;
-  const paginaB = fundido(f, 240, 16);
-  // cursor grande del selector (en pantalla)
-  const cx = interpolate(f, [168, 192], [2050, 1238], { ...CL, easing: Easing.out(Easing.cubic) });
-  const cy = interpolate(f, [168, 192], [1180, 556], { ...CL, easing: Easing.out(Easing.cubic) });
-  const toque = f >= 194 && f < 197 ? interpolate(f, [194, 197], [1, 0.86]) : f >= 197 && f < 201 ? interpolate(f, [197, 201], [0.86, 1]) : 1;
-  const cursorOp = rampa(f, 168, 6) * (1 - rampa(f, 212, 10));
-  const onda = interpolate(f, [196, 208], [0, 1], { ...CL, easing: Easing.out(Easing.quad) });
+  const paginaA = f < 40 ? 1 - fundido(f, 20, 16) : 0;
+  const entraHero = rampa(f, 24, 22, Easing.out(Easing.cubic));
+  const saleHero = rampa(f, 150, 18, Easing.in(Easing.cubic));
+  const verHero = f >= 20 && f < 170;
+  const paginaB = fundido(f, 156, 16);
+  const cx = interpolate(f, [T.cursor, T.cursor + 22], [2050, 1238], { ...CL, easing: Easing.out(Easing.cubic) });
+  const cy = interpolate(f, [T.cursor, T.cursor + 22], [1180, 556], { ...CL, easing: Easing.out(Easing.cubic) });
+  const toque = f >= T.toque && f < T.toque + 3 ? interpolate(f, [T.toque, T.toque + 3], [1, 0.86]) : f >= T.toque + 3 && f < T.toque + 7 ? interpolate(f, [T.toque + 3, T.toque + 7], [0.86, 1]) : 1;
+  const cursorOp = rampa(f, T.cursor, 6) * (1 - rampa(f, T.toque + 16, 10));
+  const onda = interpolate(f, [T.toque + 2, T.toque + 14], [0, 1], { ...CL, easing: Easing.out(Easing.quad) });
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       {paginaA > 0 ? (
-        <AbsoluteFill style={{ opacity: paginaA, filter: f > 108 ? `blur(${interpolate(f, [108, 128], [0, 14], CL)}px)` : undefined }}>
+        <AbsoluteFill style={{ opacity: paginaA, filter: f > 18 ? `blur(${interpolate(f, [18, 36], [0, 14], CL)}px)` : undefined }}>
           <Pagina cam={camA}>
             <Textura tex="aut1" />
-            {SEGS.map((r, i) => (
-              <Lavado key={i} r={r} desde={58 + i * 9} radio={10} />
-            ))}
           </Pagina>
         </AbsoluteFill>
       ) : null}
@@ -544,20 +558,8 @@ export const Solo: React.FC = () => {
           <div style={{ position: 'absolute', left: 420, top: 440 }}>
             <Selector f={f} />
           </div>
-          {f >= 196 && f < 210 ? (
-            <div
-              style={{
-                position: 'absolute',
-                left: 1238 - 60,
-                top: 556 - 60,
-                width: 120,
-                height: 120,
-                borderRadius: 60,
-                border: `3px solid ${C.enlace}`,
-                transform: `scale(${0.3 + 1.2 * onda})`,
-                opacity: 1 - onda,
-              }}
-            />
+          {f >= T.toque + 2 && f < T.toque + 16 ? (
+            <div style={{ position: 'absolute', left: 1178, top: 496, width: 120, height: 120, borderRadius: 60, border: `3px solid ${C.enlace}`, transform: `scale(${0.3 + 1.2 * onda})`, opacity: 1 - onda }} />
           ) : null}
           <svg
             width={96}
@@ -569,83 +571,195 @@ export const Solo: React.FC = () => {
           </svg>
         </AbsoluteFill>
       ) : null}
-      {f >= 240 ? (
-        <AbsoluteFill style={{ opacity: paginaB, filter: f < 256 ? `blur(${interpolate(f, [240, 256], [12, 0], CL)}px)` : undefined }}>
+      {f >= 156 ? (
+        <AbsoluteFill style={{ opacity: paginaB, filter: f < 172 ? `blur(${interpolate(f, [156, 172], [12, 0], CL)}px)` : undefined }}>
           <Pagina cam={camB}>
             <Textura tex="aut1" />
-            {FIJOS.map((r, i) => {
-              const k = spring({ frame: f - (264 + i * 12), fps: 30, config: { damping: 14, stiffness: 160 } });
-              return f < 264 + i * 12 ? null : (
-                <div
-                  key={i}
-                  style={{
-                    position: 'absolute',
-                    left: r.x - 5,
-                    top: r.y - 5,
-                    width: r.w + 10,
-                    height: r.h + 10,
-                    borderRadius: 999,
-                    boxShadow: `0 0 0 2px ${C.enlace}`,
-                    opacity: Math.min(1, k * 1.3),
-                    transform: `scale(${1.3 - 0.3 * k})`,
-                  }}
-                />
-              );
-            })}
+            {FIJOS.map((r, i) => (
+              <Aro key={i} r={r} desde={176 + i * 12} radio={999} />
+            ))}
           </Pagina>
         </AbsoluteFill>
       ) : null}
-      <Rotulo n={5} titulo="Tú decides qué hace solo" />
+      <Rotulo n={8} etiqueta="Qué hace solo" titulo="Tú decides qué hace solo" />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================================
-// 6 · Cierre — la interfaz se despeja por capas (ui-strip-away), queda la caja de pedir
-//     y entra la marca con «Empieza gratis»
+// 9 · Tus reglas — elige «Nunca», escribe la regla y el renglón baja y se encaja (row-embed)
 // =====================================================================================
-export const DUR_CIERRE = 375;
+export const DUR_REGLAS = 271;
+const CAM_REGLAS: Clave[] = [
+  { f: 0, cx: 1104, cy: 560, z: 1.5 },
+  { f: 40, cx: 1104, cy: 470, z: 1.9 },
+  { f: 112, cx: 1104, cy: 474, z: 1.96, ease: lineal },
+  { f: 148, cx: 1104, cy: 900, z: 1.75 },
+  { f: 160, cx: 1104, cy: 902, z: 1.76, ease: lineal },
+  { f: 190, cx: 1104, cy: 765, z: 1.42 },
+  { f: 271, cx: 1104, cy: 770, z: 1.45, ease: lineal },
+];
+const FILA_NUEVA: Rect = { x: 720, y: 895, w: 768, h: 50 };
+const FILAS_REGLAS = [569, 625, 715, 805, 895, 951];
+const CAIDA = Easing.bezier(0.5, 0, 0.8, 0.75);
+const ATERRIZA = 150;
+
+export const Reglas: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_REGLAS, f);
+  const t = L.reg0.tipeo;
+  const vuelo = interpolate(f, [ATERRIZA - 14, ATERRIZA], [0, 1], { ...CL, easing: CAIDA });
+  const aire = 1 - vuelo;
+  const rebote = f >= ATERRIZA && f < ATERRIZA + 6 ? 1 - Math.sin(((f - ATERRIZA) / 6) * Math.PI) * 0.012 : 1;
+  const escala = f < ATERRIZA ? 1.06 - 0.065 * vuelo : rebote;
+  const costura = rampa(f, ATERRIZA, 5, Easing.out(Easing.cubic));
+  const costuraFuera = rampa(f, ATERRIZA + 5, 8);
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        <Textura tex="reg1" />
+        {f < ATERRIZA + 2 ? (
+          <div
+            style={{
+              position: 'absolute',
+              left: FILA_NUEVA.x,
+              top: FILA_NUEVA.y,
+              width: FILA_NUEVA.w,
+              height: FILA_NUEVA.h,
+              background: C.lienzo,
+              borderRadius: 8,
+              border: '1px dashed rgba(232,232,232,0.2)',
+              boxSizing: 'border-box',
+            }}
+          />
+        ) : null}
+        {f >= ATERRIZA - 14 ? (
+          <div style={{ position: 'absolute', left: FILA_NUEVA.x, top: FILA_NUEVA.y, width: FILA_NUEVA.w, height: FILA_NUEVA.h, perspective: 900 }}>
+            <Recorte
+              tex="reg1"
+              r={FILA_NUEVA}
+              style={{
+                left: 0,
+                top: 0,
+                borderRadius: 8,
+                opacity: rampa(f, ATERRIZA - 14, 5),
+                transform: `translateY(${-72 * aire}px) rotateX(${16 * aire}deg) scale(${escala})`,
+                boxShadow: `0 ${10 * aire + 2}px ${24 * aire + 4}px rgba(0,0,0,${0.5 * vuelo})`,
+              }}
+            />
+            {f >= ATERRIZA ? (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: FILA_NUEVA.w / 2 - (FILA_NUEVA.w / 2) * costura,
+                  width: FILA_NUEVA.w * costura,
+                  bottom: 0,
+                  height: 2,
+                  borderRadius: 2,
+                  background: `linear-gradient(90deg, rgba(78,161,255,0), ${C.enlace} 20%, ${C.enlace} 80%, rgba(78,161,255,0))`,
+                  boxShadow: `0 0 4px ${C.enlace}`,
+                  opacity: 1 - costuraFuera,
+                }}
+              />
+            ) : null}
+          </div>
+        ) : null}
+        {FILAS_REGLAS.map((y, i) => (
+          <Lavado key={y} r={{ x: 720, y, w: 768, h: 50 }} desde={178 + i * 7} radio={8} borde={false} />
+        ))}
+        <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 124, 10) }}>
+          <Textura tex="reg0" />
+          <Recorte tex="reg0b" r={{ x: 720, y: 424, w: 768, h: 46 }} style={{ opacity: fundido(f, 52, 4) }} />
+          <Tecleo tex="reg0b" caja={{ x: 730, y: 470, w: 652, h: 48 }} x0={t.x0} ws={t.ws} linea={{ x: 0, y: 479, w: 0, h: 30 }} fondo={C.lienzo} desde={66} hasta={112} fin={1372} />
+          {f >= 66 ? <Recorte tex="reg0b" r={{ x: 1384, y: 472, w: 92, h: 44 }} /> : null}
+        </div>
+      </Pagina>
+      <Cursor
+        cam={cam}
+        entra={26}
+        sale={140}
+        clics={[52, 62, 122]}
+        ruta={[
+          { f: 26, x: 1560, y: 640 },
+          { f: 48, x: 989, y: 448 },
+          { f: 54, x: 989, y: 448 },
+          { f: 60, x: 900, y: 494 },
+          { f: 106, x: 900, y: 494 },
+          { f: 118, x: 1430, y: 494 },
+        ]}
+      />
+      <Rotulo n={9} etiqueta="Tu negocio · Reglas" titulo="Aprende tus reglas" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 10 · Cómo va — subida tipo grúa desde una cifra hasta la pantalla completa (crane-rise-reveal)
+// =====================================================================================
+export const DUR_NEGOCIO = 221;
+const GRUA = Easing.bezier(0.2, 0, 0.25, 1);
+const CAM_NEGOCIO: Clave[] = [
+  { f: 0, cx: 811, cy: 303, z: 2.8, ay: 520 },
+  { f: 16, cx: 811, cy: 303, z: 2.84, ay: 520, ease: lineal },
+  { f: 92, cx: 1104, cy: 560, z: 1.25, ay: 450, ease: GRUA },
+  { f: 175, cx: 1104, cy: 572, z: 1.28, ay: 450, ease: lineal },
+  { f: 205, cx: 960, cy: 720, z: 1.0, ay: 540 },
+  { f: 221, cx: 960, cy: 724, z: 1.006, ay: 540, ease: lineal },
+];
+const CIFRAS: Rect[] = L.neg0.cifras.map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h }));
+export const Negocio: React.FC = () => {
+  const f = useCurrentFrame();
+  const cam = camara(CAM_NEGOCIO, f);
+  const enfoque = 1 - rampa(f, 20, 24, Easing.inOut(Easing.quad));
+  return (
+    <AbsoluteFill>
+      <Pagina cam={cam}>
+        <Textura tex="neg0" alto={L.neg0.pageH} />
+        <Foco hueco={CIFRAS[0]} opacidad={enfoque} radio={10} />
+        {CIFRAS.map((r, i) => (
+          <Lavado key={i} r={r} desde={[96, 121, 144, 165][i]} />
+        ))}
+      </Pagina>
+      <Rotulo n={10} etiqueta="Tu negocio · Cómo va" titulo="Todo tu negocio en una pantalla" />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 11 · Cierre — la interfaz se despeja por capas (ui-strip-away), queda la caja de pedir
+//      y entra la marca con «Empieza gratis»
+// =====================================================================================
+export const DUR_CIERRE = 270;
 const CAPAS = [
-  { r: { x: 0, y: 900, w: 288, h: 180 }, d: [-140, 0], desde: 34 },
-  { r: { x: 0, y: 260, w: 288, h: 640 }, d: [-140, 0], desde: 38 },
-  { r: { x: 0, y: 0, w: 288, h: 260 }, d: [-120, -40], desde: 42 },
-  { r: { x: 920, y: 420, w: 380, h: 72 }, d: [0, -50], desde: 46 },
+  { r: { x: 0, y: 900, w: 288, h: 180 }, d: [-140, 0], desde: 6 },
+  { r: { x: 0, y: 260, w: 288, h: 640 }, d: [-140, 0], desde: 9 },
+  { r: { x: 0, y: 0, w: 288, h: 260 }, d: [-120, -40], desde: 12 },
+  { r: { x: 920, y: 420, w: 380, h: 72 }, d: [0, -50], desde: 15 },
 ];
 const CAJA: Rect = { x: 766, y: 500, w: 676, h: 46 };
-
 export const Cierre: React.FC = () => {
   const f = useCurrentFrame();
-  const fondoNegro = rampa(f, 46, 24, Easing.inOut(Easing.quad));
-  // la caja de pedir: única que se queda, va al centro y crece
-  const viaje = interpolate(f, [40, 58], [0, 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
-  const cajaFuera = rampa(f, 88, 12, Easing.in(Easing.quad));
+  const fondoNegro = rampa(f, 14, 20, Easing.inOut(Easing.quad));
+  const viaje = interpolate(f, [10, 26], [0, 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
+  const cajaFuera = rampa(f, 30, 10, Easing.in(Easing.quad));
   const cx = 1104 + (960 - 1104) * viaje;
   const cy = 523 + (540 - 523) * viaje;
-  const marca = spring({ frame: f - 100, fps: 30, config: { damping: 14, stiffness: 90 } });
-  const boton = spring({ frame: f - 256, fps: 30, config: { damping: 12, stiffness: 170 } });
-  const alNegro = rampa(f, 360, 15, Easing.inOut(Easing.quad));
+  const marca = spring({ frame: f - 36, fps: 30, config: { damping: 14, stiffness: 90 } });
+  const boton = spring({ frame: f - 152, fps: 30, config: { damping: 12, stiffness: 170 } });
+  const alNegro = rampa(f, 255, 15, Easing.inOut(Easing.quad));
   return (
     <AbsoluteFill style={{ background: C.negro }}>
-      {/* lienzo del panel que se apaga */}
       <AbsoluteFill style={{ background: C.lienzo, opacity: 1 - fondoNegro }} />
-      <Fragmentos opacidad={rampa(f, 56, 30)} semilla={3} />
-      {/* el fondo del área principal (sin saludo ni caja), primero en irse */}
-      <div style={{ position: 'absolute', inset: 0, opacity: 1 - rampa(f, 30, 16, Easing.in(Easing.quad)) }}>
+      <Fragmentos opacidad={rampa(f, 20, 30)} semilla={3} />
+      <div style={{ position: 'absolute', inset: 0, opacity: 1 - rampa(f, 4, 14, Easing.in(Easing.quad)) }}>
         <Recorte tex="chat0" r={{ x: 288, y: 0, w: 1632, h: 1080 }} />
         <Parche r={{ x: 900, y: 410, w: 560, h: 150 }} color={C.lienzo} />
       </div>
       {CAPAS.map((c, i) => {
         const k = rampa(f, c.desde, 14, Easing.in(Easing.quad));
-        return (
-          <Recorte
-            key={i}
-            tex="chat0"
-            r={c.r}
-            style={{ opacity: 1 - k, transform: `translate(${c.d[0] * k}px, ${c.d[1] * k}px)`, filter: k > 0 ? `blur(${7 * k}px)` : undefined }}
-          />
-        );
+        return <Recorte key={i} tex="chat0" r={c.r} style={{ opacity: 1 - k, transform: `translate(${c.d[0] * k}px, ${c.d[1] * k}px)`, filter: k > 0 ? `blur(${7 * k}px)` : undefined }} />;
       })}
-      {f < 104 ? (
+      {f < 42 ? (
         <div
           style={{
             position: 'absolute',
@@ -661,33 +775,14 @@ export const Cierre: React.FC = () => {
           <Recorte tex="chat0" r={CAJA} style={{ left: 0, top: 0 }} />
         </div>
       ) : null}
-      {/* la marca */}
-      {f >= 100 ? (
+      {f >= 36 ? (
         <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: 1 - alNegro }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: -40 }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 30,
-                opacity: Math.min(1, marca * 1.2),
-                transform: `scale(${0.86 + 0.14 * marca})`,
-                filter: marca < 0.98 ? `blur(${(1 - marca) * 10}px)` : undefined,
-              }}
-            >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 30, opacity: Math.min(1, marca * 1.2), transform: `scale(${0.86 + 0.14 * marca})`, filter: marca < 0.98 ? `blur(${(1 - marca) * 10}px)` : undefined }}>
               <Marca tam={104} />
               <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 140, letterSpacing: '-0.045em', color: '#f5f5f5', lineHeight: 1 }}>Atendel</span>
             </div>
-            <Palabras
-              texto="Atiende tu WhatsApp, tu correo y tus clientes, aunque no estés."
-              desde={118}
-              gap={2.6}
-              dur={20}
-              dy={0.4}
-              blur={9}
-              centrado
-              style={{ marginTop: 40, fontFamily: SANS, fontSize: 40, letterSpacing: '-0.015em', color: C.texto2 }}
-            />
+            <Palabras texto="El asistente de tu negocio, aunque no estés." desde={44} gap={3} dur={20} dy={0.4} blur={9} centrado style={{ marginTop: 40, fontFamily: SANS, fontSize: 44, letterSpacing: '-0.015em', color: C.texto2 }} />
             <div
               style={{
                 marginTop: 56,
@@ -699,7 +794,7 @@ export const Cierre: React.FC = () => {
                 fontWeight: 500,
                 fontSize: 34,
                 letterSpacing: '-0.01em',
-                opacity: f < 256 ? 0 : Math.min(1, boton * 1.4),
+                opacity: f < 152 ? 0 : Math.min(1, boton * 1.4),
                 transform: `scale(${0.8 + 0.2 * boton})`,
               }}
             >
@@ -711,3 +806,5 @@ export const Cierre: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+

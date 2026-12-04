@@ -306,8 +306,9 @@ export const Lavado: React.FC<{ r: Rect; desde: number; radio?: number; borde?: 
   );
 };
 
-// ---------------------------------------------------------------- rótulo del paso (uno solo por paso)
-export const Rotulo: React.FC<{ n: number; titulo: string; desde?: number }> = ({ n, titulo, desde = 14 }) => {
+// ---------------------------------------------------------------- rótulo de cada escena (uno solo por escena)
+export const TOTAL_ROTULOS = 10;
+export const Rotulo: React.FC<{ n: number; etiqueta: string; titulo: string; color?: string; desde?: number }> = ({ n, etiqueta, titulo, color, desde = 14 }) => {
   const f = useCurrentFrame();
   const p = rampa(f, desde, 18);
   return (
@@ -315,12 +316,13 @@ export const Rotulo: React.FC<{ n: number; titulo: string; desde?: number }> = (
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 380, background: 'linear-gradient(to top, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.6) 45%, rgba(0,0,0,0) 100%)', opacity: p }} />
       <div style={{ position: 'absolute', left: 120, bottom: 92 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontFamily: MONO, fontSize: 22, letterSpacing: '0.12em', color: C.texto2, textTransform: 'uppercase', opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
-          <span>
-            Paso {n} de 5
+          <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {color ? <span style={{ width: 12, height: 12, borderRadius: 6, background: color }} /> : null}
+            {etiqueta}
           </span>
-          <span style={{ display: 'flex', gap: 6 }}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <span key={i} style={{ width: 26, height: 3, borderRadius: 2, background: i <= n ? C.texto : C.borde }} />
+          <span style={{ display: 'flex', gap: 5 }}>
+            {Array.from({ length: TOTAL_ROTULOS }, (_, i) => i + 1).map((i) => (
+              <span key={i} style={{ width: 16, height: 3, borderRadius: 2, background: i <= n ? C.texto : C.borde }} />
             ))}
           </span>
         </div>

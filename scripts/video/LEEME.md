@@ -9,7 +9,7 @@ capturas.
 
 1. Levanta el sitio: `npm run build && npx next start -p 3107`.
 2. En esta carpeta: `npm ci`.
-3. Capturas y medidas: `node capturar.mjs` y luego `node medir.mjs`
+3. Capturas y medidas: `node capturar.mjs`, `node medir.mjs`, `node capturar2.mjs` y `node medir3.mjs`
    (dejan `public/tex/*.png` y `src/layout.json`).
 4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l6.mp3` a `public/voz/`
    (ElevenLabs, voz «Sarah» de la cuenta; la clave sale de `ELEVENLABS_API_KEY`, nunca del código).
@@ -21,7 +21,8 @@ capturas.
 
 ## Cómo está armado
 
-- `src/escenas/Escenas.tsx`: portada, los 5 pasos y el cierre. Los tiempos están medidos
+- `src/escenas/Escenas.tsx`: portada, tu equipo, chat, correo, reporte, rutinas, «cuando no estás»,
+  Bandeja, qué hace solo, reglas, cómo va y el cierre. Los tiempos están medidos
   sobre la voz (cada frase entra en el cuadro 15 de su escena).
 - `src/piezas/base.tsx`: cámara, cursor, tecleo, rótulo de cada paso, fragmentos del fondo
   y la transición entre pasos (acercamiento y regreso, suave).

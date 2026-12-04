@@ -664,5 +664,767 @@
    "h": 40
   },
   "pageH": 1080
+ },
+ "equipo": {
+  "aura": {
+   "x": 720,
+   "y": 146,
+   "w": 378,
+   "h": 266
+  },
+  "altair": {
+   "x": 1110,
+   "y": 146,
+   "w": 378,
+   "h": 266
+  },
+  "rigel": {
+   "x": 720,
+   "y": 424,
+   "w": 378,
+   "h": 266
+  },
+  "mira": {
+   "x": 1110,
+   "y": 424,
+   "w": 378,
+   "h": 266
+  },
+  "titulo": {
+   "x": 720,
+   "y": 32,
+   "w": 617,
+   "h": 37
+  }
+ },
+ "correo1": {
+  "tu": {
+   "x": 310,
+   "y": 11,
+   "w": 173,
+   "h": 22
+  },
+  "a1": {
+   "x": 791,
+   "y": 192,
+   "w": 658,
+   "h": 21
+  },
+  "a2": {
+   "x": 791,
+   "y": 283,
+   "w": 658,
+   "h": 21
+  },
+  "cuerpo": {
+   "x": 734,
+   "y": 353,
+   "w": 740,
+   "h": 25
+  },
+  "urgente": {
+   "x": 754,
+   "y": 391,
+   "w": 720,
+   "h": 25
+  },
+  "fin": {
+   "x": 734,
+   "y": 531,
+   "w": 740,
+   "h": 25
+  },
+  "bloques": [
+   {
+    "x": 519,
+    "y": 22,
+    "w": 1385,
+    "h": 0,
+    "t": ""
+   },
+   {
+    "x": 1261,
+    "y": 80,
+    "w": 213,
+    "h": 44,
+    "t": "Resume mi correo de hoy."
+   },
+   {
+    "x": 734,
+    "y": 148,
+    "w": 1,
+    "h": 1,
+    "t": "Atendel:"
+   },
+   {
+    "x": 734,
+    "y": 160,
+    "w": 740,
+    "h": 83,
+    "t": "Altair · CorreoHoy llegaron "
+   },
+   {
+    "x": 734,
+    "y": 251,
+    "w": 740,
+    "h": 83,
+    "t": "Aura · AtenciónLa cita de An"
+   },
+   {
+    "x": 734,
+    "y": 353,
+    "w": 740,
+    "h": 25,
+    "t": "Hoy llegaron 23 correos. Lo "
+   },
+   {
+    "x": 754,
+    "y": 391,
+    "w": 720,
+    "h": 25,
+    "t": "Urgente · Proveedora del Baj"
+   },
+   {
+    "x": 754,
+    "y": 422,
+    "w": 720,
+    "h": 25,
+    "t": "Hoy · Andrea Solís quiere pa"
+   },
+   {
+    "x": 754,
+    "y": 453,
+    "w": 720,
+    "h": 25,
+    "t": "Esta semana · Mario Vela te "
+   },
+   {
+    "x": 734,
+    "y": 492,
+    "w": 740,
+    "h": 25,
+    "t": "Los otros 20 son promociones"
+   },
+   {
+    "x": 734,
+    "y": 531,
+    "w": 740,
+    "h": 25,
+    "t": "La cita de Andrea ya la pasé"
+   },
+   {
+    "x": 312,
+    "y": 1047,
+    "w": 1584,
+    "h": 20,
+    "t": "Atendel puede equivocarse. R"
+   }
+  ]
+ },
+ "reporte1": {
+  "tu": {
+   "x": 310,
+   "y": 11,
+   "w": 400,
+   "h": 22
+  },
+  "a1": {
+   "x": 791,
+   "y": 192,
+   "w": 658,
+   "h": 21
+  },
+  "a2": {
+   "x": 791,
+   "y": 283,
+   "w": 658,
+   "h": 21
+  },
+  "cuerpo": {
+   "x": 758,
+   "y": 392,
+   "w": 43,
+   "h": 21
+  },
+  "archivo": {
+   "x": 749,
+   "y": 602,
+   "w": 490,
+   "h": 23
+  },
+  "excel": {
+   "x": 773,
+   "y": 574,
+   "w": 71,
+   "h": 20
+  },
+  "fin": {
+   "x": 734,
+   "y": 531,
+   "w": 740,
+   "h": 25
+  },
+  "bloques": [
+   {
+    "x": 746,
+    "y": 22,
+    "w": 1158,
+    "h": 0,
+    "t": ""
+   },
+   {
+    "x": 1025,
+    "y": 80,
+    "w": 449,
+    "h": 44,
+    "t": "Arma el reporte del mes de c"
+   },
+   {
+    "x": 734,
+    "y": 148,
+    "w": 1,
+    "h": 1,
+    "t": "Atendel:"
+   },
+   {
+    "x": 734,
+    "y": 160,
+    "w": 740,
+    "h": 83,
+    "t": "Mira · OficinaSeptiembre con"
+   },
+   {
+    "x": 734,
+    "y": 251,
+    "w": 740,
+    "h": 83,
+    "t": "Altair · CorreoDe pagosListo"
+   },
+   {
+    "x": 734,
+    "y": 353,
+    "w": 740,
+    "h": 25,
+    "t": "Septiembre contra agosto:"
+   },
+   {
+    "x": 754,
+    "y": 391,
+    "w": 720,
+    "h": 25,
+    "t": "Citas: 342 (agosto: 324)"
+   },
+   {
+    "x": 754,
+    "y": 422,
+    "w": 720,
+    "h": 25,
+    "t": "Clientes nuevos: 47 (agosto:"
+   },
+   {
+    "x": 754,
+    "y": 453,
+    "w": 720,
+    "h": 25,
+    "t": "Faltas: 21 (agosto: 26)"
+   },
+   {
+    "x": 734,
+    "y": 492,
+    "w": 740,
+    "h": 25,
+    "t": "Lo más agendado fue la sesió"
+   },
+   {
+    "x": 734,
+    "y": 531,
+    "w": 740,
+    "h": 25,
+    "t": "De pagos: quedan 2 facturas "
+   },
+   {
+    "x": 749,
+    "y": 602,
+    "w": 490,
+    "h": 23,
+    "t": "Reporte de septiembre"
+   },
+   {
+    "x": 312,
+    "y": 1047,
+    "w": 1584,
+    "h": 20,
+    "t": "Atendel puede equivocarse. R"
+   }
+  ]
+ },
+ "tar0": {
+  "forma": {
+   "x": 720,
+   "y": 437,
+   "w": 768,
+   "h": 483
+  },
+  "area": {
+   "x": 737,
+   "y": 480,
+   "w": 734,
+   "h": 120
+  },
+  "hora": {
+   "x": 737,
+   "y": 759,
+   "w": 361,
+   "h": 40
+  },
+  "guardar": {
+   "x": 1346,
+   "y": 867,
+   "w": 125,
+   "h": 36
+  },
+  "lun": {
+   "x": 737,
+   "y": 687,
+   "w": 52,
+   "h": 32
+  },
+  "semana": {
+   "x": 943,
+   "y": 641,
+   "w": 113,
+   "h": 32
+  },
+  "tipeo": {
+   "x0": 750,
+   "top": 490.53125,
+   "lh": 21,
+   "ws": [
+    0,
+    10.1,
+    18.3,
+    26.4,
+    34.8,
+    43.1,
+    48.6,
+    57,
+    65.1,
+    68.9,
+    77.3,
+    84.9,
+    88.7,
+    96.5,
+    104.9,
+    108.7,
+    116.9,
+    120.4,
+    125.7,
+    133.8,
+    137.5,
+    145.8,
+    149.5,
+    153.5,
+    162,
+    169.7,
+    173.4,
+    181.6,
+    185.6,
+    189.1,
+    197.4,
+    205.9,
+    211.2,
+    219.4,
+    227,
+    230.8,
+    239.7,
+    248,
+    251.7,
+    260.1,
+    267.8,
+    273.2,
+    281.3,
+    285.1,
+    292.9,
+    301.2,
+    314.2,
+    322.3,
+    330.9,
+    339,
+    342.4
+   ],
+   "ancho": 710
+  }
+ },
+ "tar0c": {
+  "resumen": {
+   "x": 737,
+   "y": 813,
+   "w": 734,
+   "h": 40
+  }
+ },
+ "tar1": {
+  "nueva": {
+   "x": 720,
+   "y": 884,
+   "w": 768,
+   "h": 100
+  }
+ },
+ "noesta0": {
+  "sw": {
+   "x": 1415,
+   "y": 438,
+   "w": 36,
+   "h": 21
+  }
+ },
+ "noesta1": {
+  "sw": {
+   "x": 1415,
+   "y": 438,
+   "w": 36,
+   "h": 21
+  },
+  "hora": null,
+  "fila": null,
+  "bloques": [
+   {
+    "x": 461,
+    "y": 175,
+    "w": 197,
+    "h": 24,
+    "t": "AjustesQué hace soloEjemplo:"
+   },
+   {
+    "x": 689,
+    "y": 235,
+    "w": 762,
+    "h": 24,
+    "t": "Qué hace solo"
+   },
+   {
+    "x": 689,
+    "y": 261,
+    "w": 762,
+    "h": 20,
+    "t": "Que trabaje aunque no estés,"
+   },
+   {
+    "x": 689,
+    "y": 295,
+    "w": 762,
+    "h": 40,
+    "t": "Datos de ejemplo de Estudio "
+   },
+   {
+    "x": 689,
+    "y": 354,
+    "w": 762,
+    "h": 29,
+    "t": "Cuando no estás"
+   },
+   {
+    "x": 689,
+    "y": 382,
+    "w": 762,
+    "h": 132,
+    "t": "Que Atendel trabaje aunque n"
+   },
+   {
+    "x": 689,
+    "y": 396,
+    "w": 501,
+    "h": 104,
+    "t": "Que Atendel trabaje aunque n"
+   },
+   {
+    "x": 689,
+    "y": 396,
+    "w": 501,
+    "h": 21,
+    "t": "Que Atendel trabaje aunque n"
+   },
+   {
+    "x": 689,
+    "y": 419,
+    "w": 501,
+    "h": 81,
+    "t": "Cada día, a la hora que elij"
+   },
+   {
+    "x": 1415,
+    "y": 438,
+    "w": 36,
+    "h": 21,
+    "t": ""
+   },
+   {
+    "x": 1415,
+    "y": 438,
+    "w": 36,
+    "h": 21,
+    "t": ""
+   },
+   {
+    "x": 689,
+    "y": 514,
+    "w": 762,
+    "h": 68,
+    "t": "A qué hora revisa todoEn la "
+   },
+   {
+    "x": 713,
+    "y": 519,
+    "w": 193,
+    "h": 43,
+    "t": "A qué hora revisa todoEn la "
+   },
+   {
+    "x": 713,
+    "y": 519,
+    "w": 193,
+    "h": 21,
+    "t": "A qué hora revisa todo"
+   },
+   {
+    "x": 713,
+    "y": 542,
+    "w": 193,
+    "h": 20,
+    "t": "En la zona horaria de tu cue"
+   },
+   {
+    "x": 1151,
+    "y": 525,
+    "w": 300,
+    "h": 32,
+    "t": "06:0007:0008:0009:0010:0011:"
+   },
+   {
+    "x": 1151,
+    "y": 525,
+    "w": 300,
+    "h": 32,
+    "t": "06:0007:0008:0009:0010:0011:"
+   },
+   {
+    "x": 689,
+    "y": 582,
+    "w": 762,
+    "h": 92,
+    "t": "Tus rutinasLo que Atendel ha"
+   },
+   {
+    "x": 689,
+    "y": 596,
+    "w": 501,
+    "h": 64,
+    "t": "Tus rutinasLo que Atendel ha"
+   },
+   {
+    "x": 689,
+    "y": 596,
+    "w": 501,
+    "h": 21,
+    "t": "Tus rutinas"
+   },
+   {
+    "x": 689,
+    "y": 619,
+    "w": 501,
+    "h": 41,
+    "t": "Lo que Atendel hace a su hor"
+   },
+   {
+    "x": 1336,
+    "y": 612,
+    "w": 115,
+    "h": 32,
+    "t": "Ver tus rutinas"
+   },
+   {
+    "x": 689,
+    "y": 710,
+    "w": 762,
+    "h": 29,
+    "t": "Con tus clientes"
+   },
+   {
+    "x": 689,
+    "y": 736,
+    "w": 762,
+    "h": 26,
+    "t": "Lo rutinario se hace de form"
+   },
+   {
+    "x": 689,
+    "y": 762,
+    "w": 762,
+    "h": 72,
+    "t": "Contestar preguntasHorarios,"
+   },
+   {
+    "x": 689,
+    "y": 776,
+    "w": 425,
+    "h": 43,
+    "t": "Contestar preguntasHorarios,"
+   },
+   {
+    "x": 689,
+    "y": 776,
+    "w": 425,
+    "h": 21,
+    "t": "Contestar preguntas"
+   },
+   {
+    "x": 689,
+    "y": 799,
+    "w": 425,
+    "h": 20,
+    "t": "Horarios, servicios y cómo l"
+   },
+   {
+    "x": 1228,
+    "y": 781,
+    "w": 223,
+    "h": 34,
+    "t": "AutomáticoCon aprobación"
+   },
+   {
+    "x": 689,
+    "y": 835,
+    "w": 762,
+    "h": 72,
+    "t": "Dar precios y promocionesSol"
+   },
+   {
+    "x": 689,
+    "y": 849,
+    "w": 202,
+    "h": 43,
+    "t": "Dar precios y promocionesSol"
+   },
+   {
+    "x": 689,
+    "y": 849,
+    "w": 202,
+    "h": 21,
+    "t": "Dar precios y promociones"
+   },
+   {
+    "x": 689,
+    "y": 872,
+    "w": 202,
+    "h": 20,
+    "t": "Solo si coinciden con tus Re"
+   },
+   {
+    "x": 1228,
+    "y": 853,
+    "w": 223,
+    "h": 34,
+    "t": "AutomáticoCon aprobación"
+   },
+   {
+    "x": 689,
+    "y": 907,
+    "w": 762,
+    "h": 72,
+    "t": "Agendar, confirmar, recordar"
+   },
+   {
+    "x": 689,
+    "y": 921,
+    "w": 287,
+    "h": 43,
+    "t": "Agendar, confirmar, recordar"
+   },
+   {
+    "x": 689,
+    "y": 921,
+    "w": 287,
+    "h": 21,
+    "t": "Agendar, confirmar, recordar"
+   },
+   {
+    "x": 689,
+    "y": 944,
+    "w": 287,
+    "h": 20,
+    "t": "Dentro de tu horario; tambié"
+   },
+   {
+    "x": 1228,
+    "y": 925,
+    "w": 223,
+    "h": 34,
+    "t": "AutomáticoCon aprobación"
+   },
+   {
+    "x": 689,
+    "y": 979,
+    "w": 762,
+    "h": 72,
+    "t": "Dar seguimiento a clientesDe"
+   },
+   {
+    "x": 689,
+    "y": 993,
+    "w": 327,
+    "h": 43,
+    "t": "Dar seguimiento a clientesDe"
+   },
+   {
+    "x": 689,
+    "y": 993,
+    "w": 327,
+    "h": 21,
+    "t": "Dar seguimiento a clientes"
+   },
+   {
+    "x": 689,
+    "y": 1016,
+    "w": 327,
+    "h": 20,
+    "t": "Después de su visita o a qui"
+   },
+   {
+    "x": 1228,
+    "y": 998,
+    "w": 223,
+    "h": 34,
+    "t": "AutomáticoCon aprobación"
+   },
+   {
+    "x": 689,
+    "y": 1051,
+    "w": 762,
+    "h": 71,
+    "t": "Recordar pagos pendientesUn "
+   },
+   {
+    "x": 689,
+    "y": 1065,
+    "w": 425,
+    "h": 43,
+    "t": "Recordar pagos pendientesUn "
+   },
+   {
+    "x": 689,
+    "y": 1065,
+    "w": 425,
+    "h": 21,
+    "t": "Recordar pagos pendientes"
+   },
+   {
+    "x": 1228,
+    "y": 1070,
+    "w": 223,
+    "h": 34,
+    "t": "AutomáticoCon aprobación"
+   }
+  ]
  }
 }
