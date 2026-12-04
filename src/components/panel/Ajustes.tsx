@@ -1194,6 +1194,8 @@ export function VentanaAjustes({
   preferencias: PreferenciasPanel;
 }) {
   const [busqueda, setBusqueda] = useState("");
+  /** Qué hace solo: la advertencia antes de hacer automático lo de dinero (se tiene que confirmar). */
+  const [avisoDinero, setAvisoDinero] = useState(false);
   /** En celular (como ChatGPT): la lista de Ajustes o la pantalla de una parte, con «‹» para regresar. */
   const [pantalla, setPantalla] = useState<"lista" | "parte">("lista");
   useEffect(() => {
@@ -1441,7 +1443,17 @@ export function VentanaAjustes({
         </Grupo>
         {/* Un grupo por tema, con el mismo diseño que lo demás de Ajustes */}
         {GRUPOS_AUTONOMIA.map((grupo, n) => (
-          <Grupo key={grupo} titulo={grupo} texto={n === 0 ? "Lo rutinario se hace de forma automática y te avisa después; lo que marques «Con aprobación» espera tu aprobación." : undefined}>
+          <Grupo
+            key={grupo}
+            titulo={grupo}
+            texto={
+              n === 0
+                ? "Lo rutinario se hace de forma automática y te avisa después; lo que marques «Con aprobación» espera tu aprobación."
+                : AUTONOMIA_ELEGIBLE.some((x) => x.grupo === grupo && x.alerta)
+                  ? "Empieza con tu aprobación. Si lo haces automático, primero te pedimos confirmarlo."
+                  : undefined
+            }
+          >
             {AUTONOMIA_ELEGIBLE.filter((x) => x.grupo === grupo).map((x) => (
               <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
                 <Segmentos<ModoAutonomia>
@@ -1451,12 +1463,41 @@ export function VentanaAjustes({
                     { id: "pregunta", etiqueta: "Con aprobación" },
                   ]}
                   activa={ajustes.autonomia[x.id]}
-                  alElegir={(v) => cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))}
+                  alElegir={(v) =>
+                    // Lo de dinero no se hace automático de un clic: primero sale la advertencia
+                    x.alerta && v === "solo" && ajustes.autonomia[x.id] !== "solo" ? setAvisoDinero(true) : cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, x.id, v))
+                  }
                 />
               </Fila>
             ))}
           </Grupo>
         ))}
+        <Modal
+          abierto={avisoDinero}
+          alCerrar={() => setAvisoDinero(false)}
+          titulo="¿Que lo de dinero sea automático?"
+          descripcion="Atendel podrá contestarles solo a tus clientes sobre cobros, descuentos y reembolsos, sin preguntarte antes."
+          pie={
+            <>
+              <button type="button" className={claseBoton("borde", true)} onClick={() => setAvisoDinero(false)}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className={claseBoton("principal", true)}
+                onClick={() => {
+                  cambiar("autonomia", cambiarAutonomia(ajustes.autonomia, "dinero", "solo"));
+                  setAvisoDinero(false);
+                }}
+              >
+                Sí, hacerlo automático
+              </button>
+            </>
+          }
+        >
+          <p className="pc-modal__texto">Siempre sigue tus Reglas, pero un error aquí puede costarte dinero. Antes, revisa que tus precios, descuentos y reembolsos estén en tus Reglas.</p>
+          <p className="pc-modal__texto">Al confirmar, autorizas este cambio. Te avisamos en tus otros aparatos y puedes regresarlo a «Con aprobación» cuando quieras.</p>
+        </Modal>
         <Grupo titulo="Siempre requiere aprobación" texto="Esto no se puede cambiar: antes de hacerlo, Atendel siempre te pregunta.">
           {AUTONOMIA_FIJA.map((x) => (
             <Fila key={x.id} titulo={x.titulo} texto={x.texto}>

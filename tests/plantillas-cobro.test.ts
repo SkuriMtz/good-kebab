@@ -45,18 +45,21 @@ describe("plantillas por tipo de negocio", () => {
 });
 
 describe("Qué hace solo: un interruptor para todo lo que manda", () => {
-  it("trae los 8 que eliges, con recordar pagos y mandar a tu gente en «Te pregunta» de entrada", () => {
-    expect(AUTONOMIA_ELEGIBLE.map((x) => x.id)).toEqual(["preguntas", "precios", "citas", "seguimiento", "pagos", "correos", "apps", "equipo"]);
+  it("trae los 9 que eliges, con recordar pagos, mandar a tu gente y lo de dinero en «Con aprobación» de entrada", () => {
+    expect(AUTONOMIA_ELEGIBLE.map((x) => x.id)).toEqual(["preguntas", "precios", "citas", "seguimiento", "pagos", "correos", "apps", "equipo", "dinero"]);
     expect(AJUSTES_INICIALES.autonomia.pagos).toBe("pregunta");
     expect(AJUSTES_INICIALES.autonomia.equipo).toBe("pregunta");
+    expect(AJUSTES_INICIALES.autonomia.dinero).toBe("pregunta");
   });
-  it("precios ya no va pegado a contestar preguntas, y lo de dinero sigue con candado", () => {
+  it("lo de dinero se puede hacer automático (con advertencia en Ajustes); lo que tus Reglas no cubren sigue con candado", () => {
+    expect(AUTONOMIA_ELEGIBLE.filter((x) => x.alerta).map((x) => x.id)).toEqual(["dinero"]);
     const a = limpiarAjustes({ autonomia: { preguntas: "solo", precios: "pregunta", pagos: "solo", dinero: "solo", nuevo: "solo" } }).autonomia;
     expect(a.preguntas).toBe("solo");
     expect(a.precios).toBe("pregunta");
     expect(a.pagos).toBe("solo");
-    expect(a.dinero).toBe("pregunta");
+    expect(a.dinero).toBe("solo");
     expect(a.nuevo).toBe("pregunta");
+    expect(limpiarAjustes({ autonomia: { dinero: "otra cosa" } }).autonomia.dinero).toBe("pregunta");
   });
 });
 

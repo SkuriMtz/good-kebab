@@ -397,7 +397,10 @@ export function Modal({
       data-instantaneo={instantaneo ? "" : undefined}
       aria-labelledby={`${id}-t`}
       aria-describedby={descripcion ? `${id}-d` : undefined}
-      onClose={() => cerrar.current()}
+      // Solo cuando se cierra ESTA ventana: en React el «close» de una ventana de adentro también llega aquí
+      onClose={(e) => {
+        if (e.target === e.currentTarget) cerrar.current();
+      }}
       onClick={(e) => {
         // Picar fuera de la caja (en el fondo) cierra
         if (e.target === e.currentTarget) cerrar.current();

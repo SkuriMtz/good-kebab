@@ -172,7 +172,7 @@ export const en: Diccionario = {
       etiqueta: "Your AI partner",
       titulo: "No client left without an answer.",
       texto:
-        "Atendel sees what's happening in your business and sorts it out like a partner, with its team; it tells you what matters on WhatsApp: Aura takes your WhatsApp and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away, and nothing involving money goes out without your OK.",
+        "Atendel sees what's happening in your business and sorts it out like a partner, with its team; it tells you what matters on WhatsApp: Aura takes your WhatsApp and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away, and anything involving money waits for your OK by default.",
     },
     decisiones: {
       titulo: "It works even when you're away",
@@ -191,7 +191,7 @@ export const en: Diccionario = {
       textos: [
         "Atendel is your AI partner: it sees what's happening in your business, sorts it out and tells you what matters. Behind it, four agents work for your business.",
         "It decides whose job it is: replying, booking, moving an appointment, sorting your email or preparing a document. It does it in your own apps and tells you once what it did.",
-        "It learns your business through your Rules, your Processes and its Memory. You decide what it does on its own and what it asks you first; anything involving money, it always asks.",
+        "It learns your business through your Rules, your Processes and its Memory. You decide what it does on its own and what it asks you first; anything involving money, it asks by default.",
       ],
     },
     globo: {
@@ -638,7 +638,7 @@ export const en: Diccionario = {
           },
           {
             p: "Does Atendel work even when I'm away?",
-            r: "Yes. It keeps an eye on your connected apps during the day and every morning leaves you the plan for the day; it does the tasks you schedule and, with your WhatsApp Business connected, it answers your clients with your prices and your rules. It tells you what matters on WhatsApp or with a notification on your phone, and everything stays in your chat. Anything involving money, or anything your Rules don't cover, it asks you first.",
+            r: "Yes. It keeps an eye on your connected apps during the day and every morning leaves you the plan for the day; it does the tasks you schedule and, with your WhatsApp Business connected, it answers your clients with your prices and your rules. It tells you what matters on WhatsApp or with a notification on your phone, and everything stays in your chat. Anything your Rules don't cover, it asks you first; anything involving money too, unless you turn that on.",
           },
           {
             p: "What can I use today?",
@@ -673,7 +673,7 @@ export const en: Diccionario = {
           },
           {
             p: "What if an agent makes a mistake?",
-            r: "It can happen, like with anyone new on the team. That's why Atendel follows your Rules (prices and policies) and checks what it's about to send against them; anything involving money, or anything they don't cover, it asks you first, and everything is saved so you can review it.",
+            r: "It can happen, like with anyone new on the team. That's why Atendel follows your Rules (prices and policies) and checks what it's about to send against them; anything they don't cover, it asks you first (anything involving money too, unless you turn that on), and everything is saved so you can review it.",
           },
         ],
       },
@@ -694,7 +694,7 @@ export const en: Diccionario = {
       },
       {
         titulo: "With your permission",
-        texto: "You decide what Atendel does on its own and what it asks you first. Anything involving money, or anything your Rules don't cover, it always asks.",
+        texto: "You decide what Atendel does on its own and what it asks you first. Anything your Rules don't cover, it always asks; anything involving money, it asks by default.",
       },
       { titulo: "Encrypted", texto: "Everything travels encrypted, from your phone or computer to our servers." },
     ],

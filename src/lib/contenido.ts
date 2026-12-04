@@ -18,12 +18,12 @@ export const PRUEBALO = { href: "/pruebalo", label: "Pruébalo" };
 export const PASOS = [
   ["Entras con tu correo", "Sin contraseña y sin instalar nada. Desde el celular, la tablet o la computadora."],
   ["Conectas lo que ya usas", "Tu correo, tu agenda, tu WhatsApp y tus apps, con tu propia cuenta."],
-  ["Lo resuelve y te avisa", "Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo, como un socio. Te avisa por WhatsApp de lo importante, trabaja aunque no estés y lo de dinero te lo pregunta antes."],
+  ["Lo resuelve y te avisa", "Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo, como un socio. Te avisa por WhatsApp de lo importante, trabaja aunque no estés y, de entrada, lo de dinero te lo pregunta antes."],
 ];
 
 export const GARANTIAS = [
   ["Solo tu cuenta", "Tus clientes, tus citas y tus números solo los ve tu negocio. Lo controla la base de datos, no una promesa."],
-  ["Con tu permiso", "Tú decides qué hace Atendel de forma automática y qué requiere tu aprobación. Lo relacionado con dinero y lo que tus Reglas no cubren siempre requiere aprobación."],
+  ["Con tu permiso", "Tú decides qué hace Atendel de forma automática y qué requiere tu aprobación. Lo que tus Reglas no cubren siempre requiere tu aprobación; lo de dinero también, salvo que tú lo actives."],
   ["Cifrado", "Todo viaja cifrado, de tu celular o computadora hasta nuestros servidores."],
 ];
 
@@ -38,7 +38,7 @@ export const PREGUNTAS = [
   },
   {
     p: "¿Atendel trabaja aunque yo no esté?",
-    r: "Sí. Vigila tus apps conectadas durante el día y cada mañana te deja el plan del día; hace las tareas que le programas y, con tu WhatsApp Business conectado, contesta a tus clientes con tus precios y tus reglas. Lo importante te lo avisa por WhatsApp o con una notificación en tu celular, y todo queda en tu chat. Lo de dinero y lo que tus Reglas no cubren te lo pregunta antes.",
+    r: "Sí. Vigila tus apps conectadas durante el día y cada mañana te deja el plan del día; hace las tareas que le programas y, con tu WhatsApp Business conectado, contesta a tus clientes con tus precios y tus reglas. Lo importante te lo avisa por WhatsApp o con una notificación en tu celular, y todo queda en tu chat. Lo que tus Reglas no cubren te lo pregunta antes, y lo de dinero también, salvo que tú lo actives.",
   },
   {
     p: "¿Qué incluye cada plan?",
@@ -54,7 +54,7 @@ export const PREGUNTAS = [
   },
   {
     p: "¿Qué pasa si un agente se equivoca?",
-    r: "Puede pasar, como con cualquier persona nueva en el equipo. Por eso Atendel sigue tus Reglas (precios y políticas) y revisa contra ellas lo que va a mandar; lo de dinero y lo que no cubren te lo pregunta antes, y todo queda guardado para que lo revises.",
+    r: "Puede pasar, como con cualquier persona nueva en el equipo. Por eso Atendel sigue tus Reglas (precios y políticas) y revisa contra ellas lo que va a mandar; lo que no cubren te lo pregunta antes (y lo de dinero también, salvo que tú lo actives), y todo queda guardado para que lo revises.",
   },
   {
     p: "¿Qué pasa con mis datos y los de mis clientes?",

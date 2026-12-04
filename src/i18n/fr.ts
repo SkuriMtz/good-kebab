@@ -168,7 +168,7 @@ export const fr: Diccionario = {
       etiqueta: "Votre partenaire IA",
       titulo: "Aucun client sans réponse.",
       texto:
-        "Atendel voit ce qui se passe dans votre commerce et s'en occupe comme un associé, avec son équipe ; l'important, il vous le signale sur WhatsApp : Aura s'occupe de votre WhatsApp et de vos rendez-vous, Altair de vos e-mails, Rigel de vos clients et Mira du bureau. Il travaille même quand vous n'êtes pas là, et rien qui touche à l'argent ne part sans votre accord.",
+        "Atendel voit ce qui se passe dans votre commerce et s'en occupe comme un associé, avec son équipe ; l'important, il vous le signale sur WhatsApp : Aura s'occupe de votre WhatsApp et de vos rendez-vous, Altair de vos e-mails, Rigel de vos clients et Mira du bureau. Il travaille même quand vous n'êtes pas là, et ce qui touche à l'argent attend votre accord par défaut.",
     },
     decisiones: {
       titulo: "Il travaille même quand vous n'êtes pas là",
@@ -187,7 +187,7 @@ export const fr: Diccionario = {
       textos: [
         "Atendel est votre associé d'intelligence artificielle : il voit ce qui se passe dans votre commerce, s'en occupe et vous signale l'important. Derrière lui, quatre agents travaillent pour votre commerce.",
         "Il décide à qui revient la tâche : répondre, prendre un rendez-vous, déplacer un rendez-vous, trier vos e-mails ou préparer un document. Il le fait dans vos propres applis et vous dit une seule fois ce qu'il a fait.",
-        "Il apprend votre commerce grâce à vos Règles, vos Processus et sa Mémoire. Vous décidez ce qu'il fait seul et ce qu'il vous demande avant ; pour l'argent, il demande toujours.",
+        "Il apprend votre commerce grâce à vos Règles, vos Processus et sa Mémoire. Vous décidez ce qu'il fait seul et ce qu'il vous demande avant ; pour l'argent, il demande par défaut.",
       ],
     },
     globo: {
@@ -634,7 +634,7 @@ export const fr: Diccionario = {
           },
           {
             p: "Atendel travaille-t-il même quand je ne suis pas là ?",
-            r: "Oui. Il surveille vos applications connectées pendant la journée et chaque matin vous laisse le programme de la journée ; il fait les tâches que vous programmez et, avec votre WhatsApp Business connecté, il répond à vos clients avec vos tarifs et vos règles. L'important, il vous le signale sur WhatsApp ou par une notification sur votre téléphone, et tout reste dans votre chat. Dès que de l'argent est en jeu, ou si vos Règles ne couvrent pas le cas, il vous demande d'abord.",
+            r: "Oui. Il surveille vos applications connectées pendant la journée et chaque matin vous laisse le programme de la journée ; il fait les tâches que vous programmez et, avec votre WhatsApp Business connecté, il répond à vos clients avec vos tarifs et vos règles. L'important, il vous le signale sur WhatsApp ou par une notification sur votre téléphone, et tout reste dans votre chat. Si vos Règles ne couvrent pas le cas, il vous demande d'abord ; pour l'argent aussi, sauf si vous l'activez.",
           },
           {
             p: "Que puis-je utiliser aujourd'hui ?",
@@ -669,7 +669,7 @@ export const fr: Diccionario = {
           },
           {
             p: "Et si un agent se trompe ?",
-            r: "Cela peut arriver, comme avec toute nouvelle personne dans l'équipe. C'est pourquoi Atendel suit vos Règles (tarifs et politiques) et vérifie ce qu'il s'apprête à envoyer ; dès que de l'argent est en jeu, ou si elles ne couvrent pas le cas, il vous demande d'abord, et tout est conservé pour que vous puissiez le relire.",
+            r: "Cela peut arriver, comme avec toute nouvelle personne dans l'équipe. C'est pourquoi Atendel suit vos Règles (tarifs et politiques) et vérifie ce qu'il s'apprête à envoyer ; si elles ne couvrent pas le cas, il vous demande d'abord (pour l'argent aussi, sauf si vous l'activez), et tout est conservé pour que vous puissiez le relire.",
           },
         ],
       },
@@ -690,7 +690,7 @@ export const fr: Diccionario = {
       },
       {
         titulo: "Avec votre autorisation",
-        texto: "Vous décidez ce qu'Atendel fait tout seul et ce qu'il vous demande d'abord. Dès que de l'argent est en jeu, ou si vos Règles ne couvrent pas le cas, il demande toujours.",
+        texto: "Vous décidez ce qu'Atendel fait tout seul et ce qu'il vous demande d'abord. Si vos Règles ne couvrent pas le cas, il demande toujours ; pour l'argent, il demande par défaut.",
       },
       { titulo: "Chiffré", texto: "Tout circule chiffré, de votre téléphone ou ordinateur jusqu'à nos serveurs." },
     ],
@@ -958,7 +958,7 @@ export const fr: Diccionario = {
     meta: ["Applications connectées", "Les applications qui se connectent à Atendel et ce qu'Atendel fait avec chacune."],
     etiqueta: "Applications",
     titulo: "Atendel travaille avec les applications que vous utilisez déjà.",
-    intro: (n: number) => `Connectez les vôtres et l'équipe travaille avec ce que vous avez déjà. ${n} applications se connectent aujourd'hui ; tout ce qui touche à l'argent attend toujours votre accord.`,
+    intro: (n: number) => `Connectez les vôtres et l'équipe travaille avec ce que vous avez déjà. ${n} applications se connectent aujourd'hui ; ce qui touche à l'argent attend votre accord par défaut.`,
     pronto: "Bientôt",
     /** Qué hace Atendel en cada app: la lee, o la lee y hace cosas (mandar, agendar, crear tareas). */
     lee: "Lit",
