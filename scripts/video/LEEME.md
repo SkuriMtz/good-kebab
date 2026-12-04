@@ -10,10 +10,11 @@ capturas.
 1. Levanta el sitio: `npm run build && npx next start -p 3107`.
 2. En esta carpeta: `npm ci`.
 3. Capturas y medidas: `node capturar.mjs`, `node medir.mjs`, `node capturar2.mjs`, `node medir3.mjs`,
-   `node capturar4.mjs`, `node personajes.mjs` y `node equipo-auto.mjs` (dejan `public/tex/*.png` y `src/layout.json`).
+   `node capturar4.mjs`, `node capturar5.mjs` (Apps compacto), `node personajes.mjs` y `node equipo-auto.mjs`
+   (dejan `public/tex/*.png` y `src/layout.json`).
    Los logos de las apps: copia los que usa `src/escenas/Escenas.tsx` de `public/apps/` del sitio a `public/logos/`.
-4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l7.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
-   la 1, la 2 y la 5 con el tiempo de cada palabra (para la rueda de la portada, los personajes y la escena de PowerPoint)
+4. Voz: `python3 voz.py <carpeta>` y copia `l0.mp3`…`l8.mp3` a `public/voz/`; `python3 voz-tiempos.py` rehace
+   la 0, la 1 y la 5 con el tiempo de cada palabra (para la rueda de la portada, los personajes y la escena de PowerPoint)
    (ElevenLabs, voz «Sarah» de la cuenta; la clave sale de `ELEVENLABS_API_KEY`, nunca del código).
 5. Letra: copia `src/fonts/GeistVF.woff2` y `GeistMonoVF.woff2` del sitio a `public/fuentes/`.
 6. Música (opcional): `public/audio/house-vibez.mp3` (Mixkit, licencia libre; viene en la skill video-shotcraft).
@@ -24,7 +25,9 @@ capturas.
 ## Cómo está armado
 
 - `src/escenas/Escenas.tsx`: portada («El asistente de tu ___» con la palabra que rueda), tu equipo
-  (los 4 personajes y sus apps), chat, el directorio de Apps (Google Sheets y Excel), la presentación
+  (los 4 personajes y sus apps), ¿cómo funciona? (una barra de chat: escribes una petición y luego
+  salen otras cada vez más rápido, hasta que ya no se leen; las primeras las toma alguien del equipo),
+  la respuesta real del chat, el directorio de Apps (Google Sheets y Excel), la presentación
   en PowerPoint, rutinas, Bandeja y el cierre. Las pantallas van a pantalla completa y el título
   abajo, encima, con una sombra suave. Los tiempos están medidos sobre la voz.
 - `src/piezas/base.tsx`: cámara, cursor, tecleo, rótulo de cada paso, fragmentos del fondo

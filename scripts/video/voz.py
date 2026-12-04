@@ -5,7 +5,8 @@ VOZ = "EXAVITQu4vr4xnSDxMaL"  # Sarah (voz de la cuenta; en el plan gratis la AP
 LINEAS = [
     "Atendel es el asistente de tu consultorio, de tu estética, de tu spa, de tu veterinaria… de tu negocio.",
     "Es un equipo de inteligencia artificial: Aura atiende tu WhatsApp y tus citas; Altair, tu correo; Rigel, a tus clientes; y Mira, tus documentos y tus cuentas.",
-    "Le pides lo que necesites, como a un socio, y te contesta con lo que hizo y lo que falta.",
+    "¿Cómo funciona? Le escribes lo que necesitas, como a un socio, y tu equipo se encarga.",
+    "Y te contesta con lo que hizo y lo que falta.",
     "Trabaja con las apps que ya usas: WhatsApp, Gmail, Google Calendar, Google Sheets, Excel, Stripe, y muchas más. Las conectas en un momento.",
     "Lee tus hojas de Excel y Google Sheets para sacarte las cuentas, te arma presentaciones en PowerPoint y, si así lo eliges, se las manda a tu equipo por WhatsApp sin que tengas que hacer nada.",
     "Lo que se repite, déjalo programado: cada lunes a las ocho, que les recuerde su cita a tus clientes.",

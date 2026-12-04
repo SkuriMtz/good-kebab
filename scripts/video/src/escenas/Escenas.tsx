@@ -1,12 +1,13 @@
-// «Atendel, el asistente de tu negocio» (versión simple). Los tiempos (cuadros a 30 fps) están
-// medidos sobre la voz; las dos primeras frases, palabra por palabra (ElevenLabs con tiempos).
+// «Atendel, el asistente de tu negocio». Los tiempos (cuadros a 30 fps) están medidos sobre la
+// voz; la apertura, el equipo y la de hojas y PowerPoint, palabra por palabra (ElevenLabs con tiempos).
 // Reglas de diseño (frontend-design + lecciones del dueño): sin etiquetas en mayúsculas, un solo
-// momento protagonista por escena, pantallas reales dentro de una ventana y el título debajo.
+// momento protagonista por escena y pantallas reales a pantalla completa con el título encima.
 import React from 'react';
-import { AbsoluteFill, Easing, Img, spring, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
 import L from '../layout.json';
 import {
   C,
+  CL,
   Cursor,
   Foco,
   Fragmentos,
@@ -211,15 +212,274 @@ export const Equipo: React.FC = () => {
 };
 
 // =====================================================================================
-// 2 · Pídele lo que necesites — el cursor escribe y la respuesta aparece por partes
+// 2 · ¿Cómo funciona? — una barra de chat como la de Atendel: escribes una petición; a los
+//     3 s sale otra, a los 2 s otra, al segundo otra… y luego tantas que ya no se leen.
+//     Las primeras cuatro las toma alguien del equipo («Trabajando…», como en el chat real).
 // =====================================================================================
-export const DUR_CHAT = 250;
+export const DUR_MONTAJE = 470;
+const ROL = ['Atención', 'Correo', 'Clientes', 'Oficina'];
+const NOMBRE = ['Aura', 'Altair', 'Rigel', 'Mira'];
+const ID = ['aura', 'altair', 'rigel', 'mira'];
+// solo cosas que Atendel sí hace (cada una con quien la atiende)
+const LENTOS = [
+  { texto: 'Confirma por WhatsApp las citas de mañana', agente: 0, teclea: 50, s: 100 },
+  { texto: 'Resume los correos importantes de hoy', agente: 1, teclea: 164, s: 190 },
+  { texto: 'Pide una reseña a los clientes de esta semana', agente: 2, teclea: 233, s: 250 },
+  { texto: 'Arma una presentación con los números del mes', agente: 3, teclea: 272, s: 280 },
+];
+const RAPIDOS: [string, number][] = [
+  ['Pásale la cita de las 4 al viernes', 0],
+  ['Contéstale al proveedor que mandó la factura', 1],
+  ['Escríbeles a los clientes que no han vuelto', 2],
+  ['Revisa en Stripe cuánto cobré este mes', 3],
+  ['Avísale a quien canceló que se abrió un lugar', 0],
+  ['Busca el correo donde viene el contrato', 1],
+  ['Dale seguimiento a quien preguntó precios', 2],
+  ['Compara en una tabla los precios de 3 proveedores', 3],
+  ['¿Qué horarios tengo libres el jueves?', 0],
+  ['Ayúdame a responder la queja de ayer', 2],
+  ['¿Qué correos llevan días sin respuesta?', 1],
+  ['Haz un resumen de la semana en una página', 3],
+  ['Recuérdales su cita a los de la tarde', 0],
+  ['¿Quiénes son los clientes que más me compran?', 2],
+  ['Redacta un correo para pedir una cotización', 1],
+  ['¿Quién me ha pagado más en Stripe?', 3],
+  ['Agenda a un cliente nuevo el lunes a las 10', 0],
+  ['Manda una promoción a los clientes frecuentes', 2],
+  ['Junta las facturas que llegaron esta semana', 1],
+  ['¿Cuánto saldo tengo en Stripe?', 3],
+  ['Contéstale a quien preguntó por los horarios', 0],
+  ['¿Quién dejó de venir en los últimos 3 meses?', 2],
+  ['¿Qué correo urgente tengo hoy?', 1],
+  ['Redacta un aviso sobre el horario de diciembre', 3],
+  ['Contesta los mensajes de WhatsApp de hoy', 0],
+  ['Agradécele a quien nos recomendó', 2],
+  ['Compara a mis proveedores de insumos', 3],
+  ['Escríbeles a quienes preguntaron y no agendaron', 2],
+];
+// cuadros entre una petición y la siguiente: cada vez menos, hasta una por cuadro (y no paran: se desvanecen)
+const PASOS = [9, 7, 6, 5, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2, ...Array<number>(38).fill(1)];
+const INICIO_RAPIDOS = 296;
+type Pieza = { tarjeta: boolean; texto: string; agente: number; s: number; alto: number; dur: number; rapido: boolean };
+const ALTO_GLOBO = 76;
+const ALTO_TARJETA = 92;
+const HUECO = 16;
+const PIEZAS: Pieza[] = (() => {
+  const out: Pieza[] = [];
+  LENTOS.forEach((p, i) => {
+    out.push({ tarjeta: false, texto: p.texto, agente: p.agente, s: p.s, alto: ALTO_GLOBO, dur: 12, rapido: false });
+    out.push({ tarjeta: true, texto: '', agente: p.agente, s: p.s + (i === 3 ? 8 : 14), alto: ALTO_TARJETA, dur: 12, rapido: false });
+  });
+  let t = INICIO_RAPIDOS;
+  PASOS.forEach((paso, k) => {
+    const [texto, agente] = RAPIDOS[k % RAPIDOS.length];
+    out.push({ tarjeta: false, texto, agente, s: t, alto: ALTO_GLOBO, dur: Math.max(3, Math.min(10, paso * 1.5)), rapido: true });
+    t += paso;
+  });
+  return out;
+})();
+const ARRIBA = 96; // donde empieza la conversación
+// la barra: al centro, baja cuando mandas la primera y al final sube debajo de la frase
+const yBarraDe = (f: number) => interpolate(f, [100, 128, 374, 404], [498, 912, 912, 566], { ...CL, easing: Easing.inOut(Easing.cubic) });
+const BARRA = { x: 372, w: 1176, h: 84 };
+const entraPieza = (p: Pieza, f: number) => Easing.out(Easing.cubic)(Math.min(1, Math.max(0, (f - p.s) / p.dur)));
+// cuánto se ha recorrido la conversación hacia arriba: lo nuevo siempre queda justo arriba de la barra
+const recorrido = (f: number) => {
+  const alto = PIEZAS.reduce((t, p) => t + (p.alto + HUECO) * entraPieza(p, f), 0) - HUECO;
+  const sobra = ARRIBA + alto - (yBarraDe(f) - 28);
+  const k = 30;
+  return k * Math.log(1 + Math.exp(sobra / k));
+};
+const textoEnBarra = (f: number): { texto: string; escribiendo: boolean; rapido: boolean } => {
+  for (const p of LENTOS) {
+    if (f >= p.teclea && f < p.s) {
+      const fin = p.s - 6;
+      const n = Math.round(p.texto.length * Math.min(1, (f - p.teclea) / Math.max(1, fin - p.teclea)));
+      return { texto: p.texto.slice(0, n), escribiendo: f < fin, rapido: false };
+    }
+  }
+  const rapidos = PIEZAS.filter((p) => p.rapido);
+  for (let k = 0; k < rapidos.length; k++) {
+    const desde = k === 0 ? 288 : rapidos[k - 1].s;
+    if (f >= desde && f < rapidos[k].s) return { texto: rapidos[k].texto, escribiendo: false, rapido: true };
+  }
+  return { texto: '', escribiendo: false, rapido: false };
+};
+
+const Flecha: React.FC<{ color: string }> = ({ color }) => (
+  <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+  </svg>
+);
+
+export const Montaje: React.FC = () => {
+  const f = useCurrentFrame();
+  const aparece = rampa(f, 4, 24);
+  const yBarra = yBarraDe(f);
+  const enBarra = textoEnBarra(f);
+  const lleno = enBarra.texto.length > 0;
+  const envio = LENTOS.reduce((m, p) => Math.max(m, 1 - Math.abs(f - p.s) / 3), 0);
+  const desplazado = recorrido(f);
+  const velocidad = Math.abs(desplazado - recorrido(f - 1));
+  const desenfoque = Math.min(36, velocidad * 0.22);
+  const pila = 1 - rampa(f, 376, 16, lineal);
+  // empuje suave mientras llegan las primeras y se abre cuando ya son cientos
+  const escala = interpolate(f, [100, 290, 368, 400], [1, 1.03, 0.95, 1], { ...CL, easing: Easing.inOut(Easing.quad) });
+  const caret = enBarra.escribiendo || (!enBarra.rapido && Math.floor(f / 15) % 2 === 0);
+  return (
+    <AbsoluteFill style={{ background: C.negro }}>
+      <Fragmentos semilla={17} opacidad={0.7} />
+      <svg width={0} height={0} style={{ position: 'absolute' }}>
+        <defs>
+          <filter id="montaje-movimiento" x="-5%" y="-30%" width="110%" height="160%">
+            <feGaussianBlur stdDeviation={`0 ${desenfoque.toFixed(2)}`} />
+          </filter>
+        </defs>
+      </svg>
+      <AbsoluteFill style={{ transform: `scale(${escala})` }}>
+        {/* la conversación: tus peticiones a la derecha y, abajo de cada una, quién la toma */}
+        {pila > 0 ? (
+          <AbsoluteFill
+            style={{
+              opacity: pila,
+              filter: desenfoque > 0.4 ? 'url(#montaje-movimiento)' : undefined,
+              maskImage: 'linear-gradient(to bottom, transparent 0, #000 84px)',
+              WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, #000 84px)',
+            }}
+          >
+            {PIEZAS.map((p, i) => {
+              const e = entraPieza(p, f);
+              if (e <= 0) return null;
+              const antes = PIEZAS.slice(0, i).reduce((t, q) => t + (q.alto + HUECO) * entraPieza(q, f), 0);
+              const y = ARRIBA + antes - desplazado + (1 - e) * 18;
+              if (y + p.alto < -40 || y > 1100) return null;
+              if (p.tarjeta) {
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      position: 'absolute',
+                      left: BARRA.x,
+                      top: y,
+                      height: p.alto,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 18,
+                      padding: '0 34px 0 18px',
+                      borderRadius: 20,
+                      border: `1px solid ${C.borde}`,
+                      background: '#121212',
+                      opacity: e,
+                      fontFamily: SANS,
+                      fontSize: 24,
+                      letterSpacing: '-0.01em',
+                    }}
+                  >
+                    <Img src={staticFile(`tex/personaje-${ID[p.agente]}.png`)} style={{ width: 56, height: 59 }} />
+                    <div>
+                      <div>
+                        <span style={{ fontWeight: 500, color: C.texto }}>{NOMBRE[p.agente]}</span>
+                        <span style={{ color: C.texto2 }}> · {ROL[p.agente]}</span>
+                      </div>
+                      <div style={{ marginTop: 4, color: C.texto2, opacity: 0.55 + 0.45 * Math.abs(Math.sin((f - p.s) / 9)) }}>Trabajando…</div>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div key={i} style={{ position: 'absolute', right: 1920 - (BARRA.x + BARRA.w), top: y, height: p.alto, display: 'flex', alignItems: 'center', gap: 16, opacity: e }}>
+                  {p.rapido ? <span style={{ width: 12, height: 12, borderRadius: 6, background: C.agentes[p.agente] }} /> : null}
+                  <div
+                    style={{
+                      height: p.alto,
+                      padding: '0 30px',
+                      borderRadius: 24,
+                      background: '#262626',
+                      display: 'flex',
+                      alignItems: 'center',
+                      fontFamily: SANS,
+                      fontSize: 29,
+                      letterSpacing: '-0.01em',
+                      color: C.texto,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {p.texto}
+                  </div>
+                </div>
+              );
+            })}
+          </AbsoluteFill>
+        ) : null}
+        {/* la barra para pedirle algo (como la del chat de Atendel) */}
+        <div
+          style={{
+            position: 'absolute',
+            left: BARRA.x,
+            top: yBarra + (1 - aparece) * 24,
+            width: BARRA.w,
+            height: BARRA.h,
+            borderRadius: 24,
+            background: C.caja,
+            boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06), 0 24px 60px rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 20,
+            padding: '0 17px 0 26px',
+            opacity: aparece,
+          }}
+        >
+          <svg width={28} height={28} viewBox="0 0 24 24" fill="none" stroke={C.texto2} strokeWidth={1.7} strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              fontFamily: SANS,
+              fontSize: 30,
+              letterSpacing: '-0.01em',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              color: lleno ? C.texto : '#7c7c7c',
+              filter: enBarra.rapido && f > 340 ? 'blur(1.5px)' : undefined,
+            }}
+          >
+            {lleno ? enBarra.texto : null}
+            {caret ? <span style={{ display: 'inline-block', width: 2, height: 34, marginLeft: 2, background: C.texto }} /> : null}
+            {lleno ? null : <span style={{ marginLeft: caret ? 2 : 4 }}>Pídele algo a Atendel…</span>}
+          </div>
+          <div
+            style={{
+              width: 50,
+              height: 50,
+              borderRadius: 25,
+              display: 'grid',
+              placeItems: 'center',
+              background: lleno ? '#f5f5f5' : '#3a3a3a',
+              transform: `scale(${1 - 0.12 * envio})`,
+            }}
+          >
+            <Flecha color={lleno ? '#0f0f0f' : '#8a8a8a'} />
+          </div>
+        </div>
+        {/* al final: la idea en una frase, arriba de la barra */}
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 404 }}>
+          <Palabras texto="Un solo chat para todo tu negocio." desde={398} gap={4} dur={22} centrado style={{ fontFamily: SANS, fontWeight: 400, fontSize: 80, letterSpacing: '-0.04em', color: '#f5f5f5' }} />
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================================
+// 3 · Te contesta — la respuesta real a la primera petición: quién hizo qué y lo que falta
+// =====================================================================================
+export const DUR_CHAT = 170;
 const CAM_CHAT: Clave[] = [
-  { f: 0, cx: 1104, cy: 515, z: 1.75 },
-  { f: 94, cx: 1104, cy: 517, z: 1.82, ease: lineal },
-  { f: 100, cx: 1104, cy: 517, z: 1.82, ease: lineal },
-  { f: 136, cx: 1110, cy: 350, z: 1.45 },
-  { f: 250, cx: 1110, cy: 356, z: 1.48, ease: lineal },
+  { f: 0, cx: 1110, cy: 330, z: 1.58 },
+  { f: 170, cx: 1110, cy: 354, z: 1.47, ease: lineal },
 ];
 const R_CHAT: Rect[] = [
   { x: 1120, y: 74, w: 360, h: 56 },
@@ -230,58 +490,37 @@ const R_CHAT: Rect[] = [
 export const Chat: React.FC = () => {
   const f = useCurrentFrame();
   const cam = camara(CAM_CHAT, f);
-  const t = L.chat0.tipeo;
   return (
     <Escenario>
       <Pagina cam={cam}>
-        {f >= 100 ? (
-          <>
-            <Textura tex="chat1" />
-            <Revela tex="chat1" partes={R_CHAT.map((r, i) => ({ r, f: [102, 112, 128, 146][i] }))} />
-          </>
-        ) : null}
-        <div style={{ position: 'absolute', inset: 0, opacity: 1 - fundido(f, 100, 10) }}>
-          <Textura tex="chat0" />
-          <Tecleo tex="chat0b" caja={{ x: 768, y: 500, w: 672, h: 46 }} x0={t.x0} ws={t.ws} linea={{ x: 0, y: 509, w: 0, h: 28 }} fondo={C.caja} desde={26} hasta={86} fin={1392} />
-        </div>
+        <Textura tex="chat1" />
+        <Revela tex="chat1" partes={R_CHAT.map((r, i) => ({ r, f: [4, 16, 30, 46][i] }))} />
       </Pagina>
-      <Cursor
-        cam={cam}
-       
-        entra={6}
-        sale={104}
-        clics={[22, 94]}
-        ruta={[
-          { f: 6, x: 1330, y: 640 },
-          { f: 20, x: 990, y: 523 },
-          { f: 84, x: 990, y: 523 },
-          { f: 92, x: 1416, y: 523 },
-        ]}
-      />
-      <Leyenda texto="Pídele lo que necesites" />
+      <Leyenda texto="Te contesta con lo que hizo" />
     </Escenario>
   );
 };
 
 // =====================================================================================
-// 3 · Las apps que ya usas — el directorio real de Apps: baja hasta «Documentos y hojas»,
+// 4 · Las apps que ya usas — el directorio real de Apps: baja hasta «Documentos y hojas»,
 //     se abre para ver cuántas hay y termina en Google Sheets y Excel (con el «+»).
 // =====================================================================================
 export const DUR_APPS = 474;
 const FILAS_APPS = L.apps.filas as Record<string, Rect>;
 const SHEETS = FILAS_APPS['Google Sheets'];
 const EXCEL = FILAS_APPS['Excel'];
+// «Documentos y hojas» (Google Sheets y Excel) queda alrededor de y = 1300 en la versión compacta
 const CAM_APPS: Clave[] = [
-  { f: 0, cx: 1104, cy: 470, z: 1.45 },
-  { f: 86, cx: 1104, cy: 486, z: 1.48, ease: lineal },
-  { f: 200, cx: 1104, cy: 1600, z: 1.5 },
-  { f: 232, cx: 1104, cy: 1610, z: 1.52, ease: lineal },
-  { f: 268, cx: 1104, cy: 1720, z: 0.92 },
-  { f: 280, cx: 1104, cy: 1724, z: 0.93, ease: lineal },
-  { f: 312, cx: 1306, cy: 1590, z: 2.0 },
-  { f: 338, cx: 1306, cy: 1592, z: 2.02, ease: lineal },
-  { f: 368, cx: 1306, cy: 1645, z: 1.9 },
-  { f: 474, cx: 1306, cy: 1648, z: 1.94, ease: lineal },
+  { f: 0, cx: 1104, cy: 440, z: 1.5 },
+  { f: 86, cx: 1104, cy: 452, z: 1.52, ease: lineal },
+  { f: 200, cx: 1104, cy: 1300, z: 1.5 },
+  { f: 232, cx: 1104, cy: 1308, z: 1.52, ease: lineal },
+  { f: 268, cx: 1104, cy: 1400, z: 0.92 },
+  { f: 280, cx: 1104, cy: 1404, z: 0.93, ease: lineal },
+  { f: 312, cx: 1306, cy: 1300, z: 2.0 },
+  { f: 338, cx: 1306, cy: 1302, z: 2.02, ease: lineal },
+  { f: 368, cx: 1306, cy: 1340, z: 1.9 },
+  { f: 474, cx: 1306, cy: 1343, z: 1.94, ease: lineal },
 ];
 export const Apps: React.FC = () => {
   const f = useCurrentFrame();
@@ -298,7 +537,7 @@ export const Apps: React.FC = () => {
             <Img src={staticFile('tex/apps-sheets.png')} style={{ position: 'absolute', left: -hover.fila.x, top: -hover.fila.y, width: 1920, height: 1080, maxWidth: 'none' }} />
           </div>
         ) : null}
-        <Lavado r={{ ...FILAS_APPS['Gmail'], h: 115 }} desde={100} radio={12} borde={false} />
+        <Lavado r={FILAS_APPS['Gmail']} desde={100} radio={12} borde={false} />
         <Lavado r={FILAS_APPS['Google Calendar']} desde={126} radio={12} borde={false} />
         <Lavado r={SHEETS} desde={190} radio={12} />
         <Lavado r={EXCEL} desde={368} radio={12} />
@@ -311,8 +550,8 @@ export const Apps: React.FC = () => {
         sale={360}
         clics={[]}
         ruta={[
-          { f: 290, x: 1560, y: 1700 },
-          { f: 312, x: 1468, y: 1586 },
+          { f: 290, x: 1560, y: 1410 },
+          { f: 312, x: SHEETS.x + SHEETS.w - 32, y: SHEETS.y + SHEETS.h / 2 },
         ]}
       />
       <Leyenda texto="Trabaja con las apps que ya usas" />
@@ -321,7 +560,7 @@ export const Apps: React.FC = () => {
 };
 
 // =====================================================================================
-// 4 · Presentaciones — Mira la arma en PowerPoint; y si «Mensajes a tu equipo» está en
+// 5 · Presentaciones — Mira la arma en PowerPoint; y si «Mensajes a tu equipo» está en
 //     «Automático», se la manda a tu equipo por WhatsApp sin que hagas nada (el ajuste real).
 // =====================================================================================
 export const DUR_PRESENTA = 270;
@@ -392,7 +631,7 @@ export const Presenta: React.FC = () => {
 };
 
 // =====================================================================================
-// 5 · Rutinas — «cada lunes a las 8» se escribe, se guarda y queda en la lista
+// 6 · Rutinas — «cada lunes a las 8» se escribe, se guarda y queda en la lista
 // =====================================================================================
 export const DUR_RUTINAS = 275;
 const CAM_RUTINAS: Clave[] = [
@@ -447,7 +686,7 @@ export const Rutinas: React.FC = () => {
 };
 
 // =====================================================================================
-// 6 · Bandeja — lo que tú apruebas: foco en un mensaje, «Aprobar» y el aviso para deshacer
+// 7 · Bandeja — lo que tú apruebas: foco en un mensaje, «Aprobar» y el aviso para deshacer
 // =====================================================================================
 export const DUR_BANDEJA = 205;
 const ROSA: Rect = { x: 720, y: 409, w: 768, h: 165 };
@@ -490,7 +729,7 @@ export const Bandeja: React.FC = () => {
 };
 
 // =====================================================================================
-// 7 · Cierre — el equipo, la marca y «Empieza gratis»
+// 8 · Cierre — el equipo, la marca y «Empieza gratis»
 // =====================================================================================
 export const DUR_CIERRE = 270;
 export const Cierre: React.FC = () => {

@@ -180,6 +180,42 @@
         "active_end_seconds": 0.12,
         "activity_threshold_db_below_peak_rms": -40
       }
+    },
+    {
+      "id": "fs:685256",
+      "title": "Riser sound effect short.wav",
+      "author": "syntheffects",
+      "duration_seconds": 3.04689,
+      "preview_url": "https://cdn.freesound.org/previews/685/685256_12265588-hq.mp3",
+      "downloads": 8556,
+      "page_url": "https://freesound.org/people/syntheffects/sounds/685256/",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license": "CC0-1.0",
+      "description": "Riser sound effect for music or video to add excitement and suspense. Works for music, Tiktok, instagram and other videos. Made from organic noise.",
+      "rating": 4.7,
+      "rating_count": 124,
+      "provider": "freesound",
+      "file": "fs-685256.mp3",
+      "sha256": "1a48f213348b8b362844c6ba1f87cf30dc69873e16c8cfb58d9211dc2348f726",
+      "download_url": "https://cdn.freesound.org/previews/685/685256_12265588-hq.mp3",
+      "download_kind": "mp3-preview-hq",
+      "is_preview": true,
+      "downloaded_at": "2026-12-04T15:26:56.955734+00:00",
+      "license_checked_at": "2026-12-04T15:26:56.955792+00:00",
+      "changes": [],
+      "analysis": {
+        "codec": "mp3",
+        "sample_rate": 44100,
+        "channels": 2,
+        "duration_seconds": 3.046896,
+        "sample_peak_dbfs": -9.695,
+        "rms_dbfs": -27.121,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 2.745,
+        "active_start_seconds": 0.37,
+        "active_end_seconds": 2.98,
+        "activity_threshold_db_below_peak_rms": -40
+      }
     }
   ]
 }

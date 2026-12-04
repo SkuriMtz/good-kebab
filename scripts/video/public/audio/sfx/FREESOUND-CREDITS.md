@@ -40,3 +40,10 @@ https://freesound.org/people/Qvantor/sounds/878248/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: None recorded; update if edited.
 ~~~
+
+~~~text
+fs-685256.mp3 — Riser sound effect short.wav by syntheffects
+https://freesound.org/people/syntheffects/sounds/685256/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
