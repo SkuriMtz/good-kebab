@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BotonTema } from "./BotonTema";
 import { FondoFragmentos, MarcaFragmentos } from "./FragmentosMenu";
 import { COLORES, Marca } from "./Logo";
@@ -146,6 +146,7 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
   const [mega, setMega] = useState<GrupoMenu["id"] | null>(null);
   const espera = useRef<number | undefined>(undefined);
   const barraRef = useRef<HTMLElement>(null);
+  const megaRef = useRef<HTMLDivElement>(null);
   const [bajando, setBajando] = useState(false);
   const [menu, setMenu] = useState(false);
   const [abierta, setAbierta] = useState<"agentes" | "ayuda" | "legal" | null>(null);
@@ -190,6 +191,25 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
     espera.current = window.setTimeout(() => setMega(id), ms);
   };
   const cerrarMega = () => setMega(null);
+  // El desplegable sale debajo del botón que lo abrió (sin salirse de la pantalla) y crece desde él
+  useLayoutEffect(() => {
+    if (!mega) return;
+    const colocar = () => {
+      const cont = megaRef.current;
+      const caja = cont?.querySelector<HTMLElement>(".barra__mega-caja");
+      const boton = document.getElementById(`barra-boton-${mega}`);
+      if (!cont || !caja || !boton) return;
+      const rc = cont.getBoundingClientRect();
+      const rb = boton.getBoundingClientRect();
+      const ancho = caja.getBoundingClientRect().width;
+      const izq = Math.max(16, Math.min(rb.left - rc.left - 8, rc.width - ancho - 16));
+      caja.style.marginLeft = `${izq}px`;
+      caja.style.setProperty("--origen", `${rb.left - rc.left + rb.width / 2 - izq}px`);
+    };
+    colocar();
+    window.addEventListener("resize", colocar);
+    return () => window.removeEventListener("resize", colocar);
+  }, [mega]);
   const grupoAbierto = menuGrande.grupos.find((g) => g.id === mega);
 
   // Menú abierto: sin scroll atrás, Escape lo cierra y el foco no se sale de él
@@ -302,6 +322,7 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
           </button>
         </div>
         <div
+          ref={megaRef}
           id="barra-mega"
           className="barra__mega"
           data-abierto={grupoAbierto ? "true" : "false"}
@@ -309,7 +330,7 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
           aria-label={grupoAbierto?.etiqueta}
           onPointerEnter={() => window.clearTimeout(espera.current)}
         >
-          {grupoAbierto ? <PanelMega grupo={grupoAbierto} onClick={cerrarMega} /> : null}
+          {grupoAbierto ? <PanelMega key={grupoAbierto.id} grupo={grupoAbierto} onClick={cerrarMega} /> : null}
         </div>
       </header>
 

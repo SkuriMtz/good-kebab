@@ -799,7 +799,7 @@ function FilaApp({
   const conectar = (texto?: string) => {
     if (!app.proveedor) return null;
     const clase = texto ? claseBoton("principal", true) : "pc-icono pc-appf__mas";
-    const contenido = texto ? texto : <Icono nombre="mas" tam={18} />;
+    const contenido = texto ? texto : <Icono nombre="mas" tam={16} />;
     if (app.autenticacion === "llave" || demo || DATO_CONECTAR[app.proveedor]) {
       return (
         <button type="button" className={clase} onClick={() => alAbrir(app.autenticacion === "llave" ? "llave" : demo ? "demo" : "dato")} aria-label={texto ? undefined : etiqueta("Conectar")} title={texto ? undefined : "Conectar"}>
@@ -870,7 +870,7 @@ function FilaApp({
     <li className={`pc-appf pc-entra${lista ? " pc-appf--lista" : ""}`} data-estado={estado.estado} style={{ "--d": `${retrasoEscalon(indice)}ms` } as CSSProperties}>
       <span className="pc-appf__icono" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo (SVG o PNG de 64 px) */}
-        <img src={LOGO_APP[app.id]} alt="" width={24} height={24} loading="lazy" decoding="async" />
+        <img src={LOGO_APP[app.id]} alt="" width={18} height={18} loading="lazy" decoding="async" />
       </span>
       <div className="pc-appf__textos">
         <h3 id={`${id}-nombre`} className="pc-appf__nombre">
