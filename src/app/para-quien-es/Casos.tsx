@@ -36,9 +36,6 @@ export function Casos({ casos, t }: { casos: CasoNegocio[]; t: { probar: string;
               {caso.nombre}
             </h2>
             <p className="pq__intro">{caso.intro}</p>
-            <Link href={`/pruebalo?con=${caso.frente.id}`} className="pq__boton">
-              {t.probar} <span aria-hidden="true">→</span>
-            </Link>
           </div>
           <div className="pq__frente">
             <span className="pq__personaje">

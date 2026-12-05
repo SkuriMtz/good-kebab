@@ -45,9 +45,6 @@ export default async function PreguntasFrecuentes() {
           <div className="faq-pagina__pie">
             <NoEstaTuPregunta idioma={idioma} />
             <div className="faq-pagina__acciones">
-              <Boton href="/pruebalo" variante="sutil">
-                {P.pruebaAgentes}
-              </Boton>
               <Boton href="/precios" variante="fantasma" flecha>
                 {P.precios}
               </Boton>

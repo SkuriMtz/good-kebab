@@ -249,7 +249,7 @@ export const en: Diccionario = {
       vacio: "Enter your email.",
       invalido: "Check your email: it looks like something's missing (for example, name@business.com).",
       datos: "Check your email and the form details.",
-      pausa: "The waitlist opens very soon. Meanwhile, you can try the agents in Try it.",
+      pausa: "The waitlist opens very soon.",
       falla: "We couldn't save your details. Please try again in a moment.",
       conexion: "No connection. Check your internet and try again.",
     },
@@ -267,7 +267,7 @@ export const en: Diccionario = {
         },
         {
           titulo: "Meanwhile, you can already start",
-          texto: "With Atendel Free you can sign in today with your email, no password, and work with Atendel and its whole team. And in Try it you can chat with it without an account.",
+          texto: "With Atendel Free you can sign in today with your email, no password, and work with Atendel and its whole team.",
         },
       ],
       pruebaAgentes: "Try the agents",
@@ -837,7 +837,7 @@ export const en: Diccionario = {
       { href: "/agentes", titulo: "Agents", texto: "Aura, Altair, Rigel and Mira: what each one does" },
       { href: "/precios", titulo: "Pricing", texto: "What Free, One and Max include" },
       { href: "/preguntas", titulo: "Questions you might have", texto: "How to get started and how we protect your data" },
-      { href: "/pruebalo", titulo: "Try it", texto: "Chat with the agents in a sample chat" },
+      { href: "/como-se-usa", titulo: "How to use Atendel", texto: "Step by step, with a video" },
     ],
   },
 

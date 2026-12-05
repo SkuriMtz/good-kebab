@@ -97,14 +97,11 @@ export function CarruselTipos({ tipos, t }: { tipos: TipoApps[]; t: { anterior: 
                   </span>
                 ))}
               </span>
-              <Link href={`/pruebalo?pide=${encodeURIComponent(tp.pide)}`} className="tipo-carta__boton">
+              <p className="tipo-carta__boton">
                 <span className="tipo-carta__pide">
                   {t.pidele}: «{tp.pide}»
                 </span>
-                <span className="tipo-carta__probar">
-                  {t.probar} <span aria-hidden="true">→</span>
-                </span>
-              </Link>
+              </p>
             </div>
           </li>
         ))}

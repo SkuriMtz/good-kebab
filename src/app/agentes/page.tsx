@@ -32,7 +32,6 @@ export default async function Agentes() {
           <EncabezadoSeccion id="agentes-titulo" nivel={1} titulo={P.titulo} />
           <TarjetasAgentes idioma={idioma} />
           <div className="agentes-portada__acciones">
-            <Boton href="/pruebalo">{P.hablar}</Boton>
             <Boton href="/precios" variante="fantasma" flecha>
               {P.verPrecios}
             </Boton>

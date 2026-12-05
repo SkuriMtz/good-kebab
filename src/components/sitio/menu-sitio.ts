@@ -26,11 +26,10 @@ export type GrupoMenu = {
 };
 
 type Textos = {
-  pruebalo: string;
   /** El precio de los planes que todavía no abren. */
   pronto: string;
   grupos: Record<GrupoMenu["id"], string>;
-  agentes: { arriba: [string, string]; equipo: string; trabajan: string; apps: [string, string]; quien: [string, string]; ia: [string, string]; abajo: [string, string] };
+  agentes: { arriba: [string, string]; equipo: string; trabajan: string; apps: [string, string]; quien: [string, string]; ia: [string, string] };
   como: { arriba: [string, string]; abajo: [string, string] };
   precios: { arriba: [string, string]; planes: string; abajo: [string, string] };
   ayuda: { arriba: [string, string]; ayuda: string; datos: string; contacto: [string, string]; correo: string; descargar: [string, string]; centro: [string, string]; acceso: [string, string]; proveedores: [string, string]; seguridad: [string, string] };
@@ -38,11 +37,10 @@ type Textos = {
   guia: Guia;
 };
 
-export type PasoGuia = { id: string; titulo: string; corto: string; intro: string; pasos: string[]; nota?: string; demo: { href: string; texto: string } };
+export type PasoGuia = { id: string; titulo: string; corto: string; intro: string; pasos: string[]; nota?: string };
 export type Guia = { titulo: string; texto: string; video: { etiqueta: string; pie: string; archivo: string }; partes: { id: string; titulo: string; pasos: PasoGuia[] }[]; ayuda: [string, string] };
 
 const ES: Textos = {
-  pruebalo: "Pruébalo",
   pronto: "Muy pronto",
   grupos: { agentes: "Agentes", como: "Cómo se usa", precios: "Precios", ayuda: "Ayuda" },
   agentes: {
@@ -52,7 +50,6 @@ const ES: Textos = {
     apps: ["Las apps que usan", "Tu correo, tu calendario y más"],
     quien: ["Para quién es", "Clínicas, consultorios, estéticas y servicios"],
     ia: ["Cómo usa la IA", "Qué hace con tus datos y qué no"],
-    abajo: ["¿Quieres verlo funcionando?", "Pruébalo con un negocio de ejemplo, sin crear cuenta"],
   },
   como: { arriba: ["Guía de uso", "Todo Atendel paso a paso, con video"], abajo: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos"] },
   precios: { arriba: ["Planes y precios", "Compara los tres planes"], planes: "Planes", abajo: ["Empieza gratis", "Atendel Free, con todo el equipo"] },
@@ -81,7 +78,7 @@ const ES: Textos = {
   },
   guia: {
     titulo: "Cómo se usa",
-    texto: "Todo lo que hace Atendel, paso a paso. Cada parte tiene un botón para verla en el negocio de ejemplo.",
+    texto: "Todo lo que hace Atendel, paso a paso.",
     video: { etiqueta: "Video: así se usa Atendel", pie: "Poco menos de dos minutos, con voz. Muestra el negocio de ejemplo.", archivo: "como-se-usa" },
     ayuda: ["¿Te atoraste en algo?", "Escríbenos y te ayudamos."],
     partes: [
@@ -95,7 +92,6 @@ const ES: Textos = {
             corto: "Con tu correo, en un minuto",
             intro: "Entras con tu correo: te llega un enlace y listo, sin contraseña.",
             pasos: ["Toca «Empieza gratis» y escribe tu correo.", "Abre el enlace que te llega.", "Llegas a tu panel con Aura, Altair, Rigel y Mira listos."],
-            demo: { href: "/crear-cuenta", texto: "Empieza gratis" },
           },
           {
             id: "negocio",
@@ -103,7 +99,6 @@ const ES: Textos = {
             corto: "Servicios, precios y horarios",
             intro: "Mientras más sepa Atendel de tu negocio, mejor contesta.",
             pasos: ["En Tu negocio › Perfil escribe a qué te dedicas, tus servicios y tus precios.", "Agrega tus horarios, tus formas de pago y tus políticas.", "Sube documentos, como tu lista de precios."],
-            demo: { href: "/pruebalo?vista=negocio&tab=perfil", texto: "Ver el Perfil en el ejemplo" },
           },
           {
             id: "apps",
@@ -112,7 +107,6 @@ const ES: Textos = {
             intro: "Atendel trabaja dentro de las apps que ya usas.",
             pasos: ["En Tu negocio › Apps elige la app y toca «Conectar».", "Das permiso con tu cuenta (por ejemplo, la de Google).", "La desconectas cuando quieras."],
             nota: "WhatsApp llega muy pronto.",
-            demo: { href: "/pruebalo?vista=negocio&tab=apps", texto: "Ver las apps en el ejemplo" },
           },
         ],
       },
@@ -126,7 +120,6 @@ const ES: Textos = {
             corto: "Escríbele como a un socio",
             intro: "Escríbele a Atendel como le escribirías a un socio: él reparte el trabajo a su equipo.",
             pasos: ["Toca «Nuevo chat» y escribe lo que necesitas.", "Por ejemplo: «Confirma las citas de mañana» o «¿Qué correos importan hoy?».", "Te contesta ahí mismo y te deja listo lo que haga falta."],
-            demo: { href: "/pruebalo", texto: "Probar el chat" },
           },
           {
             id: "bandeja",
@@ -134,7 +127,6 @@ const ES: Textos = {
             corto: "Nada sale sin tu aprobación",
             intro: "Lo que va a salir a tus clientes espera tu aprobación en la Bandeja.",
             pasos: ["En Bandeja › Para aprobar ves cada mensaje antes de que salga.", "Edítalo si quieres y toca «Aprobar». Tienes unos segundos para deshacer.", "Lo que tu equipo terminó queda en «Hecho»."],
-            demo: { href: "/pruebalo?vista=pendientes", texto: "Ver la Bandeja en el ejemplo" },
           },
           {
             id: "como-va",
@@ -142,7 +134,6 @@ const ES: Textos = {
             corto: "Clientes, citas y lo que hizo tu equipo",
             intro: "Las cifras de tu negocio en una pantalla.",
             pasos: ["En Tu negocio › Cómo va elige Hoy, Esta semana o Este mes.", "Ves quién te escribió, tus citas, tus correos y lo que hizo tu equipo.", "Toca «Pregúntale a tus cifras» para preguntar en el chat."],
-            demo: { href: "/pruebalo?vista=negocio&tab=como-va", texto: "Ver Cómo va en el ejemplo" },
           },
         ],
       },
@@ -156,7 +147,6 @@ const ES: Textos = {
             corto: "Lo que nunca debe decir o hacer",
             intro: "Lo que Atendel siempre o nunca debe hacer en tu negocio.",
             pasos: ["En Tu negocio › Reglas agrega tus precios, tus políticas y lo que nunca debe decir.", "Usa una plantilla de tu tipo de negocio para empezar rápido.", "Antes de dejarte un mensaje, Atendel lo revisa contra tus Reglas."],
-            demo: { href: "/pruebalo?vista=negocio&tab=reglas", texto: "Ver las Reglas en el ejemplo" },
           },
           {
             id: "solo",
@@ -164,7 +154,6 @@ const ES: Textos = {
             corto: "Qué hace solo y qué te pregunta",
             intro: "Tú decides qué hace Atendel sin preguntarte y qué requiere tu aprobación.",
             pasos: ["En Ajustes › Qué hace solo elige «Automático» o «Con aprobación» para cada cosa.", "Lo de dinero siempre requiere tu aprobación.", "Lo cambias cuando quieras."],
-            demo: { href: "/pruebalo?vista=ajustes&seccion=autonomia", texto: "Ver los Ajustes en el ejemplo" },
           },
           {
             id: "avisos",
@@ -172,7 +161,6 @@ const ES: Textos = {
             corto: "Qué te avisa y por dónde",
             intro: "Atendel te avisa de lo importante; tú eliges de qué.",
             pasos: ["En Ajustes › Avisos prende o apaga cada tipo de aviso.", "Los ves en tu panel y como notificación en tu celular.", "Pon horas de silencio para la noche."],
-            demo: { href: "/pruebalo?vista=ajustes&seccion=notificaciones", texto: "Ver los Avisos en el ejemplo" },
           },
         ],
       },
@@ -181,7 +169,6 @@ const ES: Textos = {
 };
 
 const EN: Textos = {
-  pruebalo: "Try it",
   pronto: "Coming soon",
   grupos: { agentes: "Agents", como: "How to use", precios: "Pricing", ayuda: "Help" },
   agentes: {
@@ -191,7 +178,6 @@ const EN: Textos = {
     apps: ["The apps they use", "Your email, your calendar and more"],
     quien: ["Who it's for", "Clinics, practices, beauty salons and services"],
     ia: ["How it uses AI", "What it does with your data, and what it doesn't"],
-    abajo: ["Want to see it working?", "Try it with a sample business, no account needed"],
   },
   como: { arriba: ["User guide", "All of Atendel step by step, with a video"], abajo: ["Stuck on something?", "Write to us and we'll help"] },
   precios: { arriba: ["Plans and pricing", "Compare the three plans"], planes: "Plans", abajo: ["Start for free", "Atendel Free, with the whole team"] },
@@ -220,7 +206,7 @@ const EN: Textos = {
   },
   guia: {
     titulo: "How to use Atendel",
-    texto: "Everything Atendel does, step by step. Each part has a button to see it in the sample business.",
+    texto: "Everything Atendel does, step by step.",
     video: { etiqueta: "Video: how to use Atendel", pie: "Just under two minutes, with voice-over. It shows the sample business (its screens are in Spanish).", archivo: "como-se-usa-en" },
     ayuda: ["Stuck on something?", "Write to us and we'll help."],
     partes: [
@@ -234,7 +220,6 @@ const EN: Textos = {
             corto: "With your email, in a minute",
             intro: "You sign in with your email: we send you a link, no password.",
             pasos: ["Tap “Start for free” and type your email.", "Open the link we send you.", "You land in your panel with Aura, Altair, Rigel and Mira ready."],
-            demo: { href: "/crear-cuenta", texto: "Start for free" },
           },
           {
             id: "negocio",
@@ -242,7 +227,6 @@ const EN: Textos = {
             corto: "Services, prices and hours",
             intro: "The more Atendel knows about your business, the better it answers.",
             pasos: ["In Your business › Profile, write what you do, your services and your prices.", "Add your hours, payment methods and policies.", "Upload documents, like your price list."],
-            demo: { href: "/pruebalo?vista=negocio&tab=perfil", texto: "See the Profile in the sample" },
           },
           {
             id: "apps",
@@ -251,7 +235,6 @@ const EN: Textos = {
             intro: "Atendel works inside the apps you already use.",
             pasos: ["In Your business › Apps, pick the app and tap “Connect”.", "Give permission with your account (for example, your Google account).", "Disconnect it whenever you want."],
             nota: "WhatsApp is coming soon.",
-            demo: { href: "/pruebalo?vista=negocio&tab=apps", texto: "See the apps in the sample" },
           },
         ],
       },
@@ -265,7 +248,6 @@ const EN: Textos = {
             corto: "Write to it like a partner",
             intro: "Write to Atendel like you'd write to a partner: it splits the work among its team.",
             pasos: ["Tap “New chat” and type what you need.", "For example: “Confirm tomorrow's appointments” or “Which emails matter today?”.", "It answers right there and gets ready whatever is needed."],
-            demo: { href: "/pruebalo", texto: "Try the chat" },
           },
           {
             id: "bandeja",
@@ -273,7 +255,6 @@ const EN: Textos = {
             corto: "Nothing goes out without your approval",
             intro: "Whatever goes out to your clients waits for your approval in the Inbox.",
             pasos: ["In Inbox › To approve you see each message before it goes out.", "Edit it if you want and tap “Approve”. You have a few seconds to undo.", "What your team finished stays in “Done”."],
-            demo: { href: "/pruebalo?vista=pendientes", texto: "See the Inbox in the sample" },
           },
           {
             id: "como-va",
@@ -281,7 +262,6 @@ const EN: Textos = {
             corto: "Clients, appointments and what your team did",
             intro: "Your business numbers on one screen.",
             pasos: ["In Your business › How it's going, choose Today, This week or This month.", "See who wrote to you, your appointments, your emails and what your team did.", "Tap “Ask your numbers” to ask in the chat."],
-            demo: { href: "/pruebalo?vista=negocio&tab=como-va", texto: "See it in the sample" },
           },
         ],
       },
@@ -295,7 +275,6 @@ const EN: Textos = {
             corto: "What it must never say or do",
             intro: "What Atendel must always or never do in your business.",
             pasos: ["In Your business › Rules, add your prices, your policies and what it must never say.", "Use a template for your type of business to start fast.", "Before leaving you a message, Atendel checks it against your Rules."],
-            demo: { href: "/pruebalo?vista=negocio&tab=reglas", texto: "See the Rules in the sample" },
           },
           {
             id: "solo",
@@ -303,7 +282,6 @@ const EN: Textos = {
             corto: "What it does alone and what it asks you",
             intro: "You decide what Atendel does without asking and what needs your approval.",
             pasos: ["In Settings › What it does on its own, choose “Automatic” or “With approval” for each thing.", "Anything involving money always needs your approval.", "Change it whenever you want."],
-            demo: { href: "/pruebalo?vista=ajustes&seccion=autonomia", texto: "See Settings in the sample" },
           },
           {
             id: "avisos",
@@ -311,7 +289,6 @@ const EN: Textos = {
             corto: "What it tells you and where",
             intro: "Atendel tells you what matters; you choose what.",
             pasos: ["In Settings › Alerts, turn each kind of alert on or off.", "See them in your panel and as a notification on your phone.", "Set quiet hours for the night."],
-            demo: { href: "/pruebalo?vista=ajustes&seccion=notificaciones", texto: "See Alerts in the sample" },
           },
         ],
       },
@@ -325,13 +302,12 @@ const textos = (idioma: Idioma): Textos => (idioma === "es" ? ES : EN);
 export const guiaUso = (idioma: Idioma): Guia => textos(idioma).guia;
 
 /** Los cuatro desplegables de la barra (y las columnas del pie). */
-export function menuSitio(idioma: Idioma): { grupos: GrupoMenu[]; pruebalo: string; pie: Textos["pie"] } {
+export function menuSitio(idioma: Idioma): { grupos: GrupoMenu[]; pie: Textos["pie"] } {
   const x = textos(idioma);
   const agentes = agentesDe(idioma);
   const planes = planesDe(idioma);
   const it = (href: string, [titulo, texto]: [string, string]): ItemMenu => ({ href, titulo, texto });
   return {
-    pruebalo: x.pruebalo,
     pie: x.pie,
     grupos: [
       {
@@ -348,7 +324,6 @@ export function menuSitio(idioma: Idioma): { grupos: GrupoMenu[]; pruebalo: stri
           },
           { titulo: x.agentes.trabajan, items: [it("/apps", x.agentes.apps), it("/para-quien-es", x.agentes.quien), it("/inteligencia-artificial", x.agentes.ia)] },
         ],
-        abajo: it("/pruebalo", x.agentes.abajo),
       },
       {
         id: "como",

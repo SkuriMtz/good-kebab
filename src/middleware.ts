@@ -70,6 +70,9 @@ function nuevoNonce(): string {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // La demo (/pruebalo) se quitó: su API ya no contesta (el código sigue en el repo)
+  if (pathname.startsWith("/api/demo/")) return NextResponse.json({ error: "No existe." }, { status: 404 });
+
   // La API solo lleva CORS (sus cabeceras de seguridad vienen de next.config.mjs)
   if (pathname.startsWith("/api/")) return cors(request);
 
@@ -98,8 +101,13 @@ async function paginas(request: NextRequest, cabeceras: Headers) {
     return NextResponse.redirect(url);
   }
 
-  // /pruebalo sigue en español (lo lee el layout para <html lang>)
-  if (pathname.startsWith("/pruebalo")) return NextResponse.next({ request: { headers: idiomaFijo(cabeceras) } });
+  // La demo (/pruebalo) se quitó: el sitio es una página normal. Quien llegue con un enlace viejo va al inicio.
+  if (pathname === "/pruebalo" || pathname.startsWith("/pruebalo/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url, 308);
+  }
 
   // Solo el panel y /entrar usan la sesión de Supabase
   if (pathname.startsWith("/panel") || pathname === "/entrar") return sesion(request, cabeceras);
@@ -108,7 +116,7 @@ async function paginas(request: NextRequest, cabeceras: Headers) {
   return NextResponse.next({ request: { headers: cabeceras } });
 }
 
-/** El panel y /pruebalo siguen en español aunque el sitio público esté en inglés. */
+/** El panel sigue en español aunque el sitio público esté en inglés. */
 function idiomaFijo(base: Headers) {
   const cabeceras = new Headers(base);
   cabeceras.set("x-idioma-fijo", "es");

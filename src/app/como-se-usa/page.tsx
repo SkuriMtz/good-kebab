@@ -16,8 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * /como-se-usa: la guía de Atendel paso a paso (la abre «Cómo se usa» de la
  * barra). A la izquierda el índice por partes (Empieza, Día a día, Ajústalo);
- * a la derecha cada cosa con sus pasos y un botón para verla en el negocio de
- * ejemplo (/pruebalo). Arriba, el video de minuto y medio (public/video, grabado
+ * a la derecha cada cosa con sus pasos. Arriba, el video (public/video, grabado
  * del negocio de ejemplo). Líneas finas, sin cajas. Describe solo lo que Atendel
  * hace hoy.
  */
@@ -84,10 +83,6 @@ export default async function ComoSeUsa() {
                           ))}
                         </ol>
                         {s.nota ? <p className="uso__nota">{s.nota}</p> : null}
-                        <Link href={s.demo.href} className="uso__demo">
-                          {s.demo.texto}
-                          <Icono nombre="flecha" tam={16} />
-                        </Link>
                       </div>
                     </article>
                   );

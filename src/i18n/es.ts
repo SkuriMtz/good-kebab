@@ -221,7 +221,7 @@ export const es = {
       vacio: "Escribe tu correo.",
       invalido: "Revisa tu correo: parece que le falta algo (por ejemplo, nombre@negocio.com).",
       datos: "Revisa tu correo y los datos del formulario.",
-      pausa: "La lista de espera abre muy pronto. Mientras, puedes probar a los agentes en Pruébalo.",
+      pausa: "La lista de espera abre muy pronto.",
       falla: "No pudimos guardar tus datos. Intenta de nuevo en un momento.",
       conexion: "No hay conexión. Revisa tu internet e intenta de nuevo.",
     },
@@ -239,7 +239,7 @@ export const es = {
         },
         {
           titulo: "Mientras, ya puedes empezar",
-          texto: "Con Atendel Free entras hoy con tu correo, sin contraseña, y trabajas con Atendel y todo su equipo. Y en Pruébalo platicas con él sin crear cuenta.",
+          texto: "Con Atendel Free entras hoy con tu correo, sin contraseña, y trabajas con Atendel y todo su equipo.",
         },
       ],
       pruebaAgentes: "Prueba los agentes",
@@ -581,7 +581,7 @@ export const es = {
       { href: "/agentes", titulo: "Agentes", texto: "Aura, Altair, Rigel y Mira: qué hace cada uno" },
       { href: "/precios", titulo: "Precios", texto: "Qué trae Free, One y Max" },
       { href: "/preguntas", titulo: "Posibles preguntas", texto: "Cómo se empieza y cómo cuidamos tus datos" },
-      { href: "/pruebalo", titulo: "Pruébalo", texto: "Platica con los agentes en un chat de ejemplo" },
+      { href: "/como-se-usa", titulo: "Cómo se usa", texto: "Todo Atendel paso a paso, con video" },
     ],
   },
 

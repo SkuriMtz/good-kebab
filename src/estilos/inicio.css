@@ -1733,28 +1733,10 @@
   .barra__entrar {
     display: inline-flex;
     margin-left: auto;
-    margin-right: 6px;
+    margin-right: 10px;
   }
   .barra__entrar ~ .barra__menu {
     margin-left: 0;
-  }
-  .barra__entrar ~ .barra__empezar {
-    margin-left: 0;
-  }
-}
-/* «Empieza gratis»: el único botón de la barra, en todas las pantallas, junto al menú */
-.barra__empezar {
-  margin-left: auto;
-  margin-right: 10px;
-}
-.barra__empezar ~ .barra__menu {
-  margin-left: 0;
-}
-@media (max-width: 1023px) {
-  .barra__empezar {
-    height: 40px;
-    padding-inline: 16px;
-    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

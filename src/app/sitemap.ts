@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { ruta: "/para-quien-es", prioridad: 0.7, frecuencia: "monthly" },
     { ruta: "/preguntas", prioridad: 0.6, frecuencia: "monthly" },
     { ruta: "/como-se-usa", prioridad: 0.6, frecuencia: "monthly" },
-    { ruta: "/pruebalo", prioridad: 0.6, frecuencia: "monthly" },
     { ruta: "/lista", prioridad: 0.5, frecuencia: "monthly" },
     { ruta: "/contacto", prioridad: 0.5, frecuencia: "monthly" },
     { ruta: "/apps", prioridad: 0.6, frecuencia: "monthly" },

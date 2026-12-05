@@ -70,9 +70,6 @@ export default async function Lista() {
             ))}
           </ol>
           <div className="pagina-sobria__acciones">
-            <Boton href="/pruebalo" variante="sutil">
-              {P.pruebaAgentes}
-            </Boton>
             <Boton href="/entrar" variante="fantasma" flecha>
               {P.empiezaFree}
             </Boton>

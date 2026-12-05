@@ -19,7 +19,6 @@ import { contenidoMezcla } from "./textos";
  */
 
 const quieto = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pedir = (texto: string) => `/pruebalo?pide=${encodeURIComponent(texto)}`;
 /** El color de cada agente, como variable de CSS. */
 const colorDe = (agente: IdAgente) => ({ "--mz-c": PERSONAJES[agente].color }) as CSSProperties;
 
@@ -63,7 +62,7 @@ const ORDEN: IdAgente[] = ["lola", "clara", "victor", "iris"];
 /**
  * Tu equipo y lo que resuelve, en un mismo lugar: a la izquierda los cuatro agentes (con su
  * barrita que avanza sola); en medio, el agente con una plática de ejemplo; a la derecha, qué
- * resolvió, «Pruébalo» (abre el chat de prueba con ese pedido) y «Ver su ficha». Si un agente
+ * resolvió y «Ver su ficha». Si un agente
  * tiene dos casos, pasan los dos antes de seguir con el siguiente.
  */
 export function Equipo({ idioma, cargos, verFicha }: { idioma: string; cargos: Record<IdAgente, string>; verFicha: string }) {
@@ -122,9 +121,6 @@ export function Equipo({ idioma, cargos, verFicha }: { idioma: string; cargos: R
         <h3 className="ini-titulo">{caso.titulo}</h3>
         <p className="ini-cuerpo">{caso.texto}</p>
         <span className="mz-casos__botones">
-          <Link href={pedir(caso.pide)} className="mz-boton">
-            {t.probar}
-          </Link>
           <EnlaceFicha agente={caso.agente} className="mz-boton mz-boton--contorno">
             {verFicha}
           </EnlaceFicha>
@@ -235,9 +231,7 @@ export function AppsBarra({
               </span>
             </li>
             <li style={{ "--k": 2 } as CSSProperties}>
-              <Link href={pedir(app.pide)} className="mz-barra__pide">
-                «{app.pide}» <span aria-hidden="true">→</span>
-              </Link>
+              <p className="mz-barra__pide">«{app.pide}»</p>
             </li>
           </ul>
         </div>

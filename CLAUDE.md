@@ -66,6 +66,8 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 
 18. (2 dic) **Tras las 9 fases: «cheque el diseño y lo cambiaste, usa el diseño que estaba».** Se quitó el estilo nuevo de la fase 4 y la 5 (menú como tarjeta flotante con azul, «Hoy» en tarjetas, pestañas en píldora, cifras en vidrio, subtítulos en mayúsculas). → El panel conserva su diseño de base: lo nuevo se arma con las piezas que ya existen (Grupo, Fila, Pildoras, líneas finas, TituloSeccion) y ningún estilo nuevo entra sin mostrarle antes una muestra, aunque él haya mandado una referencia.
 
+19. (5 dic) **«Quita los botones de Pruébalo y Empieza gratis, y quita la demo: no quiero una demo, que sea como una página normal».** → Sin demo en el sitio público: /pruebalo lleva al inicio y /api/demo/* no contesta (src/middleware.ts; el código sigue en el repo). La barra solo lleva los menús, Entrar y el ícono del menú. Ningún botón ni enlace a una demo.
+
 ### Lo que se aprendió del historial (git log)
 - Hubo más de 10 rediseños (editorial "título de cine", "cuarto oscuro" nogal y crema, cuaderno de papel cálido, Dala negro/violeta/ámbar, escena 3D). Los que se rechazaron cambiaban el estilo pero no la composición: se sentían como la misma página con otra piel.
 - Efectos de adorno se quitaron por estorbar: fondo FlowField de la portada, el Dock, el menú lateral de ramas, nombres con TrueFocus. Están en `componentes-pendientes/`. → Un solo momento protagonista por pantalla.

@@ -136,19 +136,16 @@
   width: 22px;
   height: 22px;
 }
+/* un ejemplo de lo que le puedes pedir (solo texto) */
 .tipo-carta__boton {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin: 0;
   padding: 12px 16px;
   border-radius: 18px;
   background: rgb(0 0 0 / 0.1);
-  transition: background-color 200ms ease;
 }
-.tipo-carta__boton:hover {
-  background: rgb(0 0 0 / 0.16);
-}
-.tipo-carta__boton:focus-visible,
 .tipos__chip:focus-visible,
 .tipos__flecha:focus-visible {
   outline: 2px solid var(--c-foco);
@@ -158,10 +155,6 @@
   font-size: 13px;
   line-height: 1.35;
   opacity: 0.75;
-}
-.tipo-carta__probar {
-  font-size: 15px;
-  font-weight: 600;
 }
 .tipos__flechas {
   display: flex;

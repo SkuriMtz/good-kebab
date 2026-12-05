@@ -45,8 +45,7 @@ type Estado = "editando" | "enviando" | "enviado" | "error" | "aviso";
 
 /**
  * Formulario en línea de la lista de espera (portada, CTA final y /lista):
- * campo de correo + botón principal "Únete a la lista" + botón sutil
- * "Prueba los agentes" (a /pruebalo). En celular se apila.
+ * campo de correo + botón principal "Únete a la lista". En celular se apila.
  *
  * Estados:
  * - vacío / escribiendo;
@@ -191,12 +190,7 @@ export function FormularioLista({
           <div id={idAviso} className="formulario-lista__aviso" role="status">
             <Icono nombre={aviso.motivo === "pausa" ? "reloj" : "alerta"} tam={20} />
             <p>
-              {aviso.texto}{" "}
-              {aviso.motivo === "pausa" ? (
-                <Link href={PRUEBALO.href} className="enlace">
-                  {L.irPruebalo}
-                </Link>
-              ) : null}
+              {aviso.texto}
             </p>
           </div>
         ) : null}

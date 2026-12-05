@@ -245,7 +245,7 @@ export const zh: Diccionario = {
       vacio: "请输入你的邮箱。",
       invalido: "请检查你的邮箱：好像缺了点什么（例如 name@business.com）。",
       datos: "请检查你的邮箱和表单内容。",
-      pausa: "等候名单即将开放。在此期间，你可以在“试一试”里体验智能体。",
+      pausa: "等候名单即将开放。",
       falla: "我们没能保存你的信息。请稍后再试。",
       conexion: "没有网络连接。请检查网络后再试。",
     },
@@ -263,7 +263,7 @@ export const zh: Diccionario = {
         },
         {
           titulo: "在此期间，你已经可以开始",
-          texto: "用 Atendel Free，你今天就可以用邮箱登录，无需密码，与 Atendel 和它的整个团队一起工作。在“试一试”里，不用账户也可以和它聊天。",
+          texto: "用 Atendel Free，你今天就可以用邮箱登录，无需密码，与 Atendel 和它的整个团队一起工作。",
         },
       ],
       pruebaAgentes: "试试智能体",
@@ -833,7 +833,7 @@ export const zh: Diccionario = {
       { href: "/agentes", titulo: "智能体", texto: "Aura、Altair、Rigel 和 Mira：每个人做什么" },
       { href: "/precios", titulo: "价格", texto: "Free、One 和 Max 包含什么" },
       { href: "/preguntas", titulo: "你可能想问的问题", texto: "如何开始，以及我们如何保护你的数据" },
-      { href: "/pruebalo", titulo: "试一试", texto: "在示例聊天里和智能体聊聊" },
+      { href: "/como-se-usa", titulo: "使用指南", texto: "一步一步来，附视频" },
     ],
   },
 

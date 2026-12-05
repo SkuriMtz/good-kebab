@@ -69,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * El idioma de la página: el que eligió la persona (inglés si no eligió).
- * El panel y /pruebalo siguen en español: el middleware los marca con
+ * El panel sigue en español: el middleware lo marca con
  * x-idioma-fijo.
  */
 async function idiomaActual(): Promise<Idioma> {

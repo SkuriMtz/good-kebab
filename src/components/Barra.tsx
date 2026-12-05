@@ -25,14 +25,13 @@ import { menuSitio, type GrupoMenu, type ItemMenu } from "./sitio/menu-sitio";
  *   cierre del inicio), sin cuadro, que lleva a Agentes.
  * - Derecha: los lugares en letra grande (Agentes se abre y muestra a los
  *   cuatro; tocar uno lleva a su página), filas que se abren (Ayuda y contacto,
- *   Términos y políticas) y, hasta abajo, Empieza gratis, Entrar, el idioma y
- *   el tema. Nada lleva a la demo.
+ *   Términos y políticas) y, hasta abajo, Entrar, el idioma y el tema.
+ *   No hay demo ni botón de crear cuenta.
  * - Escape o la X lo cierran y el foco no se sale de él mientras está abierto.
  * Cada lugar va a su página (Agents, Apps, Pricing, Launch, Questions y Privacy).
  *
  * En computadora, la barra lleva además cuatro desplegables con secciones (Agentes, Cómo se usa,
- * Precios y Ayuda; src/components/sitio/menu-sitio.ts), Pruébalo y a la derecha Entrar. En todas las pantallas, el único botón: «Empieza gratis» (crear la
- * cuenta de Free), junto al botón del menú. Para quién es, Apps y Descargar van en el menú y en
+ * Precios y Ayuda; src/components/sitio/menu-sitio.ts) y a la derecha Entrar, junto al botón del menú. Para quién es, Apps y Descargar van en el menú y en
  * el pie; «Cuándo sale» ya es parte de Precios.
  */
 
@@ -299,15 +298,9 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
                 <Icono nombre="chevron" className="barra__chevron" />
               </button>
             ))}
-            <Link href="/pruebalo" className="barra__enlace" aria-current={pathname === "/pruebalo" ? "page" : undefined} onPointerEnter={() => pasar(null, 90)}>
-              {menuGrande.pruebalo}
-            </Link>
           </nav>
           <Link href="/entrar" className="barra__enlace barra__entrar">
             {b.entrar}
-          </Link>
-          <Link href="/crear-cuenta" className="boton-lista barra__empezar">
-            <span className="boton-lista__texto">{d.tarjetasPlanes.empiezaGratis}</span>
           </Link>
           <button
             ref={boton}
@@ -467,9 +460,6 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
             </ul>
 
             <div className="menu-sitio__pie menu-sitio__entra" style={orden(8)}>
-              <Link href="/crear-cuenta" className="menu-sitio__boton menu-sitio__boton--lleno" onClick={cerrar}>
-                {d.tarjetasPlanes.empiezaGratis}
-              </Link>
               <Link href="/entrar" className="menu-sitio__boton" onClick={cerrar}>
                 {b.entrar}
                 <Icono nombre="flecha" tam={16} />

@@ -109,22 +109,6 @@
   color: var(--c-tenue);
   font-size: var(--t-chico);
 }
-.uso__demo {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 6px;
-  margin-top: var(--spacing-4);
-  color: var(--c-enlace);
-  font-size: var(--t-chico);
-  font-weight: 500;
-}
-.uso__demo:hover svg {
-  transform: translateX(3px);
-}
-.uso__demo svg {
-  transition: transform 200ms ease;
-}
 .uso__ayuda {
   padding-top: var(--spacing-32);
   border-top: 1px solid var(--c-borde);

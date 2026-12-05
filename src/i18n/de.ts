@@ -249,7 +249,7 @@ export const de: Diccionario = {
       vacio: "Gib deine E-Mail-Adresse ein.",
       invalido: "Prüfe deine E-Mail-Adresse: Es sieht aus, als würde etwas fehlen (zum Beispiel name@geschaeft.de).",
       datos: "Prüfe deine E-Mail-Adresse und die Angaben im Formular.",
-      pausa: "Die Warteliste öffnet sehr bald. Bis dahin kannst du die Agenten unter Ausprobieren testen.",
+      pausa: "Die Warteliste öffnet sehr bald.",
       falla: "Wir konnten deine Angaben nicht speichern. Versuch es gleich noch einmal.",
       conexion: "Keine Verbindung. Prüfe dein Internet und versuch es erneut.",
     },
@@ -267,7 +267,7 @@ export const de: Diccionario = {
         },
         {
           titulo: "Bis dahin kannst du schon loslegen",
-          texto: "Mit Atendel Free kannst du dich heute schon mit deiner E-Mail anmelden, ohne Passwort, und mit Atendel und seinem ganzen Team arbeiten. Und unter Ausprobieren kannst du ohne Konto mit ihm chatten.",
+          texto: "Mit Atendel Free kannst du dich heute schon mit deiner E-Mail anmelden, ohne Passwort, und mit Atendel und seinem ganzen Team arbeiten.",
         },
       ],
       pruebaAgentes: "Agenten ausprobieren",
@@ -837,7 +837,7 @@ export const de: Diccionario = {
       { href: "/agentes", titulo: "Agenten", texto: "Aura, Altair, Rigel und Mira: was jeder von ihnen macht" },
       { href: "/precios", titulo: "Preise", texto: "Was Free, One und Max enthalten" },
       { href: "/preguntas", titulo: "Fragen, die du haben könntest", texto: "Wie du loslegst und wie wir deine Daten schützen" },
-      { href: "/pruebalo", titulo: "Ausprobieren", texto: "Chatte mit den Agenten in einem Beispiel-Chat" },
+      { href: "/como-se-usa", titulo: "So funktioniert es", texto: "Schritt für Schritt, mit Video" },
     ],
   },
 

@@ -80,9 +80,6 @@ export default async function PaginaAgente(props: { params: Promise<{ agente: st
                 </p>
               ) : null}
               <PlanesDelAgente agente={id} idioma={idioma} />
-              <div className="agente-heroe__acciones">
-                <Boton href={`/pruebalo?con=${id}`}>{P.hablale(a.nombre)}</Boton>
-              </div>
             </div>
             <div className="agente-heroe__escena">
               <Halo ancho="130%" proporcion="1 / 1" />
@@ -128,11 +125,10 @@ export default async function PaginaAgente(props: { params: Promise<{ agente: st
           <ul className="ideas">
             {a.sugerencias.map((s) => (
               <li key={s}>
-                <Link href={`/pruebalo?con=${id}`} className="idea">
+                <div className="idea">
                   <Icono nombre="mensaje" tam={20} tono="cielo" />
                   <span className="idea__texto">{s}</span>
-                  <Icono nombre="flecha" tam={16} className="idea__flecha" />
-                </Link>
+                </div>
               </li>
             ))}
           </ul>

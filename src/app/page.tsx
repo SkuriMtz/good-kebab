@@ -23,7 +23,7 @@ import "@/components/inicio-mezcla/mezcla.css";
  * negocio ve solo lo suyo (garantías y permisos) · 7. planes · 8. cierre. Qué son los agentes y
  * cómo funcionan se explica en /preguntas y en /agentes.
  * Los textos cortos salen de src/components/inicio-mezcla/textos.ts (los 7 idiomas); los
- * títulos, de src/i18n. El chat de demostración vive en /pruebalo.
+ * títulos, de src/i18n. No hay demo: /pruebalo lleva al inicio (src/middleware.ts).
  */
 /** La barra del navegador del celular, del color del fondo del inicio (negro puro u #fafafa). */
 export const viewport: Viewport = {

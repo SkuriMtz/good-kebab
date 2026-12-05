@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
       if (error.code === "42P01" || error.code === "PGRST205") {
         console.error("[api/lista] Falta la tabla `solicitudes`: corre supabase/migrations/0005_solicitudes.sql", error.code);
         return responder(
-          { ok: false, error: "La lista de espera abre muy pronto. Mientras, puedes probar a los agentes en Pruébalo." },
+          { ok: false, error: "La lista de espera abre muy pronto." },
           503,
         );
       }

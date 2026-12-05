@@ -109,10 +109,6 @@ export function FormularioContacto() {
         <p className="t-cuerpo">
           {F.contestamosA}
           <strong className="break-all font-medium text-[var(--c-texto)]">{enviadoA}</strong>
-          {F.mientras}
-          <Link href="/pruebalo" className="enlace">
-            {F.pruebalo}
-          </Link>
           .
         </p>
         <Boton variante="fantasma" onClick={otro}>

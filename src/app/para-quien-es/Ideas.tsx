@@ -115,9 +115,6 @@ export function Ideas({ ideas, casos, t }: { ideas: IdeaVista[]; casos: { id: Id
             </div>
             <footer className="chat-pq__pie">
               <span className="chat-pq__nota">{t.ficticio}</span>
-              <Link href={`/pruebalo?con=${abierta.agente}&pide=${encodeURIComponent(abierta.pide)}`} className="chat-pq__probar">
-                {t.probar} <span aria-hidden="true">→</span>
-              </Link>
             </footer>
           </div>
         ) : null}

@@ -19,7 +19,7 @@ export async function Footer() {
   const d = t(idioma);
   const { grupos, pie } = menuSitio(idioma);
   const columnas = [
-    ...grupos.map((g) => ({ id: g.id, titulo: g.etiqueta, enlaces: [g.arriba, ...g.secciones.flatMap((s) => s.items), ...(g.id === "agentes" && g.abajo ? [{ ...g.abajo, titulo: d.barra.pruebalo }] : [])] })),
+    ...grupos.map((g) => ({ id: g.id, titulo: g.etiqueta, enlaces: [g.arriba, ...g.secciones.flatMap((s) => s.items)] })),
     { id: "legal", titulo: pie.legal, enlaces: legalesPie(idioma) },
   ]
     // Cada enlace una sola vez (el correo ya va junto a la marca)
