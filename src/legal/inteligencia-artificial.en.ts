@@ -4,7 +4,7 @@
 export const TEXTO = `# Artificial Intelligence Policy
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 5, 2026**
 
 **Version:** 1.0
 
@@ -178,7 +178,7 @@ Configuring an autonomous action does not remove the user's obligation to verify
 
 ### 10. Actions requiring approval
 
-Operations involving movements of money require the user's approval.
+Operations involving movements of money require the user's approval, unless the user chooses in Settings to have them done automatically, after confirming a warning.
 
 This includes, among others:
 

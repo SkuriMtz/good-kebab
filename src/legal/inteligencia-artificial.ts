@@ -5,7 +5,7 @@
 export const POLITICA_IA = `# Política de Inteligencia Artificial
 ## ATENDEL
 
-**Última actualización: 17 de noviembre de 2026**
+**Última actualización: 5 de diciembre de 2026**
 
 **Versión:** 1.0
 
@@ -179,7 +179,7 @@ La configuración de una acción autónoma no elimina la obligación del usuario
 
 ### 10. Acciones que requieren aprobación
 
-Las operaciones que impliquen movimientos de dinero requieren aprobación del usuario.
+Las operaciones que impliquen movimientos de dinero requieren aprobación del usuario, salvo que él elija en Ajustes que se hagan de forma automática, después de confirmar una advertencia.
 
 Esto incluye, entre otras:
 

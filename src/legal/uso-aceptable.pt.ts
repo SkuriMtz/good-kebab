@@ -117,7 +117,7 @@ O usuário aceita que:
 - Os resultados devem ser revisados antes de serem utilizados em situações importantes.
 - O usuário deve verificar as informações que enviar a seus clientes.
 - As automações devem ser configuradas de forma responsável.
-- As ações econômicas, como cobranças, pagamentos, descontos e reembolsos, exigem aprovação do usuário.
+- As ações econômicas, como cobranças, pagamentos, descontos e reembolsos, exigem aprovação do usuário, salvo se ele escolher nos Ajustes que sejam feitas automaticamente, depois de confirmar um aviso.
 - A IA não deve receber instruções para realizar atividades proibidas por esta Política.
 
 O usuário será responsável por revisar as configurações e permissões que determinem quais ações o Atendel pode realizar de maneira autônoma.

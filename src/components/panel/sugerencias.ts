@@ -40,14 +40,14 @@ export const SUGERENCIAS: Record<IdAgente, readonly string[]> = {
     "Agradécele a quien nos recomendó",
   ],
   iris: [
-    "Hazme un Excel con las ventas de la semana",
+    "Lee mi hoja de ventas y dime cómo va la semana",
     "Revisa en Stripe cuánto cobré este mes",
     "Arma una presentación con los números del mes",
     "Compara en una tabla los precios de 3 proveedores",
     "¿Quién me ha pagado más en Stripe?",
     "¿Cuánto saldo tengo en Stripe?",
     "Haz un resumen de la semana en una página",
-    "Pasa los pagos de hoy a un Excel",
+    "Resume en una tabla los pagos de hoy",
   ],
 };
 

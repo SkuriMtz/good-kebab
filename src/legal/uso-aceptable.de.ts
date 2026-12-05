@@ -117,7 +117,7 @@ Der Nutzer akzeptiert, dass:
 - Die Ergebnisse vor der Verwendung in wichtigen Situationen geprüft werden müssen.
 - Der Nutzer die Informationen, die er an seine Kunden sendet, überprüfen muss.
 - Automatisierungen verantwortungsvoll konfiguriert werden müssen.
-- Wirtschaftliche Handlungen wie Abbuchungen, Zahlungen, Rabatte und Rückerstattungen der Genehmigung des Nutzers bedürfen.
+- Wirtschaftliche Handlungen wie Abbuchungen, Zahlungen, Rabatte und Rückerstattungen der Genehmigung des Nutzers bedürfen, sofern dieser nicht nach Bestätigung eines Warnhinweises in den Einstellungen festlegt, dass sie automatisch erfolgen.
 - Die KI keine Anweisungen erhalten darf, Tätigkeiten auszuführen, die durch diese Richtlinie verboten sind.
 
 Der Nutzer ist dafür verantwortlich, die Einstellungen und Berechtigungen zu überprüfen, die bestimmen, welche Handlungen Atendel selbstständig ausführen kann.

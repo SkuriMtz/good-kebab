@@ -117,7 +117,7 @@ L'utente accetta che:
 - I risultati devono essere verificati prima di essere utilizzati in situazioni importanti.
 - L'utente deve verificare le informazioni che invia ai propri clienti.
 - Le automazioni devono essere configurate in modo responsabile.
-- Le azioni economiche, come addebiti, pagamenti, sconti e rimborsi, richiedono l'approvazione dell'utente.
+- Le azioni economiche, come addebiti, pagamenti, sconti e rimborsi, richiedono l'approvazione dell'utente, salvo che l'utente scelga nelle Impostazioni che vengano eseguite in automatico, dopo aver confermato un avviso.
 - All'IA non devono essere impartite istruzioni per svolgere attività vietate dalla presente Politica.
 
 L'utente sarà responsabile di verificare le configurazioni e i permessi che determinano quali azioni Atendel possa compiere in modo autonomo.

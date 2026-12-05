@@ -6,7 +6,7 @@
 export const TERMINOS = `# Términos y Condiciones de Uso
 ## ATENDEL
 
-**Última actualización: 17 de noviembre de 2026**
+**Última actualización: 5 de diciembre de 2026**
 
 Los presentes Términos y Condiciones de Uso (en adelante, los «Términos») regulan el acceso, registro, utilización y funcionamiento de Atendel, así como los derechos y obligaciones que corresponden tanto al responsable de la plataforma como a las personas que utilizan sus servicios.
 
@@ -308,7 +308,7 @@ Por lo tanto, será responsabilidad del usuario revisar periódicamente las auto
 
 **10.3. Operaciones económicas**
 
-Como regla de funcionamiento de Atendel, las operaciones que impliquen movimientos de dinero o compromisos económicos requerirán la autorización expresa del usuario antes de su ejecución.
+Como regla de funcionamiento de Atendel, las operaciones que impliquen movimientos de dinero o compromisos económicos requerirán la autorización expresa del usuario antes de su ejecución, salvo que el propio usuario elija en Ajustes que se realicen de forma automática, después de leer y confirmar una advertencia. Aun en ese caso, Atendel sigue las Reglas del usuario, y el usuario puede volver a pedir su aprobación en cualquier momento.
 
 Esto incluye, entre otras:
 

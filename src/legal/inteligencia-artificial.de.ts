@@ -178,7 +178,7 @@ Die Konfiguration einer autonomen Handlung hebt die Pflicht des Nutzers nicht au
 
 ### 10. Handlungen, die einer Genehmigung bedürfen
 
-Vorgänge, die Geldbewegungen beinhalten, bedürfen der Genehmigung des Nutzers.
+Vorgänge, die Geldbewegungen beinhalten, bedürfen der Genehmigung des Nutzers, es sei denn, der Nutzer legt nach Bestätigung eines Warnhinweises in den Einstellungen fest, dass sie automatisch erfolgen.
 
 Dazu gehören unter anderem:
 

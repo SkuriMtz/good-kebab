@@ -306,7 +306,7 @@ Il lui incombe donc de revoir périodiquement les automatisations actives et de 
 
 **10.3. Opérations financières**
 
-En règle de fonctionnement d'Atendel, les opérations impliquant des mouvements d'argent ou des engagements financiers nécessitent l'autorisation expresse de l'utilisateur avant leur exécution.
+En règle de fonctionnement d'Atendel, les opérations impliquant des mouvements d'argent ou des engagements financiers nécessitent l'autorisation expresse de l'utilisateur avant leur exécution, sauf si l'utilisateur choisit dans les Réglages qu'elles se fassent automatiquement, après avoir lu et confirmé un avertissement. Même dans ce cas, Atendel suit les Règles de l'utilisateur, et l'utilisateur peut à tout moment exiger de nouveau son approbation.
 
 Cela comprend notamment :
 

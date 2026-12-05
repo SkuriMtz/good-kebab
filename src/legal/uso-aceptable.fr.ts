@@ -117,7 +117,7 @@ L'utilisateur accepte que :
 - Les résultats doivent être vérifiés avant d'être utilisés dans des situations importantes.
 - L'utilisateur doit vérifier les informations qu'il envoie à ses clients.
 - Les automatisations doivent être configurées de manière responsable.
-- Les actions financières, telles que les encaissements, paiements, remises et remboursements, nécessitent l'approbation de l'utilisateur.
+- Les actions financières, telles que les encaissements, paiements, remises et remboursements, nécessitent l'approbation de l'utilisateur, sauf s'il choisit dans les Réglages qu'elles se fassent automatiquement, après avoir confirmé un avertissement.
 - L'IA ne doit pas recevoir d'instructions visant à réaliser des activités interdites par la présente Politique.
 
 L'utilisateur est responsable de la vérification des configurations et des autorisations qui déterminent les actions qu'Atendel peut accomplir de manière autonome.

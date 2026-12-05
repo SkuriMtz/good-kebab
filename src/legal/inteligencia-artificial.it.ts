@@ -178,7 +178,7 @@ La configurazione di un'azione autonoma non elimina l'obbligo dell'utente di ver
 
 ### 10. Azioni che richiedono approvazione
 
-Le operazioni che comportino movimenti di denaro richiedono l'approvazione dell'utente.
+Le operazioni che comportino movimenti di denaro richiedono l'approvazione dell'utente, salvo che l'utente scelga nelle Impostazioni che vengano eseguite in automatico, dopo aver confermato un avviso.
 
 Ciò comprende, tra l'altro:
 

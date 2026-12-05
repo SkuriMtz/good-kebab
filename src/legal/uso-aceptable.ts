@@ -5,7 +5,7 @@
 export const USO_ACEPTABLE = `# Política de Uso Aceptable
 ## ATENDEL
 
-**Última actualización: 17 de noviembre de 2026**
+**Última actualización: 5 de diciembre de 2026**
 
 ### 1. Propósito
 
@@ -118,7 +118,7 @@ El usuario acepta que:
 - Los resultados deben revisarse antes de utilizarse en situaciones importantes.
 - El usuario debe verificar la información que envíe a sus clientes.
 - Las automatizaciones deben configurarse de forma responsable.
-- Las acciones económicas, como cobros, pagos, descuentos y reembolsos, requieren aprobación del usuario.
+- Las acciones económicas, como cobros, pagos, descuentos y reembolsos, requieren aprobación del usuario, salvo que él elija en Ajustes que se hagan de forma automática, después de confirmar una advertencia.
 - La IA no debe recibir instrucciones para realizar actividades prohibidas por esta Política.
 
 El usuario será responsable de revisar las configuraciones y permisos que determinen qué acciones puede realizar Atendel de manera autónoma.

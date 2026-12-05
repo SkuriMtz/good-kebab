@@ -5,7 +5,7 @@
 export const TERMS = `# Terms and Conditions of Use
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 5, 2026**
 
 These Terms and Conditions of Use (hereinafter, the «Terms») govern the access, registration, use and operation of Atendel, as well as the rights and obligations of both the party responsible for the platform and the people who use its services.
 
@@ -307,7 +307,7 @@ Therefore, it is the user's responsibility to periodically review active automat
 
 **10.3. Financial operations**
 
-As an operating rule of Atendel, operations that involve movements of money or financial commitments will require the user's express authorization before being carried out.
+As an operating rule of Atendel, operations that involve movements of money or financial commitments will require the user's express authorization before being carried out, unless the user chooses in Settings to have them done automatically, after reading and confirming a warning. Even then, Atendel follows the user's Rules, and the user can require approval again at any time.
 
 This includes, among others:
 

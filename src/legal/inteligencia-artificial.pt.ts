@@ -178,7 +178,7 @@ A configuração de uma ação autônoma não elimina a obrigação do usuário 
 
 ### 10. Ações que exigem aprovação
 
-As operações que impliquem movimentação de dinheiro exigem aprovação do usuário.
+As operações que impliquem movimentação de dinheiro exigem aprovação do usuário, salvo se ele escolher nos Ajustes que sejam feitas automaticamente, depois de confirmar um aviso.
 
 Isso inclui, entre outras:
 

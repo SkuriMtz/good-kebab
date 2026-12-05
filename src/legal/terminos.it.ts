@@ -306,7 +306,7 @@ Pertanto, sarà responsabilità dell'utente rivedere periodicamente le automazio
 
 **10.3. Operazioni economiche**
 
-Come regola di funzionamento di Atendel, le operazioni che comportano movimenti di denaro o impegni economici richiederanno l'autorizzazione espressa dell'utente prima della loro esecuzione.
+Come regola di funzionamento di Atendel, le operazioni che comportano movimenti di denaro o impegni economici richiederanno l'autorizzazione espressa dell'utente prima della loro esecuzione, salvo che l'utente scelga nelle Impostazioni che vengano eseguite in automatico, dopo aver letto e confermato un avviso. Anche in quel caso, Atendel segue le Regole dell'utente, e l'utente può richiedere di nuovo la propria approvazione in qualsiasi momento.
 
 Ciò include, tra l'altro:
 

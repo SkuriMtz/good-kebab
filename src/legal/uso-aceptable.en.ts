@@ -4,7 +4,7 @@
 export const TEXTO = `# Acceptable Use Policy
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 5, 2026**
 
 ### 1. Purpose
 
@@ -117,7 +117,7 @@ The user accepts that:
 - Results must be reviewed before being used in important situations.
 - The user must verify the information they send to their customers.
 - Automations must be configured responsibly.
-- Financial actions, such as charges, payments, discounts and refunds, require the user's approval.
+- Financial actions, such as charges, payments, discounts and refunds, require the user's approval, unless the user chooses in Settings to have them done automatically, after confirming a warning.
 - The AI must not be given instructions to carry out activities prohibited by this Policy.
 
 The user will be responsible for reviewing the settings and permissions that determine which actions Atendel may perform autonomously.

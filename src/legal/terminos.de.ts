@@ -306,7 +306,7 @@ Daher obliegt es dem Nutzer, die aktiven Automatisierungen regelmäßig zu über
 
 **10.3. Wirtschaftliche Vorgänge**
 
-Als Betriebsregel von Atendel bedürfen Vorgänge, die Geldbewegungen oder wirtschaftliche Verpflichtungen mit sich bringen, vor ihrer Ausführung der ausdrücklichen Autorisierung des Nutzers.
+Als Betriebsregel von Atendel bedürfen Vorgänge, die Geldbewegungen oder wirtschaftliche Verpflichtungen mit sich bringen, vor ihrer Ausführung der ausdrücklichen Autorisierung des Nutzers, es sei denn, der Nutzer legt in den Einstellungen fest, dass sie automatisch erfolgen, nachdem er einen Warnhinweis gelesen und bestätigt hat. Auch dann folgt Atendel den Regeln des Nutzers, und der Nutzer kann jederzeit wieder seine Genehmigung verlangen.
 
 Dies umfasst unter anderem:
 

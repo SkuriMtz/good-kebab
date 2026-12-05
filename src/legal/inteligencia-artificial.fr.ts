@@ -178,7 +178,7 @@ La configuration d'une action autonome ne supprime pas l'obligation de l'utilisa
 
 ### 10. Actions nécessitant une approbation
 
-Les opérations impliquant des mouvements d'argent nécessitent l'approbation de l'utilisateur.
+Les opérations impliquant des mouvements d'argent nécessitent l'approbation de l'utilisateur, sauf si celui-ci choisit dans les Réglages qu'elles se fassent automatiquement, après avoir confirmé un avertissement.
 
 Cela comprend notamment :
 
