@@ -6,7 +6,6 @@ import { Boton } from "./base/Boton";
 import { CampoCorreo } from "./base/Campo";
 import { Icono } from "./base/Iconos";
 import { normalizarCorreo, revisarSolicitud, type Solicitud } from "@/lib/lista";
-import { PRUEBALO } from "@/lib/contenido";
 import { useIdioma } from "@/i18n/Idioma";
 
 /* ---------------------------------------------------------------------
@@ -55,19 +54,16 @@ type Estado = "editando" | "enviando" | "enviado" | "error" | "aviso";
  * - error del correo: mensaje junto al campo, el campo se sacude apenas
  *   (solo transform) y el foco regresa a él;
  * - aviso: si el servidor todavía no puede guardar (la tabla de Supabase no
- *   existe) o falla, un aviso amable bajo el formulario —sin rojo— con el
- *   camino a Pruébalo; el correo se queda escrito para reintentar.
+ *   existe) o falla, un aviso amable bajo el formulario —sin rojo—; el
+ *   correo se queda escrito para reintentar.
  */
 export function FormularioLista({
   centrado = false,
   etiquetaBoton,
-  conSecundario = true,
   className = "",
 }: {
   centrado?: boolean;
   etiquetaBoton?: string;
-  /** Muestra el botón sutil "Prueba los agentes". */
-  conSecundario?: boolean;
   className?: string;
 }) {
   const { d } = useIdioma();
@@ -163,11 +159,6 @@ export function FormularioLista({
             <Boton type="submit" tam="grande" cargando={estado === "enviando"} className="max-sm:w-full">
               {estado === "enviando" ? L.anotando : reintento ? L.reintentar : etiquetaBoton ?? L.boton}
             </Boton>
-            {conSecundario ? (
-              <Boton href={PRUEBALO.href} variante="sutil" tam="grande" className="max-sm:w-full">
-                {L.pruebaAgentes}
-              </Boton>
-            ) : null}
           </div>
           {/* Campo trampa contra bots: invisible para las personas y fuera del orden de tabulación */}
           <div className="formulario-lista__trampa" aria-hidden="true">

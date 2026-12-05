@@ -47,7 +47,7 @@ export default async function Lista() {
             {P.titulo}
           </h1>
           <p className="t-intro">{P.texto}</p>
-          <FormularioLista centrado conSecundario={false} className="pagina-sobria__formulario" />
+          <FormularioLista centrado className="pagina-sobria__formulario" />
         </div>
       </section>
 

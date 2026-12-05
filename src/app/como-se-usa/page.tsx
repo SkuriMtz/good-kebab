@@ -38,7 +38,6 @@ export default async function ComoSeUsa() {
           <video controls playsInline preload="none" poster={`/video/${g.video.archivo}.jpg`} aria-label={g.video.etiqueta}>
             <source src={`/video/${g.video.archivo}.mp4`} type="video/mp4" />
           </video>
-          <figcaption className="uso__video-pie">{g.video.pie}</figcaption>
         </figure>
 
         <div className="uso__cuerpo">

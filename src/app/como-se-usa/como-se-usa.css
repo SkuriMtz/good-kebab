@@ -133,8 +133,3 @@
   border-radius: 16px;
   background: #000;
 }
-.uso__video-pie {
-  margin-top: var(--spacing-12);
-  color: var(--c-tenue);
-  font-size: var(--t-chico);
-}
