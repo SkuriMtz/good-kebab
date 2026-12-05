@@ -8,6 +8,8 @@ capturas.
 ## Pasos
 
 1. Levanta el sitio: `npm run build && npx next start -p 3107`.
+   Ojo: la demo (/pruebalo) se quitó del sitio y manda al inicio (src/middleware.ts). Para volver a capturar,
+   quita esa redirección solo en tu copia local mientras corres los scripts; no la subas.
 2. En esta carpeta: `npm ci`.
 3. Capturas y medidas: `node capturar.mjs`, `node medir.mjs`, `node capturar2.mjs`, `node medir3.mjs`,
    `node capturar4.mjs`, `node capturar5.mjs` (Apps compacto), `node personajes.mjs` y `node equipo-auto.mjs`
