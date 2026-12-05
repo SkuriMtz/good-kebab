@@ -24,7 +24,10 @@ capturas.
 8. Copia el resultado a `public/video/como-se-usa.mp4` y un cuadro de la portada a `public/video/como-se-usa.jpg`.
    Versión en inglés (para EE. UU.): `python3 voz.py <carpeta> en`, copia `voz-en/l0.mp3`…`l10.mp3` a
    `public/voz-en/` y renderiza `ComoSeUsaEn`; sale a `public/video/como-se-usa-en.mp4`. Los textos y tiempos en
-   inglés viven junto a los de español en `src/escenas/Escenas.tsx`; las capturas del panel siguen en español.
+   inglés viven junto a los de español en `src/escenas/Escenas.tsx`. Las pantallas del panel en inglés (el panel es
+   solo en español): con el sitio levantado, `node capturar-en.mjs` deja `public/tex-en/*.png` y sus medidas en
+   `src/layout.json` («en»), cambiando los textos con `traducciones-en.json`; `node capturar-en.mjs textos` lista
+   lo que aún sale en español.
 9. Versión con fotos (aparte; no reemplaza la de siempre): `npx remotion render src/index.ts ComoSeUsaFotos out/con-fotos.mp4`.
    Las 3 fotos de `public/foto/` (recepción en la mañana, teléfono en el mostrador y manos con el teléfono de noche)
    salieron de Higgsfield (modelo Z Image, sin caras ni marcas) y abren el video, van antes de los avisos por

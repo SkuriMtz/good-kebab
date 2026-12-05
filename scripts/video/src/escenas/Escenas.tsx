@@ -25,12 +25,14 @@ import {
   rampa,
   type Clave,
   type Rect,
+  Idioma,
+  useEn,
+  useTex,
 } from '../piezas/base';
 
 export const VOZ = 15;
-/** Idioma del video: la versión en inglés (para EE. UU.) cambia textos y tiempos; las capturas del panel siguen en español. */
-export const Idioma = React.createContext<'es' | 'en'>('es');
-const useEn = () => React.useContext(Idioma) === 'en';
+// Idioma del video: la versión en inglés (para EE. UU.) cambia textos, tiempos y capturas (public/tex-en)
+export { Idioma };
 const fundido = (f: number, a: number, d = 8) => rampa(f, a, d, Easing.inOut(Easing.quad));
 const lineal = (t: number) => t;
 
@@ -544,7 +546,7 @@ const CAM_CHAT: Clave[] = [
   { f: 170, cx: 1110, cy: 354, z: 1.47, ease: lineal },
 ];
 const R_CHAT: Rect[] = [
-  { x: 1120, y: 74, w: 360, h: 56 },
+  { x: 1080, y: 74, w: 400, h: 56 },
   { x: 726, y: 148, w: 756, h: 94 },
   { x: 726, y: 244, w: 756, h: 94 },
   { x: 726, y: 346, w: 756, h: 216 },
@@ -588,6 +590,7 @@ export const Apps: React.FC = () => {
   const f = useCurrentFrame();
   const cam = camara(CAM_APPS, f);
   const hover = L.apps.hover;
+  const conMouse = useTex('apps-sheets');
   const sobre = fundido(f, 306, 6) * (1 - fundido(f, 360, 10));
   return (
     <Escenario semilla={13}>
@@ -596,7 +599,7 @@ export const Apps: React.FC = () => {
         {/* con el mouse encima: el renglón de Google Sheets se ilumina y sale el «+» */}
         {sobre > 0 ? (
           <div style={{ position: 'absolute', left: SHEETS.x, top: SHEETS.y, width: SHEETS.w, height: SHEETS.h, overflow: 'hidden', opacity: sobre }}>
-            <Img src={staticFile('tex/apps-sheets.png')} style={{ position: 'absolute', left: -hover.fila.x, top: -hover.fila.y, width: 1920, height: 1080, maxWidth: 'none' }} />
+            <Img src={conMouse} style={{ position: 'absolute', left: -hover.fila.x, top: -hover.fila.y, width: 1920, height: 1080, maxWidth: 'none' }} />
           </div>
         ) : null}
         <Lavado r={FILAS_APPS['Gmail']} desde={100} radio={12} borde={false} />
@@ -627,7 +630,8 @@ export const Apps: React.FC = () => {
 // =====================================================================================
 export const DUR_PRESENTA = 270;
 const TARJETA_PPT: Rect = { x: 734, y: 202, w: 520, h: 173 };
-const AUTE = L.aute;
+const AUTE_ES = L.aute;
+const AUTE_EN = L.en.aute;
 const CAM_PRESENTA: Clave[] = [
   { f: 0, cx: 1060, cy: 246, z: 1.86 },
   { f: 80, cx: 1052, cy: 262, z: 1.95, ease: lineal },
@@ -645,6 +649,7 @@ export const Presenta: React.FC = () => {
   const entra = rampa(f, 78, 16, Easing.out(Easing.cubic));
   const camA = camara(CAM_PRESENTA, f);
   const camB = camara(CAM_EQUIPO_AUTO, f);
+  const AUTE = useEn() ? AUTE_EN : AUTE_ES;
   return (
     <AbsoluteFill style={{ background: C.negro }}>
       {f < 90 ? (
@@ -707,7 +712,7 @@ const CAM_RUTINAS: Clave[] = [
 export const Rutinas: React.FC = () => {
   const f = useCurrentFrame();
   const cam = camara(CAM_RUTINAS, f);
-  const t = L.tar0.tipeo;
+  const t = useEn() ? L.en.tar0.tipeo : L.tar0.tipeo;
   return (
     <Escenario semilla={21}>
       <Pagina cam={cam}>
@@ -766,16 +771,22 @@ export const Bandeja: React.FC = () => {
   const f = useCurrentFrame();
   const cam = camara(CAM_BANDEJA, f);
   const foco = rampa(f, 26, 18) * (1 - rampa(f, 122, 14));
+  // en inglés la captura es nueva y el aviso ya sale centrado en el contenido; «Approved · Undo» es más angosto
+  const en = useEn();
   return (
     <Escenario semilla={25}>
       <Pagina cam={cam}>
         <Textura tex="band0" />
         <Textura tex="band3" opacity={fundido(f, 122, 7)} />
         {/* «Aprobado · Deshacer» centrado en el contenido, como queda en el panel (antes salía centrado en toda la ventana) */}
-        <Parche r={{ x: 852, y: 1004, w: 216, h: 84 }} color={C.lienzo} style={{ opacity: fundido(f, 122, 7) }} />
-        <Recorte tex="band3" r={{ x: 861, y: 1013, w: 198, h: 66 }} style={{ opacity: fundido(f, 122, 7), transform: `translateX(${TOSTADA_DX}px)` }} />
+        {en ? null : (
+          <>
+            <Parche r={{ x: 852, y: 1004, w: 216, h: 84 }} color={C.lienzo} style={{ opacity: fundido(f, 122, 7) }} />
+            <Recorte tex="band3" r={{ x: 861, y: 1013, w: 198, h: 66 }} style={{ opacity: fundido(f, 122, 7), transform: `translateX(${TOSTADA_DX}px)` }} />
+          </>
+        )}
         <Foco hueco={ROSA} opacidad={foco} />
-        <Aro r={{ x: 875 + TOSTADA_DX, y: 1016, w: 170, h: 38 }} desde={160} radio={12} />
+        <Aro r={en ? { x: 1034, y: 1016, w: 140, h: 38 } : { x: 875 + TOSTADA_DX, y: 1016, w: 170, h: 38 }} desde={160} radio={12} />
       </Pagina>
       <Cursor
         cam={cam}
@@ -787,10 +798,10 @@ export const Bandeja: React.FC = () => {
           { f: 56, x: 1560, y: 720 },
           { f: 84, x: 1446, y: 543 },
           { f: 128, x: 1446, y: 543 },
-          { f: 160, x: 999 + TOSTADA_DX, y: 1045 },
+          { f: 160, x: en ? 1146 : 999 + TOSTADA_DX, y: 1045 },
         ]}
       />
-      <Leyenda texto={useEn() ? 'You decide what to approve' : 'Tú decides qué aprobar'} />
+      <Leyenda texto={en ? 'You decide what to approve' : 'Tú decides qué aprobar'} />
     </Escenario>
   );
 };

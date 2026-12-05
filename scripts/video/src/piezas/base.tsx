@@ -1,7 +1,7 @@
 // Piezas comunes del video «Así se usa Atendel».
 // Los colores, letras y radios salen del panel de Atendel (panel.css / globals.css):
 // lienzo #0f0f0f, texto #e8e8e8 / #a3a3a3, azul de acción #0071e3, Geist y Geist Mono.
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { AbsoluteFill, Easing, Img, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { mulberry32 } from '../lib/rand';
 
@@ -114,15 +114,20 @@ export const Pagina: React.FC<{ cam: Cam; fondo?: string; children: React.ReactN
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
+/** Idioma del video: en inglés, las capturas salen de public/tex-en (capturar-en.mjs). */
+export const Idioma = React.createContext<'es' | 'en'>('es');
+export const useEn = () => useContext(Idioma) === 'en';
+export const useTex = (tex: string) => staticFile(`${useEn() ? 'tex-en' : 'tex'}/${tex}.png`);
+
 /** Una captura completa (2x) dibujada a su tamaño CSS. */
 export const Textura: React.FC<{ tex: string; alto?: number; opacity?: number }> = ({ tex, alto = 1080, opacity = 1 }) => (
-  <Img src={staticFile(`tex/${tex}.png`)} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: alto, opacity }} />
+  <Img src={useTex(tex)} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: alto, opacity }} />
 );
 
 /** Recorte de una captura, en su lugar exacto (para moverlo, revelarlo o encimarlo). */
 export const Recorte: React.FC<{ tex: string; r: Rect; alto?: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ tex, r, alto = 1080, style, children }) => (
   <div style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', ...style }}>
-    <Img src={staticFile(`tex/${tex}.png`)} style={{ position: 'absolute', left: -r.x, top: -r.y, width: 1920, height: alto, maxWidth: 'none' }} />
+    <Img src={useTex(tex)} style={{ position: 'absolute', left: -r.x, top: -r.y, width: 1920, height: alto, maxWidth: 'none' }} />
     {children}
   </div>
 );
