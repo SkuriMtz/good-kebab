@@ -8,7 +8,6 @@ import { CierreMarca } from "./inicio-dala/CierreMarca";
 import { DialogoLista } from "./inicio-dala/DialogoLista";
 import { FondoInicio } from "./inicio-dala/FondoInicio";
 import type { PaginaCierre } from "./inicio-dala/frasesCierre";
-import { PieDelgado } from "./inicio-dala/PieDelgado";
 
 /**
  * El marco de cada página pública: los fragmentos de fondo (fijos: solo se
@@ -27,7 +26,7 @@ import { PieDelgado } from "./inicio-dala/PieDelgado";
  * - `cierre`: al final, el cierre del inicio («Deja que Atendel lo haga» y el botón de la
  *   lista, sin la marca de fragmentos) y el pie delgado del inicio, en lugar del pie grande.
  *   Con el nombre de la página (p. ej., `cierre="precios"`), la primera frase es la suya.
- * - `pieDelgado`: solo el pie delgado del inicio, sin el cierre (p. ej., Descargar).
+ * - `pieDelgado`: se aceptaba para el pie delgado; ahora todas las páginas llevan el pie grande.
  * El pie siempre llega abajo, aunque la página sea corta. La barra es la
  * misma en todas las páginas públicas y «Avísame cuando abra» (los planes de
  * pago) abre la lista de espera ahí mismo (DialogoLista).
@@ -53,7 +52,10 @@ export function Sitio({
         {children}
         {cierre ? <CierreMarca pagina={cierre === true ? undefined : cierre} /> : null}
       </main>
-      <div className="sobre-escena">{inicio || cierre || pieDelgado ? <PieDelgado /> : <Footer />}</div>
+      {/* El pie grande en todas las páginas (con las mismas secciones que la barra) */}
+      <div className="sobre-escena">
+        <Footer />
+      </div>
       <DialogoLista />
     </div>
   );

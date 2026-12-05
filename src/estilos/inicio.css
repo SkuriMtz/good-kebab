@@ -1763,3 +1763,164 @@
     transition: none;
   }
 }
+
+/* =====================================================================
+   Los desplegables con secciones de la barra (computadora): Agentes, Cómo se
+   usa, Precios y Ayuda. Arriba una fila con la página del grupo; en medio las
+   secciones en columnas (título chico en mayúsculas y renglones con título y
+   una línea); abajo una fila de ayuda. Los agentes llevan su personaje; lo
+   demás, solo texto (sin íconos en cuadritos de color). Colores del tema.
+   ===================================================================== */
+.barra__mega {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .barra__mega {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    /* El desplegable va debajo del botón que lo abrió (Barra.tsx le pone el margen) */
+    display: flex;
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+  /* Un puente invisible entre la barra y el desplegable, para que no se cierre al bajar el cursor */
+  .barra__mega::before {
+    content: "";
+    position: absolute;
+    inset: -14px 0 100%;
+    pointer-events: auto;
+  }
+  .barra__mega[data-abierto="false"]::before {
+    pointer-events: none;
+  }
+  .barra__mega-caja {
+    width: min(100%, calc(var(--cols) * 300px + 48px));
+    min-width: 420px;
+    overflow: hidden;
+    border: 1px solid var(--c-borde);
+    border-radius: 16px;
+    background: var(--c-superficie);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+    pointer-events: auto;
+    /* Crece desde el botón que lo abrió */
+    transform-origin: var(--origen, 50%) top;
+    animation: barra-mega-entra 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes barra-mega-entra {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+    }
+  }
+  .barra__mega-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--c-borde);
+    background: var(--c-relleno);
+    color: var(--c-texto);
+    transition: background-color 160ms ease;
+  }
+  .barra__mega-fila--abajo {
+    border-top: 1px solid var(--c-borde);
+    border-bottom: 0;
+  }
+  .barra__mega-fila:hover {
+    background: color-mix(in srgb, var(--c-texto) 6%, var(--c-relleno));
+  }
+  .barra__mega-fila > svg {
+    flex: none;
+    color: var(--c-texto-2);
+    transition: transform 200ms ease;
+  }
+  .barra__mega-fila:hover > svg {
+    transform: translateX(3px);
+  }
+  .barra__mega-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 8px 16px;
+    padding: 20px 16px 16px;
+  }
+  .barra__mega-titulo {
+    margin: 0 0 8px;
+    padding: 0 8px;
+    color: var(--c-tenue);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .barra__mega-lista {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .barra__mega-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    color: var(--c-texto);
+    transition: background-color 160ms ease;
+  }
+  .barra__mega-item:hover {
+    background: color-mix(in srgb, var(--c-texto) 6%, transparent);
+  }
+  .barra__mega-item:focus-visible,
+  .barra__mega-fila:focus-visible {
+    outline: 2px solid var(--c-foco);
+    outline-offset: -2px;
+  }
+  .barra__mega-cara {
+    display: grid;
+    flex: none;
+    width: 34px;
+    height: 34px;
+  }
+  .barra__mega-cara svg {
+    width: 100%;
+    height: 100%;
+  }
+  .barra__mega-textos {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .barra__mega-nombre {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .barra__mega-texto {
+    color: var(--c-texto-2);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .barra__enlace--abre {
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .barra__enlace--abre[data-abierto="true"] {
+    background: color-mix(in srgb, var(--c-texto) 8%, transparent);
+    opacity: 1;
+  }
+  .barra__enlace--abre[data-abierto="true"] .barra__chevron {
+    transform: rotate(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra__mega-caja {
+    animation: none;
+  }
+}

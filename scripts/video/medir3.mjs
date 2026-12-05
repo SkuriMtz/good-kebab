@@ -1,0 +1,18 @@
+import { createRequire } from 'module';
+import fs from 'fs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 1920, height: 1080 }, colorScheme: 'dark', locale: 'es-MX' })).newPage();
+const L = JSON.parse(fs.readFileSync('src/layout.json'));
+const cajas = (sel, raiz = 'main') => p.evaluate(([sel, raiz]) => [...document.querySelector(raiz).querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), t: e.textContent.trim().slice(0, 28) }; }).filter((r) => r.w > 0 && r.y < 1080 && r.y > -20), [sel, raiz]);
+const chat = async (t) => { await p.goto('http://localhost:3107/pruebalo', { waitUntil: 'networkidle' }); await espera(1200); await p.locator('textarea').first().click(); await p.keyboard.type(t); await p.keyboard.press('Enter'); await espera(9500); };
+await chat('Resume mi correo de hoy.');
+L.correo1.bloques = await cajas('main p, main li, main article, main [class*="burbuja"], main [class*="tarjeta"]');
+await chat('Arma el reporte del mes de citas y clientes, listo para Excel.');
+L.reporte1.bloques = await cajas('main p, main li, main article, main [class*="burbuja"], main [class*="tarjeta"], main [class*="archivo"]');
+await p.goto('http://localhost:3107/pruebalo?vista=ajustes&seccion=autonomia', { waitUntil: 'networkidle' }); await espera(1200);
+L.noesta1.bloques = await cajas('h2, h3, p, select, button[role="switch"], [class*="fila"]', 'dialog[open]');
+fs.writeFileSync('src/layout.json', JSON.stringify(L, null, 1));
+for (const k of ['correo1', 'reporte1', 'noesta1']) console.log(k, JSON.stringify(L[k].bloques));
+await b.close();

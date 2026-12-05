@@ -6,7 +6,7 @@ import { APP_POR_ID, CATALOGO } from "@/lib/conexiones/catalogo";
 import { LOGO_APP } from "@/lib/conexiones/logos";
 import { RUTAS, type AppConectable, type CategoriaApp, type EstadoAppPersona, type IdApp, type Proveedor } from "@/lib/nucleo-tipos";
 import { AvatarAgente, nombresDe } from "../Mensajes";
-import { Enlace, Modal, Pildoras, Subtitulo, Vacio, claseBoton, retrasoEscalon } from "../Piezas";
+import { Desplegable, Enlace, Modal, Pildoras, Subtitulo, Vacio, claseBoton, retrasoEscalon } from "../Piezas";
 import { mensajeDe, useFuenteNegocio } from "./fuente";
 import { CATEGORIAS_APP } from "./textos";
 
@@ -292,15 +292,20 @@ export function AppsNegocio({
   const cuentaCuadro = cuadroApp ? estadoDe(cuadroApp.id).cuenta : undefined;
   const faltaCuadro = cuadroApp ? (estadoDe(cuadroApp.id).falta ?? []) : [];
   const categorias = CATEGORIAS_APP.filter((c) => CATALOGO.some((a) => a.categoria === c.id));
+  const buscando = Boolean(q.trim());
+  // «Tus apps» arriba: las conectadas que pasan el buscador (con «Todas» o «Conectadas»)
+  const tuyas = filtro === "todas" || filtro === "conectadas" ? visibles.filter((a) => estadoDe(a.id).estado === "conectada") : [];
+  const verTuyas = tuyas.length > 0;
 
   return (
     <>
       <p className="pc-apps__resumen">
         {conectadas.length
-          ? `Tu equipo entra a ${conectadas.length === 1 ? "1 app" : `${conectadas.length} apps`}: ${conectadas.map((a) => a.nombre).join(", ")}. Solo lee; nunca manda ni borra nada sin tu visto bueno.`
-          : "Conecta tus apps para que tu equipo conteste con tus correos, tu agenda, tus cobros y tus archivos. Solo lee; nunca manda ni borra nada sin tu visto bueno."}
+          ? `Tu equipo entra a ${conectadas.length === 1 ? "1 app" : `${conectadas.length} apps`}: ${conectadas.map((a) => a.nombre).join(", ")}. Lo que hace en ellas sigue lo que elegiste en «Qué hace solo».`
+          : "Conecta las apps que ya usas para que tu equipo trabaje con tus correos, tu agenda, tus cobros y tus archivos. Lo que hace en ellas sigue lo que elegiste en «Qué hace solo»."}
       </p>
 
+      {/* Arriba, como un directorio: el buscador, «Todas / Conectadas» y la categoría */}
       <div className="pc-apps__barra">
         <span className="pc-apps__buscar">
           <Icono nombre="buscar" tam={16} />
@@ -314,18 +319,23 @@ export function AppsNegocio({
             maxLength={60}
           />
         </span>
+        <Pildoras
+          className="pc-apps__filtro"
+          etiqueta="Mostrar"
+          activa={filtro === "conectadas" ? "conectadas" : "todas"}
+          alElegir={(v) => setFiltro(v as "todas" | "conectadas")}
+          opciones={[
+            { id: "todas", etiqueta: "Todas", cuenta: CATALOGO.length },
+            { id: "conectadas", etiqueta: "Conectadas", cuenta: conectadas.length },
+          ]}
+        />
+        <Desplegable
+          etiqueta="Categoría"
+          activa={filtro === "todas" || filtro === "conectadas" ? "todas" : filtro}
+          alElegir={(v) => setFiltro(v as typeof filtro)}
+          opciones={[{ id: "todas", etiqueta: "Todas las categorías" }, ...categorias.map((c) => ({ id: c.id, etiqueta: c.etiqueta }))]}
+        />
       </div>
-      <Pildoras
-        className="pc-apps__filtro"
-        etiqueta="Filtrar apps"
-        activa={filtro}
-        alElegir={(v) => setFiltro(v as typeof filtro)}
-        opciones={[
-          { id: "todas", etiqueta: "Todas", cuenta: CATALOGO.length },
-          { id: "conectadas", etiqueta: "Conectadas", cuenta: conectadas.length },
-          ...categorias.map((c) => ({ id: c.id, etiqueta: c.etiqueta })),
-        ]}
-      />
 
       <p className="pc-oculto" role="status" aria-live="polite">
         {aviso?.tono === "ok" ? aviso.texto : ""}
@@ -357,36 +367,66 @@ export function AppsNegocio({
         />
       ) : (
         <div key={`${filtro}|${q.trim() ? "q" : ""}`}>
-          {categorias.map((cat) => {
-            const apps = visibles.filter((a) => a.categoria === cat.id).sort((a, b) => ORDEN_ESTADO[estadoDe(a.id).estado] - ORDEN_ESTADO[estadoDe(b.id).estado]);
-            if (!apps.length) return null;
-            const resumir = filtro === "todas" && !q.trim() && apps.length > POR_CATEGORIA + 1;
-            const mostradas = resumir ? apps.slice(0, POR_CATEGORIA) : apps;
-            return (
-              <section key={cat.id} aria-labelledby={`${id}-${cat.id}`} className="pc-apps__grupo">
-                <Subtitulo
-                  id={`${id}-${cat.id}`}
-                  extra={
-                    resumir ? (
-                      <button type="button" className="pc-apps__ver" onClick={() => setFiltro(cat.id)}>
-                        Ver las {apps.length}
-                        <Icono nombre="chevron-derecha" tam={14} trazo={2} />
-                      </button>
-                    ) : (
-                      <span className="cifras">{apps.length}</span>
-                    )
-                  }
-                >
-                  {cat.etiqueta}
-                </Subtitulo>
-                <ul className="pc-apps">
-                  {mostradas.map((app) => (
-                    <TarjetaApp key={app.id} app={app} estado={estadoDe(app.id)} indice={n++} ocupada={ocupada === app.id} demo={fuente.demo} alAvisame={(qq) => avisame(app, qq)} alAbrir={(tipo) => setCuadro({ tipo, app })} />
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+          {/* Tus apps: las que ya usas, en lista (con su cuenta y «Desconectar») */}
+          {verTuyas ? (
+            <section aria-labelledby={`${id}-tuyas`} className="pc-apps__grupo">
+              <Subtitulo
+                id={`${id}-tuyas`}
+                extra={
+                  filtro === "todas" && !buscando ? (
+                    <button type="button" className="pc-apps__ver" onClick={() => setFiltro("conectadas")}>
+                      Ver las {conectadas.length}
+                      <Icono nombre="chevron-derecha" tam={14} trazo={2} />
+                    </button>
+                  ) : (
+                    <span className="cifras">{tuyas.length}</span>
+                  )
+                }
+              >
+                Tus apps
+              </Subtitulo>
+              <ul className="pc-apps pc-apps--lista">
+                {tuyas.map((app) => (
+                  <FilaApp key={app.id} lista app={app} estado={estadoDe(app.id)} indice={n++} ocupada={ocupada === app.id} demo={fuente.demo} alAvisame={(qq) => avisame(app, qq)} alAbrir={(tipo) => setCuadro({ tipo, app })} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {/* Las demás, por categoría y en dos columnas (las conectadas ya salen arriba) */}
+          {filtro === "conectadas"
+            ? null
+            : categorias.map((cat) => {
+                const apps = visibles
+                  .filter((a) => a.categoria === cat.id && !(verTuyas && estadoDe(a.id).estado === "conectada"))
+                  .sort((a, b) => ORDEN_ESTADO[estadoDe(a.id).estado] - ORDEN_ESTADO[estadoDe(b.id).estado]);
+                if (!apps.length) return null;
+                const resumir = filtro === "todas" && !buscando && apps.length > POR_CATEGORIA + 1;
+                const mostradas = resumir ? apps.slice(0, POR_CATEGORIA) : apps;
+                return (
+                  <section key={cat.id} aria-labelledby={`${id}-${cat.id}`} className="pc-apps__grupo">
+                    <Subtitulo
+                      id={`${id}-${cat.id}`}
+                      extra={
+                        resumir ? (
+                          <button type="button" className="pc-apps__ver" onClick={() => setFiltro(cat.id)}>
+                            Ver las {apps.length}
+                            <Icono nombre="chevron-derecha" tam={14} trazo={2} />
+                          </button>
+                        ) : (
+                          <span className="cifras">{apps.length}</span>
+                        )
+                      }
+                    >
+                      {cat.etiqueta}
+                    </Subtitulo>
+                    <ul className="pc-apps pc-apps--filas">
+                      {mostradas.map((app) => (
+                        <FilaApp key={app.id} app={app} estado={estadoDe(app.id)} indice={n++} ocupada={ocupada === app.id} demo={fuente.demo} alAvisame={(qq) => avisame(app, qq)} alAbrir={(tipo) => setCuadro({ tipo, app })} />
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
         </div>
       )}
 
@@ -726,12 +766,19 @@ function ModalLlave({ app, alCerrar, alGuardar }: { app?: AppConectable; alCerra
   );
 }
 
-function TarjetaApp({
+/**
+ * Un renglón del directorio de apps (como la lista de conectores de Claude, solo el estilo):
+ * logo, nombre, qué puede hacer la IA (dos líneas) y una línea gris con la categoría, quién la
+ * usa y con qué cuenta. A la derecha, su acción según el estado: «+» para conectar, «Avísame»,
+ * cómo configurarla o volver a conectarla. En «Tus apps» (`lista`) va «Desconectar».
+ */
+function FilaApp({
   app,
   estado,
   indice,
   ocupada,
   demo,
+  lista = false,
   alAvisame,
   alAbrir,
 }: {
@@ -740,115 +787,115 @@ function TarjetaApp({
   indice: number;
   ocupada: boolean;
   demo: boolean;
+  /** En «Tus apps»: una sola columna, con la cuenta y «Desconectar». */
+  lista?: boolean;
   alAvisame: (quiere: boolean) => void;
   alAbrir: (tipo: TipoCuadro) => void;
 }) {
   const insignia = INSIGNIA[estado.estado];
   const id = useId();
-  const conectar = (texto: string) =>
-    !app.proveedor ? null : app.autenticacion === "llave" ? (
-      <button type="button" className={claseBoton("principal", true)} onClick={() => alAbrir("llave")} aria-describedby={`${id}-nombre`}>
-        <Icono nombre="candado" tam={16} />
-        {texto}
-      </button>
-    ) : demo || DATO_CONECTAR[app.proveedor] ? (
-      <button type="button" className={claseBoton("principal", true)} onClick={() => alAbrir(demo ? "demo" : "dato")} aria-describedby={`${id}-nombre`}>
-        {texto}
-      </button>
-    ) : (
-      // El OAuth es una ruta de la API que redirige: navegación completa, fuera del panel
-      <a href={RUTAS.conectar(app.proveedor, app.id)} className={claseBoton("principal", true)} aria-describedby={`${id}-nombre`}>
-        {texto}
+  const etiqueta = (que: string) => `${que} ${app.nombre}`;
+  // «+»: el permiso con tu cuenta (OAuth, navegación completa), tu llave o el ejemplo
+  const conectar = (texto?: string) => {
+    if (!app.proveedor) return null;
+    const clase = texto ? claseBoton("principal", true) : "pc-icono pc-appf__mas";
+    const contenido = texto ? texto : <Icono nombre="mas" tam={16} />;
+    if (app.autenticacion === "llave" || demo || DATO_CONECTAR[app.proveedor]) {
+      return (
+        <button type="button" className={clase} onClick={() => alAbrir(app.autenticacion === "llave" ? "llave" : demo ? "demo" : "dato")} aria-label={texto ? undefined : etiqueta("Conectar")} title={texto ? undefined : "Conectar"}>
+          {contenido}
+        </button>
+      );
+    }
+    return (
+      <a href={RUTAS.conectar(app.proveedor, app.id)} className={clase} aria-label={texto ? undefined : etiqueta("Conectar")} title={texto ? undefined : "Conectar"}>
+        {contenido}
       </a>
     );
+  };
 
-  let pie: ReactNode;
+  let accion: ReactNode = null;
   switch (estado.estado) {
     case "conectada":
-      pie = (
-        <>
-          <span className="pc-app__cuenta" title={estado.cuenta}>
-            {estado.cuenta ? `Conectado como ${estado.cuenta}` : "Conectada"}
-            {demo ? " (ejemplo)" : ""}
-          </span>
-          <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("desconectar")} aria-describedby={`${id}-nombre`}>
-            Desconectar
-          </button>
-        </>
-      );
+      accion = lista ? (
+        <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("desconectar")} aria-describedby={`${id}-nombre`}>
+          Desconectar
+        </button>
+      ) : null;
       break;
     case "sin_configurar":
-      pie = (
-        <>
-          <span className="pc-app__falta">Falta configurar en Vercel{estado.falta?.length ? `: ${estado.falta.join(", ")}` : ""}</span>
-          <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("configurar")} aria-describedby={`${id}-nombre`}>
-            Cómo configurarlo
-          </button>
-        </>
+      accion = (
+        <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("configurar")} aria-describedby={`${id}-nombre`}>
+          Cómo configurarlo
+        </button>
       );
       break;
     case "en_camino":
-      pie = (
-        <>
-          <span className="pc-app__fase">Todavía no tiene cómo conectarse</span>
-          <button
-            type="button"
-            className={claseBoton(estado.avisame ? "suave" : "borde", true)}
-            aria-pressed={Boolean(estado.avisame)}
-            aria-describedby={`${id}-nombre`}
-            disabled={ocupada}
-            onClick={() => alAvisame(!estado.avisame)}
-            title={estado.avisame ? "Toca para dejar de avisarte" : undefined}
-          >
-            {ocupada ? <Giro /> : <Icono nombre={estado.avisame ? "check" : "campana"} tam={16} trazo={estado.avisame ? 2 : undefined} />}
-            {estado.avisame ? "Te avisaremos" : "Avísame"}
-          </button>
-        </>
+      accion = (
+        <button
+          type="button"
+          className={claseBoton(estado.avisame ? "suave" : "borde", true)}
+          aria-pressed={Boolean(estado.avisame)}
+          aria-describedby={`${id}-nombre`}
+          disabled={ocupada}
+          onClick={() => alAvisame(!estado.avisame)}
+          title={estado.avisame ? "Toca para dejar de avisarte" : undefined}
+        >
+          {ocupada ? <Giro /> : <Icono nombre={estado.avisame ? "check" : "campana"} tam={16} trazo={estado.avisame ? 2 : undefined} />}
+          {estado.avisame ? "Te avisaremos" : "Avísame"}
+        </button>
       );
       break;
     case "error":
-      pie = (
-        <>
-          <span className="pc-app__error">{estado.error || "La conexión dejó de funcionar."}</span>
-          {conectar("Vuelve a conectar")}
-        </>
-      );
+      accion = conectar("Vuelve a conectar");
       break;
     default:
-      pie = (
-        <>
-          <span className="pc-app__fase">{app.autenticacion === "llave" ? "Con una llave tuya" : app.proveedor ? `Con tu cuenta de ${NOMBRE_PROVEEDOR[app.proveedor]}` : ""}</span>
-          {conectar("Conectar")}
-        </>
-      );
+      accion = conectar();
   }
 
+  // La línea gris, corta (como «Conector · De Google»): quién la usa y con qué cuenta
+  const como = app.autenticacion === "llave" ? "Con tu llave" : app.proveedor ? `Cuenta de ${NOMBRE_PROVEEDOR[app.proveedor]}` : "";
+  const cuenta = estado.estado === "conectada" ? `${estado.cuenta ? `Conectado como ${estado.cuenta}` : "Conectada"}${demo ? " (ejemplo)" : ""}` : estado.estado === "desconectada" || estado.estado === "error" ? como : "";
+  const meta = [`La usa ${nombresDe(app.agentes)}`, cuenta || null].filter(Boolean).join(" · ");
+  const nota =
+    estado.estado === "error"
+      ? { tono: "error", texto: estado.error || "La conexión dejó de funcionar." }
+      : estado.estado === "sin_configurar"
+        ? { tono: "atencion", texto: `Falta configurar en Vercel${estado.falta?.length ? `: ${estado.falta.join(", ")}` : ""}` }
+        : app.requiereAprobacion && estado.estado !== "conectada"
+          ? { tono: "neutro", texto: app.requiereAprobacion }
+          : null;
+
   return (
-    <li className="pc-tarjeta pc-app pc-entra" data-estado={estado.estado} style={{ "--d": `${retrasoEscalon(indice)}ms` } as CSSProperties}>
-      <div className="pc-app__cabeza">
-        <span className="pc-app__icono pc-app__icono--logo" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo (SVG o PNG de 64 px) */}
-          <img src={LOGO_APP[app.id]} alt="" width={20} height={20} loading="lazy" decoding="async" />
-        </span>
-        <h3 id={`${id}-nombre`} className="pc-app__nombre">
-          {app.nombre}
+    <li className={`pc-appf pc-entra${lista ? " pc-appf--lista" : ""}`} data-estado={estado.estado} style={{ "--d": `${retrasoEscalon(indice)}ms` } as CSSProperties}>
+      <span className="pc-appf__icono" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo (SVG o PNG de 64 px) */}
+        <img src={LOGO_APP[app.id]} alt="" width={18} height={18} loading="lazy" decoding="async" />
+      </span>
+      <div className="pc-appf__textos">
+        <h3 id={`${id}-nombre`} className="pc-appf__nombre">
+          <span>{app.nombre}</span>
+          {estado.estado === "desconectada" || (lista && estado.estado === "conectada") ? null : (
+            <span className={`pc-estado pc-estado--${insignia.tono}`}>{insignia.texto}</span>
+          )}
         </h3>
-        <span className={`pc-estado pc-estado--${insignia.tono}`}>{insignia.texto}</span>
-      </div>
-      <p className="pc-app__quien">
-        {app.agentes.map((a) => (
-          <AvatarAgente key={a} agente={a} tam={18} />
-        ))}
-        <span>La usa {nombresDe(app.agentes)}</span>
-      </p>
-      <p className="pc-app__puede">{app.puede}</p>
-      {app.requiereAprobacion ? (
-        <p className="pc-app__aprobacion">
-          <Icono nombre="alerta" tam={14} />
-          {app.requiereAprobacion}
+        <p className="pc-appf__puede" title={app.puede}>
+          {app.puede}
         </p>
-      ) : null}
-      <div className="pc-app__pie">{pie}</div>
+        <p className="pc-appf__meta" title={meta}>
+          {app.agentes.map((a) => (
+            <AvatarAgente key={a} agente={a} tam={14} />
+          ))}
+          <span>{meta}</span>
+        </p>
+        {nota ? (
+          <p className={`pc-appf__nota pc-appf__nota--${nota.tono}`}>
+            <Icono nombre="alerta" tam={13} />
+            <span>{nota.texto}</span>
+          </p>
+        ) : null}
+      </div>
+      {accion ? <div className="pc-appf__accion">{accion}</div> : null}
     </li>
   );
 }

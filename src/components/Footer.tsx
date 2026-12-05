@@ -1,67 +1,29 @@
 import Link from "next/link";
 import { BotonTema } from "./BotonTema";
 import { Marca } from "./Logo";
-import { PRUEBALO } from "@/lib/contenido";
-import type { Diccionario } from "@/i18n";
-import { textosServidor } from "@/i18n/servidor";
-import { legalesCompletos } from "@/lib/legal";
-
-/** Las cuatro columnas del pie, como el pie del sitio de GitHub (solo el estilo). */
-function columnas(d: Diccionario) {
-  return [
-    {
-      id: "producto",
-      titulo: d.pie.producto,
-      enlaces: [
-        { href: "/agentes", label: d.pie.agentes },
-        { href: PRUEBALO.href, label: d.pie.pruebalo },
-        { href: "/precios", label: d.pie.precios },
-      ],
-    },
-    {
-      id: "para-quien",
-      titulo: d.pie.paraQuien,
-      enlaces: d.paraQuien.segmentos.map((s) => ({ href: `/para-quien-es#${s.id}`, label: s.corto })),
-    },
-    {
-      id: "ayuda",
-      titulo: d.pie.ayuda,
-      enlaces: [
-        { href: "/preguntas", label: d.pie.preguntas },
-        { href: "/preguntas#seguridad", label: d.pie.tusDatos },
-        { href: "/contacto", label: d.pie.contacto },
-      ],
-    },
-    {
-      id: "cuenta",
-      titulo: d.pie.cuenta,
-      enlaces: [
-        { href: "/entrar", label: d.pie.entrar },
-        { href: "/panel", label: d.pie.miPanel },
-      ],
-    },
-  ];
-}
+import { legalesPie, menuSitio } from "./sitio/menu-sitio";
+import { t } from "@/i18n";
+import { BotonIdioma } from "@/i18n/Idioma";
+import { idiomaServidor } from "@/i18n/servidor";
+import { CORREO_CONTACTO } from "@/lib/sitio";
 
 /**
- * Pie del sitio: arriba, la marca con una línea de qué es Atendel y cuatro
- * columnas de enlaces; abajo, una franja con el logo, el año, los enlaces de
- * ayuda y el selector de tema.
+ * Pie del sitio (como el pie grande de un sitio de producto): a la izquierda la
+ * marca, una línea de qué es Atendel y cómo escribirnos; a la derecha una
+ * columna por cada desplegable de la barra (Agentes, Cómo se usa, Precios,
+ * Ayuda) y Legal. Abajo, la franja con el año, Entrar, el idioma y el tema.
+ * Salen de los mismos datos que la barra (src/components/sitio/menu-sitio.ts).
  */
 export async function Footer() {
-  const d = await textosServidor();
-  const FRANJA = [
-    { href: "/preguntas#seguridad", label: d.pie.tusDatos },
-    { href: "/contacto", label: d.pie.contacto },
-    ...(legalesCompletos()
-      ? [
-          { href: "/privacidad", label: d.pie.privacidad },
-          { href: "/terminos", label: d.pie.terminos },
-          { href: "/cookies", label: d.pie.cookies },
-          { href: "/privacy", label: d.pie.centro },
-        ]
-      : []),
-  ];
+  const idioma = await idiomaServidor();
+  const d = t(idioma);
+  const { grupos, pie } = menuSitio(idioma);
+  const columnas = [
+    ...grupos.map((g) => ({ id: g.id, titulo: g.etiqueta, enlaces: [g.arriba, ...g.secciones.flatMap((s) => s.items), ...(g.id === "agentes" && g.abajo ? [{ ...g.abajo, titulo: d.barra.pruebalo }] : [])] })),
+    { id: "legal", titulo: pie.legal, enlaces: legalesPie(idioma) },
+  ]
+    // Cada enlace una sola vez (el correo ya va junto a la marca)
+    .map((c, _, todas) => ({ ...c, enlaces: c.enlaces.filter((l) => !l.href.startsWith("mailto:") && !(c.id !== "legal" && todas.some((o) => o.id === "legal" && o.enlaces.some((x) => x.href === l.href)))) }));
   return (
     <footer className="pie-sitio">
       <div className="pie-sitio__arriba">
@@ -70,22 +32,31 @@ export async function Footer() {
             <Marca className="pie-sitio__logo-marca" />
             <span aria-hidden="true">Atendel</span>
           </Link>
-          <p className="pie-sitio__lema">{d.pie.lema}</p>
+          <p className="pie-sitio__lema">{pie.lema}</p>
+          <a href={`mailto:${CORREO_CONTACTO}`} className="pie-sitio__enlace">
+            {pie.escribe}: {CORREO_CONTACTO}
+          </a>
           <p className="pie-sitio__sello">{d.pie.sello}</p>
         </div>
 
         <nav className="pie-sitio__columnas" aria-label={d.pie.aria}>
-          {columnas(d).map((c) => (
+          {columnas.map((c) => (
             <div key={c.id} className="pie-sitio__columna">
               <h2 className="pie-sitio__titulo" id={`pie-${c.id}`}>
                 {c.titulo}
               </h2>
               <ul className="pie-sitio__lista" aria-labelledby={`pie-${c.id}`}>
                 {c.enlaces.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="pie-sitio__enlace">
-                      {l.label}
-                    </Link>
+                  <li key={l.href + l.titulo}>
+                    {l.href.startsWith("mailto:") ? (
+                      <a href={l.href} className="pie-sitio__enlace">
+                        {l.titulo}
+                      </a>
+                    ) : (
+                      <Link href={l.href} className="pie-sitio__enlace">
+                        {l.titulo}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -99,17 +70,19 @@ export async function Footer() {
           <div className="pie-sitio__legal">
             <Marca className="pie-sitio__franja-marca" />
             <p className="pie-sitio__derechos">© {new Date().getFullYear()} Atendel</p>
+            <p className="pie-sitio__derechos">{pie.derechos}</p>
             <ul className="pie-sitio__franja-enlaces" aria-label={d.pie.franja}>
-              {FRANJA.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="pie-sitio__enlace pie-sitio__enlace--chico">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link href="/entrar" className="pie-sitio__enlace pie-sitio__enlace--chico">
+                  {d.barra.entrar}
+                </Link>
+              </li>
             </ul>
           </div>
-          <BotonTema variante="selector" />
+          <div className="pie-sitio__ajustes">
+            <BotonIdioma />
+            <BotonTema variante="selector" />
+          </div>
         </div>
       </div>
     </footer>

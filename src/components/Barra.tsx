@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BotonTema } from "./BotonTema";
 import { FondoFragmentos, MarcaFragmentos } from "./FragmentosMenu";
 import { COLORES, Marca } from "./Logo";
@@ -11,6 +11,8 @@ import { CENTRO_PRIVACIDAD, POLITICAS } from "@/legal/politicas";
 import { IDS_AGENTES, AGENTE_POR_ID } from "@/lib/agentes";
 import { CORREO_CONTACTO } from "@/lib/sitio";
 import { BotonIdioma, useIdioma } from "@/i18n/Idioma";
+import { Personaje } from "./agentes/Personaje";
+import { menuSitio, type GrupoMenu, type ItemMenu } from "./sitio/menu-sitio";
 
 /*
  * La barra del sitio público: la marca y "Atendel" a la izquierda y, a la
@@ -28,22 +30,17 @@ import { BotonIdioma, useIdioma } from "@/i18n/Idioma";
  * - Escape o la X lo cierran y el foco no se sale de él mientras está abierto.
  * Cada lugar va a su página (Agents, Apps, Pricing, Launch, Questions y Privacy).
  *
- * En computadora, la barra lleva además cuatro enlaces (Agentes, Precios, Preguntas y Pruébalo)
- * y a la derecha Entrar. En todas las pantallas, el único botón: «Empieza gratis» (crear la
+ * En computadora, la barra lleva además cuatro desplegables con secciones (Agentes, Cómo se usa,
+ * Precios y Ayuda; src/components/sitio/menu-sitio.ts), Pruébalo y a la derecha Entrar. En todas las pantallas, el único botón: «Empieza gratis» (crear la
  * cuenta de Free), junto al botón del menú. Para quién es, Apps y Descargar van en el menú y en
  * el pie; «Cuándo sale» ya es parte de Precios.
  */
 
-const OPCIONES: { id: "agentes" | "precios" | "preguntas" | "pruebalo"; href: string }[] = [
-  { id: "agentes", href: "/agentes" },
-  { id: "precios", href: "/precios" },
-  { id: "preguntas", href: "/preguntas" },
-  { id: "pruebalo", href: "/pruebalo" },
-];
 
-type Lugar = { id: "apps" | "precios" | "preguntas" | "descargar" | "privacy"; href: string };
+type Lugar = { id: "como" | "apps" | "precios" | "preguntas" | "descargar" | "privacy"; href: string };
 
 const LUGARES: Lugar[] = [
+  { id: "como", href: "/como-se-usa" },
   { id: "apps", href: "/apps" },
   { id: "precios", href: "/precios" },
   { id: "preguntas", href: "/preguntas" },
@@ -69,6 +66,69 @@ function Enlace({ href, className, actual, onClick, children }: { href: string; 
   );
 }
 
+/** Un renglón del desplegable: el personaje (si es un agente), el título y una línea. */
+function ItemMega({ item, onClick }: { item: ItemMenu; onClick: () => void }) {
+  const contenido = (
+    <>
+      {item.agente ? (
+        <span className="barra__mega-cara" aria-hidden="true">
+          <Personaje agente={item.agente} avatar />
+        </span>
+      ) : null}
+      <span className="barra__mega-textos">
+        <span className="barra__mega-nombre">{item.titulo}</span>
+        {item.texto ? <span className="barra__mega-texto">{item.texto}</span> : null}
+      </span>
+    </>
+  );
+  return item.href.startsWith("mailto:") ? (
+    <a href={item.href} className="barra__mega-item" onClick={onClick}>
+      {contenido}
+    </a>
+  ) : (
+    <Link href={item.href} className="barra__mega-item" onClick={onClick}>
+      {contenido}
+    </Link>
+  );
+}
+
+/** Una fila ancha de arriba o de abajo del desplegable («Conoce al equipo →»). */
+function FilaMega({ item, abajo = false, onClick }: { item: ItemMenu; abajo?: boolean; onClick: () => void }) {
+  return (
+    <Link href={item.href} className={`barra__mega-fila${abajo ? " barra__mega-fila--abajo" : ""}`} onClick={onClick}>
+      <span className="barra__mega-textos">
+        <span className="barra__mega-nombre">{item.titulo}</span>
+        {item.texto ? <span className="barra__mega-texto">{item.texto}</span> : null}
+      </span>
+      <Icono nombre="flecha" tam={16} />
+    </Link>
+  );
+}
+
+/** El desplegable de un grupo de la barra: la fila de arriba, las secciones en columnas y la fila de abajo. */
+function PanelMega({ grupo, onClick }: { grupo: GrupoMenu; onClick: () => void }) {
+  return (
+    <div className="barra__mega-caja" style={{ "--cols": grupo.secciones.length } as CSSProperties}>
+      <FilaMega item={grupo.arriba} onClick={onClick} />
+      <div className="barra__mega-cols">
+        {grupo.secciones.map((s) => (
+          <section key={s.titulo} className="barra__mega-seccion" aria-label={s.titulo}>
+            <p className="barra__mega-titulo">{s.titulo}</p>
+            <ul className="barra__mega-lista">
+              {s.items.map((it) => (
+                <li key={it.href + it.titulo}>
+                  <ItemMega item={it} onClick={onClick} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      {grupo.abajo ? <FilaMega item={grupo.abajo} abajo onClick={onClick} /> : null}
+    </div>
+  );
+}
+
 function IconoMenu() {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -79,8 +139,14 @@ function IconoMenu() {
 
 export function Barra({ inicio = false }: { inicio?: boolean }) {
   const pathname = usePathname();
-  const { d } = useIdioma();
+  const { idioma, d } = useIdioma();
   const b = d.barra;
+  const menuGrande = menuSitio(idioma);
+  // El desplegable grande de la barra (computadora): cuál está abierto
+  const [mega, setMega] = useState<GrupoMenu["id"] | null>(null);
+  const espera = useRef<number | undefined>(undefined);
+  const barraRef = useRef<HTMLElement>(null);
+  const megaRef = useRef<HTMLDivElement>(null);
   const [bajando, setBajando] = useState(false);
   const [menu, setMenu] = useState(false);
   const [abierta, setAbierta] = useState<"agentes" | "ayuda" | "legal" | null>(null);
@@ -98,7 +164,53 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
 
   useEffect(() => {
     setMenu(false);
+    setMega(null);
   }, [pathname]);
+
+  // El desplegable se cierra con Escape o al picar fuera de la barra
+  useEffect(() => {
+    if (!mega) return;
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMega(null);
+      document.getElementById(`barra-boton-${mega}`)?.focus();
+    };
+    const fuera = (e: PointerEvent) => {
+      if (!barraRef.current?.contains(e.target as Node)) setMega(null);
+    };
+    window.addEventListener("keydown", tecla);
+    document.addEventListener("pointerdown", fuera);
+    return () => {
+      window.removeEventListener("keydown", tecla);
+      document.removeEventListener("pointerdown", fuera);
+    };
+  }, [mega]);
+  // Con el cursor: abre al pasar (un respiro para no abrir de paso) y cierra al salir de la barra
+  const pasar = (id: GrupoMenu["id"] | null, ms: number) => {
+    window.clearTimeout(espera.current);
+    espera.current = window.setTimeout(() => setMega(id), ms);
+  };
+  const cerrarMega = () => setMega(null);
+  // El desplegable sale debajo del botón que lo abrió (sin salirse de la pantalla) y crece desde él
+  useLayoutEffect(() => {
+    if (!mega) return;
+    const colocar = () => {
+      const cont = megaRef.current;
+      const caja = cont?.querySelector<HTMLElement>(".barra__mega-caja");
+      const boton = document.getElementById(`barra-boton-${mega}`);
+      if (!cont || !caja || !boton) return;
+      const rc = cont.getBoundingClientRect();
+      const rb = boton.getBoundingClientRect();
+      const ancho = caja.getBoundingClientRect().width;
+      const izq = Math.max(16, Math.min(rb.left - rc.left - 8, rc.width - ancho - 16));
+      caja.style.marginLeft = `${izq}px`;
+      caja.style.setProperty("--origen", `${rb.left - rc.left + rb.width / 2 - izq}px`);
+    };
+    colocar();
+    window.addEventListener("resize", colocar);
+    return () => window.removeEventListener("resize", colocar);
+  }, [mega]);
+  const grupoAbierto = menuGrande.grupos.find((g) => g.id === mega);
 
   // Menú abierto: sin scroll atrás, Escape lo cierra y el foco no se sale de él
   useEffect(() => {
@@ -146,7 +258,15 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
 
   return (
     <>
-      <header className={`barra${inicio ? " barra--inicio" : ""}`} data-bajando={bajando ? "true" : "false"}>
+      <header
+        ref={barraRef}
+        className={`barra${inicio ? " barra--inicio" : ""}`}
+        data-bajando={bajando ? "true" : "false"}
+        data-mega={mega ? "true" : "false"}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") pasar(null, 160);
+        }}
+      >
         <a href="#contenido" className="saltar">
           {b.saltar}
         </a>
@@ -158,11 +278,30 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
             </span>
           </Link>
           <nav className="barra__nav" aria-label={b.principal}>
-            {OPCIONES.map((o) => (
-              <Link key={o.id} href={o.href} className="barra__enlace" aria-current={pathname === o.href ? "page" : undefined}>
-                {b[o.id]}
-              </Link>
+            {menuGrande.grupos.map((g) => (
+              <button
+                key={g.id}
+                id={`barra-boton-${g.id}`}
+                type="button"
+                className="barra__enlace barra__enlace--abre"
+                aria-expanded={mega === g.id}
+                aria-controls="barra-mega"
+                data-abierto={mega === g.id ? "true" : "false"}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") pasar(g.id, mega ? 0 : 90);
+                }}
+                onClick={() => {
+                  window.clearTimeout(espera.current);
+                  setMega((m) => (m === g.id ? null : g.id));
+                }}
+              >
+                {g.etiqueta}
+                <Icono nombre="chevron" className="barra__chevron" />
+              </button>
             ))}
+            <Link href="/pruebalo" className="barra__enlace" aria-current={pathname === "/pruebalo" ? "page" : undefined} onPointerEnter={() => pasar(null, 90)}>
+              {menuGrande.pruebalo}
+            </Link>
           </nav>
           <Link href="/entrar" className="barra__enlace barra__entrar">
             {b.entrar}
@@ -181,6 +320,17 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
           >
             <IconoMenu />
           </button>
+        </div>
+        <div
+          ref={megaRef}
+          id="barra-mega"
+          className="barra__mega"
+          data-abierto={grupoAbierto ? "true" : "false"}
+          role="region"
+          aria-label={grupoAbierto?.etiqueta}
+          onPointerEnter={() => window.clearTimeout(espera.current)}
+        >
+          {grupoAbierto ? <PanelMega key={grupoAbierto.id} grupo={grupoAbierto} onClick={cerrarMega} /> : null}
         </div>
       </header>
 
@@ -258,7 +408,7 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
               {LUGARES.map((l, i) => (
                 <li key={l.id} className="menu-sitio__entra" style={orden(i + 3)}>
                   <Enlace href={l.href} className="menu-sitio__grande" actual={pathname === l.href} onClick={cerrar}>
-                    {b[l.id]}
+                    {l.id === "como" ? menuGrande.grupos.find((g) => g.id === "como")?.etiqueta : b[l.id]}
                   </Enlace>
                 </li>
               ))}
