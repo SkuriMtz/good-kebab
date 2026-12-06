@@ -371,7 +371,10 @@ describe("cookie del alta con Google (datos cifrados)", () => {
       const cookie = valorAceptaGoogle(datos, ahora);
       expect(cookie).not.toContain("Ana");
       expect(leerAceptaGoogle(cookie, ahora + 60_000)).toMatchObject({ datos, aceptadoEn: new Date(ahora).toISOString() });
-      expect(leerAceptaGoogle(cookie.slice(0, -4) + "AAAA", ahora)).toBeNull();
+      // Alterada a la mitad (un carácter distinto): no se lee
+      const mitad = Math.floor(cookie.length / 2);
+      const alterada = cookie.slice(0, mitad) + (cookie[mitad] === "A" ? "B" : "A") + cookie.slice(mitad + 1);
+      expect(leerAceptaGoogle(alterada, ahora)).toBeNull();
       expect(leerAceptaGoogle(cookie, ahora + 31 * 60_000)).toBeNull();
       expect(leerAceptaGoogle("x".repeat(5000), ahora)).toBeNull();
     } finally {
