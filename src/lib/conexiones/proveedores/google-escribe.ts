@@ -1,6 +1,6 @@
 import type { ContextoHerramienta, Herramienta } from "@/lib/nucleo-tipos";
 import { argCorreos, argTexto, ErrorArgs, linea, pedirJson } from "../http";
-import { argFilas, argLista, argRango, cuantasCeldas, muestraFilas, type Celda } from "../hojas";
+import { argEncabezados, argFilas, argLista, argRango, cuantasCeldas, exigirNombre, muestraFilas, type Celda } from "../hojas";
 import { ErrorApi } from "../oauth";
 import { exigirEscritura, pedido, sinPermiso } from "./google-acciones";
 
@@ -70,7 +70,7 @@ const sheetsCrear: Herramienta = {
   async ejecutar(args, ctx) {
     const titulo = argTexto(args, "titulo", { requerido: true, max: 150 });
     const pestana = argTexto(args, "pestana", { max: 90 }) || "Datos";
-    const encabezados = argLista(args, "encabezados", { max: 50 });
+    const encabezados = argEncabezados(args);
     const filas = argFilas(args, "filas");
     try {
       await exigirEscritura(ctx, "google_sheets", "crear hojas de cálculo");
@@ -101,17 +101,18 @@ const sheetsAgregarFilas: Herramienta = {
     type: "object",
     properties: {
       spreadsheetId: { type: "string", description: "El id o el link de la hoja." },
+      nombre_hoja: { type: "string", description: "El nombre del archivo de la hoja, tal como sale al buscarla (se revisa antes de escribir)." },
       pestana: { type: "string", description: "Nombre de la pestaña (por omisión, la primera)." },
       filas: { type: "array", items: { type: "array", items: {} }, description: "Las filas a agregar: cada una, una lista de celdas. Máximo 500." },
     },
-    required: ["spreadsheetId", "filas"],
+    required: ["spreadsheetId", "nombre_hoja", "filas"],
     additionalProperties: false,
   },
   hace: {
     categoria: "apps",
     resumen(args) {
       const filas = argFilas(args, "filas", { requerido: true });
-      return `Agregar ${filas.length === 1 ? "1 fila" : `${filas.length} filas`} a tu hoja de Google Sheets: ${muestraFilas(filas)}`;
+      return `Agregar ${filas.length === 1 ? "1 fila" : `${filas.length} filas`} a tu hoja «${linea(argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), 80)}» de Google Sheets: ${muestraFilas(filas)}`;
     },
   },
   async ejecutar(args, ctx) {
@@ -121,6 +122,7 @@ const sheetsAgregarFilas: Herramienta = {
       await exigirEscritura(ctx, "google_sheets", "escribir en tus hojas de cálculo");
       const p = await pedido(ctx);
       const info = await primeraPestana(ctx, id);
+      exigirNombre(info.titulo, argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), "la hoja");
       const pestana = argTexto(args, "pestana", { max: 90 }) || info.pestanas[0] || "Sheet1";
       if (info.pestanas.length && !info.pestanas.includes(pestana)) throw new ErrorArgs(`La hoja no tiene la pestaña «${linea(pestana, 60)}». Tiene: ${info.pestanas.map((t) => linea(t, 40)).join(", ")}.`);
       await pedirJson(`${SHEETS}/${id}/values/${encodeURIComponent(`${pestanaA1(pestana)}!A1`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
@@ -144,10 +146,11 @@ const sheetsCambiarCeldas: Herramienta = {
     type: "object",
     properties: {
       spreadsheetId: { type: "string", description: "El id o el link de la hoja." },
+      nombre_hoja: { type: "string", description: "El nombre del archivo de la hoja, tal como sale al buscarla (se revisa antes de escribir)." },
       rango: { type: "string", description: "Dónde escribir, en notación A1 (por ejemplo «Ventas!B2:C4» o «B2»)." },
       valores: { type: "array", items: { type: "array", items: {} }, description: "Los valores, fila por fila." },
     },
-    required: ["spreadsheetId", "rango", "valores"],
+    required: ["spreadsheetId", "nombre_hoja", "rango", "valores"],
     additionalProperties: false,
   },
   hace: {
@@ -155,7 +158,7 @@ const sheetsCambiarCeldas: Herramienta = {
     resumen(args) {
       const rango = argRango(args, "rango");
       const v = argFilas(args, "valores", { requerido: true, maxFilas: 1000 });
-      return `Cambiar ${cuantasCeldas(v) === 1 ? "1 celda" : `${cuantasCeldas(v)} celdas`} (${rango}) de tu hoja de Google Sheets: ${muestraFilas(v)}`;
+      return `Cambiar ${cuantasCeldas(v) === 1 ? "1 celda" : `${cuantasCeldas(v)} celdas`} (${rango}) de tu hoja «${linea(argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), 80)}» de Google Sheets: ${muestraFilas(v)}`;
     },
   },
   async ejecutar(args, ctx) {
@@ -164,6 +167,7 @@ const sheetsCambiarCeldas: Herramienta = {
     const v = argFilas(args, "valores", { requerido: true, maxFilas: 1000 });
     try {
       await exigirEscritura(ctx, "google_sheets", "escribir en tus hojas de cálculo");
+      exigirNombre((await primeraPestana(ctx, id)).titulo, argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), "la hoja");
       const r = await pedirJson<{ updatedCells?: number }>(`${SHEETS}/${id}/values/${encodeURIComponent(rango)}?valueInputOption=USER_ENTERED`, {
         ...(await pedido(ctx)),
         metodo: "PUT",
@@ -185,20 +189,22 @@ const sheetsBorrarRango: Herramienta = {
     type: "object",
     properties: {
       spreadsheetId: { type: "string", description: "El id o el link de la hoja." },
+      nombre_hoja: { type: "string", description: "El nombre del archivo de la hoja, tal como sale al buscarla (se revisa antes de escribir)." },
       rango: { type: "string", description: "Qué borrar, en notación A1 (por ejemplo «Ventas!A10:F20»)." },
     },
-    required: ["spreadsheetId", "rango"],
+    required: ["spreadsheetId", "nombre_hoja", "rango"],
     additionalProperties: false,
   },
   hace: {
     categoria: "apps",
-    resumen: (args) => `Borrar lo que hay en ${argRango(args, "rango")} de tu hoja de Google Sheets`,
+    resumen: (args) => `Borrar lo que hay en ${argRango(args, "rango")} de tu hoja «${linea(argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), 80)}» de Google Sheets`,
   },
   async ejecutar(args, ctx) {
     const id = idDe(args, "spreadsheetId", "una hoja de Google");
     const rango = argRango(args, "rango");
     try {
       await exigirEscritura(ctx, "google_sheets", "escribir en tus hojas de cálculo");
+      exigirNombre((await primeraPestana(ctx, id)).titulo, argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), "la hoja");
       await pedirJson(`${SHEETS}/${id}/values/${encodeURIComponent(rango)}:clear`, { ...(await pedido(ctx)), metodo: "POST", cuerpo: {} });
       return `Listo: dejé vacío ${rango}.`;
     } catch (e) {
@@ -216,22 +222,24 @@ const sheetsNuevaPestana: Herramienta = {
     type: "object",
     properties: {
       spreadsheetId: { type: "string", description: "El id o el link de la hoja." },
+      nombre_hoja: { type: "string", description: "El nombre del archivo de la hoja, tal como sale al buscarla (se revisa antes de escribir)." },
       pestana: { type: "string", description: "Nombre de la pestaña nueva." },
       encabezados: { type: "array", items: { type: "string" }, description: "Títulos de las columnas (opcional)." },
     },
-    required: ["spreadsheetId", "pestana"],
+    required: ["spreadsheetId", "nombre_hoja", "pestana"],
     additionalProperties: false,
   },
   hace: {
     categoria: "apps",
-    resumen: (args) => `Agregar la pestaña «${linea(argTexto(args, "pestana", { requerido: true, max: 90 }), 60)}» a tu hoja de Google Sheets`,
+    resumen: (args) => `Agregar la pestaña «${linea(argTexto(args, "pestana", { requerido: true, max: 90 }), 60)}» a tu hoja «${linea(argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), 80)}» de Google Sheets`,
   },
   async ejecutar(args, ctx) {
     const id = idDe(args, "spreadsheetId", "una hoja de Google");
     const pestana = argTexto(args, "pestana", { requerido: true, max: 90 });
-    const encabezados = argLista(args, "encabezados", { max: 50 });
+    const encabezados = argEncabezados(args);
     try {
       await exigirEscritura(ctx, "google_sheets", "escribir en tus hojas de cálculo");
+      exigirNombre((await primeraPestana(ctx, id)).titulo, argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), "la hoja");
       const p = await pedido(ctx);
       await pedirJson(`${SHEETS}/${id}:batchUpdate`, { ...p, metodo: "POST", cuerpo: { requests: [{ addSheet: { properties: { title: pestana } } }] } });
       if (encabezados.length)
@@ -335,17 +343,30 @@ const driveMover: Herramienta = {
   agentes: ["iris"],
   esquema: {
     type: "object",
-    properties: { archivo: { type: "string", description: "Id o link del archivo." }, carpeta: { type: "string", description: "Id o link de la carpeta destino." } },
-    required: ["archivo", "carpeta"],
+    properties: {
+      archivo: { type: "string", description: "Id o link del archivo." },
+      nombre_archivo: { type: "string", description: "El nombre del archivo (se revisa antes de moverlo)." },
+      carpeta: { type: "string", description: "Id o link de la carpeta destino." },
+      nombre_carpeta: { type: "string", description: "El nombre de la carpeta destino (se revisa)." },
+    },
+    required: ["archivo", "nombre_archivo", "carpeta", "nombre_carpeta"],
     additionalProperties: false,
   },
-  hace: { categoria: "apps", resumen: () => "Mover un archivo a otra carpeta de tu Google Drive" },
+  hace: {
+    categoria: "apps",
+    resumen: (args) =>
+      `Mover «${linea(argTexto(args, "nombre_archivo", { requerido: true, max: 150 }), 80)}» a la carpeta «${linea(argTexto(args, "nombre_carpeta", { requerido: true, max: 150 }), 80)}» de tu Google Drive`,
+  },
   async ejecutar(args, ctx) {
     const id = idDe(args, "archivo", "un archivo de Drive");
     const carpeta = idDe(args, "carpeta", "una carpeta de Drive");
     const p = await pedido(ctx);
     try {
       const a = await pedirJson<{ name?: string; parents?: string[] }>(`${DRIVE}/${id}?fields=name,parents`, p);
+      exigirNombre(a.name, argTexto(args, "nombre_archivo", { requerido: true, max: 150 }));
+      const c = await pedirJson<{ name?: string; mimeType?: string }>(`${DRIVE}/${carpeta}?fields=name,mimeType`, p);
+      if (c.mimeType !== "application/vnd.google-apps.folder") throw new ErrorArgs("El destino no es una carpeta de Drive.");
+      exigirNombre(c.name, argTexto(args, "nombre_carpeta", { requerido: true, max: 150 }), "la carpeta");
       const quitar = (a.parents ?? []).filter((x) => ID.test(x)).join(",");
       await pedirJson(`${DRIVE}/${id}?${new URLSearchParams({ addParents: carpeta, ...(quitar ? { removeParents: quitar } : {}), fields: "id" })}`, { ...p, metodo: "PATCH", cuerpo: {} });
       return `Listo: moví «${linea(a.name, 120)}» a la otra carpeta.`;
@@ -362,16 +383,27 @@ const driveRenombrar: Herramienta = {
   agentes: ["iris"],
   esquema: {
     type: "object",
-    properties: { archivo: { type: "string", description: "Id o link del archivo." }, nombre: { type: "string", description: "El nombre nuevo." } },
-    required: ["archivo", "nombre"],
+    properties: {
+      archivo: { type: "string", description: "Id o link del archivo." },
+      nombre_actual: { type: "string", description: "Cómo se llama ahora (se revisa antes de cambiarlo)." },
+      nombre: { type: "string", description: "El nombre nuevo." },
+    },
+    required: ["archivo", "nombre_actual", "nombre"],
     additionalProperties: false,
   },
-  hace: { categoria: "apps", resumen: (args) => `Cambiarle el nombre a un archivo de tu Google Drive por «${linea(argTexto(args, "nombre", { requerido: true, max: 150 }), 80)}»` },
+  hace: {
+    categoria: "apps",
+    resumen: (args) =>
+      `Cambiarle el nombre a «${linea(argTexto(args, "nombre_actual", { requerido: true, max: 150 }), 80)}» en tu Google Drive por «${linea(argTexto(args, "nombre", { requerido: true, max: 150 }), 80)}»`,
+  },
   async ejecutar(args, ctx) {
     const id = idDe(args, "archivo", "un archivo de Drive");
     const nombre = argTexto(args, "nombre", { requerido: true, max: 150 });
     try {
-      await pedirJson(`${DRIVE}/${id}?fields=id`, { ...(await pedido(ctx)), metodo: "PATCH", cuerpo: { name: nombre } });
+      const p = await pedido(ctx);
+      const a = await pedirJson<{ name?: string }>(`${DRIVE}/${id}?fields=name`, p);
+      exigirNombre(a.name, argTexto(args, "nombre_actual", { requerido: true, max: 150 }));
+      await pedirJson(`${DRIVE}/${id}?fields=id`, { ...p, metodo: "PATCH", cuerpo: { name: nombre } });
       return `Listo: ahora se llama «${linea(nombre, 120)}».`;
     } catch (e) {
       sinAcceso(e);
@@ -384,12 +416,20 @@ const drivePapelera: Herramienta = {
   descripcion: "MANDA A LA PAPELERA un archivo de Google Drive (se puede recuperar 30 días). Solo archivos que creó Atendel o que el dueño eligió.",
   app: "google_drive",
   agentes: ["iris"],
-  esquema: { type: "object", properties: { archivo: { type: "string", description: "Id o link del archivo." } }, required: ["archivo"], additionalProperties: false },
-  hace: { categoria: "apps", resumen: () => "Mandar un archivo de tu Google Drive a la papelera (se recupera en 30 días)" },
+  esquema: {
+    type: "object",
+    properties: { archivo: { type: "string", description: "Id o link del archivo." }, nombre_archivo: { type: "string", description: "El nombre del archivo (se revisa antes)." } },
+    required: ["archivo", "nombre_archivo"],
+    additionalProperties: false,
+  },
+  hace: { categoria: "apps", resumen: (args) => `Mandar «${linea(argTexto(args, "nombre_archivo", { requerido: true, max: 150 }), 80)}» de tu Google Drive a la papelera (se recupera en 30 días)` },
   async ejecutar(args, ctx) {
     const id = idDe(args, "archivo", "un archivo de Drive");
     try {
-      const a = await pedirJson<{ name?: string }>(`${DRIVE}/${id}?fields=name`, { ...(await pedido(ctx)), metodo: "PATCH", cuerpo: { trashed: true } });
+      const p = await pedido(ctx);
+      const a = await pedirJson<{ name?: string }>(`${DRIVE}/${id}?fields=name`, p);
+      exigirNombre(a.name, argTexto(args, "nombre_archivo", { requerido: true, max: 150 }));
+      await pedirJson(`${DRIVE}/${id}?fields=id`, { ...p, metodo: "PATCH", cuerpo: { trashed: true } });
       return `Listo: mandé «${linea(a.name, 120)}» a la papelera de Drive (se recupera en 30 días).`;
     } catch (e) {
       sinAcceso(e);

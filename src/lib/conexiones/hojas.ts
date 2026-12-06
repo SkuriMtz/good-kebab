@@ -80,6 +80,30 @@ export function argLista(args: Record<string, unknown>, nombre: string, o: { max
   return lista;
 }
 
+/** Encabezados de columnas: textos limpios como cualquier celda (nada de fórmulas). */
+export function argEncabezados(args: Record<string, unknown>, nombre = "encabezados"): Celda[] {
+  return argLista(args, nombre, { max: 50 }).map(celdaSegura);
+}
+
+const normal = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\.[a-z0-9]{1,8}$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Lo que el dueño aprobó dice el NOMBRE del archivo; antes de tocarlo se revisa que el archivo
+ * real se llame así (si no, no se hace nada: así no se aprueba a ciegas un id que vino de fuera).
+ */
+export function exigirNombre(real: string | undefined, dicho: string, que = "el archivo"): void {
+  const a = normal(real ?? "");
+  const b = normal(dicho);
+  if (b.length < 2 || !a || !(a === b || a.includes(b))) throw new ErrorArgs(`No lo hice: ${que} con ese id se llama «${(real ?? "").slice(0, 80)}», no «${dicho.slice(0, 80)}». Revisa cuál es.`);
+}
+
 /** Un rango en notación A1 («Ventas!A1:D20», «A2», «'Hoja 1'!B:B»), sin cosas raras. */
 export function argRango(args: Record<string, unknown>, nombre: string, requerido = true): string {
   const v = args[nombre];

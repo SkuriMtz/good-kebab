@@ -1,6 +1,6 @@
 import type { ContextoHerramienta, Herramienta, IdApp } from "@/lib/nucleo-tipos";
 import { argCorreos, argTexto, ErrorArgs, ErrorPermiso, linea, pedirJson } from "../http";
-import { argFilas, argLista, cuantasCeldas, muestraFilas, type Celda } from "../hojas";
+import { argEncabezados, argFilas, cuantasCeldas, exigirNombre, muestraFilas, type Celda } from "../hojas";
 import { ErrorApi } from "../oauth";
 
 /**
@@ -48,6 +48,16 @@ function argNombre(args: Record<string, unknown>, nombre: string): string {
   const t = argTexto(args, nombre, { requerido: true, max: 150 }).replace(/[\\/:*?"<>|#%]/g, " ").replace(/\s+/g, " ").trim();
   if (!t || t === "." || t === "..") throw new ErrorArgs("Ese nombre de archivo no sirve.");
   return t;
+}
+
+/** El nombre real del archivo (y si es carpeta), para revisarlo contra lo que se aprobó. */
+async function itemDe(ctx: ContextoHerramienta, id: string): Promise<{ name?: string; folder?: unknown }> {
+  return pedirJson<{ name?: string; folder?: unknown }>(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}?$select=name,folder`, await pedido(ctx));
+}
+const NOMBRE_ARCHIVO = { type: "string", description: "El nombre del archivo, tal como sale en onedrive_buscar (se revisa antes de tocarlo)." };
+const dichoNombre = (args: Record<string, unknown>) => argTexto(args, "nombre_archivo", { requerido: true, max: 150 });
+async function revisarNombre(ctx: ContextoHerramienta, id: string, args: Record<string, unknown>) {
+  exigirNombre((await itemDe(ctx, id)).name, dichoNombre(args));
 }
 
 /* ---------------- Excel ---------------- */
@@ -114,7 +124,7 @@ const excelCrear: Herramienta = {
   async ejecutar(args, ctx) {
     const nombre = argNombre(args, "nombre").replace(/\.xlsx$/i, "");
     const carpeta = argRuta(args, "carpeta");
-    const encabezados = argLista(args, "encabezados", { max: 50 });
+    const encabezados = argEncabezados(args);
     const filas = argFilas(args, "filas");
     try {
       const p = await pedido(ctx);
@@ -145,25 +155,26 @@ const excelAgregarFilas: Herramienta = {
   agentes: ["iris"],
   esquema: {
     type: "object",
-    properties: {
+    properties: { nombre_archivo: NOMBRE_ARCHIVO,
       id: { type: "string", description: "El id del archivo de Excel." },
       hoja: { type: "string", description: "Nombre de la hoja (por omisión, la primera)." },
       filas: { type: "array", items: { type: "array", items: {} }, description: "Las filas a agregar. Máximo 500." },
     },
-    required: ["id", "filas"],
+    required: ["id", "nombre_archivo", "filas"],
     additionalProperties: false,
   },
   hace: {
     categoria: "apps",
     resumen(args) {
       const filas = argFilas(args, "filas", { requerido: true });
-      return `Agregar ${filas.length === 1 ? "1 fila" : `${filas.length} filas`} a tu Excel de OneDrive: ${muestraFilas(filas)}`;
+      return `Agregar ${filas.length === 1 ? "1 fila" : `${filas.length} filas`} a tu Excel «${linea(dichoNombre(args), 80)}»: ${muestraFilas(filas)}`;
     },
   },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     const filas = argFilas(args, "filas", { requerido: true });
     try {
+      await revisarNombre(ctx, id, args);
       const hoja = await hojaDe(ctx, id, argTexto(args, "hoja", { max: 100 }));
       const usado = await pedirJson<{ address?: string; values?: unknown[][] }>(`${hojaUrl(id, hoja)}/usedRange(valuesOnly=true)?$select=address,values`, await pedido(ctx));
       const vacio = !(usado.values ?? []).some((f) => f.some((c) => c !== "" && c !== null));
@@ -184,20 +195,20 @@ const excelCambiarCeldas: Herramienta = {
   agentes: ["iris"],
   esquema: {
     type: "object",
-    properties: {
+    properties: { nombre_archivo: NOMBRE_ARCHIVO,
       id: { type: "string", description: "El id del archivo de Excel." },
       hoja: { type: "string", description: "Nombre de la hoja (por omisión, la primera)." },
       desde: { type: "string", description: "La celda donde empieza, por ejemplo «B2»." },
       valores: { type: "array", items: { type: "array", items: {} }, description: "Los valores, fila por fila." },
     },
-    required: ["id", "desde", "valores"],
+    required: ["id", "nombre_archivo", "desde", "valores"],
     additionalProperties: false,
   },
   hace: {
     categoria: "apps",
     resumen(args) {
       const v = argFilas(args, "valores", { requerido: true, maxFilas: 1000 });
-      return `Cambiar ${cuantasCeldas(v) === 1 ? "1 celda" : `${cuantasCeldas(v)} celdas`} de tu Excel desde ${argTexto(args, "desde", { requerido: true, max: 12, patron: CELDA })}: ${muestraFilas(v)}`;
+      return `Cambiar ${cuantasCeldas(v) === 1 ? "1 celda" : `${cuantasCeldas(v)} celdas`} de tu Excel «${linea(dichoNombre(args), 80)}» desde ${argTexto(args, "desde", { requerido: true, max: 12, patron: CELDA })}: ${muestraFilas(v)}`;
     },
   },
   async ejecutar(args, ctx) {
@@ -205,6 +216,7 @@ const excelCambiarCeldas: Herramienta = {
     const desde = argTexto(args, "desde", { requerido: true, max: 12, patron: CELDA }).toUpperCase();
     const v = argFilas(args, "valores", { requerido: true, maxFilas: 1000 });
     try {
+      await revisarNombre(ctx, id, args);
       const hoja = await hojaDe(ctx, id, argTexto(args, "hoja", { max: 100 }));
       await escribirRango(ctx, id, hoja, desde, v);
       return `Listo: cambié ${cuantasCeldas(v)} celdas de la hoja «${linea(hoja, 60)}» (${rangoDesde(desde, parejas(v))}).`;
@@ -221,15 +233,16 @@ const excelBorrarRango: Herramienta = {
   agentes: ["iris"],
   esquema: {
     type: "object",
-    properties: { id: { type: "string" }, hoja: { type: "string" }, rango: { type: "string", description: "Por ejemplo «A10:F20»." } },
-    required: ["id", "rango"],
+    properties: { nombre_archivo: NOMBRE_ARCHIVO, id: { type: "string" }, hoja: { type: "string" }, rango: { type: "string", description: "Por ejemplo «A10:F20»." } },
+    required: ["id", "nombre_archivo", "rango"],
     additionalProperties: false,
   },
-  hace: { categoria: "apps", resumen: (args) => `Borrar lo que hay en ${argTexto(args, "rango", { requerido: true, max: 20, patron: RANGO })} de tu Excel de OneDrive` },
+  hace: { categoria: "apps", resumen: (args) => `Borrar lo que hay en ${argTexto(args, "rango", { requerido: true, max: 20, patron: RANGO })} de tu Excel «${linea(dichoNombre(args), 80)}»` },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     const rango = argTexto(args, "rango", { requerido: true, max: 20, patron: RANGO }).toUpperCase();
     try {
+      await revisarNombre(ctx, id, args);
       const hoja = await hojaDe(ctx, id, argTexto(args, "hoja", { max: 100 }));
       await pedirJson(`${hojaUrl(id, hoja)}/range(address='${rango}')/clear`, { ...(await pedido(ctx)), metodo: "POST", cuerpo: { applyTo: "Contents" } });
       return `Listo: dejé vacío ${rango} de la hoja «${linea(hoja, 60)}».`;
@@ -246,16 +259,17 @@ const excelNuevaHoja: Herramienta = {
   agentes: ["iris"],
   esquema: {
     type: "object",
-    properties: { id: { type: "string" }, hoja: { type: "string", description: "Nombre de la hoja nueva." }, encabezados: { type: "array", items: { type: "string" } } },
-    required: ["id", "hoja"],
+    properties: { nombre_archivo: NOMBRE_ARCHIVO, id: { type: "string" }, hoja: { type: "string", description: "Nombre de la hoja nueva." }, encabezados: { type: "array", items: { type: "string" } } },
+    required: ["id", "nombre_archivo", "hoja"],
     additionalProperties: false,
   },
-  hace: { categoria: "apps", resumen: (args) => `Agregar la hoja «${linea(argTexto(args, "hoja", { requerido: true, max: 31 }), 40)}» a tu Excel de OneDrive` },
+  hace: { categoria: "apps", resumen: (args) => `Agregar la hoja «${linea(argTexto(args, "hoja", { requerido: true, max: 31 }), 40)}» a tu Excel «${linea(dichoNombre(args), 80)}»` },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     const hoja = argTexto(args, "hoja", { requerido: true, max: 31 }).replace(/[\\/?*[\]:]/g, " ").trim();
-    const encabezados = argLista(args, "encabezados", { max: 50 });
+    const encabezados = argEncabezados(args);
     try {
+      await revisarNombre(ctx, id, args);
       await pedirJson(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}/workbook/worksheets/add`, { ...(await pedido(ctx)), metodo: "POST", cuerpo: { name: hoja } });
       if (encabezados.length) await escribirRango(ctx, id, hoja, "A1", [encabezados]);
       return `Listo: agregué la hoja «${linea(hoja, 60)}».`;
@@ -335,13 +349,14 @@ const onedriveMover: Herramienta = {
   descripcion: "MUEVE un archivo de OneDrive (id, de onedrive_buscar) a otra carpeta (ruta, por ejemplo «Facturas/2026»).",
   app: "onedrive",
   agentes: ["iris"],
-  esquema: { type: "object", properties: { id: { type: "string" }, carpeta: { type: "string", description: "Ruta de la carpeta destino." } }, required: ["id", "carpeta"], additionalProperties: false },
-  hace: { categoria: "apps", resumen: (args) => `Mover un archivo de tu OneDrive a «${linea(argRuta(args, "carpeta"), 80)}»` },
+  esquema: { type: "object", properties: { nombre_archivo: NOMBRE_ARCHIVO, id: { type: "string" }, carpeta: { type: "string", description: "Ruta de la carpeta destino." } }, required: ["id", "nombre_archivo", "carpeta"], additionalProperties: false },
+  hace: { categoria: "apps", resumen: (args) => `Mover «${linea(dichoNombre(args), 80)}» de tu OneDrive a «${linea(argRuta(args, "carpeta"), 80)}»` },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     const ruta = argRuta(args, "carpeta");
     if (!ruta) throw new ErrorArgs("Dime a qué carpeta lo muevo.");
     try {
+      await revisarNombre(ctx, id, args);
       const destino = await idCarpeta(ctx, ruta);
       const i = await pedirJson<{ name?: string }>(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}`, { ...(await pedido(ctx)), metodo: "PATCH", cuerpo: { parentReference: { id: destino } } });
       return `Listo: moví «${linea(i.name, 120)}» a ${linea(ruta, 80)}.`;
@@ -356,14 +371,23 @@ const onedriveRenombrar: Herramienta = {
   descripcion: "CAMBIA el nombre de un archivo o carpeta de OneDrive (id, de onedrive_buscar). Conserva la extensión si no la das.",
   app: "onedrive",
   agentes: ["iris"],
-  esquema: { type: "object", properties: { id: { type: "string" }, nombre: { type: "string" } }, required: ["id", "nombre"], additionalProperties: false },
-  hace: { categoria: "apps", resumen: (args) => `Cambiarle el nombre a un archivo de tu OneDrive por «${linea(argNombre(args, "nombre"), 80)}»` },
+  esquema: {
+    type: "object",
+    properties: { id: { type: "string" }, nombre_actual: { type: "string", description: "Cómo se llama ahora (se revisa antes)." }, nombre: { type: "string" } },
+    required: ["id", "nombre_actual", "nombre"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "apps",
+    resumen: (args) => `Cambiarle el nombre a «${linea(argTexto(args, "nombre_actual", { requerido: true, max: 150 }), 80)}» en tu OneDrive por «${linea(argNombre(args, "nombre"), 80)}»`,
+  },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     let nombre = argNombre(args, "nombre");
     try {
       const p = await pedido(ctx);
       const antes = await pedirJson<{ name?: string }>(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}?$select=name`, p);
+      exigirNombre(antes.name, argTexto(args, "nombre_actual", { requerido: true, max: 150 }));
       const ext = antes.name?.match(/\.[A-Za-z0-9]{1,8}$/)?.[0];
       if (ext && !/\.[A-Za-z0-9]{1,8}$/.test(nombre)) nombre += ext;
       await pedirJson(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}`, { ...p, metodo: "PATCH", cuerpo: { name: nombre } });
@@ -376,16 +400,18 @@ const onedriveRenombrar: Herramienta = {
 
 const onedrivePapelera: Herramienta = {
   nombre: "onedrive_mandar_a_papelera",
-  descripcion: "MANDA A LA PAPELERA de OneDrive un archivo o carpeta (id, de onedrive_buscar). Se puede recuperar desde la papelera.",
+  descripcion: "MANDA A LA PAPELERA de OneDrive un archivo (id y nombre, de onedrive_buscar; no carpetas). Se puede recuperar desde la papelera.",
   app: "onedrive",
   agentes: ["iris"],
-  esquema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
-  hace: { categoria: "apps", resumen: () => "Mandar un archivo de tu OneDrive a la papelera (se puede recuperar)" },
+  esquema: { type: "object", properties: { nombre_archivo: NOMBRE_ARCHIVO, id: { type: "string" } }, required: ["id", "nombre_archivo"], additionalProperties: false },
+  hace: { categoria: "apps", resumen: (args) => `Mandar «${linea(dichoNombre(args), 80)}» de tu OneDrive a la papelera (se puede recuperar)` },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     try {
       const p = await pedido(ctx);
-      const i = await pedirJson<{ name?: string }>(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}?$select=name`, p);
+      const i = await itemDe(ctx, id);
+      if (i.folder) throw new ErrorArgs("Por seguridad solo mando archivos a la papelera, no carpetas completas.");
+      exigirNombre(i.name, dichoNombre(args));
       await pedirJson(`${GRAPH}/me/drive/items/${encodeURIComponent(id)}`, { ...p, metodo: "DELETE" });
       return `Listo: mandé «${linea(i.name, 120)}» a la papelera de OneDrive.`;
     } catch (e) {
