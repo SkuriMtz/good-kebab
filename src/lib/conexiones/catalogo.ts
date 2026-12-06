@@ -60,32 +60,32 @@ export const CATALOGO: readonly AppConectable[] = [
   app("whatsapp_business", "WhatsApp Business", "mensajes", "meta", "oauth", ["lola"], "Ver tus números y plantillas de WhatsApp Business (los mensajes llegarán cuando se active el webhook). Solo lectura.", {
     requiereAprobacion: META,
   }),
-  app("instagram", "Instagram", "mensajes", "meta", "oauth", ["lola", "victor"], "Leer los mensajes directos de tu cuenta de negocio. Solo lectura.", { requiereAprobacion: META }),
-  app("messenger", "Messenger", "mensajes", "meta", "oauth", ["lola", "victor"], "Leer los mensajes de tu página de Facebook. Solo lectura.", { requiereAprobacion: META }),
-  app("telegram", "Telegram", "mensajes", "telegram", "llave", ["lola"], "Leer los mensajes que recibe el bot de tu negocio. Solo lectura."),
-  app("slack", "Slack", "mensajes", "slack", "oauth", ["iris"], "Leer los canales de tu equipo para resumir lo que pasó. Solo lectura."),
+  app("instagram", "Instagram", "mensajes", "meta", "oauth", ["lola", "victor"], "Leer los mensajes directos de tu cuenta de negocio y contestarlos por ti (con tu aprobación).", { requiereAprobacion: META }),
+  app("messenger", "Messenger", "mensajes", "meta", "oauth", ["lola", "victor"], "Leer los mensajes de tu página de Facebook y contestarlos por ti (con tu aprobación).", { requiereAprobacion: META }),
+  app("telegram", "Telegram", "mensajes", "telegram", "llave", ["lola"], "Leer los mensajes que recibe el bot de tu negocio y contestarlos por ti."),
+  app("slack", "Slack", "mensajes", "slack", "oauth", ["iris"], "Leer los canales de tu equipo para resumir lo que pasó y mandar mensajes a un canal por ti."),
   // Agenda y reuniones
-  app("calendly", "Calendly", "agenda", "calendly", "oauth", ["lola"], "Ver las citas que tus clientes agendan en Calendly. Solo lectura."),
-  app("zoom", "Zoom", "agenda", "zoom", "oauth", ["lola"], "Ver tus próximas reuniones de Zoom. Solo lectura."),
+  app("calendly", "Calendly", "agenda", "calendly", "oauth", ["lola"], "Ver las citas que agendan en Calendly, cancelarlas y crear links de un solo uso para agendar."),
+  app("zoom", "Zoom", "agenda", "zoom", "oauth", ["lola"], "Ver tus próximas reuniones de Zoom y crear reuniones por ti."),
   // Documentos, datos y trabajo
-  app("notion", "Notion", "documentos", "notion", "oauth", ["iris"], "Buscar y leer las páginas de Notion que compartas con Atendel. Solo lectura."),
-  app("dropbox", "Dropbox", "documentos", "dropbox", "oauth", ["iris"], "Buscar y leer tus archivos de Dropbox. Solo lectura."),
+  app("notion", "Notion", "documentos", "notion", "oauth", ["iris"], "Buscar y leer las páginas de Notion que compartas con Atendel, y crear páginas o agregarles texto."),
+  app("dropbox", "Dropbox", "documentos", "dropbox", "oauth", ["iris"], "Buscar y leer tus archivos de Dropbox, y crear carpetas y archivos, moverlos o borrarlos por ti."),
   app("airtable", "Airtable", "documentos", "airtable", "llave", ["iris"], "Leer tus bases y tablas de Airtable, y agregar registros por ti."),
   app("trello", "Trello", "documentos", "trello", "llave", ["iris"], "Ver tus tableros y tarjetas de Trello, y crear tarjetas por ti."),
   app("todoist", "Todoist", "agenda", "todoist", "llave", ["iris"], "Ver tus pendientes de Todoist, y crear o completar tareas por ti."),
   // Clientes (CRM)
-  app("hubspot", "HubSpot", "clientes", "hubspot", "oauth", ["victor"], "Ver tus contactos y negocios en HubSpot. Solo lectura."),
+  app("hubspot", "HubSpot", "clientes", "hubspot", "oauth", ["victor"], "Ver tus contactos y negocios en HubSpot, y crear o actualizar contactos y negocios por ti."),
   // v3 · Ventas, CRM, formularios y reseñas (E)
-  app("zoho_crm", "Zoho CRM", "clientes", "zoho", "oauth", ["victor"], "Buscar tus contactos y tratos en Zoho CRM. Solo lectura."),
-  app("pipedrive", "Pipedrive", "clientes", "pipedrive", "oauth", ["victor"], "Buscar tus personas y tratos en Pipedrive. Solo lectura."),
-  app("kommo", "Kommo", "clientes", "kommo", "oauth", ["victor"], "Buscar tus leads y contactos en Kommo. Solo lectura."),
+  app("zoho_crm", "Zoho CRM", "clientes", "zoho", "oauth", ["victor"], "Buscar tus contactos y tratos en Zoho CRM, y crear contactos y tratos por ti."),
+  app("pipedrive", "Pipedrive", "clientes", "pipedrive", "oauth", ["victor"], "Buscar tus personas y tratos en Pipedrive, y crear personas, tratos y actividades por ti."),
+  app("kommo", "Kommo", "clientes", "kommo", "oauth", ["victor"], "Buscar tus leads y contactos en Kommo, y crear leads y tareas por ti."),
   app("google_forms", "Google Forms", "clientes", "google", "oauth", ["victor"], "Leer las respuestas de tus formularios de Google y crear formularios nuevos por ti."),
-  app("typeform", "Typeform", "clientes", "typeform", "oauth", ["victor"], "Ver tus formularios de Typeform y leer sus respuestas. Solo lectura."),
-  app("mailchimp", "Mailchimp", "clientes", "mailchimp", "oauth", ["victor"], "Ver tus audiencias y cómo les fue a tus campañas enviadas. Solo lectura."),
+  app("typeform", "Typeform", "clientes", "typeform", "oauth", ["victor"], "Ver tus formularios de Typeform, leer sus respuestas y crear formularios nuevos por ti."),
+  app("mailchimp", "Mailchimp", "clientes", "mailchimp", "oauth", ["victor"], "Ver tus audiencias y campañas, agregar contactos y preparar o mandar campañas por ti (mandar, siempre con tu aprobación)."),
   app("facebook_resenas", "Reseñas de Facebook", "resenas", "meta", "oauth", ["victor"], "Leer las recomendaciones y reseñas de tu página de Facebook. Solo lectura.", { requiereAprobacion: META }),
   // v3 · Reservas y citas (E). Las que no tienen API pública quedan en camino (fase 2), sin inventar.
-  app("acuity", "Acuity Scheduling", "reservas", "acuity", "llave", ["lola"], "Ver tus citas, las de un cliente y tus servicios en Acuity. Solo lectura."),
-  app("simplybook", "SimplyBook.me", "reservas", "simplybook", "llave", ["lola"], "Ver tus reservas, las de un cliente y tus servicios en SimplyBook.me. Solo lectura."),
+  app("acuity", "Acuity Scheduling", "reservas", "acuity", "llave", ["lola"], "Ver tus citas y servicios en Acuity, y agendar, mover o cancelar citas por ti."),
+  app("simplybook", "SimplyBook.me", "reservas", "simplybook", "llave", ["lola"], "Ver tus reservas, las de un cliente y tus servicios en SimplyBook.me, y cancelar reservas por ti."),
   app("setmore", "Setmore", "reservas", null, null, ["lola"], "Aún no tiene conexión pública: Setmore da su API solo a cuentas Pro que aprueba por correo.", { fase: 2 }),
   app("agendapro", "AgendaPro", "reservas", null, null, ["lola"], "Aún no tiene conexión pública: AgendaPro no publica la documentación de su API.", { fase: 2 }),
   app("fresha", "Fresha", "reservas", null, null, ["lola"], "Aún no tiene conexión pública: Fresha no ofrece una API para conectar tu cuenta.", { fase: 2 }),
@@ -94,11 +94,11 @@ export const CATALOGO: readonly AppConectable[] = [
   // Pagos y ventas
   app("stripe", "Stripe", "pagos", "stripe", "llave", ["iris", "victor"], "Ver tus cobros, y crear links de pago, clientes y facturas, reembolsar o cancelar suscripciones por ti (lo de dinero, con tu aprobación)."),
   app("mercado_pago", "Mercado Pago", "pagos", "mercadopago", "oauth", ["iris"], "Ver los pagos que recibes, y crear links de pago o reembolsar por ti (lo de dinero, con tu aprobación)."),
-  app("mercado_libre", "Mercado Libre", "pagos", "mercadolibre", "oauth", ["iris", "victor"], "Ver tus ventas y preguntas de compradores en Mercado Libre. Solo lectura."),
-  app("shopify", "Shopify", "pagos", "shopify", "oauth", ["iris", "victor"], "Ver los pedidos, el inventario y los clientes de tu tienda en línea. Solo lectura.", {
+  app("mercado_libre", "Mercado Libre", "pagos", "mercadolibre", "oauth", ["iris", "victor"], "Ver tus ventas y preguntas, contestar preguntas de compradores y cambiar precio o cantidad de tus publicaciones por ti."),
+  app("shopify", "Shopify", "pagos", "shopify", "oauth", ["iris", "victor"], "Ver los pedidos, el inventario y los clientes de tu tienda, y crear códigos de descuento o notas en pedidos por ti.", {
     requiereAprobacion: SHOPIFY,
   }),
-  app("tienda_nube", "Tiendanube", "pagos", "tiendanube", "oauth", ["iris", "victor"], "Ver los pedidos y productos de tu tienda en línea. Solo lectura."),
+  app("tienda_nube", "Tiendanube", "pagos", "tiendanube", "oauth", ["iris", "victor"], "Ver los pedidos y productos de tu tienda, y crear cupones o marcar pedidos como enviados por ti."),
   app("clip", "Clip", "pagos", null, null, ["clara", "victor"], "Ver las ventas que cobras con tu terminal Clip.", { fase: 2 }),
   // v3 · Pagos en México (G)
   app("paypal", "PayPal", "pagos", "paypal", "llave", ["iris"], "Ver tus movimientos de PayPal, y mandar facturas o reembolsar por ti (lo de dinero, con tu aprobación)."),
@@ -106,16 +106,16 @@ export const CATALOGO: readonly AppConectable[] = [
   app("openpay", "Openpay", "pagos", "openpay", "llave", ["iris", "victor"], "Ver tus cargos y clientes, y crear referencias de pago en tienda o reembolsar por ti (lo de dinero, con tu aprobación)."),
   app("square", "Square", "pagos", "square", "oauth", ["iris", "victor", "lola"], "Ver tus pagos, clientes y citas, y crear links de pago, guardar clientes, reembolsar o cancelar citas por ti."),
   // Contabilidad (Zoho Books va con el mismo OAuth de Zoho que Zoho CRM)
-  app("zoho_books", "Zoho Books", "contabilidad", "zoho", "oauth", ["clara", "iris"], "Ver tus facturas y clientes de Zoho Books. Solo lectura."),
+  app("zoho_books", "Zoho Books", "contabilidad", "zoho", "oauth", ["clara", "iris"], "Ver tus facturas y clientes de Zoho Books, y dejar facturas en borrador por ti."),
   // v3 · Contabilidad y facturas (G)
-  app("facturama", "Facturama", "contabilidad", "facturama", "llave", ["iris", "victor"], "Ver tus facturas (CFDI) emitidas y buscarlas por RFC o cliente. Solo lectura: no timbra ni cancela."),
-  app("alegra", "Alegra", "contabilidad", "alegra", "llave", ["iris", "victor"], "Ver tus facturas, los cobros que registras y tus contactos de Alegra. Solo lectura."),
+  app("facturama", "Facturama", "contabilidad", "facturama", "llave", ["iris", "victor"], "Ver tus facturas (CFDI) y timbrar facturas nuevas por ti, siempre con tu aprobación."),
+  app("alegra", "Alegra", "contabilidad", "alegra", "llave", ["iris", "victor"], "Ver tus facturas, cobros y contactos de Alegra, y crear clientes o facturas (sin timbrar) por ti."),
   app("holded", "Holded", "contabilidad", "holded", "llave", ["iris", "victor"], "Ver tus facturas, presupuestos, pedidos y contactos de Holded. Solo lectura."),
-  app("quickbooks", "QuickBooks", "contabilidad", "quickbooks", "oauth", ["iris", "victor"], "Ver tus facturas, los pagos que recibes y tus clientes de QuickBooks. Solo lectura.", {
+  app("quickbooks", "QuickBooks", "contabilidad", "quickbooks", "oauth", ["iris", "victor"], "Ver tus facturas, pagos y clientes de QuickBooks, y crear facturas por ti.", {
     requiereAprobacion: INTUIT,
   }),
   // Facturación
-  app("cfdi", "Facturas CFDI", "facturacion", "facturapi", "llave", ["iris"], "Leer tus facturas electrónicas para llevar cobros y pagos. Solo lectura."),
+  app("cfdi", "Facturas CFDI", "facturacion", "facturapi", "llave", ["iris"], "Leer tus facturas electrónicas, y timbrar o cancelar facturas (CFDI) por ti, siempre con tu aprobación."),
 ];
 
 export const APP_POR_ID = Object.fromEntries(CATALOGO.map((a) => [a.id, a])) as Record<IdApp, AppConectable>;
@@ -130,7 +130,10 @@ export const esIdApp = (v: unknown): v is IdApp => typeof v === "string" && Obje
 export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable",
   "google_drive", "google_sheets", "google_contacts", "google_business", "google_forms",
   "onedrive", "excel", "outlook_contacts",
-  "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square"];
+  "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square",
+  "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
+  "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "typeform", "simplybook",
+  "cfdi", "facturama", "alegra", "quickbooks", "zoho_books", "messenger", "instagram"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";
