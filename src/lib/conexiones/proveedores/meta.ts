@@ -1,6 +1,6 @@
 import { createHmac } from "crypto";
 import type { Adaptador, IdApp, Tokens } from "@/lib/nucleo-tipos";
-import {
+import { argTexto,
   ErrorProveedor,
   argEntero,
   consulta,
@@ -164,7 +164,7 @@ async function conversaciones(t: Tokens, plataforma: "messenger" | "instagram", 
   return lista
     .map((c) => {
       const otros = (c.participants?.data ?? []).filter((p) => p.id !== propio);
-      const quien = otros.map((p) => p.name || (p.username ? `@${p.username}` : "")).filter(Boolean).join(", ") || "una persona";
+      const quien = otros.map((p) => unir(p.name || (p.username ? `@${p.username}` : ""), p.id ? `id ${p.id}` : "")).filter(Boolean).join(", ") || "una persona";
       const mensajes = [...(c.messages?.data ?? [])]
         .reverse()
         .map((m) => {
@@ -184,6 +184,60 @@ function wabaDe(t: Tokens) {
 
 const SIN_HISTORIAL =
   "La API de WhatsApp Cloud no deja leer el historial viejo de chats; los mensajes nuevos de los clientes llegan solos a Atendel (se ven con ver_atendel, parte whatsapp).";
+
+/* ---------------- Lo que HACE: contestar mensajes directos ---------------- */
+
+function crearResponder(plataforma: "messenger" | "instagram") {
+  const nombreApp = plataforma === "instagram" ? "Instagram" : "Messenger";
+  return herramienta({
+    nombre: `${plataforma}_responder`,
+    descripcion: `CONTESTA un mensaje directo de ${nombreApp} a una persona que escribió en las últimas 24 horas: por su id (como sale en las conversaciones)${plataforma === "instagram" ? " o su @usuario" : ""}. El nombre visible no sirve: cualquiera puede ponerse cualquier nombre.`,
+    app: plataforma,
+    agentes: ["lola"],
+    proveedor: NOMBRE,
+    esquema: esquema({ a_quien: { type: "string", description: plataforma === "instagram" ? "Id o @usuario de la persona." : "Id de la persona." }, texto: { type: "string" } }, ["a_quien", "texto"]),
+    hace: {
+      categoria: "seguimiento",
+      textoQueSale: (args) => (typeof args.texto === "string" ? args.texto : ""),
+      resumen: (args) => `Contestarle por ${nombreApp} a ${linea(String(args.a_quien ?? ""), 40)}: «${linea(String(args.texto ?? ""), 160)}»`,
+    },
+    async ejecutar(args, ctx) {
+      const dicho = argTexto(args, "a_quien", 80).trim();
+      const texto = argTexto(args, "texto", 2000);
+      if (!texto) throw new ErrorProveedor("Falta el texto.");
+      const porUsuario = plataforma === "instagram" && /^@[A-Za-z0-9._]{1,30}$/.test(dicho);
+      if (!porUsuario && !/^\d{5,25}$/.test(dicho)) throw new ErrorProveedor(`Dime su id${plataforma === "instagram" ? " o su @usuario" : ""} (como sale en las conversaciones); el nombre no basta.`);
+      const t = await ctx.token();
+      const pagina = t.extra?.page_id;
+      const tokenPagina = t.extra?.page_token;
+      if (!pagina || !tokenPagina) throw new ErrorProveedor("No encontré una página de Facebook en tu conexión de Meta. Vuelve a conectar y elige tu página.");
+      // La persona tiene que estar en una conversación reciente con la página
+      const datos = await graph<{ data?: { updated_time?: string; participants?: { data?: { id?: string; username?: string }[] } }[] }>(
+        `/${pagina}/conversations`,
+        tokenPagina,
+        { platform: plataforma, fields: "participants,updated_time", limit: 25 },
+        { senal: ctx.senal },
+      );
+      const propio = plataforma === "instagram" ? t.extra?.ig_user_id : pagina;
+      const dia = Date.now() - 24 * 3_600_000;
+      const encontrados = (datos.data ?? [])
+        .filter((c) => c.updated_time && Date.parse(c.updated_time) > dia)
+        .flatMap((c) => c.participants?.data ?? [])
+        .filter((p) => p.id && p.id !== propio && (porUsuario ? `@${(p.username ?? "").toLowerCase()}` === dicho.toLowerCase() : p.id === dicho));
+      const ids = Array.from(new Set(encontrados.map((p) => p.id as string)));
+      if (ids.length !== 1 || !/^\d{5,25}$/.test(ids[0])) throw new ErrorProveedor(`No encontré a ${linea(dicho, 40)} en las conversaciones de las últimas 24 horas (después de 24 horas ${nombreApp} ya no deja contestar).`);
+      await graph(`/${pagina}/messages`, tokenPagina, {}, {
+        metodo: "POST",
+        encabezados: { Authorization: `Bearer ${tokenPagina}`, "Content-Type": "application/json" },
+        cuerpo: JSON.stringify({ recipient: { id: ids[0] }, message: { text: texto }, messaging_type: "RESPONSE" }),
+        senal: ctx.senal,
+      });
+      return `Listo: le contesté por ${nombreApp}.`;
+    },
+  });
+}
+const messengerResponder = crearResponder("messenger");
+const instagramResponder = crearResponder("instagram");
 
 export const adaptador: Adaptador = {
   proveedor: "meta",
@@ -241,7 +295,7 @@ export const adaptador: Adaptador = {
     return (await graph<{ name?: string }>("/me", t.access_token, { fields: "name" })).name || "Cuenta de Meta";
   },
 
-  herramientas: [
+  herramientas: [messengerResponder, instagramResponder, 
     herramienta({
       nombre: "meta_facebook_resenas",
       descripcion:
