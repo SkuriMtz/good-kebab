@@ -2,6 +2,7 @@ import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { argNumero, argTexto, ErrorArgs, fechaMx, linea, pedirJson } from "../http";
 import { ErrorApi, ErrorOAuth, postarTokens } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
+import { argMonto, pesos } from "./_escribe";
 
 /**
  * TIENDANUBE / NUVEMSHOP (OAuth de la app del dueño en el Portal de Socios).
@@ -178,6 +179,82 @@ const productos: Herramienta = {
 
 /* ---------------- El adaptador ---------------- */
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_TN = "A la conexión con Tiendanube le falta permiso para hacer esto (cupones o pedidos). Vuelve a conectarla en Tu negocio › Apps.";
+async function tnHace<T>(t: Tokens, senal: AbortSignal, ruta: string, cuerpo: unknown): Promise<T> {
+  try {
+    return await pedirJson<T>(`${API}/${tiendaDe(t)}${ruta}`, { ...pedido(t, senal), metodo: "POST", cuerpo });
+  } catch (e) {
+    if (e instanceof ErrorApi && (e.status === 401 || e.status === 403)) throw new ErrorArgs(PERMISO_TN);
+    if (e instanceof ErrorApi && e.status === 422) throw new ErrorArgs(`Tiendanube no lo aceptó: ${linea(e.message, 160)}`);
+    throw e;
+  }
+}
+
+const tnCupon: Herramienta = {
+  nombre: "tiendanube_crear_cupon",
+  descripcion: "CREA un cupón de descuento en la tienda de Tiendanube (porcentaje o monto fijo), con tope de usos y vigencia opcionales.",
+  app: "tienda_nube",
+  agentes: ["iris", "victor"],
+  esquema: {
+    type: "object",
+    properties: {
+      codigo: { type: "string" },
+      porcentaje: { type: "number", description: "1 a 90." },
+      monto: { type: "number", description: "O un monto fijo en pesos." },
+      usos: { type: "integer", minimum: 1, maximum: 10000 },
+      dias: { type: "integer", minimum: 1, maximum: 365 },
+    },
+    required: ["codigo"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const codigo = argTexto(args, "codigo", { requerido: true, max: 40, patron: /^[A-Za-z0-9_-]{3,40}$/ });
+      const pct = Number(args.porcentaje);
+      return `Crear en Tiendanube el cupón ${codigo} con ${Number.isFinite(pct) && pct > 0 ? `${pct}%` : pesos(argMonto(args))} de descuento`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const codigo = argTexto(args, "codigo", { requerido: true, max: 40, patron: /^[A-Za-z0-9_-]{3,40}$/ });
+    const pct = Number(args.porcentaje);
+    const usaPct = Number.isFinite(pct) && pct > 0;
+    if (usaPct && (pct < 1 || pct > 90)) throw new ErrorArgs("El porcentaje tiene que ser de 1 a 90.");
+    const monto = usaPct ? 0 : argMonto(args);
+    const usos = args.usos ? argNumero(args, "usos", { min: 1, max: 10000, omision: 1 }) : 0;
+    const dias = args.dias ? argNumero(args, "dias", { min: 1, max: 365, omision: 30 }) : 0;
+    await tnHace(await ctx.token(), ctx.senal, "/coupons", {
+      code: codigo,
+      type: usaPct ? "percentage" : "absolute",
+      value: String(usaPct ? pct : monto),
+      ...(usos ? { max_uses: usos } : {}),
+      ...(dias ? { end_date: new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10) } : {}),
+    });
+    return `Listo: el cupón ${codigo} ya funciona (${usaPct ? `${pct}%` : pesos(monto)} de descuento).`;
+  },
+};
+
+const tnEnviado: Herramienta = {
+  nombre: "tiendanube_marcar_enviado",
+  descripcion: "MARCA como ENVIADO un pedido de Tiendanube (por su número) con su número de guía opcional; Tiendanube le avisa al cliente por correo.",
+  app: "tienda_nube",
+  agentes: ["iris", "victor"],
+  esquema: { type: "object", properties: { pedido: { type: "integer", description: "Número del pedido." }, guia: { type: "string", description: "Número de guía (opcional)." } }, required: ["pedido"], additionalProperties: false },
+  hace: { categoria: "seguimiento", resumen: (args) => `Marcar como enviado el pedido #${argNumero(args, "pedido", { min: 1, max: 1e9, omision: 0 })} de Tiendanube (al cliente le llega un aviso)` },
+  async ejecutar(args, ctx) {
+    const numero = argNumero(args, "pedido", { min: 1, max: 1e9, omision: 0 });
+    const guia = argTexto(args, "guia", { max: 60 });
+    const t = await ctx.token();
+    const lista = await pedirJson<{ id?: number; number?: number }[]>(`${API}/${tiendaDe(t)}/orders?${new URLSearchParams({ q: String(numero), fields: "id,number" })}`, pedido(t, ctx.senal));
+    const p = (Array.isArray(lista) ? lista : []).filter((x) => x.number === numero && typeof x.id === "number");
+    if (p.length !== 1) throw new ErrorArgs(`No encontré el pedido #${numero}.`);
+    await tnHace(t, ctx.senal, `/orders/${p[0].id}/fulfill`, { notify_customer: true, ...(guia ? { shipping_tracking_number: guia } : {}) });
+    return `Listo: el pedido #${numero} quedó como enviado${guia ? ` (guía ${linea(guia, 40)})` : ""}.`;
+  },
+};
+
 export const tiendanube: Adaptador = {
   proveedor: "tiendanube",
   autenticacion: "oauth",
@@ -202,5 +279,5 @@ export const tiendanube: Adaptador = {
       return "Tu tienda de Tiendanube";
     }
   },
-  herramientas: [pedidos, productos],
+  herramientas: [tnCupon, tnEnviado, pedidos, productos],
 };

@@ -237,7 +237,7 @@ const excelBorrarRango: Herramienta = {
     required: ["id", "nombre_archivo", "rango"],
     additionalProperties: false,
   },
-  hace: { categoria: "apps", resumen: (args) => `Borrar lo que hay en ${argTexto(args, "rango", { requerido: true, max: 20, patron: RANGO })} de tu Excel «${linea(dichoNombre(args), 80)}»` },
+  hace: { categoria: "nuevo", resumen: (args) => `Borrar lo que hay en ${argTexto(args, "rango", { requerido: true, max: 20, patron: RANGO })} de tu Excel «${linea(dichoNombre(args), 80)}»` },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     const rango = argTexto(args, "rango", { requerido: true, max: 20, patron: RANGO }).toUpperCase();
@@ -404,7 +404,7 @@ const onedrivePapelera: Herramienta = {
   app: "onedrive",
   agentes: ["iris"],
   esquema: { type: "object", properties: { nombre_archivo: NOMBRE_ARCHIVO, id: { type: "string" } }, required: ["id", "nombre_archivo"], additionalProperties: false },
-  hace: { categoria: "apps", resumen: (args) => `Mandar «${linea(dichoNombre(args), 80)}» de tu OneDrive a la papelera (se puede recuperar)` },
+  hace: { categoria: "nuevo", resumen: (args) => `Mandar «${linea(dichoNombre(args), 80)}» de tu OneDrive a la papelera (se puede recuperar)` },
   async ejecutar(args, ctx) {
     const id = idArchivo(args);
     try {

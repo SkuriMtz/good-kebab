@@ -196,7 +196,7 @@ const sheetsBorrarRango: Herramienta = {
     additionalProperties: false,
   },
   hace: {
-    categoria: "apps",
+    categoria: "nuevo",
     resumen: (args) => `Borrar lo que hay en ${argRango(args, "rango")} de tu hoja «${linea(argTexto(args, "nombre_hoja", { requerido: true, max: 150 }), 80)}» de Google Sheets`,
   },
   async ejecutar(args, ctx) {
@@ -422,7 +422,7 @@ const drivePapelera: Herramienta = {
     required: ["archivo", "nombre_archivo"],
     additionalProperties: false,
   },
-  hace: { categoria: "apps", resumen: (args) => `Mandar «${linea(argTexto(args, "nombre_archivo", { requerido: true, max: 150 }), 80)}» de tu Google Drive a la papelera (se recupera en 30 días)` },
+  hace: { categoria: "nuevo", resumen: (args) => `Mandar «${linea(argTexto(args, "nombre_archivo", { requerido: true, max: 150 }), 80)}» de tu Google Drive a la papelera (se recupera en 30 días)` },
   async ejecutar(args, ctx) {
     const id = idDe(args, "archivo", "un archivo de Drive");
     try {

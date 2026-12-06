@@ -3,6 +3,7 @@ import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { argNumero, argTexto, ErrorArgs, fechaMx, linea } from "../http";
 import { ErrorApi, ErrorOAuth, iguales, venceEn } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
+import { argMonto, pesos } from "./_escribe";
 
 /**
  * SHOPIFY (OAuth por tienda, app pública del dueño en el Dev Dashboard).
@@ -24,7 +25,8 @@ import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, pro
 
 export const VERSION_API = "2026-10";
 const APP = "Shopify";
-export const SCOPES = ["read_orders", "read_products", "read_inventory", "read_customers"];
+// Leer y, para HACER cosas, notas en pedidos y códigos de descuento
+export const SCOPES = ["read_orders", "read_products", "read_inventory", "read_customers", "write_orders", "write_discounts"];
 const TIENDA = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
 export const AVISO_OCULTOS =
   "Shopify oculta los datos personales de los clientes (nombre, correo, teléfono) hasta que apruebe a Atendel para «datos protegidos de clientes»; mientras, solo se ven en tiendas de desarrollo. Lo demás (montos, estados, productos) sí se ve.";
@@ -321,6 +323,100 @@ const clientes: Herramienta = {
 
 /* ---------------- El adaptador ---------------- */
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_SHOPIFY = "A la conexión con Shopify le falta permiso para hacer esto. Vuelve a conectarla en Tu negocio › Apps y acepta los permisos nuevos.";
+
+/** Una mutación de GraphQL: si Shopify la rechaza, se dice por qué. */
+async function mutar<T>(t: Tokens, senal: AbortSignal, query: string, variables: Record<string, unknown>, campo: string): Promise<T> {
+  const res = await fetch(`https://${tiendaDe(t)}/admin/api/${VERSION_API}/graphql.json`, {
+    method: "POST",
+    headers: { "X-Shopify-Access-Token": t.access_token, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query, variables }),
+    cache: "no-store",
+    signal: senal,
+  });
+  if (res.status === 401 || res.status === 403) throw new ErrorArgs(PERMISO_SHOPIFY);
+  if (!res.ok) throw new ErrorApi(res.status, "shopify");
+  const d = (await res.json()) as { data?: Record<string, { userErrors?: { message?: string }[] } & T> | null; errors?: ErrorGql[] };
+  if (d.errors?.some((e) => e.extensions?.code === "ACCESS_DENIED")) throw new ErrorArgs(PERMISO_SHOPIFY);
+  if (d.errors?.length) throw new ErrorArgs(`Shopify dijo: ${linea(d.errors[0].message, 200)}`);
+  const r = d.data?.[campo];
+  const mal = r?.userErrors?.[0]?.message;
+  if (mal) throw new ErrorArgs(`Shopify dijo: ${linea(mal, 200)}`);
+  return r as T;
+}
+
+const shopifyDescuento: Herramienta = {
+  nombre: "shopify_crear_descuento",
+  descripcion: "CREA un código de descuento en la tienda de Shopify (porcentaje o monto fijo), con vigencia opcional y un tope de usos.",
+  app: "shopify",
+  agentes: ["iris", "victor"],
+  esquema: {
+    type: "object",
+    properties: {
+      codigo: { type: "string", description: "El código que escribe el cliente (por ejemplo VERANO10)." },
+      porcentaje: { type: "number", description: "Porcentaje de descuento (1 a 90)." },
+      monto: { type: "number", description: "O un monto fijo en pesos." },
+      dias: { type: "integer", minimum: 1, maximum: 365, description: "Días que dura (por omisión, sin fin)." },
+      usos: { type: "integer", minimum: 1, maximum: 10000, description: "Cuántas veces se puede usar en total (opcional)." },
+    },
+    required: ["codigo"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const codigo = argTexto(args, "codigo", { requerido: true, max: 40, patron: /^[A-Za-z0-9_-]{3,40}$/ });
+      const pct = Number(args.porcentaje);
+      return `Crear en Shopify el código ${codigo} con ${Number.isFinite(pct) && pct > 0 ? `${pct}%` : pesos(argMonto(args))} de descuento`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const codigo = argTexto(args, "codigo", { requerido: true, max: 40, patron: /^[A-Za-z0-9_-]{3,40}$/ });
+    const pct = Number(args.porcentaje);
+    const usaPct = Number.isFinite(pct) && pct > 0;
+    if (usaPct && (pct < 1 || pct > 90)) throw new ErrorArgs("El porcentaje tiene que ser de 1 a 90.");
+    const monto = usaPct ? 0 : argMonto(args);
+    const dias = args.dias ? argNumero(args, "dias", { min: 1, max: 365, omision: 30 }) : 0;
+    const usos = args.usos ? argNumero(args, "usos", { min: 1, max: 10000, omision: 1 }) : 0;
+    const ahora = new Date();
+    await mutar(await ctx.token(), ctx.senal, `mutation($d: DiscountCodeBasicInput!) { discountCodeBasicCreate(basicCodeDiscount: $d) { userErrors { message } } }`, {
+      d: {
+        title: codigo,
+        code: codigo,
+        startsAt: ahora.toISOString(),
+        ...(dias ? { endsAt: new Date(ahora.getTime() + dias * 86_400_000).toISOString() } : {}),
+        ...(usos ? { usageLimit: usos } : {}),
+        customerSelection: { all: true },
+        customerGets: { items: { all: true }, value: usaPct ? { percentage: pct / 100 } : { discountAmount: { amount: monto, appliesOnEachItem: false } } },
+      },
+    }, "discountCodeBasicCreate");
+    return `Listo: el código ${codigo} ya funciona en tu tienda (${usaPct ? `${pct}%` : pesos(monto)} de descuento${dias ? `, por ${dias} días` : ""}${usos ? `, hasta ${usos} usos` : ""}).`;
+  },
+};
+
+const shopifyNotaPedido: Herramienta = {
+  nombre: "shopify_nota_en_pedido",
+  descripcion: "AGREGA una nota interna a un pedido de Shopify (por su número, por ejemplo #1001). La nota no le llega al cliente.",
+  app: "shopify",
+  agentes: ["iris", "victor"],
+  esquema: { type: "object", properties: { pedido: { type: "string", description: "Número del pedido (#1001)." }, nota: { type: "string" } }, required: ["pedido", "nota"], additionalProperties: false },
+  hace: { categoria: "apps", resumen: (args) => `Agregar una nota al pedido ${argTexto(args, "pedido", { requerido: true, max: 20 })} de Shopify: «${linea(argTexto(args, "nota", { requerido: true, max: 2000 }), 120)}»` },
+  async ejecutar(args, ctx) {
+    const numero = argTexto(args, "pedido", { requerido: true, max: 20 }).replace(/^#?/, "#");
+    if (!/^#\d{1,10}$/.test(numero)) throw new ErrorArgs("El pedido tiene que ser su número, por ejemplo #1001.");
+    const nota = argTexto(args, "nota", { requerido: true, max: 2000 });
+    const t = await ctx.token();
+    const r = await gql<{ orders?: { nodes?: { id?: string; note?: string | null }[] } }>(t, ctx.senal, `query($q: String!) { orders(first: 2, query: $q) { nodes { id note } } }`, { q: `name:${numero}` });
+    const pedidos = r.data?.orders?.nodes ?? [];
+    if (pedidos.length !== 1 || !pedidos[0].id) throw new ErrorArgs(`No encontré el pedido ${numero}.`);
+    const nueva = [pedidos[0].note, nota].filter(Boolean).join("\n").slice(0, 5000);
+    await mutar(t, ctx.senal, `mutation($i: OrderInput!) { orderUpdate(input: $i) { userErrors { message } } }`, { i: { id: pedidos[0].id, note: nueva } }, "orderUpdate");
+    return `Listo: agregué la nota al pedido ${numero}.`;
+  },
+};
+
 export const shopify: Adaptador = {
   proveedor: "shopify",
   autenticacion: "oauth",
@@ -367,5 +463,5 @@ export const shopify: Adaptador = {
     }
     return t.extra?.shop ?? "Tu tienda de Shopify";
   },
-  herramientas: [pedidos, pocoInventario, clientes],
+  herramientas: [shopifyDescuento, shopifyNotaPedido, pedidos, pocoInventario, clientes],
 };

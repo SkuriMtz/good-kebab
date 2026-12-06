@@ -61,7 +61,7 @@ const mcAgregarContacto = herramienta({
     { audiencia: { type: "string" }, correo: { type: "string" }, nombre: { type: "string" }, etiquetas: { type: "array", items: { type: "string" } }, confirmado: { type: "boolean" } },
     ["correo"],
   ),
-  hace: { categoria: "apps", resumen: (args) => `Agregar a ${argCorreo(args, "correo", true)} a tu audiencia de Mailchimp${args.confirmado === true ? " (ya aceptó recibir correos)" : " (le llega un correo para confirmar)"}` },
+  hace: { categoria: "correos", resumen: (args) => `Agregar a ${argCorreo(args, "correo", true)} a tu audiencia de Mailchimp${args.confirmado === true ? " (ya aceptó recibir correos)" : " (le llega un correo para confirmar)"}` },
   async ejecutar(args, ctx) {
     const correo = argCorreo(args, "correo", true);
     const nombre = txt(args, "nombre", { max: 100 });
@@ -85,7 +85,8 @@ const mcCrearCampana = herramienta({
     { audiencia: { type: "string" }, asunto: { type: "string" }, texto: { type: "string", description: "El contenido del correo, en texto." }, de_nombre: { type: "string", description: "Nombre de quien manda (tu negocio)." }, responder_a: { type: "string", description: "Correo para respuestas." } },
     ["asunto", "texto", "de_nombre", "responder_a"],
   ),
-  hace: { categoria: "apps", resumen: (args) => `Dejar en Mailchimp un borrador de campaña «${linea(txt(args, "asunto", { requerido: true, max: 150 }), 80)}» (sin mandarla)` },
+  hace: { categoria: "correos",
+    textoQueSale: (args) => [args.asunto, args.texto].filter((x) => typeof x === "string").join("\n"), resumen: (args) => `Dejar en Mailchimp un borrador de campaña «${linea(txt(args, "asunto", { requerido: true, max: 150 }), 80)}» (sin mandarla)` },
   async ejecutar(args, ctx) {
     const asunto = txt(args, "asunto", { requerido: true, max: 150 });
     const texto = txt(args, "texto", { requerido: true, max: 50_000 });
@@ -108,7 +109,7 @@ const mcMandarCampana = herramienta({
   agentes: ["victor"],
   proveedor: NOMBRE,
   esquema: esquema({ campana: { type: "string" }, asunto: { type: "string" } }, ["campana", "asunto"]),
-  hace: { categoria: "correos", resumen: (args) => `Mandar a toda la audiencia la campaña de Mailchimp «${linea(txt(args, "asunto", { requerido: true, max: 150 }), 80)}»` },
+  hace: { categoria: "nuevo", resumen: (args) => `Mandar a toda la audiencia la campaña de Mailchimp «${linea(txt(args, "asunto", { requerido: true, max: 150 }), 80)}»` },
   async ejecutar(args, ctx) {
     const id = txt(args, "campana", { requerido: true, max: 20 });
     if (!/^[a-z0-9]{5,20}$/.test(id)) throw new ErrorProveedor("Ese no parece el id de una campaña de Mailchimp.");

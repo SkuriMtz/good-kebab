@@ -2,6 +2,9 @@ import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorArgs, fechaMx, linea, pedirJson } from "../http";
 import { ErrorOAuth, postarTokens, venceEn } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
+import { argTexto } from "../http";
+import { ErrorApi } from "../oauth";
+import { argId, argMonto, pesos } from "./_escribe";
 
 /**
  * MERCADO LIBRE MÉXICO (OAuth de la app del dueño en el DevCenter).
@@ -151,6 +154,68 @@ const preguntas: Herramienta = {
 
 /* ---------------- El adaptador ---------------- */
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_ML = "Mercado Libre no dio permiso para hacer esto. Vuelve a conectar Mercado Libre en Tu negocio › Apps.";
+async function mlHace<T>(token: string, senal: AbortSignal, ruta: string, metodo: "POST" | "PUT", cuerpo: unknown): Promise<T> {
+  try {
+    return await pedirJson<T>(`${API}${ruta}`, { ...pedido(token, senal), metodo, cuerpo });
+  } catch (e) {
+    if (e instanceof ErrorApi && (e.status === 401 || e.status === 403)) throw new ErrorArgs(PERMISO_ML);
+    if (e instanceof ErrorApi && (e.status === 400 || e.status === 404)) throw new ErrorArgs(`Mercado Libre no lo aceptó: ${linea(e.message, 160)}`);
+    throw e;
+  }
+}
+
+const mlResponder: Herramienta = {
+  nombre: "mercadolibre_responder_pregunta",
+  descripcion: "CONTESTA una pregunta de un comprador en Mercado Libre (id de la pregunta, de mercadolibre_preguntas_sin_responder). La respuesta es pública.",
+  app: "mercado_libre",
+  agentes: ["iris", "victor"],
+  esquema: { type: "object", properties: { pregunta: { type: "string", description: "Id de la pregunta." }, texto: { type: "string" } }, required: ["pregunta", "texto"], additionalProperties: false },
+  hace: {
+    categoria: "preguntas",
+    textoQueSale: (args) => (typeof args.texto === "string" ? args.texto : ""),
+    resumen: (args) => `Contestar en Mercado Libre la pregunta ${argId(args, "pregunta", "una pregunta de Mercado Libre", /^\d{5,20}$/)}: «${linea(argTexto(args, "texto", { requerido: true, max: 2000 }), 160)}»`,
+  },
+  async ejecutar(args, ctx) {
+    const pregunta = argId(args, "pregunta", "una pregunta de Mercado Libre", /^\d{5,20}$/);
+    const texto = argTexto(args, "texto", { requerido: true, max: 2000 });
+    await mlHace((await ctx.token()).access_token, ctx.senal, "/answers", "POST", { question_id: Number(pregunta), text: texto });
+    return "Listo: contesté la pregunta en Mercado Libre.";
+  },
+};
+
+const mlPublicacion: Herramienta = {
+  nombre: "mercadolibre_actualizar_publicacion",
+  descripcion: "CAMBIA el precio o la cantidad disponible de una publicación de Mercado Libre (id MLM…).",
+  app: "mercado_libre",
+  agentes: ["iris", "victor"],
+  esquema: {
+    type: "object",
+    properties: { publicacion: { type: "string", description: "Id de la publicación (MLM…)." }, precio: { type: "number" }, cantidad: { type: "integer", minimum: 0, maximum: 99999 } },
+    required: ["publicacion"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const id = argId(args, "publicacion", "una publicación de Mercado Libre", /^ML[A-Z]\d{5,15}$/);
+      const precio = argMonto(args, "precio", { requerido: false });
+      return `Cambiar en Mercado Libre la publicación ${id}: ${[precio ? `precio ${pesos(precio)}` : "", args.cantidad !== undefined ? `cantidad ${Number(args.cantidad)}` : ""].filter(Boolean).join(", ")}`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const id = argId(args, "publicacion", "una publicación de Mercado Libre", /^ML[A-Z]\d{5,15}$/);
+    const precio = argMonto(args, "precio", { requerido: false });
+    const cantidad = args.cantidad === undefined ? undefined : Number(args.cantidad);
+    if (cantidad !== undefined && (!Number.isInteger(cantidad) || cantidad < 0 || cantidad > 99999)) throw new ErrorArgs("La cantidad tiene que ser un número entero de 0 a 99999.");
+    if (!precio && cantidad === undefined) throw new ErrorArgs("Dime el precio nuevo o la cantidad.");
+    await mlHace((await ctx.token()).access_token, ctx.senal, `/items/${id}`, "PUT", { ...(precio ? { price: precio } : {}), ...(cantidad !== undefined ? { available_quantity: cantidad } : {}) });
+    return `Listo: actualicé la publicación ${id}.`;
+  },
+};
+
 export const mercadolibre: Adaptador = {
   proveedor: "mercadolibre",
   autenticacion: "oauth",
@@ -193,5 +258,5 @@ export const mercadolibre: Adaptador = {
       return "Tu cuenta de Mercado Libre";
     }
   },
-  herramientas: [ordenes, preguntas],
+  herramientas: [mlResponder, mlPublicacion, ordenes, preguntas],
 };
