@@ -1,7 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, formulario, herramienta, linea, pedirJson, sinRenovacion, unir } from "./_comun-1";
 import { basic3, dinero, fecha3, partirLlave, pedirToken3 } from "./_comun-3";
-import { argCorreo, argId, argMoneda, argMonto, claveUnica, pesos } from "./_escribe";
+import { argCorreo, argId, argMoneda, argMonto, claveUnica, coincidePersona, pesos } from "./_escribe";
 
 /**
  * PAYPAL (por llave; developer.paypal.com, nov 2026):
@@ -183,6 +183,19 @@ const paypalReembolso = herramienta({
     const t = await ctx.token();
     const c = await api<{ status?: string; amount?: { value?: string; currency_code?: string } }>(t, `/v2/payments/captures/${pago}`, {}, ctx.senal);
     const total = Number(c.amount?.value ?? 0);
+    if (monto && monedaPaypal(args) !== (c.amount?.currency_code ?? "")) throw new ErrorProveedor(`Ese pago es en ${linea(c.amount?.currency_code, 3)}; pide el reembolso en esa moneda.`);
+    // Quién pagó: se busca en los movimientos del último mes; si no se puede confirmar, no se reembolsa
+    const hoy = new Date();
+    const mov = await api<{ transaction_details?: { payer_info?: { email_address?: string; payer_name?: { alternate_full_name?: string; given_name?: string; surname?: string } } }[] }>(
+      t,
+      "/v1/reporting/transactions",
+      { transaction_id: pago, start_date: new Date(hoy.getTime() - 31 * 86_400_000).toISOString().slice(0, 19) + "Z", end_date: hoy.toISOString().slice(0, 19) + "Z", fields: "payer_info" },
+      ctx.senal,
+    );
+    const pi = mov.transaction_details?.[0]?.payer_info;
+    const nombre = pi?.payer_name?.alternate_full_name || [pi?.payer_name?.given_name, pi?.payer_name?.surname].filter(Boolean).join(" ");
+    if (!pi || !coincidePersona(argTexto(args, "de_quien", 120), [nombre, pi.email_address]))
+      throw new ErrorProveedor("No lo hice: no pude confirmar que ese pago sea de esa persona (solo reembolso pagos del último mes que salgan en tus movimientos). Revisa el id o hazlo desde PayPal.");
     if (c.status !== "COMPLETED" && c.status !== "PARTIALLY_REFUNDED") throw new ErrorProveedor("Ese pago no se puede reembolsar (no está cobrado o ya se reembolsó).");
     if (monto && monto > total) throw new ErrorProveedor(`Ese pago fue de ${dinero(total, c.amount?.currency_code)}; no puedo devolver más.`);
     const r = await paypalHace<{ status?: string; amount?: { value?: string; currency_code?: string } }>(

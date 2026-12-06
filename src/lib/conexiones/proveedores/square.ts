@@ -172,10 +172,17 @@ const squareReembolso = herramienta({
     const quien = argTexto(args, "de_quien", 120);
     const monto = argMonto(args, "monto", { requerido: false });
     const t = await ctx.token();
-    const d = await api<{ payment?: { status?: string; total_money?: { amount?: number; currency?: string }; refunded_money?: { amount?: number }; buyer_email_address?: string } }>(t, `/v2/payments/${pago}`, { senal: ctx.senal });
+    const d = await api<{
+      payment?: { status?: string; total_money?: { amount?: number; currency?: string }; refunded_money?: { amount?: number }; buyer_email_address?: string; customer_id?: string };
+    }>(t, `/v2/payments/${pago}`, { senal: ctx.senal });
     const p = d.payment ?? {};
-    if (quien.includes("@") && p.buyer_email_address && !coincidePersona(quien, [p.buyer_email_address]))
-      throw new ErrorProveedor(`No lo hice: ese pago es de ${linea(p.buyer_email_address, 60)}. Revisa cuál es.`);
+    // Quién pagó: el correo del pago y el cliente de Square; si no se puede confirmar, no se reembolsa
+    const datos: (string | undefined)[] = [p.buyer_email_address];
+    if (p.customer_id && /^[A-Za-z0-9_-]{3,64}$/.test(p.customer_id)) {
+      const c = await api<{ customer?: { given_name?: string; family_name?: string; email_address?: string } }>(t, `/v2/customers/${p.customer_id}`, { senal: ctx.senal }).catch(() => ({ customer: undefined }));
+      datos.push([c.customer?.given_name, c.customer?.family_name].filter(Boolean).join(" "), c.customer?.email_address);
+    }
+    if (!coincidePersona(quien, datos)) throw new ErrorProveedor("No lo hice: no pude confirmar que ese pago sea de esa persona. Revisa el id o hazlo desde Square.");
     if (p.status !== "COMPLETED") throw new ErrorProveedor("Solo se reembolsan pagos completados.");
     const disponible = (p.total_money?.amount ?? 0) - (p.refunded_money?.amount ?? 0);
     const centavos = monto ? aCentavos(monto) : disponible;

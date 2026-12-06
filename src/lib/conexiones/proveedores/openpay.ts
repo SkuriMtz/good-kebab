@@ -149,10 +149,16 @@ const openpayReembolso = herramienta({
     const cargo = argId(args, "cargo", "un cargo de Openpay", /^[A-Za-z0-9]{10,40}$/);
     const monto = argMonto(args, "monto", { requerido: false });
     const t = await ctx.token();
-    const c = await deTokens<{ amount?: number; status?: string; method?: string; card?: { holder_name?: string } }>(t, `/charges/${cargo}`, {}, ctx.senal);
+    const c = await deTokens<{ amount?: number; status?: string; method?: string; card?: { holder_name?: string }; customer_id?: string; refund?: unknown }>(t, `/charges/${cargo}`, {}, ctx.senal);
     if (c.method !== "card") throw new ErrorProveedor("Openpay solo reembolsa cargos con tarjeta.");
-    if (c.card?.holder_name && !coincidePersona(argTexto(args, "de_quien", 120), [c.card.holder_name]))
-      throw new ErrorProveedor(`No lo hice: ese cargo es de ${linea(c.card.holder_name, 60)}. Revisa cuál es.`);
+    if (c.refund) throw new ErrorProveedor("Ese cargo ya tiene un reembolso.");
+    // Quién pagó: el nombre de la tarjeta y el cliente de Openpay; si no se puede confirmar, no se reembolsa
+    const datos: (string | undefined)[] = [c.card?.holder_name];
+    if (c.customer_id && /^[A-Za-z0-9]{5,40}$/.test(c.customer_id)) {
+      const cli = await deTokens<{ name?: string; last_name?: string; email?: string }>(t, `/customers/${c.customer_id}`, {}, ctx.senal).catch(() => ({}) as { name?: string; last_name?: string; email?: string });
+      datos.push([cli.name, cli.last_name].filter(Boolean).join(" "), cli.email);
+    }
+    if (!coincidePersona(argTexto(args, "de_quien", 120), datos)) throw new ErrorProveedor("No lo hice: no pude confirmar que ese cargo sea de esa persona. Revisa el id o hazlo desde Openpay.");
     if (c.status !== "completed") throw new ErrorProveedor("Solo se reembolsan cargos completados.");
     if (monto && monto > (c.amount ?? 0)) throw new ErrorProveedor(`Ese cargo fue de ${pesos(c.amount ?? 0)}; no puedo devolver más.`);
     await openpayHace(t, `/charges/${cargo}/refund`, { description: "Reembolso pedido por el negocio", ...(monto ? { amount: monto } : {}) }, ctx.senal);

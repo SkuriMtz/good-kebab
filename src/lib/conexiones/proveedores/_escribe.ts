@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { argCorreos, argTexto, ErrorArgs } from "../http";
+import { argCorreos, argTexto, ErrorArgs, horaLocal } from "../http";
+import { pedirJson as pedirJsonComun } from "./_comun-1";
 
 /**
  * Lo común para las herramientas que HACEN algo en apps de pagos, ventas,
@@ -97,4 +98,43 @@ export function argDiasEntre(args: Record<string, unknown>, nombre: string, min:
   const n = Number(v);
   if (!Number.isInteger(n) || n < min || n > max) throw new ErrorArgs(`«${nombre}» tiene que ser un número entero de ${min} a ${max}.`);
   return n;
+}
+
+/**
+ * Manda datos (JSON) a una app para HACER algo, con errores claros: si faltan permisos, lo que
+ * diga `permiso`; si la app explica el problema, su mensaje (corto).
+ */
+export function enviarJson<T>(
+  nombre: string,
+  url: string,
+  o: { metodo?: "POST" | "PATCH" | "PUT" | "DELETE"; autorizacion: string; cuerpo?: unknown; senal: AbortSignal; encabezados?: Record<string, string>; permiso: string },
+): Promise<T> {
+  return pedirJsonComun<T>(nombre, url, {
+    metodo: o.metodo ?? "POST",
+    encabezados: {
+      Authorization: o.autorizacion,
+      Accept: "application/json",
+      ...(o.cuerpo !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...o.encabezados,
+    },
+    cuerpo: o.cuerpo !== undefined ? JSON.stringify(o.cuerpo) : undefined,
+    senal: o.senal,
+    interpretar: (estado, c) => {
+      if (estado === 401 || estado === 403) return o.permiso;
+      const d = (c ?? {}) as Record<string, unknown>;
+      const errores = Array.isArray(d.errors) ? (d.errors[0] as Record<string, unknown> | undefined) : undefined;
+      const datos = Array.isArray(d.data) ? (d.data[0] as Record<string, unknown> | undefined) : undefined;
+      const m = [d.message, d.error_message, d.detail, d.title, (d.error as Record<string, unknown> | undefined)?.message, d.error, errores?.message, errores?.detail, datos?.message].find(
+        (x) => typeof x === "string" && x.trim(),
+      );
+      return typeof m === "string" ? `${nombre} dijo: ${m.replace(/\s+/g, " ").slice(0, 200)}` : undefined;
+    },
+  });
+}
+
+/** Fecha y hora local (AAAA-MM-DDTHH:MM) → segundos Unix (para las apps que los piden). */
+export function argFechaHora(args: Record<string, unknown>, nombre: string, zona: string, requerido = true): Date | null {
+  const t = argTexto(args, nombre, { max: 20, requerido });
+  if (!t) return null;
+  return horaLocal(t, zona);
 }
