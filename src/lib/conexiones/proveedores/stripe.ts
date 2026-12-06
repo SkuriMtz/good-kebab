@@ -286,7 +286,8 @@ const stripeReembolso: Herramienta = {
     properties: {
       pago: { type: "string", description: "Id del pago (ch_… o pi_…)." },
       de_quien: { type: "string", description: "Nombre o correo de quien pagó." },
-      monto: { type: "number", description: "Cuánto devolver, en pesos. Sin monto, se devuelve completo." },
+      monto: { type: "number", description: "Cuánto devolver. Sin monto, se devuelve completo." },
+      moneda: { type: "string", description: "Moneda del pago (MXN por omisión): tiene que ser la misma del pago." },
     },
     required: ["pago", "de_quien"],
     additionalProperties: false,
@@ -295,7 +296,7 @@ const stripeReembolso: Herramienta = {
     categoria: "dinero",
     resumen: (args) => {
       const monto = argMonto(args, "monto", { requerido: false });
-      return `Reembolsar ${monto ? pesos(monto) : "completo"} el pago de ${linea(deQuien(args), 60)} en Stripe (${argId(args, "pago", "un pago de Stripe", /^(ch|py|pi)_[A-Za-z0-9]{6,}$/)})`;
+      return `Reembolsar ${monto ? pesos(monto, monedaStripe(args)) : "completo"} el pago de ${linea(deQuien(args), 60)} en Stripe (${argId(args, "pago", "un pago de Stripe", /^(ch|py|pi)_[A-Za-z0-9]{6,}$/)})`;
     },
   },
   async ejecutar(args, ctx) {
@@ -309,6 +310,9 @@ const stripeReembolso: Herramienta = {
     } else cargo = await stripeLee<CargoDetalle>(ctx, `/charges/${pago}`);
     exigirQuien(deQuien(args), [cargo.billing_details?.name, cargo.billing_details?.email, cargo.receipt_email]);
     if (cargo.refunded) throw new ErrorArgs("Ese pago ya está reembolsado completo.");
+    // Lo aprobado decía una moneda: si el pago es en otra, no se hace (200 USD no son 200 MXN)
+    if (monto && (cargo.currency ?? "").toUpperCase() !== monedaStripe(args))
+      throw new ErrorArgs(`No lo hice: ese pago es en ${(cargo.currency ?? "").toUpperCase().slice(0, 3) || "otra moneda"}, no en ${monedaStripe(args)}. Revisa el monto y la moneda.`);
     const disponible = desdeCentavos((cargo.amount ?? 0) - (cargo.amount_refunded ?? 0), cargo.currency);
     if (monto && monto > disponible) throw new ErrorArgs(`De ese pago solo quedan ${dinero(disponible, cargo.currency)} por reembolsar.`);
     const r = await stripeHace<{ id?: string; status?: string; amount?: number; currency?: string }>(

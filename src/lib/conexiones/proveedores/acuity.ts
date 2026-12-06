@@ -1,7 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, basico, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { argTexto as txt } from "../http";
-import { enviarJson, argFechaHora, argCorreo, argTelefono } from "./_escribe";
+import { enviarJson, argDia, argFechaHora, argCorreo, argTelefono, coincidePersona } from "./_escribe";
 
 /**
  * ACUITY SCHEDULING (por llave; developers.acuityscheduling.com, nov 2026):
@@ -63,6 +63,7 @@ const filaCita = (c: Cita) =>
     c.price ? `$${c.price}${c.paid === "yes" ? " (pagado)" : ""}` : "",
     c.canceled ? "CANCELADA" : "",
     c.notes ? linea(c.notes, 120) : "",
+    Number.isInteger(c.id) ? `id ${c.id}` : "",
   )}`;
 
 /* ---------------- Lo que HACE ---------------- */
@@ -72,6 +73,26 @@ function acuityHace<T>(t: Tokens, ruta: string, metodo: "POST" | "PUT", cuerpo: 
   if (!usuario) throw new ErrorProveedor("Falta el User ID de Acuity. Vuelve a pegar tu llave.");
   return enviarJson<T>(NOMBRE, `${API}${ruta}`, { metodo, autorizacion: basico(usuario, t.access_token), cuerpo, senal, permiso: "Acuity no reconoció la llave o no dio permiso. Revisa tu User ID y tu API key." });
 }
+/* Lo aprobado dice de quién es la cita y qué día; antes de tocarla se revisa contra la cita real. */
+const PROPS_QUIEN = {
+  cliente: { type: "string", description: "Nombre o correo del cliente de esa cita (como sale en acuity_citas)." },
+  dia: { type: "string", description: "Día de la cita, AAAA-MM-DD." },
+};
+const clienteDe = (args: Record<string, unknown>) => txt(args, "cliente", { requerido: true, max: 120 });
+function idCita(args: Record<string, unknown>): number {
+  const cita = Number(args.cita);
+  if (!Number.isInteger(cita) || cita <= 0) throw new ErrorProveedor("Falta el id de la cita.");
+  return cita;
+}
+async function exigirCita(t: Tokens, cita: number, args: Record<string, unknown>, senal: AbortSignal) {
+  const c = await api<{ firstName?: string; lastName?: string; email?: string; datetime?: string; canceled?: boolean }>(t, `/appointments/${cita}`, {}, senal);
+  if (c.canceled) throw new ErrorProveedor("Esa cita ya está cancelada.");
+  if (!coincidePersona(clienteDe(args), [[c.firstName, c.lastName].filter(Boolean).join(" "), c.email]))
+    throw new ErrorProveedor(`No lo hice: esa cita es de ${linea([c.firstName, c.lastName].filter(Boolean).join(" ") || "otra persona", 60)}, no de «${linea(clienteDe(args), 60)}». Revisa cuál es.`);
+  // datetime viene con la hora del calendario («2026-12-15T10:00:00-0600»): sus primeros 10 caracteres son el día
+  if ((c.datetime ?? "").slice(0, 10) !== argDia(args)) throw new ErrorProveedor(`No lo hice: esa cita es del ${linea((c.datetime ?? "").slice(0, 10), 10) || "otro día"}, no del ${argDia(args)}. Revisa cuál es.`);
+}
+
 const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "+0000");
 
 const acuityAgendar = herramienta({
@@ -112,34 +133,39 @@ const acuityAgendar = herramienta({
 
 const acuityCancelar = herramienta({
   nombre: "acuity_cancelar_cita",
-  descripcion: "CANCELA una cita de Acuity (id de la cita) y Acuity le avisa al cliente.",
+  descripcion: "CANCELA una cita de Acuity (id de la cita, nombre o correo del cliente y el día, como salen en acuity_citas) y Acuity le avisa al cliente.",
   app: "acuity",
   agentes: ["lola"],
   proveedor: NOMBRE,
-  esquema: esquema({ cita: { type: "integer" }, motivo: { type: "string" } }, ["cita"]),
-  hace: { categoria: "citas", resumen: (args) => `Cancelar en Acuity la cita ${Number(args.cita)}` },
+  esquema: esquema({ cita: { type: "integer" }, ...PROPS_QUIEN, motivo: { type: "string" } }, ["cita", "cliente", "dia"]),
+  hace: { categoria: "citas", resumen: (args) => `Cancelar en Acuity la cita de ${linea(clienteDe(args), 60)} del ${argDia(args)} (${idCita(args)})` },
   async ejecutar(args, ctx) {
-    const cita = Number(args.cita);
-    if (!Number.isInteger(cita) || cita <= 0) throw new ErrorProveedor("Falta el id de la cita.");
-    await acuityHace(await ctx.token(), `/appointments/${cita}/cancel`, "PUT", { cancelNote: txt(args, "motivo", { max: 500 }) || "Cancelada por el negocio" }, ctx.senal);
+    const cita = idCita(args);
+    const t = await ctx.token();
+    await exigirCita(t, cita, args, ctx.senal);
+    await acuityHace(t, `/appointments/${cita}/cancel`, "PUT", { cancelNote: txt(args, "motivo", { max: 500 }) || "Cancelada por el negocio" }, ctx.senal);
     return "Listo: cancelé la cita; Acuity le avisa al cliente.";
   },
 });
 
 const acuityMover = herramienta({
   nombre: "acuity_mover_cita",
-  descripcion: "CAMBIA la fecha y hora de una cita de Acuity (id de la cita, nueva hora local). Acuity revisa que haya lugar y le avisa al cliente.",
+  descripcion: "CAMBIA la fecha y hora de una cita de Acuity (id de la cita, nombre o correo del cliente y el día actual de la cita, como salen en acuity_citas; nueva hora local). Acuity revisa que haya lugar y le avisa al cliente.",
   app: "acuity",
   agentes: ["lola"],
   proveedor: NOMBRE,
-  esquema: esquema({ cita: { type: "integer" }, inicio: { type: "string", description: "Nueva hora, AAAA-MM-DDTHH:MM." } }, ["cita", "inicio"]),
-  hace: { categoria: "citas", resumen: (args) => `Mover en Acuity la cita ${Number(args.cita)} al ${txt(args, "inicio", { requerido: true, max: 20 }).replace("T", " ")}` },
+  esquema: esquema({ cita: { type: "integer" }, ...PROPS_QUIEN, inicio: { type: "string", description: "Nueva hora, AAAA-MM-DDTHH:MM." } }, ["cita", "cliente", "dia", "inicio"]),
+  hace: {
+    categoria: "citas",
+    resumen: (args) => `Mover en Acuity la cita de ${linea(clienteDe(args), 60)} del ${argDia(args)} (${idCita(args)}) al ${txt(args, "inicio", { requerido: true, max: 20 }).replace("T", " ")}`,
+  },
   async ejecutar(args, ctx) {
-    const cita = Number(args.cita);
-    if (!Number.isInteger(cita) || cita <= 0) throw new ErrorProveedor("Falta el id de la cita.");
+    const cita = idCita(args);
     const inicio = argFechaHora(args, "inicio", ctx.zona || "America/Mexico_City")!;
     if (inicio.getTime() < Date.now()) throw new ErrorProveedor("Esa fecha y hora ya pasaron.");
-    await acuityHace(await ctx.token(), `/appointments/${cita}/reschedule`, "PUT", { datetime: iso(inicio) }, ctx.senal);
+    const t = await ctx.token();
+    await exigirCita(t, cita, args, ctx.senal);
+    await acuityHace(t, `/appointments/${cita}/reschedule`, "PUT", { datetime: iso(inicio) }, ctx.senal);
     return "Listo: moví la cita; Acuity le avisa al cliente.";
   },
 });

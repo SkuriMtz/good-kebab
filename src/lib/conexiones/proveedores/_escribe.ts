@@ -139,6 +139,20 @@ export function argFechaHora(args: Record<string, unknown>, nombre: string, zona
   return horaLocal(t, zona);
 }
 
+/** Un día (AAAA-MM-DD): el de la cita que se va a tocar, para revisarlo contra la cita real. */
+export function argDia(args: Record<string, unknown>, nombre = "dia"): string {
+  const t = argTexto(args, nombre, { max: 10, requerido: true });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) throw new ErrorArgs(`«${nombre}» tiene que ser un día como 2026-12-15.`);
+  return t;
+}
+
+/** El día (AAAA-MM-DD) de una fecha en la zona del negocio. */
+export function diaEnZona(fecha: string | undefined, zona: string): string {
+  const d = new Date(fecha ?? "");
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
 /* ---------------- Facturas electrónicas (CFDI 4.0) ---------------- */
 
 /** Lo que pide el SAT del cliente para facturarle, ya revisado. */

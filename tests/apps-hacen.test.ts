@@ -106,3 +106,36 @@ describe("reembolsos", () => {
     expect(h.hace!.resumen({ pago: "ch_123456", de_quien: "Ana López", monto: 200 }, "America/Mexico_City")).toMatch(/Ana López.*ch_123456|200.*Ana López/);
   });
 });
+
+describe("monedas y citas", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const ctx = {
+    token: async (): Promise<Tokens> => ({ access_token: "rk_test_123456789012", extra: { usuario: "12345" } }),
+    senal: new AbortController().signal,
+    zona: "America/Mexico_City",
+  };
+  const responder = (cuerpo: unknown, llamadas: string[]) =>
+    vi.fn(async (url: string) => {
+      llamadas.push(String(url));
+      return new Response(JSON.stringify(cuerpo), { status: 200 });
+    });
+
+  it("Stripe no hace un reembolso parcial si el pago es en otra moneda", async () => {
+    const llamadas: string[] = [];
+    vi.stubGlobal("fetch", responder({ id: "ch_123456", amount: 35000, currency: "usd", billing_details: { name: "Ana López" } }, llamadas));
+    const h = herramientaPorNombre("stripe_reembolsar")!;
+    expect(h.hace!.resumen({ pago: "ch_123456", de_quien: "Ana López", monto: 200, moneda: "USD" }, "America/Mexico_City")).toMatch(/USD/);
+    await expect(h.ejecutar({ pago: "ch_123456", de_quien: "Ana López", monto: 200 }, ctx)).rejects.toThrow(/USD/);
+    expect(llamadas.some((u) => u.includes("/refunds"))).toBe(false);
+  });
+
+  it("Acuity no cancela si la cita es de otra persona u otro día", async () => {
+    const llamadas: string[] = [];
+    vi.stubGlobal("fetch", responder({ id: 77, firstName: "Carla", lastName: "Díaz", email: "carla@correo.example", datetime: "2026-12-15T10:00:00-0600" }, llamadas));
+    const h = herramientaPorNombre("acuity_cancelar_cita")!;
+    expect(h.hace!.resumen({ cita: 77, cliente: "Ana López", dia: "2026-12-15" }, "America/Mexico_City")).toMatch(/Ana López.*2026-12-15/);
+    await expect(h.ejecutar({ cita: 77, cliente: "Ana López", dia: "2026-12-15" }, ctx)).rejects.toThrow(/No lo hice/);
+    await expect(h.ejecutar({ cita: 77, cliente: "Carla Díaz", dia: "2026-12-16" }, ctx)).rejects.toThrow(/No lo hice/);
+    expect(llamadas.some((u) => u.includes("/cancel"))).toBe(false);
+  });
+});

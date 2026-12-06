@@ -2,7 +2,7 @@ import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { rangoFechas } from "../http";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, sinRenovacion, unir, variable } from "./_comun-1";
 import { dinero, fecha3, pedirToken3, sinAcentos } from "./_comun-3";
-import { aCentavos, argCorreo, argId, argMonto, argTelefono, claveUnica, coincidePersona, pesos } from "./_escribe";
+import { aCentavos, argCorreo, argId, argMoneda, argMonto, argTelefono, claveUnica, coincidePersona, pesos } from "./_escribe";
 
 /**
  * SQUARE (OAuth, flujo con código y secreto; developer.squareup.com, nov 2026):
@@ -153,18 +153,28 @@ const squareLinkPago = herramienta({
   },
 });
 
+/** Moneda de un reembolso parcial (con centavos; las de Square). */
+function monedaReembolso(args: Record<string, unknown>): string {
+  const m = argMoneda(args);
+  if (!["MXN", "USD", "CAD", "EUR"].includes(m)) throw new ErrorProveedor("Con Square uso MXN, USD, CAD o EUR.");
+  return m;
+}
+
 const squareReembolso = herramienta({
   nombre: "square_reembolsar",
   descripcion: "REEMBOLSA un pago de Square (completo o una parte). Necesita el id del pago (de la lista de pagos) y de quién es; si das su correo y el pago lo trae, se revisa.",
   app: "square",
   agentes: ["iris"],
   proveedor: NOMBRE,
-  esquema: esquema({ pago: { type: "string" }, de_quien: { type: "string" }, monto: { type: "number" } }, ["pago", "de_quien"]),
+  esquema: esquema(
+    { pago: { type: "string" }, de_quien: { type: "string" }, monto: { type: "number" }, moneda: { type: "string", description: "Moneda del pago (MXN por omisión): tiene que ser la misma del pago." } },
+    ["pago", "de_quien"],
+  ),
   hace: {
     categoria: "dinero",
     resumen: (args) => {
       const monto = argMonto(args, "monto", { requerido: false });
-      return `Reembolsar ${monto ? pesos(monto) : "completo"} el pago de ${linea(argTexto(args, "de_quien", 120), 60)} en Square (${argId(args, "pago", "un pago de Square", /^[A-Za-z0-9_-]{10,64}$/)})`;
+      return `Reembolsar ${monto ? pesos(monto, monedaReembolso(args)) : "completo"} el pago de ${linea(argTexto(args, "de_quien", 120), 60)} en Square (${argId(args, "pago", "un pago de Square", /^[A-Za-z0-9_-]{10,64}$/)})`;
     },
   },
   async ejecutar(args, ctx) {
@@ -184,6 +194,9 @@ const squareReembolso = herramienta({
     }
     if (!coincidePersona(quien, datos)) throw new ErrorProveedor("No lo hice: no pude confirmar que ese pago sea de esa persona. Revisa el id o hazlo desde Square.");
     if (p.status !== "COMPLETED") throw new ErrorProveedor("Solo se reembolsan pagos completados.");
+    // Lo aprobado decía una moneda: si el pago es en otra, no se hace
+    if (monto && (p.total_money?.currency ?? "").toUpperCase() !== monedaReembolso(args))
+      throw new ErrorProveedor(`No lo hice: ese pago es en ${(p.total_money?.currency ?? "").toUpperCase().slice(0, 3) || "otra moneda"}, no en ${monedaReembolso(args)}. Revisa el monto y la moneda.`);
     const disponible = (p.total_money?.amount ?? 0) - (p.refunded_money?.amount ?? 0);
     const centavos = monto ? aCentavos(monto) : disponible;
     if (centavos <= 0 || centavos > disponible) throw new ErrorProveedor(`De ese pago solo quedan ${dinero(disponible, p.total_money?.currency, { centavos: true })} por reembolsar.`);

@@ -17,7 +17,7 @@ import {
   variable,
 } from "./_comun-1";
 import { argTexto as txt } from "../http";
-import { enviarJson, argFechaHora, argCorreo, argTelefono } from "./_escribe";
+import { enviarJson, argDia, argFechaHora, argCorreo, argTelefono, coincidePersona, diaEnZona } from "./_escribe";
 
 /**
  * CALENDLY (OAuth 2.0; documentación de developer.calendly.com, nov 2026):
@@ -76,15 +76,24 @@ const PERMISO_CALENDLY = "Calendly no dio permiso para hacer esto. Vuelve a cone
 
 const calendlyCancelar = herramienta({
   nombre: "calendly_cancelar_cita",
-  descripcion: "CANCELA una cita agendada en Calendly (id de la cita, de calendly_proximas_citas) y le avisa al invitado con el motivo.",
+  descripcion: "CANCELA una cita agendada en Calendly (id de la cita, nombre o correo del invitado y el día, como salen en calendly_proximas_citas) y le avisa al invitado con el motivo.",
   app: "calendly",
   agentes: ["lola"],
   proveedor: NOMBRE,
-  esquema: esquema({ cita: { type: "string", description: "Id de la cita." }, motivo: { type: "string" } }, ["cita"]),
+  esquema: esquema(
+    {
+      cita: { type: "string", description: "Id de la cita." },
+      cliente: { type: "string", description: "Nombre o correo del invitado (como sale en calendly_proximas_citas)." },
+      dia: { type: "string", description: "Día de la cita, AAAA-MM-DD." },
+      motivo: { type: "string" },
+    },
+    ["cita", "cliente", "dia"],
+  ),
   hace: {
     categoria: "citas",
     textoQueSale: (args) => (typeof args.motivo === "string" ? args.motivo : ""),
-    resumen: (args) => `Cancelar en Calendly la cita ${linea(txt(args, "cita", { requerido: true, max: 60 }), 40)}${args.motivo ? ` («${linea(String(args.motivo), 100)}»)` : ""}`,
+    resumen: (args) =>
+      `Cancelar en Calendly la cita de ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)} del ${argDia(args)} (${linea(txt(args, "cita", { requerido: true, max: 60 }), 40)})${args.motivo ? ` («${linea(String(args.motivo), 100)}»)` : ""}`,
   },
   async ejecutar(args, ctx) {
     const cita = txt(args, "cita", { requerido: true, max: 60 });
@@ -92,6 +101,15 @@ const calendlyCancelar = herramienta({
     const t = await ctx.token();
     const e = await api<{ resource?: { name?: string; start_time?: string; status?: string } }>(t.access_token, `/scheduled_events/${cita}`, ctx.senal);
     if (e.resource?.status !== "active") throw new ErrorProveedor("Esa cita ya no está activa.");
+    // Lo aprobado dice de quién es y qué día: se revisa contra la cita real antes de cancelar
+    const dia = argDia(args);
+    const real = diaEnZona(e.resource?.start_time, ctx.zona || "America/Mexico_City");
+    if (real !== dia) throw new ErrorProveedor(`No lo hice: esa cita es del ${real || "otro día"}, no del ${dia}. Revisa cuál es.`);
+    const cliente = txt(args, "cliente", { requerido: true, max: 120 });
+    const inv = await api<{ collection?: Invitado[] }>(t.access_token, `/scheduled_events/${cita}/invitees?count=100`, ctx.senal);
+    const activos = (inv.collection ?? []).filter((i) => i.status !== "canceled");
+    if (!activos.some((i) => coincidePersona(cliente, [i.name, i.email])))
+      throw new ErrorProveedor(`No lo hice: «${linea(cliente, 60)}» no es invitado de esa cita. Revisa cuál es.`);
     await enviarJson(NOMBRE, `${API}/scheduled_events/${cita}/cancellation`, { autorizacion: `Bearer ${t.access_token}`, cuerpo: { reason: txt(args, "motivo", { max: 500 }) || "Cancelada por el negocio" }, senal: ctx.senal, permiso: PERMISO_CALENDLY });
     return `Listo: cancelé «${linea(e.resource?.name, 80)}» del ${fecha(e.resource?.start_time)}; Calendly le avisó al invitado.`;
   },
