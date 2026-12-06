@@ -16,6 +16,7 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { enviarJson } from "./_escribe";
 
 /**
  * TYPEFORM (OAuth 2; typeform.com/developers, nov 2026):
@@ -30,7 +31,8 @@ import {
 
 const NOMBRE = "Typeform";
 const API = "https://api.typeform.com";
-export const SCOPES_TYPEFORM = ["accounts:read", "forms:read", "responses:read", "offline"];
+// Leer y, para HACER cosas, crear formularios
+export const SCOPES_TYPEFORM = ["accounts:read", "forms:read", "responses:read", "offline", "forms:write"];
 
 const credenciales = () => ({ id: variable("TYPEFORM_CLIENT_ID"), secreto: variable("TYPEFORM_CLIENT_SECRET") });
 
@@ -84,6 +86,55 @@ function valor(a: NonNullable<Respuesta["answers"]>[number]): string {
 /** Acepta el id o el link del formulario (https://xxx.typeform.com/to/<id>). */
 const idForm = (v: string) => (v.match(/\/to\/([A-Za-z0-9]{4,20})/)?.[1] ?? v).trim();
 
+/* ---------------- Lo que HACE ---------------- */
+
+const TIPOS_TF: Record<string, string> = { texto: "short_text", parrafo: "long_text", opcion: "multiple_choice", correo: "email", telefono: "phone_number", calificacion: "rating", si_no: "yes_no" };
+
+const typeformCrear = herramienta({
+  nombre: "typeform_crear_formulario",
+  descripcion: "CREA un formulario de Typeform con sus preguntas (texto, parrafo, opcion, correo, telefono, calificacion o si_no). Regresa el link para responderlo.",
+  app: "typeform",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    {
+      titulo: { type: "string" },
+      preguntas: {
+        type: "array",
+        items: { type: "object", properties: { titulo: { type: "string" }, tipo: { type: "string", enum: Object.keys(TIPOS_TF) }, opciones: { type: "array", items: { type: "string" } }, obligatoria: { type: "boolean" } }, required: ["titulo"] },
+      },
+    },
+    ["titulo", "preguntas"],
+  ),
+  hace: { categoria: "apps", resumen: (args) => `Crear en Typeform el formulario «${linea(argTexto(args, "titulo", 200), 80)}»` },
+  async ejecutar(args, ctx) {
+    const titulo = argTexto(args, "titulo", 200);
+    if (!titulo) throw new ErrorProveedor("Falta el título.");
+    const crudas = Array.isArray(args.preguntas) ? args.preguntas.slice(0, 40) : [];
+    if (!crudas.length) throw new ErrorProveedor("Faltan las preguntas.");
+    const fields = crudas.map((x, i) => {
+      const q = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+      const t = TIPOS_TF[argTexto(q, "tipo", 20) || "texto"];
+      if (!t) throw new ErrorProveedor(`La pregunta ${i + 1} tiene un tipo que no conozco.`);
+      const opciones = (Array.isArray(q.opciones) ? q.opciones : []).filter((o): o is string => typeof o === "string" && !!o.trim()).slice(0, 30);
+      if (t === "multiple_choice" && opciones.length < 2) throw new ErrorProveedor(`La pregunta ${i + 1} necesita al menos 2 opciones.`);
+      return {
+        title: argTexto(q, "titulo", 300) || `Pregunta ${i + 1}`,
+        type: t,
+        validations: { required: q.obligatoria === true },
+        ...(t === "multiple_choice" ? { properties: { choices: opciones.map((label) => ({ label: label.slice(0, 200) })) } } : {}),
+      };
+    });
+    const r = await enviarJson<{ _links?: { display?: string } }>(NOMBRE, `${API}/forms`, {
+      autorizacion: `Bearer ${(await ctx.token()).access_token}`,
+      cuerpo: { title: titulo, fields },
+      senal: ctx.senal,
+      permiso: "A la conexión con Typeform le falta permiso para crear formularios. Vuelve a conectarla en Tu negocio › Apps.",
+    });
+    return `Listo: creé el formulario «${linea(titulo, 120)}».${r._links?.display ? ` Link: ${r._links.display}` : ""}`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "typeform",
   autenticacion: "oauth",
@@ -118,7 +169,7 @@ export const adaptador: Adaptador = {
     return yo.email || yo.alias || "Cuenta de Typeform";
   },
 
-  herramientas: [
+  herramientas: [typeformCrear, 
     herramienta({
       nombre: "typeform_formularios",
       descripcion: "Lista los formularios de Typeform de la cuenta (nombre, id, última actualización y enlace). Solo lectura.",

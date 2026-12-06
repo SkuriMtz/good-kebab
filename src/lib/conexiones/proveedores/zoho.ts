@@ -178,7 +178,9 @@ const zbFactura = herramienta({
     const t = await ctx.token();
     const org = await organizacion(t, ctx.senal);
     const d = await api<{ contacts?: { contact_id?: string; contact_name?: string }[] }>(t, "/books/v3/contacts", { organization_id: org, contact_name_contains: cliente }, ctx.senal);
-    const lista = (d?.contacts ?? []).filter((c) => c.contact_id && /^\d{5,25}$/.test(c.contact_id));
+    const igual = (a?: string) => (a ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    // Solo el cliente con ese nombre completo (un parecido no basta)
+    const lista = (d?.contacts ?? []).filter((c) => c.contact_id && /^\d{5,25}$/.test(c.contact_id) && igual(c.contact_name) === igual(cliente));
     if (lista.length !== 1) throw new ErrorProveedor(lista.length ? `Hay ${lista.length} clientes así (${lista.slice(0, 5).map((c) => linea(c.contact_name, 30)).join(", ")}). Dime el nombre completo.` : `No encontré a «${linea(cliente, 60)}» en Zoho Books.`);
     await enviarJson(NOMBRE, `${apiDe(t)}/books/v3/invoices?organization_id=${encodeURIComponent(org)}`, {
       autorizacion: `Zoho-oauthtoken ${t.access_token}`,

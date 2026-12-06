@@ -83,6 +83,26 @@ const filaReserva = (b: Reserva) =>
     b.status && b.status !== "confirmed" ? linea(b.status, 30) : "",
   )}`;
 
+/* ---------------- Lo que HACE ---------------- */
+
+const sbCancelar = herramienta({
+  nombre: "simplybook_cancelar_reserva",
+  descripcion: "CANCELA una reserva de SimplyBook.me (id de la reserva, de la lista de reservas). SimplyBook le avisa al cliente según tu configuración.",
+  app: "simplybook",
+  agentes: ["lola"],
+  proveedor: NOMBRE,
+  esquema: esquema({ reserva: { type: "integer" } }, ["reserva"]),
+  hace: { categoria: "citas", resumen: (args) => `Cancelar en SimplyBook.me la reserva ${Number(args.reserva)}` },
+  async ejecutar(args, ctx) {
+    const id = Number(args.reserva);
+    if (!Number.isInteger(id) || id <= 0) throw new ErrorProveedor("Falta el id de la reserva.");
+    const llamar = await sesion(await ctx.token(), ctx.senal);
+    const ok = await llamar<boolean>("cancelBooking", [id]);
+    if (ok !== true) throw new ErrorProveedor("SimplyBook.me no canceló la reserva.");
+    return `Listo: cancelé la reserva ${id}.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "simplybook",
   autenticacion: "llave",
@@ -99,7 +119,7 @@ export const adaptador: Adaptador = {
     return unir(t.extra?.usuario, t.extra?.empresa ? `en ${t.extra.empresa}` : "") || "Cuenta de SimplyBook.me";
   },
 
-  herramientas: [
+  herramientas: [sbCancelar, 
     herramienta({
       nombre: "simplybook_citas",
       descripcion: "Lista las próximas reservas de SimplyBook.me (fecha y hora, servicio, cliente y quién atiende). Solo lectura.",

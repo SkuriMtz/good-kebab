@@ -78,7 +78,7 @@ const famaEmitir = herramienta({
   proveedor: NOMBRE,
   esquema: { type: "object", properties: PROPS_RECEPTOR, required: ["rfc", "razon_social", "regimen_fiscal", "codigo_postal", "concepto", "monto"], additionalProperties: false },
   hace: {
-    categoria: "dinero",
+    categoria: "nuevo",
     resumen: (args) => {
       const r = argReceptor(args);
       return `Timbrar una factura (CFDI) por ${pesos(argMonto(args))} con IVA a ${linea(r.razon, 60)} (RFC ${r.rfc}): «${linea(String(args.concepto ?? ""), 80)}»${r.correo ? ` y mandársela a ${r.correo}` : ""}`;

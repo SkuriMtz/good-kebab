@@ -126,6 +126,68 @@ const leer: Herramienta = {
 
 /* ---------------- El adaptador ---------------- */
 
+/* ---------------- Lo que HACE (en lo que compartiste con Atendel) ---------------- */
+
+const PERMISO_NOTION = "Notion no dejó hacerlo: comparte esa página con Atendel (menú ··· › Conexiones) y revisa que la conexión pueda «Insertar» y «Actualizar contenido».";
+const parrafos = (texto: string) =>
+  texto
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .slice(0, 90)
+    .map((p) => ({ object: "block", type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: p.slice(0, 1900) } }] } }));
+const ID_NOTION = /^[0-9a-f]{32}$|^[0-9a-f-]{36}$/i;
+function idNotionArg(args: Record<string, unknown>, nombre: string): string {
+  const t = argTexto(args, nombre, { requerido: true, max: 300 });
+  const id = (t.match(/([0-9a-f]{32})(?:\?|$)/i)?.[1] ?? t).trim();
+  if (!ID_NOTION.test(id)) throw new ErrorArgs(`«${nombre}» no parece el id ni el link de una página de Notion.`);
+  return id;
+}
+async function notionHace<T>(token: string, senal: AbortSignal, ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown): Promise<T> {
+  try {
+    return await pedirJson<T>(`${API}${ruta}`, { ...pedido(token, senal), metodo, cuerpo });
+  } catch (e) {
+    if (e instanceof ErrorApi && (e.status === 401 || e.status === 403 || e.status === 404)) throw new ErrorArgs(PERMISO_NOTION);
+    if (e instanceof ErrorApi && e.status === 400) throw new ErrorArgs(`Notion no lo aceptó: ${linea(e.message, 160)}`);
+    throw e;
+  }
+}
+
+const notionCrear: Herramienta = {
+  nombre: "notion_crear_pagina",
+  descripcion: "CREA una página de Notion con título y texto, dentro de una página que el dueño compartió con Atendel (id o link, de notion_buscar).",
+  app: "notion",
+  agentes: ["iris"],
+  esquema: { type: "object", properties: { dentro_de: { type: "string" }, titulo: { type: "string" }, texto: { type: "string" } }, required: ["dentro_de", "titulo"], additionalProperties: false },
+  hace: { categoria: "apps", resumen: (args) => `Crear en Notion la página «${linea(argTexto(args, "titulo", { requerido: true, max: 200 }), 80)}»` },
+  async ejecutar(args, ctx) {
+    const padre = idNotionArg(args, "dentro_de");
+    const titulo = argTexto(args, "titulo", { requerido: true, max: 200 });
+    const texto = argTexto(args, "texto", { max: 100_000 });
+    const p = await notionHace<{ url?: string }>((await ctx.token()).access_token, ctx.senal, "/pages", "POST", {
+      parent: { page_id: padre },
+      properties: { title: { title: [{ type: "text", text: { content: titulo } }] } },
+      ...(texto ? { children: parrafos(texto) } : {}),
+    });
+    return `Listo: creé la página «${linea(titulo, 120)}» en Notion.${p.url ? ` Link: ${p.url}` : ""}`;
+  },
+};
+
+const notionAgregar: Herramienta = {
+  nombre: "notion_agregar_texto",
+  descripcion: "AGREGA texto al final de una página de Notion compartida con Atendel (id o link). No borra lo que ya tiene.",
+  app: "notion",
+  agentes: ["iris"],
+  esquema: { type: "object", properties: { pagina: { type: "string" }, texto: { type: "string" } }, required: ["pagina", "texto"], additionalProperties: false },
+  hace: { categoria: "apps", resumen: (args) => `Agregar a una página de Notion: «${linea(argTexto(args, "texto", { requerido: true, max: 100_000 }), 140)}»` },
+  async ejecutar(args, ctx) {
+    const id = idNotionArg(args, "pagina");
+    const texto = argTexto(args, "texto", { requerido: true, max: 100_000 });
+    await notionHace((await ctx.token()).access_token, ctx.senal, `/blocks/${id}/children`, "PATCH", { children: parrafos(texto) });
+    return "Listo: agregué el texto a la página de Notion.";
+  },
+};
+
 export const notion: Adaptador = {
   proveedor: "notion",
   autenticacion: "oauth",
@@ -155,5 +217,5 @@ export const notion: Adaptador = {
   async cuenta(t) {
     return t.extra?.cuenta ?? "Tu espacio de Notion";
   },
-  herramientas: [buscar, leer],
+  herramientas: [notionCrear, notionAgregar, buscar, leer],
 };

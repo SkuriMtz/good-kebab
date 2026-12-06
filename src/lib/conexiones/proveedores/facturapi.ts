@@ -151,7 +151,7 @@ const fpEmitir: Herramienta = {
   agentes: ["iris"],
   esquema: { type: "object", properties: PROPS_RECEPTOR, required: ["rfc", "razon_social", "regimen_fiscal", "codigo_postal", "concepto", "monto"], additionalProperties: false },
   hace: {
-    categoria: "dinero",
+    categoria: "nuevo",
     resumen: (args) => {
       const r = argReceptor(args);
       return `Timbrar una factura (CFDI) por ${pesos(argMonto(args))} con IVA a ${linea(r.razon, 60)} (RFC ${r.rfc}): «${linea(String(args.concepto ?? ""), 80)}»${r.correo ? ` y mandársela a ${r.correo}` : ""}`;
@@ -180,7 +180,7 @@ const fpCancelar: Herramienta = {
   app: "cfdi",
   agentes: ["iris"],
   esquema: { type: "object", properties: { factura: { type: "string" }, rfc: { type: "string" } }, required: ["factura", "rfc"], additionalProperties: false },
-  hace: { categoria: "dinero", resumen: (args) => `Cancelar ante el SAT la factura ${linea(String(args.factura ?? ""), 40)} (RFC ${linea(String(args.rfc ?? "").toUpperCase(), 13)})` },
+  hace: { categoria: "nuevo", resumen: (args) => `Cancelar ante el SAT la factura ${linea(String(args.factura ?? ""), 40)} (RFC ${linea(String(args.rfc ?? "").toUpperCase(), 13)})` },
   async ejecutar(args, ctx) {
     const id = argTexto(args, "factura", { requerido: true, max: 40, patron: /^[A-Za-z0-9]{10,40}$/ });
     const rfc = argTexto(args, "rfc", { requerido: true, max: 13 }).toUpperCase();
