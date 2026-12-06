@@ -17,6 +17,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argTelefono, enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * ZOHO (OAuth con varios centros de datos; zoho.com/crm/developer/docs/api/v8
@@ -36,7 +38,7 @@ const NOMBRE = "Zoho";
 const AUTORIZAR = "https://accounts.zoho.com/oauth/v2/auth";
 const IDENTIDAD = ["AaaServer.profile.READ"];
 export const SCOPES_ZOHO: Partial<Record<IdApp, string[]>> = {
-  zoho_crm: ["ZohoCRM.modules.contacts.READ", "ZohoCRM.modules.deals.READ"],
+  zoho_crm: ["ZohoCRM.modules.contacts.READ", "ZohoCRM.modules.deals.READ", "ZohoCRM.modules.contacts.CREATE", "ZohoCRM.modules.contacts.UPDATE", "ZohoCRM.modules.deals.CREATE"],
   zoho_books: ["ZohoBooks.invoices.READ", "ZohoBooks.contacts.READ", "ZohoBooks.settings.READ"],
 };
 
@@ -119,6 +121,46 @@ async function organizacion(t: Tokens, senal?: AbortSignal): Promise<string> {
 
 const dinero = (v: unknown, moneda?: unknown) => (v === undefined || v === null || v === "" ? "" : `$${Number(v).toLocaleString("es-MX", { maximumFractionDigits: 2 })}${moneda ? ` ${moneda}` : ""}`);
 
+/* ---------------- Lo que HACE (Zoho CRM) ---------------- */
+
+const PERMISO_ZOHO = "A la conexión con Zoho le falta permiso para escribir. Vuelve a conectarla en Tu negocio › Apps y acepta todos los permisos.";
+const zhHace = <T>(t: Tokens, ruta: string, cuerpo: unknown, senal: AbortSignal) =>
+  enviarJson<T>(NOMBRE, `${apiDe(t)}${ruta}`, { autorizacion: `Zoho-oauthtoken ${t.access_token}`, cuerpo, senal, permiso: PERMISO_ZOHO });
+
+const zhCrearContacto = herramienta({
+  nombre: "zoho_crm_crear_contacto",
+  descripcion: "GUARDA un contacto nuevo en Zoho CRM (nombre, apellido, correo y teléfono).",
+  app: "zoho_crm",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ nombre: { type: "string" }, apellido: { type: "string" }, correo: { type: "string" }, telefono: { type: "string" } }, ["apellido"]),
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea([txt(args, "nombre", { max: 80 }), txt(args, "apellido", { requerido: true, max: 80 })].filter(Boolean).join(" "), 80)}» en Zoho CRM` },
+  async ejecutar(args, ctx) {
+    const nombre = txt(args, "nombre", { max: 80 });
+    const apellido = txt(args, "apellido", { requerido: true, max: 80 });
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    await zhHace(await ctx.token(), "/crm/v5/Contacts", { data: [{ Last_Name: apellido, ...(nombre ? { First_Name: nombre } : {}), ...(correo ? { Email: correo } : {}), ...(telefono ? { Phone: telefono } : {}) }] }, ctx.senal);
+    return `Listo: guardé a «${linea([nombre, apellido].filter(Boolean).join(" "), 120)}» en Zoho CRM.`;
+  },
+});
+
+const zhCrearTrato = herramienta({
+  nombre: "zoho_crm_crear_trato",
+  descripcion: "CREA un trato (oportunidad de venta) en Zoho CRM, con monto en pesos.",
+  app: "zoho_crm",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ titulo: { type: "string" }, monto: { type: "number" } }, ["titulo"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear el trato «${linea(txt(args, "titulo", { requerido: true, max: 150 }), 80)}» en Zoho CRM` },
+  async ejecutar(args, ctx) {
+    const titulo = txt(args, "titulo", { requerido: true, max: 150 });
+    const monto = argMonto(args, "monto", { requerido: false });
+    await zhHace(await ctx.token(), "/crm/v5/Deals", { data: [{ Deal_Name: titulo, Stage: "Qualification", ...(monto ? { Amount: monto } : {}) }] }, ctx.senal);
+    return `Listo: creé el trato «${linea(titulo, 120)}» en Zoho CRM.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "zoho",
   autenticacion: "oauth",
@@ -183,7 +225,7 @@ export const adaptador: Adaptador = {
     return t.extra?.correo || t.extra?.nombre || "Cuenta de Zoho";
   },
 
-  herramientas: [
+  herramientas: [zhCrearContacto, zhCrearTrato, 
     herramienta({
       nombre: "zoho_crm_contactos",
       descripcion: "Busca contactos en Zoho CRM (nombre, correo, teléfono y empresa). Sin texto, regresa los modificados más recientemente. Solo lectura.",

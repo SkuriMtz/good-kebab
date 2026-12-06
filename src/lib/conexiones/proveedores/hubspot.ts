@@ -16,6 +16,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argTelefono, enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * HUBSPOT (OAuth; developers.hubspot.com, nov 2026):
@@ -33,7 +35,8 @@ import {
 const NOMBRE = "HubSpot";
 const API = "https://api.hubapi.com";
 const OAUTH = `${API}/oauth/2026-09`;
-export const SCOPES_HUBSPOT = ["oauth", "crm.objects.contacts.read", "crm.objects.deals.read"];
+// Leer y, para HACER cosas, crear y actualizar contactos y negocios
+export const SCOPES_HUBSPOT = ["oauth", "crm.objects.contacts.read", "crm.objects.deals.read", "crm.objects.contacts.write", "crm.objects.deals.write"];
 
 type RespuestaToken = { access_token: string; refresh_token?: string; expires_in?: number };
 
@@ -85,6 +88,87 @@ const dinero = (monto?: string | null, moneda?: string | null) => {
   if (!monto || !Number.isFinite(n)) return "";
   return `$${n.toLocaleString("es-MX", { maximumFractionDigits: 2 })}${moneda ? ` ${moneda}` : ""}`;
 };
+
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_HUBSPOT = "A la conexión con HubSpot le falta permiso para escribir. Vuelve a conectarla en Tu negocio › Apps y acepta los permisos.";
+const hsHace = <T>(t: Tokens, ruta: string, metodo: "POST" | "PATCH", cuerpo: unknown, senal: AbortSignal) =>
+  enviarJson<T>(NOMBRE, `${API}${ruta}`, { metodo, autorizacion: `Bearer ${t.access_token}`, cuerpo, senal, permiso: PERMISO_HUBSPOT });
+const ETAPAS_HS = ["lead", "marketingqualifiedlead", "salesqualifiedlead", "opportunity", "customer"];
+
+const hsCrearContacto = herramienta({
+  nombre: "hubspot_crear_contacto",
+  descripcion: "GUARDA un contacto nuevo en HubSpot (nombre, apellido, correo y teléfono).",
+  app: "hubspot",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ nombre: { type: "string" }, apellido: { type: "string" }, correo: { type: "string" }, telefono: { type: "string" } }, ["nombre"]),
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea(txt(args, "nombre", { requerido: true, max: 100 }), 60)}» como contacto en HubSpot` },
+  async ejecutar(args, ctx) {
+    const nombre = txt(args, "nombre", { requerido: true, max: 100 });
+    const apellido = txt(args, "apellido", { max: 100 });
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    await hsHace(await ctx.token(), "/crm/v3/objects/contacts", "POST", { properties: { firstname: nombre, ...(apellido ? { lastname: apellido } : {}), ...(correo ? { email: correo } : {}), ...(telefono ? { phone: telefono } : {}) } }, ctx.senal);
+    return `Listo: guardé a «${linea([nombre, apellido].filter(Boolean).join(" "), 120)}» en HubSpot.`;
+  },
+});
+
+const hsActualizarContacto = herramienta({
+  nombre: "hubspot_actualizar_contacto",
+  descripcion: "ACTUALIZA un contacto de HubSpot por su correo: nombre, apellido, teléfono o etapa (lead, opportunity, customer…).",
+  app: "hubspot",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    { correo: { type: "string", description: "Correo del contacto (lo identifica)." }, nombre: { type: "string" }, apellido: { type: "string" }, telefono: { type: "string" }, etapa: { type: "string", enum: ETAPAS_HS } },
+    ["correo"],
+  ),
+  hace: { categoria: "apps", resumen: (args) => `Actualizar el contacto ${argCorreo(args, "correo", true)} en HubSpot` },
+  async ejecutar(args, ctx) {
+    const correo = argCorreo(args, "correo", true);
+    const etapa = txt(args, "etapa", { max: 40 });
+    if (etapa && !ETAPAS_HS.includes(etapa)) throw new ErrorProveedor(`La etapa tiene que ser una de: ${ETAPAS_HS.join(", ")}.`);
+    const props: Record<string, string> = {};
+    const nombre = txt(args, "nombre", { max: 100 });
+    const apellido = txt(args, "apellido", { max: 100 });
+    const telefono = argTelefono(args);
+    if (nombre) props.firstname = nombre;
+    if (apellido) props.lastname = apellido;
+    if (telefono) props.phone = telefono;
+    if (etapa) props.lifecyclestage = etapa;
+    if (!Object.keys(props).length) throw new ErrorProveedor("Dime qué le cambio al contacto.");
+    await hsHace(await ctx.token(), `/crm/v3/objects/contacts/${encodeURIComponent(correo)}?idProperty=email`, "PATCH", { properties: props }, ctx.senal);
+    return `Listo: actualicé a ${correo} en HubSpot.`;
+  },
+});
+
+const hsCrearNegocio = herramienta({
+  nombre: "hubspot_crear_negocio",
+  descripcion: "CREA un negocio (oportunidad de venta) en HubSpot, con monto y, si se da, ligado al contacto por su correo.",
+  app: "hubspot",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ titulo: { type: "string" }, monto: { type: "number" }, correo_contacto: { type: "string" } }, ["titulo"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear el negocio «${linea(txt(args, "titulo", { requerido: true, max: 150 }), 80)}» en HubSpot` },
+  async ejecutar(args, ctx) {
+    const titulo = txt(args, "titulo", { requerido: true, max: 150 });
+    const monto = argMonto(args, "monto", { requerido: false });
+    const correo = argCorreo(args, "correo_contacto");
+    const t = await ctx.token();
+    let contacto = "";
+    if (correo) {
+      const c = await pedirJson<{ id?: string }>(NOMBRE, `${API}/crm/v3/objects/contacts/${encodeURIComponent(correo)}?idProperty=email`, { encabezados: { Authorization: `Bearer ${t.access_token}` }, senal: ctx.senal }).catch(() => ({}) as { id?: string });
+      if (!c.id || !/^\d{1,20}$/.test(c.id)) throw new ErrorProveedor(`No encontré a ${correo} en HubSpot. Créalo primero.`);
+      contacto = c.id;
+    }
+    await hsHace(t, "/crm/v3/objects/deals", "POST", {
+      properties: { dealname: titulo, pipeline: "default", dealstage: "appointmentscheduled", ...(monto ? { amount: String(monto) } : {}) },
+      ...(contacto ? { associations: [{ to: { id: contacto }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 3 }] }] } : {}),
+    }, ctx.senal);
+    return `Listo: creé el negocio «${linea(titulo, 120)}» en HubSpot${contacto ? `, ligado a ${correo}` : ""}.`;
+  },
+});
 
 export const adaptador: Adaptador = {
   proveedor: "hubspot",
@@ -142,7 +226,7 @@ export const adaptador: Adaptador = {
     return unir(extra.correo, extra.portal) || "Cuenta de HubSpot";
   },
 
-  herramientas: [
+  herramientas: [hsCrearContacto, hsActualizarContacto, hsCrearNegocio, 
     herramienta({
       nombre: "hubspot_contactos",
       descripcion:

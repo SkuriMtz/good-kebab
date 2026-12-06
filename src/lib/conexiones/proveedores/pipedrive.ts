@@ -17,6 +17,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argTelefono, enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * PIPEDRIVE (OAuth 2; pipedrive.readme.io / developers.pipedrive.com, nov 2026):
@@ -58,6 +60,83 @@ type Trato = { id: number; title?: string; value?: number; currency?: string; st
 
 const primero = (v?: { value?: string }[]) => v?.find((x) => x.value)?.value ?? "";
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_PIPEDRIVE = "A la conexión con Pipedrive le falta permiso para escribir. En tu app de Pipedrive activa «Contacts: full» y «Deals: full» (y «Activities: full»), y vuelve a conectar.";
+const baseDe = (t: Tokens) => (t.extra?.api && DOMINIO.test(t.extra.api) ? t.extra.api : "https://api.pipedrive.com");
+const pdHace = <T>(t: Tokens, ruta: string, cuerpo: unknown, senal: AbortSignal) =>
+  enviarJson<T>(NOMBRE, `${baseDe(t)}${ruta}`, { autorizacion: `Bearer ${t.access_token}`, cuerpo, senal, permiso: PERMISO_PIPEDRIVE });
+
+/** La persona por su nombre o correo (tiene que salir una sola). */
+async function personaUnica(t: Tokens, buscar: string, senal: AbortSignal): Promise<number> {
+  const d = await api<{ data?: { items?: { item?: { id?: number; name?: string } }[] } }>(t, "/v1/persons/search", { term: buscar, limit: 5 }, senal);
+  const lista = (d.data?.items ?? []).map((x) => x.item).filter((x): x is { id: number; name?: string } => typeof x?.id === "number");
+  if (!lista.length) throw new ErrorProveedor(`No encontré a «${linea(buscar, 60)}» en Pipedrive.`);
+  if (lista.length > 1) throw new ErrorProveedor(`Encontré ${lista.length} personas así (${lista.map((x) => linea(x.name, 30)).join(", ")}). Dime el correo.`);
+  return lista[0].id;
+}
+
+const pdCrearPersona = herramienta({
+  nombre: "pipedrive_crear_persona",
+  descripcion: "GUARDA una persona (cliente) nueva en Pipedrive con su correo y teléfono.",
+  app: "pipedrive",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ nombre: { type: "string" }, correo: { type: "string" }, telefono: { type: "string" } }, ["nombre"]),
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea(txt(args, "nombre", { requerido: true, max: 120 }), 60)}» en Pipedrive` },
+  async ejecutar(args, ctx) {
+    const nombre = txt(args, "nombre", { requerido: true, max: 120 });
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    await pdHace(await ctx.token(), "/v1/persons", { name: nombre, ...(correo ? { email: [{ value: correo, primary: true }] } : {}), ...(telefono ? { phone: [{ value: telefono, primary: true }] } : {}) }, ctx.senal);
+    return `Listo: guardé a «${linea(nombre, 120)}» en Pipedrive.`;
+  },
+});
+
+const pdCrearTrato = herramienta({
+  nombre: "pipedrive_crear_trato",
+  descripcion: "CREA un trato en Pipedrive, con monto en pesos y, si se da, ligado a una persona (por nombre o correo).",
+  app: "pipedrive",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ titulo: { type: "string" }, monto: { type: "number" }, persona: { type: "string" } }, ["titulo"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear el trato «${linea(txt(args, "titulo", { requerido: true, max: 150 }), 80)}» en Pipedrive` },
+  async ejecutar(args, ctx) {
+    const titulo = txt(args, "titulo", { requerido: true, max: 150 });
+    const monto = argMonto(args, "monto", { requerido: false });
+    const t = await ctx.token();
+    const persona = txt(args, "persona", { max: 120 });
+    const id = persona ? await personaUnica(t, persona, ctx.senal) : undefined;
+    await pdHace(t, "/v1/deals", { title: titulo, ...(monto ? { value: monto, currency: "MXN" } : {}), ...(id ? { person_id: id } : {}) }, ctx.senal);
+    return `Listo: creé el trato «${linea(titulo, 120)}» en Pipedrive.`;
+  },
+});
+
+const pdCrearActividad = herramienta({
+  nombre: "pipedrive_crear_actividad",
+  descripcion: "AGENDA una actividad en Pipedrive (llamada, reunión o tarea) para una fecha y hora, opcionalmente con una persona.",
+  app: "pipedrive",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    { asunto: { type: "string" }, tipo: { type: "string", enum: ["call", "meeting", "task"] }, cuando: { type: "string", description: "AAAA-MM-DDTHH:MM (hora local)." }, persona: { type: "string" } },
+    ["asunto", "cuando"],
+  ),
+  hace: { categoria: "apps", resumen: (args) => `Agendar en Pipedrive «${linea(txt(args, "asunto", { requerido: true, max: 150 }), 80)}» el ${txt(args, "cuando", { requerido: true, max: 20 }).replace("T", " ")}` },
+  async ejecutar(args, ctx) {
+    const asunto = txt(args, "asunto", { requerido: true, max: 150 });
+    const tipo = txt(args, "tipo", { max: 10 }) || "task";
+    if (!["call", "meeting", "task"].includes(tipo)) throw new ErrorProveedor("El tipo tiene que ser call, meeting o task.");
+    const cuando = argFechaHora(args, "cuando", ctx.zona || "America/Mexico_City")!;
+    const t = await ctx.token();
+    const persona = txt(args, "persona", { max: 120 });
+    const id = persona ? await personaUnica(t, persona, ctx.senal) : undefined;
+    const iso = cuando.toISOString();
+    await pdHace(t, "/v1/activities", { subject: asunto, type: tipo, due_date: iso.slice(0, 10), due_time: iso.slice(11, 16), ...(id ? { person_id: id } : {}) }, ctx.senal);
+    return `Listo: quedó «${linea(asunto, 120)}» en Pipedrive.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "pipedrive",
   autenticacion: "oauth",
@@ -98,7 +177,7 @@ export const adaptador: Adaptador = {
     return unir(r.data?.email || r.data?.name, r.data?.company_name) || "Cuenta de Pipedrive";
   },
 
-  herramientas: [
+  herramientas: [pdCrearPersona, pdCrearTrato, pdCrearActividad, 
     herramienta({
       nombre: "pipedrive_personas",
       descripcion: "Busca personas (contactos) en Pipedrive: nombre, correo, teléfono y organización. Sin texto, regresa las más recientes. Solo lectura.",

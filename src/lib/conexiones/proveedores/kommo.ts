@@ -1,6 +1,8 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, expiraEn, fecha, herramienta, linea, pedir, pedirJson, sinRenovacion, unir, variable } from "./_comun-1";
 import { ErrorOAuth } from "../oauth";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argTelefono, enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * KOMMO (OAuth 2; developers.kommo.com, nov 2026):
@@ -71,6 +73,59 @@ type Contacto = { id: number; name?: string; custom_fields_values?: { field_code
 
 const campo = (c: Contacto, codigo: string) => c.custom_fields_values?.find((f) => f.field_code === codigo)?.values?.[0]?.value ?? "";
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_KOMMO = "Kommo no dio permiso para hacer esto. Revisa que tu usuario de Kommo pueda crear leads y tareas, y vuelve a conectar.";
+const kmHace = <T>(t: Tokens, ruta: string, cuerpo: unknown, senal: AbortSignal) =>
+  enviarJson<T>(NOMBRE, `https://${subDe(t)}.kommo.com${ruta}`, { autorizacion: `Bearer ${t.access_token}`, cuerpo, senal, permiso: PERMISO_KOMMO });
+
+const kmCrearLead = herramienta({
+  nombre: "kommo_crear_lead",
+  descripcion: "CREA un lead en Kommo (con precio opcional) y su contacto (nombre, teléfono y correo).",
+  app: "kommo",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ titulo: { type: "string" }, precio: { type: "number" }, contacto: { type: "string" }, telefono: { type: "string" }, correo: { type: "string" } }, ["titulo"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear el lead «${linea(txt(args, "titulo", { requerido: true, max: 150 }), 80)}» en Kommo` },
+  async ejecutar(args, ctx) {
+    const titulo = txt(args, "titulo", { requerido: true, max: 150 });
+    const precio = argMonto(args, "precio", { requerido: false });
+    const contacto = txt(args, "contacto", { max: 120 });
+    const telefono = argTelefono(args);
+    const correo = argCorreo(args);
+    const campos = [
+      ...(telefono ? [{ field_code: "PHONE", values: [{ value: telefono, enum_code: "WORK" }] }] : []),
+      ...(correo ? [{ field_code: "EMAIL", values: [{ value: correo, enum_code: "WORK" }] }] : []),
+    ];
+    await kmHace(await ctx.token(), "/api/v4/leads/complex", [
+      {
+        name: titulo,
+        ...(precio ? { price: Math.round(precio) } : {}),
+        ...(contacto || campos.length ? { _embedded: { contacts: [{ first_name: contacto || titulo, ...(campos.length ? { custom_fields_values: campos } : {}) }] } } : {}),
+      },
+    ], ctx.senal);
+    return `Listo: creé el lead «${linea(titulo, 120)}» en Kommo.`;
+  },
+});
+
+const kmCrearTarea = herramienta({
+  nombre: "kommo_crear_tarea",
+  descripcion: "CREA una tarea en Kommo (por ejemplo «Llamar a Ana») con fecha y hora límite, opcionalmente ligada a un lead (id).",
+  app: "kommo",
+  agentes: ["victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ texto: { type: "string" }, cuando: { type: "string", description: "AAAA-MM-DDTHH:MM (hora local)." }, lead: { type: "integer", description: "Id del lead (opcional)." } }, ["texto", "cuando"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear en Kommo la tarea «${linea(txt(args, "texto", { requerido: true, max: 300 }), 80)}» para el ${txt(args, "cuando", { requerido: true, max: 20 }).replace("T", " ")}` },
+  async ejecutar(args, ctx) {
+    const texto = txt(args, "texto", { requerido: true, max: 300 });
+    const cuando = argFechaHora(args, "cuando", ctx.zona || "America/Mexico_City")!;
+    const lead = Number(args.lead);
+    const conLead = Number.isInteger(lead) && lead > 0;
+    await kmHace(await ctx.token(), "/api/v4/tasks", [{ text: texto, complete_till: Math.floor(cuando.getTime() / 1000), ...(conLead ? { entity_id: lead, entity_type: "leads" } : {}) }], ctx.senal);
+    return `Listo: quedó la tarea «${linea(texto, 120)}» en Kommo.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "kommo",
   autenticacion: "oauth",
@@ -106,7 +161,7 @@ export const adaptador: Adaptador = {
     return unir(r?.name, `${r?.subdomain ?? t.extra?.subdominio}.kommo.com`) || "Cuenta de Kommo";
   },
 
-  herramientas: [
+  herramientas: [kmCrearLead, kmCrearTarea, 
     herramienta({
       nombre: "kommo_leads",
       descripcion: "Busca leads (oportunidades) en Kommo: nombre, valor, embudo y etapa, y última actualización. Sin texto, regresa los más recientes. Solo lectura.",
