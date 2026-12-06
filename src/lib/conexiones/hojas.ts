@@ -101,7 +101,8 @@ const normal = (t: string) =>
 export function exigirNombre(real: string | undefined, dicho: string, que = "el archivo"): void {
   const a = normal(real ?? "");
   const b = normal(dicho);
-  if (b.length < 2 || !a || !(a === b || a.includes(b))) throw new ErrorArgs(`No lo hice: ${que} con ese id se llama «${(real ?? "").slice(0, 80)}», no «${dicho.slice(0, 80)}». Revisa cuál es.`);
+  // Igual completo (sin acentos, mayúsculas ni la extensión): un pedazo del nombre no basta
+  if (b.length < 2 || !a || a !== b) throw new ErrorArgs(`No lo hice: ${que} con ese id se llama «${(real ?? "").slice(0, 80)}», no «${dicho.slice(0, 80)}». Revisa cuál es.`);
 }
 
 /** Un rango en notación A1 («Ventas!A1:D20», «A2», «'Hoja 1'!B:B»), sin cosas raras. */

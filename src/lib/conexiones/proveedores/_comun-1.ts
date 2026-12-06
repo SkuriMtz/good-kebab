@@ -122,7 +122,7 @@ export function mensajePorEstado(nombre: string, estado: number): string {
 }
 
 export type Pedido = {
-  metodo?: "GET" | "POST" | "DELETE";
+  metodo?: "GET" | "POST" | "DELETE" | "PATCH" | "PUT";
   encabezados?: Record<string, string>;
   cuerpo?: string | URLSearchParams;
   /** La señal del chat (ctx.senal): si la persona cancela, se corta. */
@@ -290,7 +290,8 @@ export function herramienta(d: DefHerramienta): Herramienta {
         const texto = await d.ejecutar(args && typeof args === "object" ? args : {}, { token, senal: ctx.senal, zona: ctx.zona });
         return recortar(texto || "Sin resultados.");
       } catch (e) {
-        if (e instanceof ErrorProveedor) throw e;
+        // Los errores con mensaje para personas (datos mal dados, permisos, lo que dijo el proveedor) pasan tal cual
+        if (e instanceof ErrorArgs) throw e;
         if (e && typeof e === "object" && delMarco.has(e)) throw e;
         throw new ErrorProveedor(`No pude ${d.hace ? "hacerlo en" : "consultar"} ${d.proveedor} en este momento. Intenta de nuevo en un rato.`);
       }

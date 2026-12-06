@@ -413,7 +413,7 @@ const driveRenombrar: Herramienta = {
 
 const drivePapelera: Herramienta = {
   nombre: "drive_mandar_a_papelera",
-  descripcion: "MANDA A LA PAPELERA un archivo de Google Drive (se puede recuperar 30 días). Solo archivos que creó Atendel o que el dueño eligió.",
+  descripcion: "MANDA A LA PAPELERA un archivo de Google Drive (no carpetas; se puede recuperar 30 días). Solo archivos que creó Atendel o que el dueño eligió.",
   app: "google_drive",
   agentes: ["iris"],
   esquema: {
@@ -427,7 +427,8 @@ const drivePapelera: Herramienta = {
     const id = idDe(args, "archivo", "un archivo de Drive");
     try {
       const p = await pedido(ctx);
-      const a = await pedirJson<{ name?: string }>(`${DRIVE}/${id}?fields=name`, p);
+      const a = await pedirJson<{ name?: string; mimeType?: string }>(`${DRIVE}/${id}?fields=name,mimeType`, p);
+      if (a.mimeType === "application/vnd.google-apps.folder") throw new ErrorArgs("Por seguridad solo mando archivos a la papelera, no carpetas completas.");
       exigirNombre(a.name, argTexto(args, "nombre_archivo", { requerido: true, max: 150 }));
       await pedirJson(`${DRIVE}/${id}?fields=id`, { ...p, metodo: "PATCH", cuerpo: { trashed: true } });
       return `Listo: mandé «${linea(a.name, 120)}» a la papelera de Drive (se recupera en 30 días).`;

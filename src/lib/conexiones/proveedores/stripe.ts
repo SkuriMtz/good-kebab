@@ -2,6 +2,9 @@ import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorArgs, fechaMx, linea, pedirJson } from "../http";
 import { ErrorApi } from "../oauth";
 import { argDias, argLimite, consultar, desdeCentavos, dinero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
+import { formulario, pedirJson as pedirJson1 } from "./_comun-1";
+import { aCentavos, argCorreo, argDiasEntre, argId, argMoneda, argMonto, argTelefono, claveUnica, coincidePersona, pesos } from "./_escribe";
+import { argTexto } from "../http";
 
 /**
  * STRIPE, por llave: la persona crea en su panel de Stripe una llave
@@ -181,6 +184,206 @@ const mejoresClientes: Herramienta = {
 
 /* ---------------- El adaptador ---------------- */
 
+/* ---------------- Lo que HACE (con una llave restringida que también puede escribir) ---------------- */
+
+const PERMISO_STRIPE =
+  "A tu llave de Stripe le falta permiso para hacer esto. En Stripe → Desarrolladores → Llaves de API, edita tu llave restringida y dale permiso de escritura en Payment Links, Products, Prices, Customers, Invoices, Refunds y Subscriptions (lo que quieras que haga); luego vuelve a pegarla en Tu negocio › Apps.";
+const MONEDAS_STRIPE = ["MXN", "USD", "EUR", "CAD"];
+
+async function stripeHace<T>(ctx: { token: () => Promise<Tokens>; senal: AbortSignal }, ruta: string, campos: Record<string, string> = {}, o: { metodo?: "POST" | "DELETE"; clave?: string } = {}): Promise<T> {
+  const llave = await llaveDe(ctx);
+  const borrar = o.metodo === "DELETE";
+  return pedirJson1<T>(APP, `${API}${ruta}`, {
+    metodo: o.metodo ?? "POST",
+    encabezados: { Authorization: `Bearer ${llave}`, ...(borrar ? {} : { "Content-Type": "application/x-www-form-urlencoded" }), ...(o.clave ? { "Idempotency-Key": o.clave } : {}) },
+    cuerpo: borrar ? undefined : formulario(campos),
+    senal: ctx.senal,
+    interpretar: (estado, cuerpo) => {
+      if (estado === 401 || estado === 403) return PERMISO_STRIPE;
+      const m = (cuerpo as { error?: { message?: unknown } } | null)?.error?.message;
+      return typeof m === "string" ? `Stripe dijo: ${linea(m, 200)}` : undefined;
+    },
+  });
+}
+async function stripeLee<T>(ctx: { token: () => Promise<Tokens>; senal: AbortSignal }, ruta: string): Promise<T> {
+  try {
+    return await pedirJson<T>(`${API}${ruta}`, pedido(await llaveDe(ctx), ctx.senal));
+  } catch (e) {
+    if (e instanceof ErrorApi && e.status === 404) throw new ErrorArgs("No encontré eso en Stripe. Revisa el id.");
+    if (e instanceof ErrorApi && (e.status === 401 || e.status === 403)) throw new ErrorArgs(PERMISO_STRIPE);
+    throw e;
+  }
+}
+function monedaStripe(args: Record<string, unknown>): string {
+  const m = argMoneda(args);
+  if (!MONEDAS_STRIPE.includes(m)) throw new ErrorArgs(`Con Stripe uso ${MONEDAS_STRIPE.join(", ")}.`);
+  return m;
+}
+const deQuien = (args: Record<string, unknown>) => argTexto(args, "de_quien", { requerido: true, max: 120 });
+/** ¿El nombre o correo que se aprobó es el de ese pago? */
+function exigirQuien(dicho: string, datos: (string | null | undefined)[]) {
+  if (!coincidePersona(dicho, datos))
+    throw new ErrorArgs(`No lo hice: ese pago no es de «${linea(dicho, 60)}» (es de ${linea(datos.filter(Boolean)[0] ?? "alguien sin nombre", 60)}). Revisa cuál es.`);
+}
+
+const stripeLinkPago: Herramienta = {
+  nombre: "stripe_crear_link_de_pago",
+  descripcion: "CREA un link de pago de Stripe por un monto y concepto (para mandárselo a un cliente por WhatsApp o correo). Regresa el link.",
+  app: "stripe",
+  agentes: ["iris", "victor"],
+  esquema: {
+    type: "object",
+    properties: {
+      concepto: { type: "string", description: "Qué se cobra (por ejemplo «Anticipo — Facial Ana López»)." },
+      monto: { type: "number", description: "Monto en pesos (por ejemplo 350)." },
+      moneda: { type: "string", description: "MXN por omisión." },
+    },
+    required: ["concepto", "monto"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => `Crear un link de pago de Stripe por ${pesos(argMonto(args), monedaStripe(args))} («${linea(argTexto(args, "concepto", { requerido: true, max: 120 }), 80)}»)`,
+  },
+  async ejecutar(args, ctx) {
+    const concepto = argTexto(args, "concepto", { requerido: true, max: 120 });
+    const monto = argMonto(args);
+    const moneda = monedaStripe(args);
+    const precio = await stripeHace<{ id?: string }>(ctx, "/prices", { currency: moneda.toLowerCase(), unit_amount: String(aCentavos(monto)), "product_data[name]": concepto });
+    if (!precio.id || !/^price_[A-Za-z0-9]+$/.test(precio.id)) throw new ErrorArgs("Stripe no regresó el precio.");
+    const link = await stripeHace<{ url?: string }>(ctx, "/payment_links", { "line_items[0][price]": precio.id, "line_items[0][quantity]": "1" }, { clave: claveUnica() });
+    return `Listo: link de pago por ${pesos(monto, moneda)} («${linea(concepto, 80)}»): ${link.url ?? "(Stripe no regresó el link)"}`;
+  },
+};
+
+const stripeCliente: Herramienta = {
+  nombre: "stripe_crear_cliente",
+  descripcion: "GUARDA un cliente nuevo en Stripe (nombre, correo y teléfono).",
+  app: "stripe",
+  agentes: ["iris", "victor"],
+  esquema: { type: "object", properties: { nombre: { type: "string" }, correo: { type: "string" }, telefono: { type: "string" } }, required: ["nombre"], additionalProperties: false },
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea(argTexto(args, "nombre", { requerido: true, max: 120 }), 80)}» como cliente en Stripe` },
+  async ejecutar(args, ctx) {
+    const nombre = argTexto(args, "nombre", { requerido: true, max: 120 });
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    const c = await stripeHace<{ id?: string }>(ctx, "/customers", { name: nombre, ...(correo ? { email: correo } : {}), ...(telefono ? { phone: telefono } : {}) }, { clave: claveUnica() });
+    return `Listo: guardé a «${linea(nombre, 120)}» en Stripe${c.id ? ` (id ${c.id})` : ""}.`;
+  },
+};
+
+type CargoDetalle = { id?: string; amount?: number; amount_refunded?: number; currency?: string; billing_details?: { name?: string | null; email?: string | null } | null; receipt_email?: string | null; refunded?: boolean };
+
+const stripeReembolso: Herramienta = {
+  nombre: "stripe_reembolsar",
+  descripcion: "REEMBOLSA un pago de Stripe (completo o una parte). Necesita el id del pago (ch_… o pi_…, de stripe_pagos_recientes) y de quién es (nombre o correo): se revisa antes de devolver.",
+  app: "stripe",
+  agentes: ["iris"],
+  esquema: {
+    type: "object",
+    properties: {
+      pago: { type: "string", description: "Id del pago (ch_… o pi_…)." },
+      de_quien: { type: "string", description: "Nombre o correo de quien pagó." },
+      monto: { type: "number", description: "Cuánto devolver, en pesos. Sin monto, se devuelve completo." },
+    },
+    required: ["pago", "de_quien"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const monto = argMonto(args, "monto", { requerido: false });
+      return `Reembolsar ${monto ? pesos(monto) : "completo"} el pago de ${linea(deQuien(args), 60)} en Stripe (${argId(args, "pago", "un pago de Stripe", /^(ch|py|pi)_[A-Za-z0-9]{6,}$/)})`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const pago = argId(args, "pago", "un pago de Stripe", /^(ch|py|pi)_[A-Za-z0-9]{6,}$/);
+    const monto = argMonto(args, "monto", { requerido: false });
+    let cargo: CargoDetalle;
+    if (pago.startsWith("pi_")) {
+      const pi = await stripeLee<{ latest_charge?: CargoDetalle | string | null }>(ctx, `/payment_intents/${pago}?expand[]=latest_charge`);
+      if (!pi.latest_charge || typeof pi.latest_charge === "string") throw new ErrorArgs("Ese pago todavía no tiene un cobro hecho; no hay qué reembolsar.");
+      cargo = pi.latest_charge;
+    } else cargo = await stripeLee<CargoDetalle>(ctx, `/charges/${pago}`);
+    exigirQuien(deQuien(args), [cargo.billing_details?.name, cargo.billing_details?.email, cargo.receipt_email]);
+    if (cargo.refunded) throw new ErrorArgs("Ese pago ya está reembolsado completo.");
+    const disponible = desdeCentavos((cargo.amount ?? 0) - (cargo.amount_refunded ?? 0), cargo.currency);
+    if (monto && monto > disponible) throw new ErrorArgs(`De ese pago solo quedan ${dinero(disponible, cargo.currency)} por reembolsar.`);
+    const r = await stripeHace<{ id?: string; status?: string; amount?: number; currency?: string }>(
+      ctx,
+      "/refunds",
+      { charge: cargo.id ?? pago, ...(monto ? { amount: String(aCentavos(monto)) } : {}) },
+      { clave: claveUnica() },
+    );
+    return `Listo: reembolso de ${dinero(desdeCentavos(r.amount ?? 0, r.currency), r.currency)} a ${linea(cargo.billing_details?.name || cargo.billing_details?.email, 80)} (${linea(r.status, 20)}).`;
+  },
+};
+
+const stripeFactura: Herramienta = {
+  nombre: "stripe_crear_factura",
+  descripcion: "CREA Y MANDA una factura (cobro) de Stripe al correo de un cliente: el cliente la paga en línea. Si el cliente no existe en Stripe, lo crea. Regresa el link de la factura.",
+  app: "stripe",
+  agentes: ["iris"],
+  esquema: {
+    type: "object",
+    properties: {
+      correo: { type: "string", description: "Correo del cliente (ahí le llega)." },
+      nombre: { type: "string", description: "Nombre del cliente (si es nuevo)." },
+      concepto: { type: "string" },
+      monto: { type: "number", description: "Monto en pesos." },
+      moneda: { type: "string" },
+      dias_para_pagar: { type: "integer", minimum: 1, maximum: 60, description: "Por omisión 7." },
+    },
+    required: ["correo", "concepto", "monto"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    textoQueSale: (args) => (typeof args.concepto === "string" ? args.concepto : ""),
+    resumen: (args) => `Mandarle a ${argCorreo(args, "correo", true)} una factura de Stripe por ${pesos(argMonto(args), monedaStripe(args))} («${linea(argTexto(args, "concepto", { requerido: true, max: 200 }), 80)}»)`,
+  },
+  async ejecutar(args, ctx) {
+    const correo = argCorreo(args, "correo", true);
+    const nombre = argTexto(args, "nombre", { max: 120 });
+    const concepto = argTexto(args, "concepto", { requerido: true, max: 200 });
+    const monto = argMonto(args);
+    const moneda = monedaStripe(args);
+    const dias = argDiasEntre(args, "dias_para_pagar", 1, 60, 7);
+    const ya = await stripeLee<{ data?: { id: string }[] }>(ctx, `/customers?${new URLSearchParams({ email: correo, limit: "1" })}`);
+    const cliente = ya.data?.[0]?.id ?? (await stripeHace<{ id?: string }>(ctx, "/customers", { email: correo, ...(nombre ? { name: nombre } : {}) }, { clave: claveUnica() })).id;
+    if (!cliente || !/^cus_[A-Za-z0-9]+$/.test(cliente)) throw new ErrorArgs("Stripe no regresó el cliente.");
+    const factura = await stripeHace<{ id?: string }>(ctx, "/invoices", { customer: cliente, collection_method: "send_invoice", days_until_due: String(dias), auto_advance: "false", currency: moneda.toLowerCase() }, { clave: claveUnica() });
+    if (!factura.id || !/^in_[A-Za-z0-9]+$/.test(factura.id)) throw new ErrorArgs("Stripe no regresó la factura.");
+    await stripeHace(ctx, "/invoiceitems", { customer: cliente, invoice: factura.id, amount: String(aCentavos(monto)), currency: moneda.toLowerCase(), description: concepto }, { clave: claveUnica() });
+    await stripeHace(ctx, `/invoices/${factura.id}/finalize`);
+    const enviada = await stripeHace<{ hosted_invoice_url?: string }>(ctx, `/invoices/${factura.id}/send`);
+    return `Listo: le mandé a ${correo} la factura por ${pesos(monto, moneda)} (vence en ${dias} días).${enviada.hosted_invoice_url ? ` Link: ${enviada.hosted_invoice_url}` : ""}`;
+  },
+};
+
+const stripeCancelarSuscripcion: Herramienta = {
+  nombre: "stripe_cancelar_suscripcion",
+  descripcion: "CANCELA una suscripción de Stripe de un cliente (deja de cobrarle). Necesita el id (sub_…) y de quién es (nombre o correo): se revisa antes.",
+  app: "stripe",
+  agentes: ["iris"],
+  esquema: {
+    type: "object",
+    properties: { suscripcion: { type: "string", description: "Id de la suscripción (sub_…)." }, de_quien: { type: "string", description: "Nombre o correo del cliente." } },
+    required: ["suscripcion", "de_quien"],
+    additionalProperties: false,
+  },
+  hace: { categoria: "dinero", resumen: (args) => `Cancelar en Stripe la suscripción de ${linea(deQuien(args), 60)} (deja de cobrarle)` },
+  async ejecutar(args, ctx) {
+    const sub = argId(args, "suscripcion", "una suscripción de Stripe", /^sub_[A-Za-z0-9]{6,}$/);
+    const s = await stripeLee<{ status?: string; customer?: { name?: string | null; email?: string | null } | string }>(ctx, `/subscriptions/${sub}?expand[]=customer`);
+    const c = typeof s.customer === "object" ? s.customer : null;
+    exigirQuien(deQuien(args), [c?.name, c?.email]);
+    if (s.status === "canceled") throw new ErrorArgs("Esa suscripción ya estaba cancelada.");
+    await stripeHace(ctx, `/subscriptions/${sub}`, {}, { metodo: "DELETE" });
+    return `Listo: cancelé la suscripción de ${linea(c?.name || c?.email, 80)}; ya no se le cobra.`;
+  },
+};
+
 export const stripe: Adaptador = {
   proveedor: "stripe",
   autenticacion: "llave",
@@ -210,5 +413,5 @@ export const stripe: Adaptador = {
   async cuenta(t) {
     return t.extra?.cuenta ?? "Tu cuenta de Stripe";
   },
-  herramientas: [pagosRecientes, saldo, mejoresClientes],
+  herramientas: [stripeLinkPago, stripeCliente, stripeReembolso, stripeFactura, stripeCancelarSuscripcion, pagosRecientes, saldo, mejoresClientes],
 };

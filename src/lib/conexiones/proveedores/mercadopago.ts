@@ -2,6 +2,9 @@ import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { fechaMx, linea, pedirJson } from "../http";
 import { ErrorOAuth, postarTokens, venceEn } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
+import { ErrorArgs, argTexto } from "../http";
+import { ErrorApi } from "../oauth";
+import { argId, argMonto, claveUnica, coincidePersona, pesos } from "./_escribe";
 
 /**
  * MERCADO PAGO (OAuth de la app del dueño en "Tus integraciones").
@@ -176,6 +179,85 @@ const resumenPagos: Herramienta = {
 
 /* ---------------- El adaptador ---------------- */
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_MP = "Mercado Pago no dio permiso para hacer esto. Vuelve a conectar Mercado Pago en Tu negocio › Apps y acepta los permisos.";
+
+async function mpHace<T>(token: string, senal: AbortSignal, ruta: string, cuerpo: unknown, clave?: string): Promise<T> {
+  try {
+    return await pedirJson<T>(`${API}${ruta}`, { ...pedido(token, senal), metodo: "POST", cuerpo, ...(clave ? { headers: { "X-Idempotency-Key": clave } } : {}) });
+  } catch (e) {
+    if (e instanceof ErrorApi && (e.status === 401 || e.status === 403)) throw new ErrorArgs(PERMISO_MP);
+    if (e instanceof ErrorApi && e.status === 404) throw new ErrorArgs("No encontré ese pago en Mercado Pago.");
+    if (e instanceof ErrorApi && e.status === 400) throw new ErrorArgs(`Mercado Pago no lo aceptó: ${linea(e.message, 160)}`);
+    throw e;
+  }
+}
+
+const mpLinkPago: Herramienta = {
+  nombre: "mercadopago_crear_link_de_pago",
+  descripcion: "CREA un link de pago de Mercado Pago (tarjeta, OXXO, transferencia) por un monto y concepto, para mandárselo a un cliente. Regresa el link.",
+  app: "mercado_pago",
+  agentes: ["iris", "victor"],
+  esquema: {
+    type: "object",
+    properties: { concepto: { type: "string" }, monto: { type: "number", description: "Monto en pesos." } },
+    required: ["concepto", "monto"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => `Crear un link de pago de Mercado Pago por ${pesos(argMonto(args))} («${linea(argTexto(args, "concepto", { requerido: true, max: 120 }), 80)}»)`,
+  },
+  async ejecutar(args, ctx) {
+    const concepto = argTexto(args, "concepto", { requerido: true, max: 120 });
+    const monto = argMonto(args);
+    const p = await mpHace<{ init_point?: string }>((await ctx.token()).access_token, ctx.senal, "/checkout/preferences", {
+      items: [{ title: concepto, quantity: 1, unit_price: monto, currency_id: "MXN" }],
+    }, claveUnica());
+    return `Listo: link de pago por ${pesos(monto)} («${linea(concepto, 80)}»): ${p.init_point ?? "(Mercado Pago no regresó el link)"}`;
+  },
+};
+
+const mpReembolso: Herramienta = {
+  nombre: "mercadopago_reembolsar",
+  descripcion: "REEMBOLSA un pago de Mercado Pago (completo o una parte). Necesita el id del pago (de mercadopago_pagos_recibidos) y de quién es (nombre o correo): se revisa antes de devolver.",
+  app: "mercado_pago",
+  agentes: ["iris"],
+  esquema: {
+    type: "object",
+    properties: { pago: { type: "string", description: "Id del pago (números)." }, de_quien: { type: "string" }, monto: { type: "number", description: "Sin monto, se devuelve completo." } },
+    required: ["pago", "de_quien"],
+    additionalProperties: false,
+  },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const monto = argMonto(args, "monto", { requerido: false });
+      return `Reembolsar ${monto ? pesos(monto) : "completo"} el pago de ${linea(argTexto(args, "de_quien", { requerido: true, max: 120 }), 60)} en Mercado Pago (${argId(args, "pago", "un pago de Mercado Pago", /^\d{5,20}$/)})`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const pago = argId(args, "pago", "un pago de Mercado Pago", /^\d{5,20}$/);
+    const dicho = argTexto(args, "de_quien", { requerido: true, max: 120 });
+    const monto = argMonto(args, "monto", { requerido: false });
+    const token = (await ctx.token()).access_token;
+    let p: { status?: string; transaction_amount?: number; payer?: { email?: string; first_name?: string; last_name?: string } };
+    try {
+      p = await pedirJson(`${API}/v1/payments/${pago}`, pedido(token, ctx.senal));
+    } catch (e) {
+      if (e instanceof ErrorApi && e.status === 404) throw new ErrorArgs("No encontré ese pago en Mercado Pago.");
+      throw e;
+    }
+    const datos = [p.payer?.email, [p.payer?.first_name, p.payer?.last_name].filter(Boolean).join(" ")];
+    if (!coincidePersona(dicho, datos)) throw new ErrorArgs(`No lo hice: ese pago no es de «${linea(dicho, 60)}». Revisa cuál es.`);
+    if (p.status !== "approved") throw new ErrorArgs("Solo se reembolsan pagos aprobados.");
+    if (monto && monto > (p.transaction_amount ?? 0)) throw new ErrorArgs(`Ese pago fue de ${pesos(p.transaction_amount ?? 0)}; no puedo devolver más.`);
+    const r = await mpHace<{ amount?: number; status?: string }>(token, ctx.senal, `/v1/payments/${pago}/refunds`, monto ? { amount: monto } : {}, claveUnica());
+    return `Listo: reembolso de ${pesos(r.amount ?? monto ?? p.transaction_amount ?? 0)} (${linea(r.status, 20)}).`;
+  },
+};
+
 export const mercadopago: Adaptador = {
   proveedor: "mercadopago",
   autenticacion: "oauth",
@@ -210,5 +292,5 @@ export const mercadopago: Adaptador = {
       return "Tu cuenta de Mercado Pago";
     }
   },
-  herramientas: [pagosRecibidos, resumenPagos],
+  herramientas: [mpLinkPago, mpReembolso, pagosRecibidos, resumenPagos],
 };

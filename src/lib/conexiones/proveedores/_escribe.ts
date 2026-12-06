@@ -66,6 +66,30 @@ export function argId(args: Record<string, unknown>, nombre: string, que: string
 /** Clave para que el proveedor no repita la operación si se reintenta. */
 export const claveUnica = () => randomUUID();
 
+const sinAcento = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/**
+ * ¿La persona que se aprobó (nombre o correo) es la de ese pago u orden? Con correo, igual
+ * completo; con nombre, cada palabra dicha tiene que ser una palabra completa del nombre real
+ * («Ana López» sirve para «Ana López Ruiz»; «Ana» no sirve para «Mariana»).
+ */
+export function coincidePersona(dicho: string, datos: (string | null | undefined)[]): boolean {
+  const d = sinAcento(dicho);
+  if (d.length < 3) return false;
+  if (d.includes("@")) return datos.some((x) => sinAcento(x ?? "") === d);
+  const palabras = d.split(/[^a-z0-9ñ]+/).filter(Boolean);
+  if (!palabras.length) return false;
+  return datos.some((x) => {
+    const reales = new Set(sinAcento(x ?? "").split(/[^a-z0-9ñ@.]+/).filter(Boolean));
+    return palabras.every((p) => reales.has(p));
+  });
+}
+
 /** Un número de días (vigencia, días para pagar…). */
 export function argDiasEntre(args: Record<string, unknown>, nombre: string, min: number, max: number, omision: number): number {
   const v = args[nombre];
