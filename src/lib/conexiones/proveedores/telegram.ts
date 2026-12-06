@@ -78,18 +78,23 @@ function contenido(m: Mensaje): string {
 
 const telegramResponder = herramienta({
   nombre: "telegram_responder",
-  descripcion: "CONTESTA por el bot de Telegram del negocio a alguien que le escribió hace poco (por su nombre o @usuario, como sale en telegram_mensajes_recientes).",
+  descripcion: "CONTESTA por el bot de Telegram del negocio a alguien que le escribió en las últimas 24 horas: por su @usuario o por su número de chat (como salen en telegram_mensajes_recientes). El nombre visible no sirve: cualquiera puede ponerse cualquier nombre.",
   app: "telegram",
   agentes: ["lola"],
   proveedor: NOMBRE,
-  esquema: esquema({ a_quien: { type: "string", description: "Nombre o @usuario de quien escribió." }, texto: { type: "string" } }, ["a_quien", "texto"]),
+  esquema: esquema({ a_quien: { type: "string", description: "@usuario o número de chat de quien escribió." }, texto: { type: "string" } }, ["a_quien", "texto"]),
   hace: {
     categoria: "seguimiento",
     textoQueSale: (args) => (typeof args.texto === "string" ? args.texto : ""),
     resumen: (args) => `Contestarle por Telegram a ${linea(txt(args, "a_quien", { requerido: true, max: 80 }), 60)}: «${linea(txt(args, "texto", { requerido: true, max: 4000 }), 160)}»`,
   },
   async ejecutar(args, ctx) {
-    const quien = txt(args, "a_quien", { requerido: true, max: 80 }).replace(/^@/, "").toLowerCase();
+    const dicho = txt(args, "a_quien", { requerido: true, max: 80 }).trim();
+    // Solo identificadores estables: el @usuario (único en Telegram) o el número de chat
+    const porUsuario = /^@[A-Za-z0-9_]{4,32}$/.test(dicho);
+    const porChat = /^\d{3,20}$/.test(dicho);
+    if (!porUsuario && !porChat) throw new ErrorProveedor("Dime su @usuario o su número de chat (como salen en los mensajes recientes); el nombre visible no basta.");
+    const quien = dicho.replace(/^@/, "").toLowerCase();
     const texto = txt(args, "texto", { requerido: true, max: 4000 });
     const t = await ctx.token();
     const r = await bot<Update[]>(t.access_token, "getUpdates", { limit: "100", timeout: "0" }, ctx.senal);
@@ -98,10 +103,9 @@ const telegramResponder = herramienta({
       const m = u.message ?? u.business_message;
       const c = (m as { chat?: { id?: number; type?: string; username?: string; first_name?: string; last_name?: string } } | undefined)?.chat;
       if (!c || typeof c.id !== "number" || c.type !== "private") continue;
-      const nombres = [c.username, [c.first_name, c.last_name].filter(Boolean).join(" ")].filter(Boolean).map((x) => String(x).toLowerCase());
-      if (nombres.includes(quien)) chats.set(c.id, nombres.join(" / "));
+      if (porUsuario ? (c.username ?? "").toLowerCase() === quien : String(c.id) === quien) chats.set(c.id, c.username ? `@${c.username}` : String(c.id));
     }
-    if (chats.size !== 1) throw new ErrorProveedor(chats.size ? "Hay varias personas con ese nombre; usa su @usuario." : `No encontré a «${linea(quien, 60)}» entre quienes le escribieron al bot en las últimas 24 horas.`);
+    if (chats.size !== 1) throw new ErrorProveedor(`No encontré a ${linea(dicho, 60)} entre quienes le escribieron al bot en las últimas 24 horas.`);
     const [chat] = Array.from(chats.keys());
     const s = await bot<unknown>(t.access_token, "sendMessage", { chat_id: String(chat), text: texto }, ctx.senal);
     if (!s.ok) throw new ErrorProveedor("Telegram no dejó mandar el mensaje.");
@@ -157,7 +161,7 @@ export const adaptador: Adaptador = {
           `Mensajes recientes al bot (${mensajes.length}, del más viejo al más nuevo):`,
           ...mensajes.map((m) => {
             const chat = m.chat?.type && m.chat.type !== "private" ? ` en "${linea(m.chat.title, 60)}"` : "";
-            return `- ${unir(fecha(m.date), (nombreDe(m.from) || "Alguien") + chat)}: ${contenido(m)}`;
+            return `- ${unir(fecha(m.date), (nombreDe(m.from) || "Alguien") + chat, m.chat?.type === "private" ? `chat ${m.chat.id}` : "")}: ${contenido(m)}`;
           }),
         ].join("\n");
       },
