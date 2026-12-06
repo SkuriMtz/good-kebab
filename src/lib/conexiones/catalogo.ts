@@ -92,8 +92,8 @@ export const CATALOGO: readonly AppConectable[] = [
   app("booksy", "Booksy", "reservas", null, null, ["lola"], "Aún no tiene conexión pública: Booksy abre su API solo a socios aprobados.", { fase: 2 }),
   app("doctoralia", "Doctoralia", "reservas", null, null, ["lola"], "Aún no tiene conexión pública: la API de Doctoralia es solo para empresas de software médico.", { fase: 2 }),
   // Pagos y ventas
-  app("stripe", "Stripe", "pagos", "stripe", "llave", ["iris", "victor"], "Ver tus cobros y pagos con tarjeta. Solo lectura."),
-  app("mercado_pago", "Mercado Pago", "pagos", "mercadopago", "oauth", ["iris"], "Ver los pagos que recibes y los pendientes. Solo lectura."),
+  app("stripe", "Stripe", "pagos", "stripe", "llave", ["iris", "victor"], "Ver tus cobros, y crear links de pago, clientes y facturas, reembolsar o cancelar suscripciones por ti (lo de dinero, con tu aprobación)."),
+  app("mercado_pago", "Mercado Pago", "pagos", "mercadopago", "oauth", ["iris"], "Ver los pagos que recibes, y crear links de pago o reembolsar por ti (lo de dinero, con tu aprobación)."),
   app("mercado_libre", "Mercado Libre", "pagos", "mercadolibre", "oauth", ["iris", "victor"], "Ver tus ventas y preguntas de compradores en Mercado Libre. Solo lectura."),
   app("shopify", "Shopify", "pagos", "shopify", "oauth", ["iris", "victor"], "Ver los pedidos, el inventario y los clientes de tu tienda en línea. Solo lectura.", {
     requiereAprobacion: SHOPIFY,
@@ -101,10 +101,10 @@ export const CATALOGO: readonly AppConectable[] = [
   app("tienda_nube", "Tiendanube", "pagos", "tiendanube", "oauth", ["iris", "victor"], "Ver los pedidos y productos de tu tienda en línea. Solo lectura."),
   app("clip", "Clip", "pagos", null, null, ["clara", "victor"], "Ver las ventas que cobras con tu terminal Clip.", { fase: 2 }),
   // v3 · Pagos en México (G)
-  app("paypal", "PayPal", "pagos", "paypal", "llave", ["iris"], "Ver tus movimientos recientes de PayPal (cobros, reembolsos y comisiones) y tu saldo. Solo lectura."),
-  app("conekta", "Conekta", "pagos", "conekta", "llave", ["iris"], "Ver tus órdenes y cargos recientes de Conekta (tarjeta, OXXO y SPEI). Solo lectura."),
-  app("openpay", "Openpay", "pagos", "openpay", "llave", ["iris", "victor"], "Ver tus cargos recientes y los clientes que tienes en Openpay. Solo lectura."),
-  app("square", "Square", "pagos", "square", "oauth", ["iris", "victor", "lola"], "Ver tus pagos, tus clientes y las citas de Square Appointments. Solo lectura."),
+  app("paypal", "PayPal", "pagos", "paypal", "llave", ["iris"], "Ver tus movimientos de PayPal, y mandar facturas o reembolsar por ti (lo de dinero, con tu aprobación)."),
+  app("conekta", "Conekta", "pagos", "conekta", "llave", ["iris"], "Ver tus órdenes y cargos (tarjeta, OXXO y SPEI), y crear links de pago o reembolsar por ti (lo de dinero, con tu aprobación)."),
+  app("openpay", "Openpay", "pagos", "openpay", "llave", ["iris", "victor"], "Ver tus cargos y clientes, y crear referencias de pago en tienda o reembolsar por ti (lo de dinero, con tu aprobación)."),
+  app("square", "Square", "pagos", "square", "oauth", ["iris", "victor", "lola"], "Ver tus pagos, clientes y citas, y crear links de pago, guardar clientes, reembolsar o cancelar citas por ti."),
   // Contabilidad (Zoho Books va con el mismo OAuth de Zoho que Zoho CRM)
   app("zoho_books", "Zoho Books", "contabilidad", "zoho", "oauth", ["clara", "iris"], "Ver tus facturas y clientes de Zoho Books. Solo lectura."),
   // v3 · Contabilidad y facturas (G)
@@ -129,7 +129,8 @@ export const esIdApp = (v: unknown): v is IdApp => typeof v === "string" && Obje
  */
 export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable",
   "google_drive", "google_sheets", "google_contacts", "google_business", "google_forms",
-  "onedrive", "excel", "outlook_contacts"];
+  "onedrive", "excel", "outlook_contacts",
+  "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";

@@ -1,6 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, formulario, herramienta, linea, pedirJson, sinRenovacion, unir } from "./_comun-1";
 import { basic3, dinero, fecha3, partirLlave, pedirToken3 } from "./_comun-3";
+import { argCorreo, argId, argMoneda, argMonto, claveUnica, pesos } from "./_escribe";
 
 /**
  * PAYPAL (por llave; developer.paypal.com, nov 2026):
@@ -78,6 +79,123 @@ type Transaccion = {
 };
 type Busqueda = { transaction_details?: Transaccion[]; total_items?: number; total_pages?: number };
 
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_PAYPAL =
+  "PayPal no dio permiso para hacer esto. En developer.paypal.com, en tu app, activa «Invoicing» (para facturas) y «Refunds» (para reembolsos), espera unos minutos y vuelve a intentar.";
+
+function paypalHace<T>(t: Tokens, ruta: string, cuerpo: unknown, senal: AbortSignal, clave?: string) {
+  return pedirJson<T>(NOMBRE, `${HOST[ambienteDe(t)]}${ruta}`, {
+    metodo: "POST",
+    encabezados: {
+      Authorization: `Bearer ${t.access_token}`,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(clave ? { "PayPal-Request-Id": clave } : {}),
+    },
+    cuerpo: JSON.stringify(cuerpo),
+    senal,
+    interpretar: (estado, c) => {
+      if (estado === 401 || estado === 403) return PERMISO_PAYPAL;
+      const d = c as { details?: { description?: unknown }[]; message?: unknown } | null;
+      const m = d?.details?.[0]?.description ?? d?.message;
+      return typeof m === "string" ? `PayPal dijo: ${linea(m, 200)}` : undefined;
+    },
+  });
+}
+const MONEDAS_PAYPAL = ["MXN", "USD", "EUR", "CAD", "BRL"];
+function monedaPaypal(args: Record<string, unknown>) {
+  const m = argMoneda(args);
+  if (!MONEDAS_PAYPAL.includes(m)) throw new ErrorProveedor(`Con PayPal uso ${MONEDAS_PAYPAL.join(", ")}.`);
+  return m;
+}
+
+const paypalFactura = herramienta({
+  nombre: "paypal_crear_factura",
+  descripcion: "CREA Y MANDA una factura (cobro) de PayPal al correo de un cliente: la paga en línea con PayPal o tarjeta. Regresa el link.",
+  app: "paypal",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    {
+      correo: { type: "string", description: "Correo del cliente." },
+      concepto: { type: "string" },
+      monto: { type: "number", description: "Monto (en la moneda; por omisión pesos)." },
+      moneda: { type: "string" },
+      nota: { type: "string", description: "Nota para el cliente (opcional)." },
+    },
+    ["correo", "concepto", "monto"],
+  ),
+  hace: {
+    categoria: "dinero",
+    textoQueSale: (args) => [args.concepto, args.nota].filter((x) => typeof x === "string").join("\n"),
+    resumen: (args) => `Mandarle a ${argCorreo(args, "correo", true)} una factura de PayPal por ${pesos(argMonto(args), monedaPaypal(args))} («${linea(argTexto(args, "concepto", 120), 80)}»)`,
+  },
+  async ejecutar(args, ctx) {
+    const correo = argCorreo(args, "correo", true);
+    const concepto = argTexto(args, "concepto", 120);
+    if (!concepto) throw new ErrorProveedor("Falta el concepto de la factura.");
+    const nota = argTexto(args, "nota", 1000);
+    const monto = argMonto(args);
+    const moneda = monedaPaypal(args);
+    const t = await ctx.token();
+    const f = await paypalHace<{ id?: string }>(
+      t,
+      "/v2/invoicing/invoices",
+      {
+        detail: { currency_code: moneda, ...(nota ? { note: nota } : {}) },
+        primary_recipients: [{ billing_info: { email_address: correo } }],
+        items: [{ name: concepto, quantity: "1", unit_amount: { currency_code: moneda, value: monto.toFixed(2) } }],
+      },
+      ctx.senal,
+      claveUnica(),
+    );
+    if (!f.id || !/^INV2-[A-Z0-9-]{4,40}$/.test(f.id)) throw new ErrorProveedor("PayPal no regresó la factura.");
+    await paypalHace(t, `/v2/invoicing/invoices/${f.id}/send`, { send_to_invoicer: false }, ctx.senal, claveUnica());
+    type Detalle = { detail?: { metadata?: { recipient_view_url?: string } } };
+    const d = await api<Detalle>(t, `/v2/invoicing/invoices/${f.id}`, {}, ctx.senal).catch((): Detalle => ({}));
+    const link = d.detail?.metadata?.recipient_view_url;
+    return `Listo: le mandé a ${correo} la factura de PayPal por ${pesos(monto, moneda)}.${link ? ` Link: ${link}` : ""}`;
+  },
+});
+
+const paypalReembolso = herramienta({
+  nombre: "paypal_reembolsar",
+  descripcion: "REEMBOLSA un pago recibido en PayPal (completo o una parte). Necesita el id de la transacción (de la lista de movimientos) y de quién es; se revisa que el pago exista y alcance.",
+  app: "paypal",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    { pago: { type: "string", description: "Id de la transacción de PayPal." }, de_quien: { type: "string" }, monto: { type: "number" }, moneda: { type: "string" } },
+    ["pago", "de_quien"],
+  ),
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const monto = argMonto(args, "monto", { requerido: false });
+      return `Reembolsar ${monto ? pesos(monto, monedaPaypal(args)) : "completo"} el pago de ${linea(argTexto(args, "de_quien", 120), 60)} en PayPal (${argId(args, "pago", "un pago de PayPal", /^[A-Z0-9]{10,30}$/)})`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const pago = argId(args, "pago", "un pago de PayPal", /^[A-Z0-9]{10,30}$/);
+    const monto = argMonto(args, "monto", { requerido: false });
+    const t = await ctx.token();
+    const c = await api<{ status?: string; amount?: { value?: string; currency_code?: string } }>(t, `/v2/payments/captures/${pago}`, {}, ctx.senal);
+    const total = Number(c.amount?.value ?? 0);
+    if (c.status !== "COMPLETED" && c.status !== "PARTIALLY_REFUNDED") throw new ErrorProveedor("Ese pago no se puede reembolsar (no está cobrado o ya se reembolsó).");
+    if (monto && monto > total) throw new ErrorProveedor(`Ese pago fue de ${dinero(total, c.amount?.currency_code)}; no puedo devolver más.`);
+    const r = await paypalHace<{ status?: string; amount?: { value?: string; currency_code?: string } }>(
+      t,
+      `/v2/payments/captures/${pago}/refund`,
+      monto ? { amount: { value: monto.toFixed(2), currency_code: c.amount?.currency_code ?? "MXN" } } : {},
+      ctx.senal,
+      claveUnica(),
+    );
+    return `Listo: reembolso de ${dinero(r.amount?.value ?? monto ?? total, r.amount?.currency_code ?? c.amount?.currency_code)} (${linea(r.status, 20)}).`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "paypal",
   autenticacion: "llave",
@@ -109,7 +227,7 @@ export const adaptador: Adaptador = {
     return unir("PayPal", t.extra?.ambiente === "sandbox" ? "pruebas (Sandbox)" : "", t.extra?.app ? `app ${t.extra.app}` : "") || "Cuenta de PayPal";
   },
 
-  herramientas: [
+  herramientas: [paypalFactura, paypalReembolso, 
     herramienta({
       nombre: "paypal_transacciones",
       descripcion:

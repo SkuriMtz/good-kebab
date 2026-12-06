@@ -8,8 +8,10 @@ import { argTexto } from "../http";
 
 /**
  * STRIPE, por llave: la persona crea en su panel de Stripe una llave
- * RESTRINGIDA (rk_live_… o rk_test_…) con permiso de solo lectura en
- * Balance, Charges, PaymentIntents y Customers, y la pega en la tarjeta.
+ * RESTRINGIDA (rk_live_… o rk_test_…) con permiso de lectura en Balance,
+ * Charges, PaymentIntents y Customers (y, para que HAGA cosas, de escritura
+ * en Payment Links, Products, Prices, Customers, Invoices, Refunds y
+ * Subscriptions), y la pega en la tarjeta.
  * Las llaves secretas (sk_…) se rechazan: dan permiso de todo.
  * Docs: https://docs.stripe.com/keys y https://docs.stripe.com/api
  * Tokens: access_token = la llave (cifrada); extra.cuenta y extra.modo.
@@ -18,7 +20,7 @@ import { argTexto } from "../http";
 const API = "https://api.stripe.com/v1";
 const APP = "Stripe";
 const RESTRINGIDA = /^rk_(live|test)_[A-Za-z0-9]{10,}$/;
-export const MENSAJE_NO_RESTRINGIDA = "Esa llave no es restringida: usa una llave restringida de solo lectura (empieza con rk_live_). Créala en Stripe → Desarrolladores → Llaves de API → Crear llave restringida.";
+export const MENSAJE_NO_RESTRINGIDA = "Esa llave no es restringida: usa una llave restringida (empieza con rk_live_), con los permisos que quieras darle. Créala en Stripe → Desarrolladores → Llaves de API → Crear llave restringida.";
 
 const pedido = (token: string, senal: AbortSignal) => ({ token, senal, proveedor: "stripe" as const });
 const llaveDe = async (ctx: { token: () => Promise<Tokens> }) => (await ctx.token()).access_token;
@@ -102,7 +104,7 @@ const pagosRecientes: Herramienta = {
         lineas.push(`Cobros de los últimos ${dias} días (${cargos.value.length}${cargos.value.length >= limite ? ", los más recientes" : ""}). Cobrado neto: ${totales(cobrado)}.`);
         for (const c of cargos.value) {
           const falla = c.status === "failed" && c.failure_message ? ` (${linea(c.failure_message, 80)})` : "";
-          lineas.push(`- ${fechaMx((c.created ?? 0) * 1000)} · ${dinero(desdeCentavos(c.amount, c.currency), c.currency)} · ${estadoCargo(c)}${falla} · ${quien(c)}${c.description ? ` · ${linea(c.description, 80)}` : ""}`);
+          lineas.push(`- ${fechaMx((c.created ?? 0) * 1000)} · ${dinero(desdeCentavos(c.amount, c.currency), c.currency)} · ${estadoCargo(c)}${falla} · ${quien(c)}${c.description ? ` · ${linea(c.description, 80)}` : ""} · id ${c.id}`);
         }
         if (!cargos.value.length) lineas.push("- No hay cobros en ese periodo.");
       } else if (cargos.reason instanceof ErrorApi && cargos.reason.status === 401) {

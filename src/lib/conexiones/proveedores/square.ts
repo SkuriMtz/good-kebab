@@ -2,6 +2,7 @@ import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { rangoFechas } from "../http";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, sinRenovacion, unir, variable } from "./_comun-1";
 import { dinero, fecha3, pedirToken3, sinAcentos } from "./_comun-3";
+import { aCentavos, argCorreo, argId, argMonto, argTelefono, claveUnica, coincidePersona, pesos } from "./_escribe";
 
 /**
  * SQUARE (OAuth, flujo con código y secreto; developer.squareup.com, nov 2026):
@@ -20,7 +21,20 @@ import { dinero, fecha3, pedirToken3, sinAcentos } from "./_comun-3";
 
 const NOMBRE = "Square";
 const VERSION = "2026-09-16";
-export const SCOPES_SQUARE = ["MERCHANT_PROFILE_READ", "PAYMENTS_READ", "CUSTOMERS_READ", "APPOINTMENTS_READ", "APPOINTMENTS_ALL_READ"];
+// Leer, y para HACER cosas: links de pago (órdenes), reembolsos, clientes y cancelar citas
+export const SCOPES_SQUARE = [
+  "MERCHANT_PROFILE_READ",
+  "PAYMENTS_READ",
+  "CUSTOMERS_READ",
+  "APPOINTMENTS_READ",
+  "APPOINTMENTS_ALL_READ",
+  "ORDERS_READ",
+  "ORDERS_WRITE",
+  "PAYMENTS_WRITE",
+  "CUSTOMERS_WRITE",
+  "APPOINTMENTS_WRITE",
+  "APPOINTMENTS_ALL_WRITE",
+];
 
 const credenciales = () => ({ id: variable("SQUARE_CLIENT_ID"), secreto: variable("SQUARE_CLIENT_SECRET") });
 /** El Application ID de Sandbox empieza con "sandbox-": así se sabe a qué servidor ir. */
@@ -105,6 +119,119 @@ const FUENTE: Record<string, string> = { CARD: "tarjeta", CASH: "efectivo", BANK
 
 const nombreCliente = (c?: ClienteSq) => linea([c?.given_name, c?.family_name].filter(Boolean).join(" ") || c?.company_name, 80);
 
+/* ---------------- Lo que HACE ---------------- */
+
+type Ubicacion = { id?: string; status?: string; currency?: string };
+async function ubicacionActiva(t: Tokens, senal: AbortSignal): Promise<Ubicacion & { id: string }> {
+  const d = await api<{ locations?: Ubicacion[] }>(t, "/v2/locations", { senal });
+  const u = (d.locations ?? []).find((l) => l.status === "ACTIVE" && l.id && /^[A-Za-z0-9_-]{3,64}$/.test(l.id));
+  if (!u?.id) throw new ErrorProveedor("Tu cuenta de Square no tiene una sucursal activa.");
+  return u as Ubicacion & { id: string };
+}
+const monedaSquare = (t: Tokens, u?: Ubicacion) => (u?.currency || t.extra?.moneda || "MXN").toUpperCase();
+
+const squareLinkPago = herramienta({
+  nombre: "square_crear_link_de_pago",
+  descripcion: "CREA un link de pago de Square por un monto y concepto, para mandárselo a un cliente. Regresa el link.",
+  app: "square",
+  agentes: ["iris", "victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ concepto: { type: "string" }, monto: { type: "number", description: "Monto en pesos." } }, ["concepto", "monto"]),
+  hace: { categoria: "dinero", resumen: (args) => `Crear un link de pago de Square por ${pesos(argMonto(args))} («${linea(argTexto(args, "concepto", 120), 80)}»)` },
+  async ejecutar(args, ctx) {
+    const concepto = argTexto(args, "concepto", 120);
+    if (!concepto) throw new ErrorProveedor("Falta el concepto.");
+    const monto = argMonto(args);
+    const t = await ctx.token();
+    const u = await ubicacionActiva(t, ctx.senal);
+    const moneda = monedaSquare(t, u);
+    const r = await api<{ payment_link?: { url?: string } }>(t, "/v2/online-checkout/payment-links", {
+      cuerpo: { idempotency_key: claveUnica(), quick_pay: { name: concepto, price_money: { amount: aCentavos(monto), currency: moneda }, location_id: u.id } },
+      senal: ctx.senal,
+    });
+    return `Listo: link de pago por ${pesos(monto, moneda)} («${linea(concepto, 80)}»): ${r.payment_link?.url ?? "(Square no regresó el link)"}`;
+  },
+});
+
+const squareReembolso = herramienta({
+  nombre: "square_reembolsar",
+  descripcion: "REEMBOLSA un pago de Square (completo o una parte). Necesita el id del pago (de la lista de pagos) y de quién es; si das su correo y el pago lo trae, se revisa.",
+  app: "square",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ pago: { type: "string" }, de_quien: { type: "string" }, monto: { type: "number" } }, ["pago", "de_quien"]),
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const monto = argMonto(args, "monto", { requerido: false });
+      return `Reembolsar ${monto ? pesos(monto) : "completo"} el pago de ${linea(argTexto(args, "de_quien", 120), 60)} en Square (${argId(args, "pago", "un pago de Square", /^[A-Za-z0-9_-]{10,64}$/)})`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const pago = argId(args, "pago", "un pago de Square", /^[A-Za-z0-9_-]{10,64}$/);
+    const quien = argTexto(args, "de_quien", 120);
+    const monto = argMonto(args, "monto", { requerido: false });
+    const t = await ctx.token();
+    const d = await api<{ payment?: { status?: string; total_money?: { amount?: number; currency?: string }; refunded_money?: { amount?: number }; buyer_email_address?: string } }>(t, `/v2/payments/${pago}`, { senal: ctx.senal });
+    const p = d.payment ?? {};
+    if (quien.includes("@") && p.buyer_email_address && !coincidePersona(quien, [p.buyer_email_address]))
+      throw new ErrorProveedor(`No lo hice: ese pago es de ${linea(p.buyer_email_address, 60)}. Revisa cuál es.`);
+    if (p.status !== "COMPLETED") throw new ErrorProveedor("Solo se reembolsan pagos completados.");
+    const disponible = (p.total_money?.amount ?? 0) - (p.refunded_money?.amount ?? 0);
+    const centavos = monto ? aCentavos(monto) : disponible;
+    if (centavos <= 0 || centavos > disponible) throw new ErrorProveedor(`De ese pago solo quedan ${dinero(disponible, p.total_money?.currency, { centavos: true })} por reembolsar.`);
+    const r = await api<{ refund?: { status?: string } }>(t, "/v2/refunds", {
+      cuerpo: { idempotency_key: claveUnica(), payment_id: pago, amount_money: { amount: centavos, currency: p.total_money?.currency ?? "MXN" }, reason: "Reembolso pedido por el negocio" },
+      senal: ctx.senal,
+    });
+    return `Listo: reembolso de ${dinero(centavos, p.total_money?.currency, { centavos: true })} (${linea(r.refund?.status, 20)}).`;
+  },
+});
+
+const squareCliente = herramienta({
+  nombre: "square_crear_cliente",
+  descripcion: "GUARDA un cliente nuevo en Square (nombre, correo y teléfono).",
+  app: "square",
+  agentes: ["iris", "victor"],
+  proveedor: NOMBRE,
+  esquema: esquema({ nombre: { type: "string" }, correo: { type: "string" }, telefono: { type: "string" } }, ["nombre"]),
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea(argTexto(args, "nombre", 120), 80)}» como cliente en Square` },
+  async ejecutar(args, ctx) {
+    const nombre = argTexto(args, "nombre", 120);
+    if (!nombre) throw new ErrorProveedor("Falta el nombre.");
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    await api(await ctx.token(), "/v2/customers", {
+      cuerpo: { idempotency_key: claveUnica(), given_name: nombre, ...(correo ? { email_address: correo } : {}), ...(telefono ? { phone_number: telefono } : {}) },
+      senal: ctx.senal,
+    });
+    return `Listo: guardé a «${linea(nombre, 120)}» en Square.`;
+  },
+});
+
+const squareCancelarCita = herramienta({
+  nombre: "square_cancelar_cita",
+  descripcion: "CANCELA una cita de Square Appointments. Necesita el id de la cita (de la lista de citas) y su día (AAAA-MM-DD): se revisa antes.",
+  app: "square",
+  agentes: ["lola"],
+  proveedor: NOMBRE,
+  esquema: esquema({ cita: { type: "string" }, dia: { type: "string", description: "Día de la cita, AAAA-MM-DD." } }, ["cita", "dia"]),
+  hace: { categoria: "citas", resumen: (args) => `Cancelar en Square la cita del ${argTexto(args, "dia", 10)} (${argId(args, "cita", "una cita de Square", /^[A-Za-z0-9_-]{6,64}$/)})` },
+  async ejecutar(args, ctx) {
+    const cita = argId(args, "cita", "una cita de Square", /^[A-Za-z0-9_-]{6,64}$/);
+    const dia = argTexto(args, "dia", 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) throw new ErrorProveedor("«dia» tiene que ser AAAA-MM-DD.");
+    const t = await ctx.token();
+    const d = await api<{ booking?: { version?: number; start_at?: string; status?: string } }>(t, `/v2/bookings/${cita}`, { senal: ctx.senal });
+    const b = d.booking ?? {};
+    const diaReal = b.start_at ? new Date(b.start_at).toLocaleDateString("en-CA", { timeZone: ctx.zona || "America/Mexico_City" }) : "";
+    if (diaReal !== dia) throw new ErrorProveedor(`No lo hice: esa cita es del ${diaReal || "otro día"}, no del ${dia}.`);
+    if (b.status && b.status !== "ACCEPTED" && b.status !== "PENDING") throw new ErrorProveedor("Esa cita ya no está activa.");
+    await api(t, `/v2/bookings/${cita}/cancel`, { cuerpo: { idempotency_key: claveUnica(), booking_version: b.version }, senal: ctx.senal });
+    return `Listo: cancelé la cita del ${dia} (${fecha3(b.start_at)}).`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "square",
   autenticacion: "oauth",
@@ -166,7 +293,7 @@ export const adaptador: Adaptador = {
     return linea(m.merchant?.business_name, 120) || "Cuenta de Square";
   },
 
-  herramientas: [
+  herramientas: [squareLinkPago, squareReembolso, squareCliente, squareCancelarCita, 
     herramienta({
       nombre: "square_pagos",
       descripcion:
@@ -201,6 +328,7 @@ export const adaptador: Adaptador = {
               linea(p.buyer_email_address, 80),
               linea(p.note, 100),
               p.receipt_number ? `recibo ${linea(p.receipt_number, 20)}` : "",
+              p.id ? `id ${linea(p.id, 60)}` : "",
             )}`;
           }),
         ].join("\n");
@@ -304,6 +432,7 @@ export const adaptador: Adaptador = {
               c.status ? ESTADO_CITA[c.status] ?? linea(c.status, 30) : "",
               c.customer_note ? `nota del cliente: ${linea(c.customer_note, 100)}` : "",
               c.seller_note ? `nota interna: ${linea(c.seller_note, 100)}` : "",
+              c.id ? `id ${linea(c.id, 60)}` : "",
             )}`;
           }),
         ].join("\n");

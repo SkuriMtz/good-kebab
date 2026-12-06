@@ -1,6 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { basic3, diaMx, dinero, fecha3, llaveRechazada, partirLlave, sinAcentos } from "./_comun-3";
+import { argCorreo, argDiasEntre, argId, argMonto, coincidePersona, pesos } from "./_escribe";
 
 /**
  * OPENPAY MÉXICO (por llave; documents.openpay.mx y SDKs oficiales, nov 2026):
@@ -75,6 +76,90 @@ function metodo(c: Cargo): string {
   return linea(c.method, 30);
 }
 
+/* ---------------- Lo que HACE ---------------- */
+
+function openpayHace<T>(t: Tokens, ruta: string, cuerpo: unknown, senal: AbortSignal) {
+  const comercio = t.extra?.comercio ?? "";
+  if (!FORMA_COMERCIO.test(comercio)) throw new ErrorProveedor("Falta el ID de comercio de Openpay. Vuelve a pegar tu llave en Tu negocio › Apps.");
+  return pedirJson<T>(NOMBRE, `${HOST[ambienteDe(t)]}/v1/${comercio}${ruta}`, {
+    metodo: "POST",
+    encabezados: { Authorization: basic3(t.access_token, ""), Accept: "application/json", "Content-Type": "application/json" },
+    cuerpo: JSON.stringify(cuerpo),
+    senal,
+    interpretar: (estado, c) => {
+      if (estado === 401) return "Openpay ya no reconoce la llave. Vuelve a pegar tu llave privada en Tu negocio › Apps.";
+      const m = (c as { description?: unknown } | null)?.description;
+      return typeof m === "string" ? `Openpay dijo: ${linea(m, 200)}` : undefined;
+    },
+  });
+}
+
+const openpayTienda = herramienta({
+  nombre: "openpay_crear_pago_en_tienda",
+  descripcion: "CREA una referencia de pago en efectivo de Openpay (para pagar en tiendas como OXXO, 7-Eleven o farmacias) por un monto y concepto. Regresa la referencia y el código de barras para mandárselos al cliente.",
+  app: "openpay",
+  agentes: ["iris", "victor"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    {
+      nombre: { type: "string", description: "Nombre del cliente." },
+      correo: { type: "string", description: "Correo del cliente." },
+      concepto: { type: "string" },
+      monto: { type: "number", description: "Monto en pesos." },
+      dias_vigencia: { type: "integer", minimum: 1, maximum: 30, description: "Por omisión 3." },
+    },
+    ["nombre", "correo", "concepto", "monto"],
+  ),
+  hace: { categoria: "dinero", resumen: (args) => `Crear una referencia de pago en tienda de Openpay por ${pesos(argMonto(args))} para ${linea(argTexto(args, "nombre", 120), 60)} («${linea(argTexto(args, "concepto", 120), 80)}»)` },
+  async ejecutar(args, ctx) {
+    const nombre = argTexto(args, "nombre", 120);
+    const concepto = argTexto(args, "concepto", 120);
+    if (!nombre || !concepto) throw new ErrorProveedor("Faltan el nombre del cliente o el concepto.");
+    const correo = argCorreo(args, "correo", true);
+    const monto = argMonto(args);
+    const dias = argDiasEntre(args, "dias_vigencia", 1, 30, 3);
+    const vence = new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 19);
+    const c = await openpayHace<{ payment_method?: { reference?: string; barcode_url?: string } }>(
+      await ctx.token(),
+      "/charges",
+      { method: "store", amount: monto, description: concepto, due_date: vence, customer: { name: nombre, email: correo } },
+      ctx.senal,
+    );
+    const ref = c.payment_method?.reference;
+    if (!ref) throw new ErrorProveedor("Openpay no regresó la referencia.");
+    return `Listo: referencia de pago en tienda por ${pesos(monto)} para ${linea(nombre, 80)} (vale ${dias} días): ${linea(ref, 60)}${c.payment_method?.barcode_url ? `. Código de barras: ${c.payment_method.barcode_url}` : ""}`;
+  },
+});
+
+const openpayReembolso = herramienta({
+  nombre: "openpay_reembolsar",
+  descripcion: "REEMBOLSA un cargo con tarjeta de Openpay (completo o una parte). Necesita el id del cargo (de la lista de cargos) y de quién es; si el cargo trae el nombre de la tarjeta, se revisa.",
+  app: "openpay",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ cargo: { type: "string" }, de_quien: { type: "string" }, monto: { type: "number" } }, ["cargo", "de_quien"]),
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const monto = argMonto(args, "monto", { requerido: false });
+      return `Reembolsar ${monto ? pesos(monto) : "completo"} el cargo de ${linea(argTexto(args, "de_quien", 120), 60)} en Openpay (${argId(args, "cargo", "un cargo de Openpay", /^[A-Za-z0-9]{10,40}$/)})`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const cargo = argId(args, "cargo", "un cargo de Openpay", /^[A-Za-z0-9]{10,40}$/);
+    const monto = argMonto(args, "monto", { requerido: false });
+    const t = await ctx.token();
+    const c = await deTokens<{ amount?: number; status?: string; method?: string; card?: { holder_name?: string } }>(t, `/charges/${cargo}`, {}, ctx.senal);
+    if (c.method !== "card") throw new ErrorProveedor("Openpay solo reembolsa cargos con tarjeta.");
+    if (c.card?.holder_name && !coincidePersona(argTexto(args, "de_quien", 120), [c.card.holder_name]))
+      throw new ErrorProveedor(`No lo hice: ese cargo es de ${linea(c.card.holder_name, 60)}. Revisa cuál es.`);
+    if (c.status !== "completed") throw new ErrorProveedor("Solo se reembolsan cargos completados.");
+    if (monto && monto > (c.amount ?? 0)) throw new ErrorProveedor(`Ese cargo fue de ${pesos(c.amount ?? 0)}; no puedo devolver más.`);
+    await openpayHace(t, `/charges/${cargo}/refund`, { description: "Reembolso pedido por el negocio", ...(monto ? { amount: monto } : {}) }, ctx.senal);
+    return `Listo: reembolso de ${pesos(monto || c.amount || 0)}.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "openpay",
   autenticacion: "llave",
@@ -102,7 +187,7 @@ export const adaptador: Adaptador = {
     return unir(t.extra?.nombre || t.extra?.correo || "Openpay", ambienteDe(t) === "sandbox" ? "pruebas (Sandbox)" : "") || "Cuenta de Openpay";
   },
 
-  herramientas: [
+  herramientas: [openpayTienda, openpayReembolso, 
     herramienta({
       nombre: "openpay_cargos",
       descripcion:
@@ -139,6 +224,7 @@ export const adaptador: Adaptador = {
                 linea(c.card?.holder_name, 60),
                 linea(c.description, 100),
                 c.order_id ? `orden ${linea(c.order_id, 40)}` : "",
+                c.id ? `id ${linea(c.id, 40)}` : "",
                 c.error_message ? `motivo: ${linea(c.error_message, 80)}` : "",
               )}`,
           ),

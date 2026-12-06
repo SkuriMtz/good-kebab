@@ -1,6 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { dinero, fecha3, llaveRechazada } from "./_comun-3";
+import { aCentavos, argDiasEntre, argId, argMonto, coincidePersona, pesos } from "./_escribe";
 
 /**
  * CONEKTA (por llave; developers.conekta.com, API 2.3.0, nov 2026):
@@ -68,6 +69,87 @@ function metodo(m?: Metodo): string {
   return linea(m.type, 30);
 }
 
+/* ---------------- Lo que HACE ---------------- */
+
+function conektaHace<T>(llave: string, ruta: string, cuerpo: unknown, senal: AbortSignal) {
+  return pedirJson<T>(NOMBRE, `${API}${ruta}`, {
+    metodo: "POST",
+    encabezados: { Authorization: `Bearer ${llave}`, Accept: ACEPTA, "Accept-Language": "es", "Content-Type": "application/json" },
+    cuerpo: JSON.stringify(cuerpo),
+    senal,
+    interpretar: (estado, c) => {
+      if (estado === 401) return "Conekta ya no reconoce la llave. Vuelve a pegar tu llave privada en Tu negocio › Apps.";
+      const m = (c as { details?: { message?: unknown }[] } | null)?.details?.[0]?.message;
+      return typeof m === "string" ? `Conekta dijo: ${linea(m, 200)}` : undefined;
+    },
+  });
+}
+
+const conektaLinkPago = herramienta({
+  nombre: "conekta_crear_link_de_pago",
+  descripcion: "CREA un link de pago de Conekta (tarjeta, efectivo en OXXO y transferencia SPEI) por un monto y concepto, para mandárselo a un cliente. Regresa el link.",
+  app: "conekta",
+  agentes: ["iris", "victor"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    { concepto: { type: "string" }, monto: { type: "number", description: "Monto en pesos." }, dias_vigencia: { type: "integer", minimum: 1, maximum: 30, description: "Por omisión 7." } },
+    ["concepto", "monto"],
+  ),
+  hace: { categoria: "dinero", resumen: (args) => `Crear un link de pago de Conekta por ${pesos(argMonto(args))} («${linea(argTexto(args, "concepto", 120), 80)}»)` },
+  async ejecutar(args, ctx) {
+    const concepto = argTexto(args, "concepto", 120);
+    if (!concepto) throw new ErrorProveedor("Falta el concepto.");
+    const monto = argMonto(args);
+    const dias = argDiasEntre(args, "dias_vigencia", 1, 30, 7);
+    const t = await ctx.token();
+    const r = await conektaHace<{ url?: string }>(
+      t.access_token,
+      "/checkouts",
+      {
+        name: concepto,
+        type: "PaymentLink",
+        recurrent: false,
+        expires_at: Math.floor(Date.now() / 1000) + dias * 86_400,
+        allowed_payment_methods: ["card", "cash", "bank_transfer"],
+        needs_shipping_contact: false,
+        order_template: { currency: "MXN", line_items: [{ name: concepto, unit_price: aCentavos(monto), quantity: 1 }] },
+      },
+      ctx.senal,
+    );
+    return `Listo: link de pago por ${pesos(monto)} («${linea(concepto, 80)}», vale ${dias} días): ${r.url ?? "(Conekta no regresó el link)"}`;
+  },
+});
+
+const conektaReembolso = herramienta({
+  nombre: "conekta_reembolsar",
+  descripcion: "REEMBOLSA una orden pagada de Conekta (completa o una parte). Necesita el id de la orden (ord_…, de la lista de órdenes) y de quién es (nombre o correo): se revisa antes.",
+  app: "conekta",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ orden: { type: "string" }, de_quien: { type: "string" }, monto: { type: "number" } }, ["orden", "de_quien"]),
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const monto = argMonto(args, "monto", { requerido: false });
+      return `Reembolsar ${monto ? pesos(monto) : "completa"} la orden de ${linea(argTexto(args, "de_quien", 120), 60)} en Conekta (${argId(args, "orden", "una orden de Conekta", /^ord_[A-Za-z0-9]{6,40}$/)})`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const orden = argId(args, "orden", "una orden de Conekta", /^ord_[A-Za-z0-9]{6,40}$/);
+    const monto = argMonto(args, "monto", { requerido: false });
+    const t = await ctx.token();
+    const o = await api<{ amount?: number; amount_refunded?: number; payment_status?: string; customer_info?: { name?: string; email?: string } }>(t.access_token, `/orders/${orden}`, {}, ctx.senal);
+    if (!coincidePersona(argTexto(args, "de_quien", 120), [o.customer_info?.name, o.customer_info?.email]))
+      throw new ErrorProveedor(`No lo hice: esa orden es de ${linea(o.customer_info?.name || o.customer_info?.email || "alguien más", 60)}. Revisa cuál es.`);
+    if (o.payment_status !== "paid" && o.payment_status !== "partially_refunded") throw new ErrorProveedor("Solo se reembolsan órdenes pagadas.");
+    const disponible = (o.amount ?? 0) - (o.amount_refunded ?? 0);
+    const centavos = monto ? aCentavos(monto) : disponible;
+    if (centavos <= 0 || centavos > disponible) throw new ErrorProveedor(`De esa orden solo quedan ${dinero(disponible, "MXN", { centavos: true })} por reembolsar.`);
+    await conektaHace(t.access_token, `/orders/${orden}/refunds`, { reason: "requested_by_client", amount: centavos }, ctx.senal);
+    return `Listo: reembolso de ${dinero(centavos, "MXN", { centavos: true })} a ${linea(o.customer_info?.name || o.customer_info?.email, 80)}.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "conekta",
   autenticacion: "llave",
@@ -96,7 +178,7 @@ export const adaptador: Adaptador = {
     return t.extra?.empresa || "Cuenta de Conekta";
   },
 
-  herramientas: [
+  herramientas: [conektaLinkPago, conektaReembolso, 
     herramienta({
       nombre: "conekta_ordenes",
       descripcion:
