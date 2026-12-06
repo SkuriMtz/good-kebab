@@ -43,19 +43,19 @@ export const CATALOGO: readonly AppConectable[] = [
   app("gmail", "Gmail", "correo", "google", "oauth", ["clara"], "Leer y resumir tus correos, y mandar o contestar correos por ti (con tu aprobación, salvo que elijas que lo haga solo)."),
   app("google_calendar", "Google Calendar", "agenda", "google", "oauth", ["lola"], "Ver tu agenda, y crear, mover o cancelar citas por ti (revisa antes que no choquen)."),
   app("google_tasks", "Tareas de Google", "agenda", "google", "oauth", ["iris"], "Ver tus pendientes, y crear o completar tareas por ti."),
-  app("google_drive", "Google Drive", "documentos", "google", "oauth", ["iris"], "Leer solo los archivos que tú elijas de tu Drive (Docs, Hojas, PDF y texto). Solo lectura."),
-  app("google_sheets", "Google Sheets", "documentos", "google", "oauth", ["iris"], "Leer las hojas de cálculo que le indiques para resumirlas o sacar cuentas. Solo lectura."),
-  app("google_contacts", "Contactos de Google", "clientes", "google", "oauth", ["victor", "lola"], "Buscar los datos de tus clientes en tus contactos. Solo lectura."),
-  app("google_business", "Perfil de Negocio de Google", "resenas", "google", "oauth", ["victor"], "Leer tus reseñas de Google para proponerte cómo contestarlas. Solo lectura.", {
+  app("google_drive", "Google Drive", "documentos", "google", "oauth", ["iris"], "Leer los archivos que tú elijas de tu Drive, y crear documentos y carpetas, moverlos o renombrarlos por ti."),
+  app("google_sheets", "Google Sheets", "documentos", "google", "oauth", ["iris"], "Leer tus hojas de cálculo para sacar cuentas, y crear hojas nuevas o escribir en ellas por ti."),
+  app("google_contacts", "Contactos de Google", "clientes", "google", "oauth", ["victor", "lola"], "Buscar los datos de tus clientes en tus contactos, y guardar o actualizar contactos por ti."),
+  app("google_business", "Perfil de Negocio de Google", "resenas", "google", "oauth", ["victor"], "Leer tus reseñas de Google y contestarlas por ti.", {
     requiereAprobacion: PERFIL_GOOGLE,
   }),
   // Microsoft (Graph)
   app("outlook", "Outlook", "correo", "microsoft", "oauth", ["clara"], "Leer y resumir tus correos de Outlook o Hotmail, y mandar o contestar correos por ti (con tu aprobación, salvo que elijas que lo haga solo)."),
   app("outlook_calendar", "Calendario de Outlook", "agenda", "microsoft", "oauth", ["lola"], "Ver tu calendario de Outlook, y crear, mover o cancelar citas por ti (revisa antes que no choquen)."),
   app("microsoft_todo", "Microsoft To Do", "agenda", "microsoft", "oauth", ["iris"], "Ver tus listas de pendientes, y crear o completar tareas por ti."),
-  app("onedrive", "OneDrive", "documentos", "microsoft", "oauth", ["iris"], "Buscar y leer tus archivos de OneDrive (Word, PDF y texto). Solo lectura."),
-  app("excel", "Excel", "documentos", "microsoft", "oauth", ["iris"], "Leer tus hojas de Excel guardadas en OneDrive. Solo lectura."),
-  app("outlook_contacts", "Contactos de Outlook", "clientes", "microsoft", "oauth", ["victor", "lola"], "Buscar los datos de tus clientes en tus contactos de Outlook. Solo lectura."),
+  app("onedrive", "OneDrive", "documentos", "microsoft", "oauth", ["iris"], "Buscar y leer tus archivos de OneDrive, y crear carpetas, mover, renombrar o borrar archivos por ti."),
+  app("excel", "Excel", "documentos", "microsoft", "oauth", ["iris"], "Leer tus archivos de Excel en OneDrive, y crear libros nuevos o escribir en ellos por ti."),
+  app("outlook_contacts", "Contactos de Outlook", "clientes", "microsoft", "oauth", ["victor", "lola"], "Buscar los datos de tus clientes en tus contactos de Outlook, y guardar o actualizar contactos por ti."),
   // Mensajes
   app("whatsapp_business", "WhatsApp Business", "mensajes", "meta", "oauth", ["lola"], "Ver tus números y plantillas de WhatsApp Business (los mensajes llegarán cuando se active el webhook). Solo lectura.", {
     requiereAprobacion: META,
@@ -79,7 +79,7 @@ export const CATALOGO: readonly AppConectable[] = [
   app("zoho_crm", "Zoho CRM", "clientes", "zoho", "oauth", ["victor"], "Buscar tus contactos y tratos en Zoho CRM. Solo lectura."),
   app("pipedrive", "Pipedrive", "clientes", "pipedrive", "oauth", ["victor"], "Buscar tus personas y tratos en Pipedrive. Solo lectura."),
   app("kommo", "Kommo", "clientes", "kommo", "oauth", ["victor"], "Buscar tus leads y contactos en Kommo. Solo lectura."),
-  app("google_forms", "Google Forms", "clientes", "google", "oauth", ["victor"], "Leer las respuestas de los formularios de Google que le indiques. Solo lectura."),
+  app("google_forms", "Google Forms", "clientes", "google", "oauth", ["victor"], "Leer las respuestas de tus formularios de Google y crear formularios nuevos por ti."),
   app("typeform", "Typeform", "clientes", "typeform", "oauth", ["victor"], "Ver tus formularios de Typeform y leer sus respuestas. Solo lectura."),
   app("mailchimp", "Mailchimp", "clientes", "mailchimp", "oauth", ["victor"], "Ver tus audiencias y cómo les fue a tus campañas enviadas. Solo lectura."),
   app("facebook_resenas", "Reseñas de Facebook", "resenas", "meta", "oauth", ["victor"], "Leer las recomendaciones y reseñas de tu página de Facebook. Solo lectura.", { requiereAprobacion: META }),
@@ -127,7 +127,9 @@ export const esIdApp = (v: unknown): v is IdApp => typeof v === "string" && Obje
  * crear y completar tareas, tarjetas y registros), según «Qué hace solo». Las demás solo se leen.
  * Si se agrega una acción nueva en conexiones/proveedores, va aquí también.
  */
-export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable"];
+export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_calendar", "outlook_calendar", "google_tasks", "microsoft_todo", "todoist", "trello", "airtable",
+  "google_drive", "google_sheets", "google_contacts", "google_business", "google_forms",
+  "onedrive", "excel", "outlook_contacts"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";

@@ -3,6 +3,7 @@ import { argNumero, argTexto, ErrorArgs, fechaMx, linea, pedirBytes, pedirJson, 
 import { ErrorOAuth, postarTokens, scopesDeTexto, venceEn } from "../oauth";
 import { textoDeBytes } from "../extraer";
 import { ACCIONES_GOOGLE } from "./google-acciones";
+import { ESCRIBE_GOOGLE } from "./google-escribe";
 import { appsDeScopesGoogle, scopesParaConectar, SCOPE_DRIVE_FILE } from "../permisos-google";
 
 /**
@@ -514,5 +515,5 @@ export const google: Adaptador = {
     const u = r?.ok ? ((await r.json().catch(() => ({}))) as { email?: unknown }) : {};
     return typeof u.email === "string" ? u.email : "Cuenta de Google";
   },
-  herramientas: [gmailBuscar, gmailLeer, verAgenda, driveBuscar, driveLeer, leerHoja, contactosBuscar, resenas, formsRespuestas, ...ACCIONES_GOOGLE],
+  herramientas: [gmailBuscar, gmailLeer, verAgenda, driveBuscar, driveLeer, leerHoja, contactosBuscar, resenas, formsRespuestas, ...ACCIONES_GOOGLE, ...ESCRIBE_GOOGLE],
 };

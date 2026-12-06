@@ -49,13 +49,32 @@ export const PERMISOS_GOOGLE: Partial<Record<IdApp, PermisosApp>> = {
     escribirCon: [`${G}tasks`],
     hace: "crear y completar tus tareas",
   },
+  // drive.file también deja crear archivos y cambiar los que creó Atendel o elegiste tú: no hace falta otro permiso
   google_drive: { leer: [`${G}drive.file`] },
-  google_sheets: { leer: [`${G}spreadsheets.readonly`] },
-  google_contacts: { leer: [`${G}contacts.readonly`] },
-  // Google solo ofrece este permiso para el Perfil de Negocio (aquí solo se leen reseñas)
+  google_sheets: {
+    leer: [`${G}spreadsheets.readonly`],
+    leerCon: [`${G}spreadsheets`],
+    escribir: [`${G}spreadsheets`],
+    escribirCon: [`${G}spreadsheets`],
+    hace: "crear hojas de cálculo y escribir en ellas",
+  },
+  google_contacts: {
+    leer: [`${G}contacts.readonly`],
+    leerCon: [`${G}contacts`],
+    escribir: [`${G}contacts`],
+    escribirCon: [`${G}contacts`],
+    hace: "guardar y actualizar tus contactos",
+  },
+  // Google solo ofrece este permiso para el Perfil de Negocio (leer reseñas y contestarlas)
   google_business: { leer: [`${G}business.manage`] },
   // Las respuestas y los títulos de las preguntas
-  google_forms: { leer: [`${G}forms.responses.readonly`, `${G}forms.body.readonly`] },
+  google_forms: {
+    leer: [`${G}forms.responses.readonly`, `${G}forms.body.readonly`],
+    leerCon: [`${G}forms.body`],
+    escribir: [`${G}forms.body`],
+    escribirCon: [`${G}forms.body`],
+    hace: "crear formularios",
+  },
 };
 
 export const SCOPE_DRIVE_FILE = `${G}drive.file`;

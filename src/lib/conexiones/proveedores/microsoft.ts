@@ -3,13 +3,15 @@ import { argNumero, argTexto, ErrorArgs, fechaMx, linea, pedirBytes, pedirJson, 
 import { ErrorOAuth, postarTokens, scopesDeTexto, venceEn } from "../oauth";
 import { textoDeBytes } from "../extraer";
 import { ACCIONES_MICROSOFT } from "./microsoft-acciones";
+import { ESCRIBE_MICROSOFT } from "./microsoft-escribe";
 
 /**
  * MICROSOFT (Graph, tenant "common": cuentas personales y de trabajo).
  * Outlook (Mail.Read), Calendario (Calendars.Read), OneDrive y Excel
  * (Files.Read), Contactos (Contacts.Read) y To Do (Tasks.ReadWrite), siempre
  * con offline_access y User.Read. Para HACER cosas (microsoft-acciones.ts)
- * se piden además Mail.Send y Calendars.ReadWrite.
+ * se piden además Mail.Send y Calendars.ReadWrite; para Excel, OneDrive y
+ * contactos (microsoft-escribe.ts), Files.ReadWrite y Contacts.ReadWrite.
  * Microsoft cambia el refresh token en cada renovación: se guarda el nuevo.
  * No tiene un endpoint para revocar el permiso de una app: al desconectar se
  * borra la fila y la guía explica cómo quitar el permiso en la cuenta.
@@ -45,7 +47,13 @@ export function appsDeScopes(scopes: string[]): IdApp[] {
 }
 
 /** Los de HACER cosas (mandar correos; crear, mover y cancelar citas): no cuentan para saber si la app se concedió. */
-const SCOPES_EXTRA_MICROSOFT: Partial<Record<IdApp, string[]>> = { outlook: ["Mail.Send"], outlook_calendar: ["Calendars.ReadWrite"] };
+const SCOPES_EXTRA_MICROSOFT: Partial<Record<IdApp, string[]>> = {
+  outlook: ["Mail.Send"],
+  outlook_calendar: ["Calendars.ReadWrite"],
+  onedrive: ["Files.ReadWrite"],
+  excel: ["Files.ReadWrite"],
+  outlook_contacts: ["Contacts.ReadWrite"],
+};
 
 const scopesDeApps = (apps: IdApp[]) =>
   Array.from(new Set([...SIEMPRE, ...apps.flatMap((a) => [SCOPE_MICROSOFT[a], ...(SCOPES_EXTRA_MICROSOFT[a] ?? [])]).filter((x): x is string => Boolean(x))]));
@@ -339,5 +347,5 @@ export const microsoft: Adaptador = {
     }
     return "Cuenta de Microsoft";
   },
-  herramientas: [outlookBuscar, outlookLeer, outlookAgenda, onedriveBuscar, onedriveLeer, excelLeer, contactosBuscar, ...ACCIONES_MICROSOFT],
+  herramientas: [outlookBuscar, outlookLeer, outlookAgenda, onedriveBuscar, onedriveLeer, excelLeer, contactosBuscar, ...ACCIONES_MICROSOFT, ...ESCRIBE_MICROSOFT],
 };

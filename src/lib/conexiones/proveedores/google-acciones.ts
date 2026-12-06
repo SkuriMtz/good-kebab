@@ -1,4 +1,4 @@
-import type { ContextoHerramienta, Herramienta } from "@/lib/nucleo-tipos";
+import type { ContextoHerramienta, Herramienta, IdApp } from "@/lib/nucleo-tipos";
 import { argCorreos, argNumero, argTexto, enZona, ErrorArgs, ErrorPermiso, horaLocal, linea, pedirJson } from "../http";
 import { ErrorApi, scopesDeTexto } from "../oauth";
 import { enlaceDarPermiso, puedeEscribir } from "../permisos-google";
@@ -24,10 +24,11 @@ const TASKS = "https://tasks.googleapis.com/tasks/v1";
 const ZONA = "America/Mexico_City";
 const MIN = 60_000;
 
-const zonaDe = (ctx: ContextoHerramienta) => ctx.zona || ZONA;
-const pedido = async (ctx: ContextoHerramienta) => ({ token: (await ctx.token()).access_token, senal: ctx.senal, proveedor: "google" as const });
+export const zonaDe = (ctx: ContextoHerramienta) => ctx.zona || ZONA;
+export const pedido = async (ctx: ContextoHerramienta) => ({ token: (await ctx.token()).access_token, senal: ctx.senal, proveedor: "google" as const });
 
-type AppEscribe = "google_calendar" | "gmail" | "google_tasks";
+/** Cualquier app de Google con permiso aparte para hacer cosas (src/lib/conexiones/permisos-google.ts). */
+type AppEscribe = IdApp;
 
 /** Falta el permiso de hacer cosas en esa app: el mensaje con el botón para darlo (se pide una sola vez). */
 function faltaPermiso(app: AppEscribe, que: string): ErrorPermiso {
@@ -36,13 +37,13 @@ function faltaPermiso(app: AppEscribe, que: string): ErrorPermiso {
 }
 
 /** Antes de hacer algo: si se sabe que todavía no dio el permiso de escribir, ni se llama a Google. */
-async function exigirEscritura(ctx: ContextoHerramienta, app: AppEscribe, que: string) {
+export async function exigirEscritura(ctx: ContextoHerramienta, app: AppEscribe, que: string) {
   const scopes = scopesDeTexto((await ctx.token()).extra?.scopes);
   if (scopes.length && !puedeEscribir(app, scopes)) throw faltaPermiso(app, que);
 }
 
 /** Si Google dice que falta el permiso de escribir: el botón para darlo. */
-function sinPermiso(e: unknown, app: AppEscribe, que: string): never {
+export function sinPermiso(e: unknown, app: AppEscribe, que: string): never {
   if (e instanceof ErrorApi && (e.status === 403 || e.status === 401)) throw faltaPermiso(app, que);
   throw e;
 }
