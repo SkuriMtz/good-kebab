@@ -1,5 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, fecha, herramienta, linea, normalizar, pedir, pedirJson, unir } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { enviarJson, argFechaHora, argCorreo, argTelefono } from "./_escribe";
 
 /**
  * TRELLO (por llave; developer.atlassian.com/cloud/trello, nov 2026):
@@ -48,6 +50,34 @@ const filaTarjeta = (c: Tarjeta, lista?: string) =>
     c.desc ? linea(c.desc, 160) : "",
   )}`;
 
+/* ---------------- Lo que HACE (además de crear tarjetas) ---------------- */
+
+const trelloMover = herramienta({
+  nombre: "trello_mover_tarjeta",
+  descripcion: "MUEVE una tarjeta de Trello a otra lista del mismo tablero (por ejemplo, de «Pendiente» a «Hecho»). Tablero, tarjeta y lista se buscan por su nombre exacto.",
+  app: "trello",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ tablero: { type: "string" }, tarjeta: { type: "string", description: "Título de la tarjeta." }, lista: { type: "string", description: "Lista destino." } }, ["tablero", "tarjeta", "lista"]),
+  hace: { categoria: "apps", resumen: (args) => `Mover la tarjeta «${linea(txt(args, "tarjeta", { requerido: true, max: 200 }), 60)}» a «${linea(txt(args, "lista", { requerido: true, max: 100 }), 40)}» en Trello` },
+  async ejecutar(args, ctx) {
+    const igual = (a?: string, b?: string) => (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+    const t = await ctx.token();
+    const tableros = await api<{ id: string; name?: string }[]>(t, "/members/me/boards", { fields: "name", filter: "open" }, ctx.senal);
+    const tb = tableros.filter((b) => igual(b.name, txt(args, "tablero", { requerido: true, max: 100 })));
+    if (tb.length !== 1 || !/^[a-f0-9]{24}$/.test(tb[0].id)) throw new ErrorProveedor("No encontré ese tablero (escribe su nombre exacto).");
+    const listas = await api<{ id: string; name?: string }[]>(t, `/boards/${tb[0].id}/lists`, { fields: "name", filter: "open" }, ctx.senal);
+    const ls = listas.filter((l) => igual(l.name, txt(args, "lista", { requerido: true, max: 100 })));
+    if (ls.length !== 1 || !/^[a-f0-9]{24}$/.test(ls[0].id)) throw new ErrorProveedor(`No encontré esa lista. Hay: ${listas.map((l) => linea(l.name, 30)).join(", ")}.`);
+    const tarjetas = await api<{ id: string; name?: string }[]>(t, `/boards/${tb[0].id}/cards`, { fields: "name", filter: "open" }, ctx.senal);
+    const tj = tarjetas.filter((c) => igual(c.name, txt(args, "tarjeta", { requerido: true, max: 200 })));
+    if (tj.length !== 1 || !/^[a-f0-9]{24}$/.test(tj[0].id)) throw new ErrorProveedor(tj.length ? "Hay varias tarjetas con ese título." : "No encontré esa tarjeta (escribe su título exacto).");
+    const key = t.extra?.api_key ?? "";
+    await pedirJson(NOMBRE, `${API}/cards/${tj[0].id}${consulta({ idList: ls[0].id })}`, { metodo: "PUT", encabezados: { Authorization: autorizacion(key, t.access_token), Accept: "application/json" }, senal: ctx.senal });
+    return `Listo: moví «${linea(tj[0].name, 100)}» a «${linea(ls[0].name, 60)}».`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "trello",
   autenticacion: "llave",
@@ -77,7 +107,7 @@ export const adaptador: Adaptador = {
     return unir(yo.fullName, yo.username ? `@${yo.username}` : "") || "Cuenta de Trello";
   },
 
-  herramientas: [
+  herramientas: [trelloMover, 
     herramienta({
       nombre: "trello_crear_tarjeta",
       descripcion:

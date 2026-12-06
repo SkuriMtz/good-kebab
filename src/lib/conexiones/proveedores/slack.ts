@@ -17,6 +17,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * SLACK (OAuth v2 con permisos DE USUARIO; docs.slack.dev, nov 2026):
@@ -36,7 +38,8 @@ import {
 
 const NOMBRE = "Slack";
 const API = "https://slack.com/api";
-export const USER_SCOPES_SLACK = ["channels:history", "channels:read", "search:read"];
+// Leer y, para HACER cosas, mandar mensajes a tus canales
+export const USER_SCOPES_SLACK = ["channels:history", "channels:read", "search:read", "chat:write"];
 
 type Base = { ok: boolean; error?: string };
 
@@ -106,6 +109,38 @@ async function canales(token: string, senal?: AbortSignal): Promise<Canal[]> {
 
 const quien = (m: { user?: string; username?: string; bot_profile?: { name?: string } }) => m.username || m.bot_profile?.name || m.user || "alguien";
 
+/* ---------------- Lo que HACE ---------------- */
+
+const slackMandar = herramienta({
+  nombre: "slack_mandar_mensaje",
+  descripcion: "MANDA un mensaje a un canal de Slack del equipo (por su nombre, sin #). Sale con tu nombre.",
+  app: "slack",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ canal: { type: "string", description: "Nombre del canal, sin #." }, texto: { type: "string" } }, ["canal", "texto"]),
+  hace: {
+    categoria: "equipo",
+    textoQueSale: (args) => (typeof args.texto === "string" ? args.texto : ""),
+    resumen: (args) => `Mandar al canal #${linea(txt(args, "canal", { requerido: true, max: 80 }).replace(/^#/, ""), 60)} de Slack: «${linea(txt(args, "texto", { requerido: true, max: 4000 }), 160)}»`,
+  },
+  async ejecutar(args, ctx) {
+    const canal = txt(args, "canal", { requerido: true, max: 80 }).replace(/^#/, "").toLowerCase();
+    const texto = txt(args, "texto", { requerido: true, max: 4000 });
+    const t = await ctx.token();
+    const d = await api<Base & { channels?: { id?: string; name?: string }[] }>(t.access_token, "conversations.list", { limit: 500, exclude_archived: true, types: "public_channel" }, ctx.senal);
+    const c = (d.channels ?? []).find((x) => (x.name ?? "").toLowerCase() === canal && x.id && /^[A-Z0-9]{5,20}$/.test(x.id));
+    if (!c?.id) throw new ErrorProveedor(`No encontré el canal #${linea(canal, 60)}.`);
+    const r = await pedirJson<Base>(NOMBRE, `${API}/chat.postMessage`, {
+      metodo: "POST",
+      encabezados: { Authorization: `Bearer ${t.access_token}`, "Content-Type": "application/json; charset=utf-8" },
+      cuerpo: JSON.stringify({ channel: c.id, text: texto }),
+      senal: ctx.senal,
+    });
+    if (!r.ok) throw new ErrorProveedor(interpretarSlack(r.error));
+    return `Listo: mandé el mensaje a #${linea(c.name, 60)}.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "slack",
   autenticacion: "oauth",
@@ -148,7 +183,7 @@ export const adaptador: Adaptador = {
     return unir(r.user, r.team ? `en ${r.team}` : "") || "Cuenta de Slack";
   },
 
-  herramientas: [
+  herramientas: [slackMandar, 
     herramienta({
       nombre: "slack_buscar_mensajes",
       descripcion:

@@ -16,6 +16,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * ZOOM (OAuth "General app" de usuario; developers.zoom.us, nov 2026):
@@ -30,7 +32,8 @@ import {
 
 const NOMBRE = "Zoom";
 const API = "https://api.zoom.us/v2";
-export const SCOPES_ZOOM = ["meeting:read:list_meetings", "user:read:user"];
+// Leer y, para HACER cosas, crear reuniones
+export const SCOPES_ZOOM = ["meeting:read:list_meetings", "user:read:user", "meeting:write:meeting"];
 
 type RespuestaToken = { access_token: string; refresh_token?: string; expires_in?: number };
 
@@ -48,6 +51,33 @@ function api<T>(token: string, ruta: string, senal?: AbortSignal) {
 }
 
 type Reunion = { id?: number; topic?: string; start_time?: string; duration?: number; type?: number; join_url?: string; agenda?: string };
+
+/* ---------------- Lo que HACE ---------------- */
+
+const zoomCrear = herramienta({
+  nombre: "zoom_crear_reunion",
+  descripcion: "CREA una reunión de Zoom (fecha y hora local, duración) y regresa el link para entrar.",
+  app: "zoom",
+  agentes: ["lola", "iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ tema: { type: "string" }, inicio: { type: "string", description: "AAAA-MM-DDTHH:MM (hora local)." }, duracion_min: { type: "integer", minimum: 15, maximum: 480 } }, ["tema", "inicio"]),
+  hace: { categoria: "citas", resumen: (args) => `Crear la reunión de Zoom «${linea(txt(args, "tema", { requerido: true, max: 200 }), 80)}» el ${txt(args, "inicio", { requerido: true, max: 20 }).replace("T", " ")}` },
+  async ejecutar(args, ctx) {
+    const tema = txt(args, "tema", { requerido: true, max: 200 });
+    const zona = ctx.zona || "America/Mexico_City";
+    const inicio = argFechaHora(args, "inicio", zona)!;
+    if (inicio.getTime() < Date.now() - 60_000) throw new ErrorProveedor("Esa fecha y hora ya pasaron.");
+    const dur = Number(args.duracion_min ?? 60);
+    if (!Number.isInteger(dur) || dur < 15 || dur > 480) throw new ErrorProveedor("La duración tiene que ser de 15 a 480 minutos.");
+    const r = await enviarJson<{ join_url?: string }>(NOMBRE, `${API}/users/me/meetings`, {
+      autorizacion: `Bearer ${(await ctx.token()).access_token}`,
+      cuerpo: { topic: tema, type: 2, start_time: inicio.toISOString().replace(/\.\d{3}Z$/, "Z"), duration: dur, timezone: zona },
+      senal: ctx.senal,
+      permiso: "A la conexión con Zoom le falta permiso para crear reuniones. Vuelve a conectarla en Tu negocio › Apps.",
+    });
+    return `Listo: quedó la reunión «${linea(tema, 120)}».${r.join_url ? ` Link para entrar: ${r.join_url}` : ""}`;
+  },
+});
 
 export const adaptador: Adaptador = {
   proveedor: "zoom",
@@ -97,7 +127,7 @@ export const adaptador: Adaptador = {
     return yo.email || yo.display_name || unir(yo.first_name, yo.last_name) || "Cuenta de Zoom";
   },
 
-  herramientas: [
+  herramientas: [zoomCrear, 
     herramienta({
       nombre: "zoom_proximas_reuniones",
       descripcion: "Lista las próximas reuniones de Zoom de la cuenta (fecha, hora, duración, tema y enlace). Solo lectura.",

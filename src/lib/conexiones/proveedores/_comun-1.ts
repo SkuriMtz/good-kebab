@@ -124,7 +124,7 @@ export function mensajePorEstado(nombre: string, estado: number): string {
 export type Pedido = {
   metodo?: "GET" | "POST" | "DELETE" | "PATCH" | "PUT";
   encabezados?: Record<string, string>;
-  cuerpo?: string | URLSearchParams;
+  cuerpo?: string | URLSearchParams | Blob;
   /** La señal del chat (ctx.senal): si la persona cancela, se corta. */
   senal?: AbortSignal;
   tiempoMs?: number;

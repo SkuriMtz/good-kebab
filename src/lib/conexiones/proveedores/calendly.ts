@@ -16,6 +16,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { enviarJson, argFechaHora, argCorreo, argTelefono } from "./_escribe";
 
 /**
  * CALENDLY (OAuth 2.0; documentación de developer.calendly.com, nov 2026):
@@ -67,6 +69,58 @@ type Evento = {
   invitees_counter?: { active?: number };
 };
 type Invitado = { name?: string; email?: string; status?: string };
+
+/* ---------------- Lo que HACE ---------------- */
+
+const PERMISO_CALENDLY = "Calendly no dio permiso para hacer esto. Vuelve a conectar Calendly en Tu negocio › Apps.";
+
+const calendlyCancelar = herramienta({
+  nombre: "calendly_cancelar_cita",
+  descripcion: "CANCELA una cita agendada en Calendly (id de la cita, de calendly_proximas_citas) y le avisa al invitado con el motivo.",
+  app: "calendly",
+  agentes: ["lola"],
+  proveedor: NOMBRE,
+  esquema: esquema({ cita: { type: "string", description: "Id de la cita." }, motivo: { type: "string" } }, ["cita"]),
+  hace: {
+    categoria: "citas",
+    textoQueSale: (args) => (typeof args.motivo === "string" ? args.motivo : ""),
+    resumen: (args) => `Cancelar en Calendly la cita ${linea(txt(args, "cita", { requerido: true, max: 60 }), 40)}${args.motivo ? ` («${linea(String(args.motivo), 100)}»)` : ""}`,
+  },
+  async ejecutar(args, ctx) {
+    const cita = txt(args, "cita", { requerido: true, max: 60 });
+    if (!/^[A-Za-z0-9-]{10,60}$/.test(cita)) throw new ErrorProveedor("Ese no parece el id de una cita de Calendly.");
+    const t = await ctx.token();
+    const e = await api<{ resource?: { name?: string; start_time?: string; status?: string } }>(t.access_token, `/scheduled_events/${cita}`, ctx.senal);
+    if (e.resource?.status !== "active") throw new ErrorProveedor("Esa cita ya no está activa.");
+    await enviarJson(NOMBRE, `${API}/scheduled_events/${cita}/cancellation`, { autorizacion: `Bearer ${t.access_token}`, cuerpo: { reason: txt(args, "motivo", { max: 500 }) || "Cancelada por el negocio" }, senal: ctx.senal, permiso: PERMISO_CALENDLY });
+    return `Listo: cancelé «${linea(e.resource?.name, 80)}» del ${fecha(e.resource?.start_time)}; Calendly le avisó al invitado.`;
+  },
+});
+
+const calendlyLink = herramienta({
+  nombre: "calendly_link_para_agendar",
+  descripcion: "CREA un link de Calendly para que UN cliente agende una vez (de un tipo de evento, por su nombre, como sale en calendly_tipos_de_evento). Para mandárselo por WhatsApp o correo.",
+  app: "calendly",
+  agentes: ["lola"],
+  proveedor: NOMBRE,
+  esquema: esquema({ tipo: { type: "string", description: "Nombre del tipo de evento." } }, ["tipo"]),
+  hace: { categoria: "citas", resumen: (args) => `Crear un link de Calendly de un solo uso para «${linea(txt(args, "tipo", { requerido: true, max: 100 }), 60)}»` },
+  async ejecutar(args, ctx) {
+    const tipo = txt(args, "tipo", { requerido: true, max: 100 }).toLowerCase();
+    const t = await ctx.token();
+    const usuario = await usuarioDe(t, ctx.senal);
+    const d = await api<{ collection?: { uri?: string; name?: string; active?: boolean }[] }>(t.access_token, `/event_types?user=${encodeURIComponent(usuario)}&active=true&count=50`, ctx.senal);
+    const cual = (d.collection ?? []).filter((x) => (x.name ?? "").toLowerCase() === tipo && x.uri);
+    if (cual.length !== 1) throw new ErrorProveedor(`No encontré ese tipo de evento. Hay: ${(d.collection ?? []).map((x) => linea(x.name, 40)).join(", ")}.`);
+    const r = await enviarJson<{ resource?: { booking_url?: string } }>(NOMBRE, `${API}/scheduling_links`, {
+      autorizacion: `Bearer ${t.access_token}`,
+      cuerpo: { max_event_count: 1, owner: cual[0].uri, owner_type: "EventType" },
+      senal: ctx.senal,
+      permiso: PERMISO_CALENDLY,
+    });
+    return `Listo: link para agendar «${linea(cual[0].name, 80)}» (un solo uso): ${r.resource?.booking_url ?? "(Calendly no regresó el link)"}`;
+  },
+});
 
 export const adaptador: Adaptador = {
   proveedor: "calendly",
@@ -123,7 +177,7 @@ export const adaptador: Adaptador = {
     return yo.resource?.email || yo.resource?.name || "Cuenta de Calendly";
   },
 
-  herramientas: [
+  herramientas: [calendlyCancelar, calendlyLink, 
     herramienta({
       nombre: "calendly_citas",
       descripcion:
@@ -170,7 +224,7 @@ export const adaptador: Adaptador = {
                 : "";
             const fin = e.end_time ? fecha(e.end_time).split(", ").pop() : "";
             const lugar = linea(e.location?.location, 80) || (e.location?.join_url ? "videollamada" : linea(e.location?.type, 40));
-            return `- ${unir(`${fecha(e.start_time)}${fin ? `–${fin}` : ""}`, linea(e.name, 80), quien ? `con ${quien}` : "", lugar)}`;
+            return `- ${unir(`${fecha(e.start_time)}${fin ? `–${fin}` : ""}`, linea(e.name, 80), quien ? `con ${quien}` : "", lugar, `id ${linea(uuidDe(e.uri), 60)}`)}`;
           }),
         ].join("\n");
       },

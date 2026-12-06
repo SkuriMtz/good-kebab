@@ -17,6 +17,8 @@ import {
   unir,
   variable,
 } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { enviarJson, argFechaHora } from "./_escribe";
 
 /**
  * DROPBOX (OAuth 2 con PKCE y acceso "offline"; docs.dropboxapi.com, nov 2026):
@@ -34,7 +36,8 @@ import {
 
 const NOMBRE = "Dropbox";
 const API = "https://api.dropboxapi.com";
-export const SCOPES_DROPBOX = ["account_info.read", "files.metadata.read", "files.content.read"];
+// Leer y, para HACER cosas, crear, mover y borrar archivos
+export const SCOPES_DROPBOX = ["account_info.read", "files.metadata.read", "files.content.read", "files.content.write"];
 const EXT_TEXTO = new Set(["txt", "md", "markdown", "csv", "tsv", "json", "xml", "html", "htm", "log", "ics", "vcf"]);
 
 type RespuestaToken = { access_token: string; refresh_token?: string; expires_in?: number; account_id?: string };
@@ -116,6 +119,86 @@ function aTokens(r: RespuestaToken, pkce: boolean, anterior?: Tokens): Tokens {
   return { access_token: r.access_token, refresh_token: r.refresh_token ?? anterior?.refresh_token, expira_en: expiraEn(r.expires_in), extra };
 }
 
+/* ---------------- Lo que HACE ---------------- */
+
+/** Una ruta de Dropbox («/Clientes/2026»): empieza con /, sin «..». */
+function argRutaDbx(args: Record<string, unknown>, nombre: string): string {
+  const t = "/" + txt(args, nombre, { requerido: true, max: 300 }).replace(/^\/+|\/+$/g, "");
+  if (t === "/" || t.split("/").some((x) => x === "." || x === "..") || /[\\\u0000-\u001f]/.test(t)) throw new ErrorProveedor(`«${linea(t, 80)}» no parece una ruta de Dropbox (por ejemplo «/Clientes/2026»).`);
+  return t;
+}
+
+const dbxCarpeta = herramienta({
+  nombre: "dropbox_crear_carpeta",
+  descripcion: "CREA una carpeta en el Dropbox del dueño (ruta completa, por ejemplo «/Clientes/2026»).",
+  app: "dropbox",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ ruta: { type: "string" } }, ["ruta"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear la carpeta ${argRutaDbx(args, "ruta")} en tu Dropbox` },
+  async ejecutar(args, ctx) {
+    const ruta = argRutaDbx(args, "ruta");
+    await rpc((await ctx.token()).access_token, "files/create_folder_v2", { path: ruta, autorename: false }, ctx.senal);
+    return `Listo: creé ${ruta} en tu Dropbox.`;
+  },
+});
+
+const dbxTexto = herramienta({
+  nombre: "dropbox_crear_archivo_texto",
+  descripcion: "CREA un archivo de texto en el Dropbox del dueño con el contenido que le des (ruta completa con el nombre, por ejemplo «/Notas/Aviso.txt»). Si ya existe, le pone otro nombre.",
+  app: "dropbox",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ ruta: { type: "string" }, texto: { type: "string" } }, ["ruta", "texto"]),
+  hace: { categoria: "apps", resumen: (args) => `Crear ${argRutaDbx(args, "ruta")} en tu Dropbox: «${linea(txt(args, "texto", { requerido: true, max: 200_000 }), 140)}»` },
+  async ejecutar(args, ctx) {
+    let ruta = argRutaDbx(args, "ruta");
+    if (!/\.[A-Za-z0-9]{1,8}$/.test(ruta)) ruta += ".txt";
+    const texto = txt(args, "texto", { requerido: true, max: 200_000 });
+    await pedir(NOMBRE, "https://content.dropboxapi.com/2/files/upload", {
+      metodo: "POST",
+      encabezados: { Authorization: `Bearer ${(await ctx.token()).access_token}`, "Content-Type": "application/octet-stream", "Dropbox-API-Arg": argEncabezado({ path: ruta, mode: "add", autorename: true }) },
+      cuerpo: new Blob([texto], { type: "application/octet-stream" }),
+      senal: ctx.senal,
+    });
+    return `Listo: creé ${ruta} en tu Dropbox.`;
+  },
+});
+
+const dbxMover = herramienta({
+  nombre: "dropbox_mover",
+  descripcion: "MUEVE o CAMBIA EL NOMBRE de un archivo o carpeta del Dropbox (de una ruta completa a otra).",
+  app: "dropbox",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ de: { type: "string", description: "Ruta actual." }, a: { type: "string", description: "Ruta nueva." } }, ["de", "a"]),
+  hace: { categoria: "apps", resumen: (args) => `Mover en tu Dropbox ${argRutaDbx(args, "de")} a ${argRutaDbx(args, "a")}` },
+  async ejecutar(args, ctx) {
+    const de = argRutaDbx(args, "de");
+    const a = argRutaDbx(args, "a");
+    await rpc((await ctx.token()).access_token, "files/move_v2", { from_path: de, to_path: a, autorename: false }, ctx.senal);
+    return `Listo: moví ${de} a ${a}.`;
+  },
+});
+
+const dbxBorrar = herramienta({
+  nombre: "dropbox_borrar",
+  descripcion: "BORRA un archivo del Dropbox (ruta completa; no carpetas). Dropbox lo guarda un tiempo en «Archivos eliminados».",
+  app: "dropbox",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ ruta: { type: "string" } }, ["ruta"]),
+  hace: { categoria: "nuevo", resumen: (args) => `Borrar ${argRutaDbx(args, "ruta")} de tu Dropbox (se puede recuperar un tiempo)` },
+  async ejecutar(args, ctx) {
+    const ruta = argRutaDbx(args, "ruta");
+    const token = (await ctx.token()).access_token;
+    const m = await rpc<{ ".tag"?: string }>(token, "files/get_metadata", { path: ruta }, ctx.senal);
+    if (m[".tag"] !== "file") throw new ErrorProveedor("Por seguridad solo borro archivos, no carpetas.");
+    await rpc(token, "files/delete_v2", { path: ruta }, ctx.senal);
+    return `Listo: borré ${ruta} (Dropbox lo guarda un tiempo en «Archivos eliminados»).`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "dropbox",
   autenticacion: "oauth",
@@ -173,7 +256,7 @@ export const adaptador: Adaptador = {
     return c.email || c.name?.display_name || "Cuenta de Dropbox";
   },
 
-  herramientas: [
+  herramientas: [dbxCarpeta, dbxTexto, dbxMover, dbxBorrar, 
     herramienta({
       nombre: "dropbox_buscar",
       descripcion:

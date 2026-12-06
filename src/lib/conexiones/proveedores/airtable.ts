@@ -1,5 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, normalizar, pedirJson, unir } from "./_comun-1";
+import { argTexto as txt } from "../http";
+import { enviarJson, argFechaHora, argCorreo, argTelefono } from "./_escribe";
 
 /**
  * AIRTABLE (por llave: Personal Access Token; airtable.com/developers, nov 2026):
@@ -68,6 +70,48 @@ function camposDe(args: Record<string, unknown>): Record<string, string | number
   return fuera;
 }
 
+/* ---------------- Lo que HACE (además de agregar registros) ---------------- */
+
+const airtableActualizar = herramienta({
+  nombre: "airtable_actualizar_registro",
+  descripcion: "CAMBIA campos de un registro de Airtable (id del registro, «rec…», de airtable_registros). «campos»: columna → valor nuevo.",
+  app: "airtable",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    {
+      base_id: { type: "string" },
+      tabla: { type: "string" },
+      registro: { type: "string", description: "Id del registro (rec…)." },
+      campos: { type: "object", additionalProperties: { type: ["string", "number", "boolean"] } },
+    },
+    ["base_id", "tabla", "registro", "campos"],
+  ),
+  hace: { categoria: "apps", resumen: (args) => `Cambiar ${Object.keys((args.campos as object) ?? {}).length} campos del registro ${linea(txt(args, "registro", { requerido: true, max: 30 }), 30)} en Airtable` },
+  async ejecutar(args, ctx) {
+    const base = txt(args, "base_id", { requerido: true, max: 30 });
+    const tabla = txt(args, "tabla", { requerido: true, max: 100 });
+    const registro = txt(args, "registro", { requerido: true, max: 30 });
+    if (!/^app[A-Za-z0-9]{10,20}$/.test(base) || !/^rec[A-Za-z0-9]{10,20}$/.test(registro)) throw new ErrorProveedor("La base o el registro no tienen la forma de Airtable (app… y rec…).");
+    const crudos = args.campos && typeof args.campos === "object" && !Array.isArray(args.campos) ? (args.campos as Record<string, unknown>) : {};
+    const campos = Object.fromEntries(
+      Object.entries(crudos)
+        .slice(0, 50)
+        .filter(([, v]) => ["string", "number", "boolean"].includes(typeof v))
+        .map(([k, v]) => [k.slice(0, 100), typeof v === "string" ? v.slice(0, 10_000) : v]),
+    );
+    if (!Object.keys(campos).length) throw new ErrorProveedor("Dime qué campos cambio.");
+    await enviarJson(NOMBRE, `${API}/${base}/${encodeURIComponent(tabla)}/${registro}`, {
+      metodo: "PATCH",
+      autorizacion: `Bearer ${(await ctx.token()).access_token}`,
+      cuerpo: { fields: campos },
+      senal: ctx.senal,
+      permiso: "Tu token de Airtable no tiene permiso para cambiar registros (data.records:write) o no tiene acceso a esa base.",
+    });
+    return `Listo: cambié ${Object.keys(campos).length} campos del registro.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "airtable",
   autenticacion: "llave",
@@ -90,7 +134,7 @@ export const adaptador: Adaptador = {
     return yo.email || "Cuenta de Airtable";
   },
 
-  herramientas: [
+  herramientas: [airtableActualizar, 
     herramienta({
       nombre: "airtable_crear_registro",
       descripcion:
