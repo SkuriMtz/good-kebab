@@ -18,7 +18,7 @@ import {
   variable,
 } from "./_comun-1";
 import { argTexto as txt } from "../http";
-import { argCorreo, argMonto, argTelefono, enviarJson, argFechaHora } from "./_escribe";
+import { argCorreo, argMonto, argTelefono, enviarJson, pesos } from "./_escribe";
 
 /**
  * ZOHO (OAuth con varios centros de datos; zoho.com/crm/developer/docs/api/v8
@@ -39,7 +39,7 @@ const AUTORIZAR = "https://accounts.zoho.com/oauth/v2/auth";
 const IDENTIDAD = ["AaaServer.profile.READ"];
 export const SCOPES_ZOHO: Partial<Record<IdApp, string[]>> = {
   zoho_crm: ["ZohoCRM.modules.contacts.READ", "ZohoCRM.modules.deals.READ", "ZohoCRM.modules.contacts.CREATE", "ZohoCRM.modules.contacts.UPDATE", "ZohoCRM.modules.deals.CREATE"],
-  zoho_books: ["ZohoBooks.invoices.READ", "ZohoBooks.contacts.READ", "ZohoBooks.settings.READ"],
+  zoho_books: ["ZohoBooks.invoices.READ", "ZohoBooks.contacts.READ", "ZohoBooks.settings.READ", "ZohoBooks.invoices.CREATE"],
 };
 
 /** Los servidores de cuentas de Zoho por región (solo a estos se manda el código). */
@@ -161,6 +161,35 @@ const zhCrearTrato = herramienta({
   },
 });
 
+/* ---------------- Lo que HACE (Zoho Books) ---------------- */
+
+const zbFactura = herramienta({
+  nombre: "zoho_books_crear_factura",
+  descripcion: "CREA una factura en BORRADOR en Zoho Books para un cliente que ya existe (por su nombre), con concepto y monto. Queda en borrador para que la revises y la mandes desde Zoho.",
+  app: "zoho_books",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ cliente: { type: "string" }, concepto: { type: "string" }, monto: { type: "number" } }, ["cliente", "concepto", "monto"]),
+  hace: { categoria: "dinero", resumen: (args) => `Dejar en Zoho Books una factura en borrador por ${pesos(argMonto(args))} para ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)}` },
+  async ejecutar(args, ctx) {
+    const cliente = txt(args, "cliente", { requerido: true, max: 120 });
+    const concepto = txt(args, "concepto", { requerido: true, max: 500 });
+    const monto = argMonto(args);
+    const t = await ctx.token();
+    const org = await organizacion(t, ctx.senal);
+    const d = await api<{ contacts?: { contact_id?: string; contact_name?: string }[] }>(t, "/books/v3/contacts", { organization_id: org, contact_name_contains: cliente }, ctx.senal);
+    const lista = (d?.contacts ?? []).filter((c) => c.contact_id && /^\d{5,25}$/.test(c.contact_id));
+    if (lista.length !== 1) throw new ErrorProveedor(lista.length ? `Hay ${lista.length} clientes así (${lista.slice(0, 5).map((c) => linea(c.contact_name, 30)).join(", ")}). Dime el nombre completo.` : `No encontré a «${linea(cliente, 60)}» en Zoho Books.`);
+    await enviarJson(NOMBRE, `${apiDe(t)}/books/v3/invoices?organization_id=${encodeURIComponent(org)}`, {
+      autorizacion: `Zoho-oauthtoken ${t.access_token}`,
+      cuerpo: { customer_id: lista[0].contact_id, line_items: [{ name: concepto.slice(0, 100), description: concepto, rate: monto, quantity: 1 }] },
+      senal: ctx.senal,
+      permiso: "A la conexión con Zoho Books le falta permiso para crear facturas. Vuelve a conectarla y acepta todos los permisos.",
+    });
+    return `Listo: dejé en borrador la factura por ${pesos(monto)} para ${linea(lista[0].contact_name, 80)} en Zoho Books.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "zoho",
   autenticacion: "oauth",
@@ -225,7 +254,7 @@ export const adaptador: Adaptador = {
     return t.extra?.correo || t.extra?.nombre || "Cuenta de Zoho";
   },
 
-  herramientas: [zhCrearContacto, zhCrearTrato, 
+  herramientas: [zbFactura, zhCrearContacto, zhCrearTrato, 
     herramienta({
       nombre: "zoho_crm_contactos",
       descripcion: "Busca contactos en Zoho CRM (nombre, correo, teléfono y empresa). Sin texto, regresa los modificados más recientemente. Solo lectura.",

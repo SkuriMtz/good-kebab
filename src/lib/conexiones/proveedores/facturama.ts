@@ -1,6 +1,7 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { argDia, basic3, dinero, fecha3, llaveRechazada, partirLlave } from "./_comun-3";
+import { argClaveSat, argFormaPago, argMonto, argReceptor, enviarJson, pesos, PROPS_RECEPTOR } from "./_escribe";
 
 /**
  * FACTURAMA (por llave; facturama.mx/docs, nov 2026). SOLO LECTURA: nunca
@@ -61,6 +62,65 @@ const TIPO: Record<string, string> = { I: "ingreso", E: "egreso", P: "pago", T: 
 
 const lista = <T>(r: unknown): T[] => (Array.isArray(r) ? (r as T[]) : []);
 
+/* ---------------- Lo que HACE (facturas con validez fiscal: siempre revisa los datos) ---------------- */
+
+function famaHace<T>(t: Tokens, ruta: string, cuerpo: unknown, senal: AbortSignal) {
+  const [usuario, clave] = partirLlave(t.access_token, NOMBRE, FORMATO);
+  return enviarJson<T>(NOMBRE, `${HOST[ambienteDe(t)]}${ruta}`, { autorizacion: basic3(usuario, clave), cuerpo, senal, permiso: "Facturama no aceptó tu usuario y contraseña para timbrar. Revísalos en Tu negocio › Apps." });
+}
+
+const famaEmitir = herramienta({
+  nombre: "facturama_emitir_factura",
+  descripcion:
+    "TIMBRA una factura electrónica (CFDI 4.0) con Facturama: datos fiscales EXACTOS del cliente (RFC, razón social, régimen y código postal de su constancia), concepto y total con IVA (16%). Es un documento fiscal: revisa los datos antes.",
+  app: "facturama",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: { type: "object", properties: PROPS_RECEPTOR, required: ["rfc", "razon_social", "regimen_fiscal", "codigo_postal", "concepto", "monto"], additionalProperties: false },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const r = argReceptor(args);
+      return `Timbrar una factura (CFDI) por ${pesos(argMonto(args))} con IVA a ${linea(r.razon, 60)} (RFC ${r.rfc}): «${linea(String(args.concepto ?? ""), 80)}»${r.correo ? ` y mandársela a ${r.correo}` : ""}`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const r = argReceptor(args);
+    const concepto = argTexto(args, "concepto", 1000);
+    if (!concepto) throw new ErrorProveedor("Falta el concepto.");
+    const total = argMonto(args);
+    const subtotal = Math.round((total / 1.16) * 100) / 100;
+    const iva = Math.round((total - subtotal) * 100) / 100;
+    const t = await ctx.token();
+    const emisor = await api<{ TaxAddress?: { ZipCode?: string }; ZipCode?: string }>(ambienteDe(t), t.access_token, "/TaxEntity", {}, ctx.senal);
+    const lugar = emisor.TaxAddress?.ZipCode ?? emisor.ZipCode ?? "";
+    if (!/^\d{5}$/.test(lugar)) throw new ErrorProveedor("Falta el código postal de tu negocio en Facturama (Perfil fiscal).");
+    const f = await famaHace<{ Id?: string; Complement?: { TaxStamp?: { Uuid?: string } }; Folio?: string }>(t, "/3/cfdis", {
+      Currency: "MXN",
+      ExpeditionPlace: lugar,
+      CfdiType: "I",
+      PaymentForm: argFormaPago(args),
+      PaymentMethod: "PUE",
+      Receiver: { Rfc: r.rfc, Name: r.razon, CfdiUse: r.uso, FiscalRegime: r.regimen, TaxZipCode: r.cp },
+      Items: [
+        {
+          ProductCode: argClaveSat(args),
+          Description: concepto,
+          Unit: "Servicio",
+          UnitCode: "E48",
+          UnitPrice: subtotal,
+          Quantity: 1,
+          Subtotal: subtotal,
+          TaxObject: "02",
+          Taxes: [{ Total: iva, Name: "IVA", Base: subtotal, Rate: 0.16, IsRetention: false }],
+          Total: total,
+        },
+      ],
+    }, ctx.senal);
+    return `Listo: timbré la factura${f.Folio ? ` ${linea(f.Folio, 20)}` : ""} por ${pesos(total)} a ${linea(r.razon, 80)}${f.Complement?.TaxStamp?.Uuid ? ` (UUID ${linea(f.Complement.TaxStamp.Uuid, 40)})` : ""}.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "facturama",
   autenticacion: "llave",
@@ -89,7 +149,7 @@ export const adaptador: Adaptador = {
     return unir(t.extra?.nombre || "Facturama", t.extra?.rfc, ambienteDe(t) === "sandbox" ? "pruebas (Sandbox)" : "") || "Cuenta de Facturama";
   },
 
-  herramientas: [
+  herramientas: [famaEmitir, 
     herramienta({
       nombre: "facturama_facturas",
       descripcion:

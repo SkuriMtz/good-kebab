@@ -138,3 +138,51 @@ export function argFechaHora(args: Record<string, unknown>, nombre: string, zona
   if (!t) return null;
   return horaLocal(t, zona);
 }
+
+/* ---------------- Facturas electrónicas (CFDI 4.0) ---------------- */
+
+/** Lo que pide el SAT del cliente para facturarle, ya revisado. */
+export type ReceptorCfdi = { rfc: string; razon: string; regimen: string; cp: string; uso: string; correo: string };
+const REGIMENES = ["601", "603", "605", "606", "607", "608", "610", "611", "612", "614", "615", "616", "620", "621", "622", "623", "624", "625", "626"];
+const USOS = ["G01", "G02", "G03", "I01", "I02", "I03", "I04", "I05", "I06", "I07", "I08", "D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "S01", "CP01", "CN01"];
+export const FORMAS_PAGO = ["01", "02", "03", "04", "05", "06", "08", "28", "29", "99"];
+
+export function argReceptor(args: Record<string, unknown>): ReceptorCfdi {
+  const rfc = argTexto(args, "rfc", { requerido: true, max: 13 }).toUpperCase();
+  if (!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc)) throw new ErrorArgs(`«${rfc}» no parece un RFC.`);
+  const razon = argTexto(args, "razon_social", { requerido: true, max: 254 }).toUpperCase();
+  const regimen = argTexto(args, "regimen_fiscal", { requerido: true, max: 3 });
+  if (!REGIMENES.includes(regimen)) throw new ErrorArgs("El régimen fiscal tiene que ser una clave del SAT (por ejemplo 612, 616 o 626).");
+  const cp = argTexto(args, "codigo_postal", { requerido: true, max: 5 });
+  if (!/^\d{5}$/.test(cp)) throw new ErrorArgs("El código postal tiene que tener 5 dígitos.");
+  const uso = (argTexto(args, "uso_cfdi", { max: 4 }) || (rfc === "XAXX010101000" ? "S01" : "G03")).toUpperCase();
+  if (!USOS.includes(uso)) throw new ErrorArgs("El uso del CFDI tiene que ser una clave del SAT (por ejemplo G03 o S01).");
+  return { rfc, razon, regimen, cp, uso, correo: argCorreo(args) };
+}
+
+export function argFormaPago(args: Record<string, unknown>): string {
+  const f = argTexto(args, "forma_pago", { max: 2 }) || "03";
+  if (!FORMAS_PAGO.includes(f)) throw new ErrorArgs(`La forma de pago tiene que ser una clave del SAT (${FORMAS_PAGO.join(", ")}).`);
+  return f;
+}
+
+/** Clave de producto o servicio del SAT (8 dígitos; por omisión 01010101, «no existe en el catálogo»). */
+export function argClaveSat(args: Record<string, unknown>): string {
+  const c = argTexto(args, "clave_sat", { max: 8 }) || "01010101";
+  if (!/^\d{8}$/.test(c)) throw new ErrorArgs("La clave del SAT del producto tiene que tener 8 dígitos.");
+  return c;
+}
+
+/** Esquema común de los datos del cliente para facturar. */
+export const PROPS_RECEPTOR = {
+  rfc: { type: "string", description: "RFC del cliente (XAXX010101000 para público en general)." },
+  razon_social: { type: "string", description: "Nombre o razón social EXACTO como en su constancia fiscal." },
+  regimen_fiscal: { type: "string", description: "Clave del régimen (por ejemplo 612, 616 o 626)." },
+  codigo_postal: { type: "string", description: "Código postal de su constancia fiscal." },
+  uso_cfdi: { type: "string", description: "Por omisión G03 (S01 para público en general)." },
+  correo: { type: "string", description: "Correo del cliente para mandarle la factura (opcional)." },
+  concepto: { type: "string" },
+  monto: { type: "number", description: "Total CON IVA, en pesos." },
+  clave_sat: { type: "string", description: "Clave del producto o servicio del SAT (opcional)." },
+  forma_pago: { type: "string", description: "01 efectivo, 03 transferencia (por omisión), 04 tarjeta de crédito, 28 de débito, 99 por definir." },
+};

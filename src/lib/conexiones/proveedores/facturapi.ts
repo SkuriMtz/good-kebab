@@ -2,6 +2,7 @@ import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { argTexto, ErrorArgs, fechaMx, linea, pedirJson } from "../http";
 import { ErrorApi } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
+import { argClaveSat, argFormaPago, argMonto, argReceptor, pesos, PROPS_RECEPTOR } from "./_escribe";
 
 /**
  * FACTURAPI (CFDI de México), por llave: la persona pega la llave secreta de
@@ -129,6 +130,69 @@ const buscar: Herramienta = {
 
 type Organizacion = { legal?: { name?: string; legal_name?: string; tax_id?: string } | null };
 
+/* ---------------- Lo que HACE (facturas con validez fiscal: siempre revisa los datos) ---------------- */
+
+const PERMISO_FACTURAPI = "Facturapi no aceptó la llave para hacer esto. Usa tu llave secreta de producción (sk_live_…) en Tu negocio › Apps.";
+async function fpHace<T>(token: string, senal: AbortSignal, ruta: string, metodo: "POST" | "DELETE", cuerpo?: unknown): Promise<T> {
+  try {
+    return await pedirJson<T>(`${API}${ruta}`, { ...pedido(token, senal), metodo, ...(cuerpo !== undefined ? { cuerpo } : {}) });
+  } catch (e) {
+    if (e instanceof ErrorApi && (e.status === 401 || e.status === 403)) throw new ErrorArgs(PERMISO_FACTURAPI);
+    if (e instanceof ErrorApi && e.status === 400) throw new ErrorArgs(`Facturapi no la aceptó: ${linea(e.message, 200)}`);
+    throw e;
+  }
+}
+
+const fpEmitir: Herramienta = {
+  nombre: "facturapi_emitir_factura",
+  descripcion:
+    "TIMBRA una factura electrónica (CFDI 4.0) con Facturapi: datos fiscales EXACTOS del cliente (RFC, razón social, régimen y código postal de su constancia), concepto y total con IVA. Si das su correo, Facturapi se la manda. Es un documento fiscal: revisa los datos antes.",
+  app: "cfdi",
+  agentes: ["iris"],
+  esquema: { type: "object", properties: PROPS_RECEPTOR, required: ["rfc", "razon_social", "regimen_fiscal", "codigo_postal", "concepto", "monto"], additionalProperties: false },
+  hace: {
+    categoria: "dinero",
+    resumen: (args) => {
+      const r = argReceptor(args);
+      return `Timbrar una factura (CFDI) por ${pesos(argMonto(args))} con IVA a ${linea(r.razon, 60)} (RFC ${r.rfc}): «${linea(String(args.concepto ?? ""), 80)}»${r.correo ? ` y mandársela a ${r.correo}` : ""}`;
+    },
+  },
+  async ejecutar(args, ctx) {
+    const r = argReceptor(args);
+    const concepto = argTexto(args, "concepto", { requerido: true, max: 1000 });
+    const monto = argMonto(args);
+    const token = (await ctx.token()).access_token;
+    const f = await fpHace<{ id?: string; uuid?: string; total?: number; series?: string; folio_number?: number }>(token, ctx.senal, "/invoices", "POST", {
+      customer: { legal_name: r.razon, tax_id: r.rfc, tax_system: r.regimen, address: { zip: r.cp }, ...(r.correo ? { email: r.correo } : {}) },
+      items: [{ quantity: 1, product: { description: concepto, product_key: argClaveSat(args), price: monto, tax_included: true } }],
+      payment_form: argFormaPago(args),
+      use: r.uso,
+    });
+    if (!f.id || !/^[A-Za-z0-9]{10,40}$/.test(f.id)) throw new ErrorArgs("Facturapi no regresó la factura.");
+    if (r.correo) await fpHace(token, ctx.senal, `/invoices/${f.id}/email`, "POST", { email: r.correo }).catch(() => null);
+    return `Listo: timbré la factura ${linea(`${f.series ?? ""}${f.folio_number ?? ""}`, 20)} por ${pesos(f.total ?? monto)} a ${linea(r.razon, 80)} (UUID ${linea(f.uuid, 40)}, id ${f.id})${r.correo ? `; se la mandé a ${r.correo}` : ""}.`;
+  },
+};
+
+const fpCancelar: Herramienta = {
+  nombre: "facturapi_cancelar_factura",
+  descripcion: "CANCELA ante el SAT una factura timbrada con Facturapi (id de la factura y RFC del cliente, que se revisa). Motivo 02: comprobante con errores sin relación. El SAT puede pedir que el cliente acepte la cancelación.",
+  app: "cfdi",
+  agentes: ["iris"],
+  esquema: { type: "object", properties: { factura: { type: "string" }, rfc: { type: "string" } }, required: ["factura", "rfc"], additionalProperties: false },
+  hace: { categoria: "dinero", resumen: (args) => `Cancelar ante el SAT la factura ${linea(String(args.factura ?? ""), 40)} (RFC ${linea(String(args.rfc ?? "").toUpperCase(), 13)})` },
+  async ejecutar(args, ctx) {
+    const id = argTexto(args, "factura", { requerido: true, max: 40, patron: /^[A-Za-z0-9]{10,40}$/ });
+    const rfc = argTexto(args, "rfc", { requerido: true, max: 13 }).toUpperCase();
+    const token = (await ctx.token()).access_token;
+    const f = await pedirJson<{ customer?: { tax_id?: string }; status?: string }>(`${API}/invoices/${id}`, pedido(token, ctx.senal));
+    if ((f.customer?.tax_id ?? "").toUpperCase() !== rfc) throw new ErrorArgs("No la cancelé: esa factura no es de ese RFC.");
+    if (f.status === "canceled") throw new ErrorArgs("Esa factura ya estaba cancelada.");
+    const c = await fpHace<{ status?: string; cancellation_status?: string }>(token, ctx.senal, `/invoices/${id}?motive=02`, "DELETE");
+    return `Listo: pedí la cancelación (${linea(c.cancellation_status || c.status, 30)}). Si el SAT pide que el cliente la acepte, te aviso cuando cambie.`;
+  },
+};
+
 export const facturapi: Adaptador = {
   proveedor: "facturapi",
   autenticacion: "llave",
@@ -154,5 +218,5 @@ export const facturapi: Adaptador = {
   async cuenta(t) {
     return t.extra?.cuenta ?? "Tu organización de Facturapi";
   },
-  herramientas: [recientes, buscar],
+  herramientas: [fpEmitir, fpCancelar, recientes, buscar],
 };

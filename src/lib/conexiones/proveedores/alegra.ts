@@ -1,6 +1,8 @@
 import type { Adaptador } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { argDia, basic3, dinero, fecha3, llaveRechazada, partirLlave } from "./_comun-3";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argTelefono, enviarJson, pesos } from "./_escribe";
 
 /**
  * ALEGRA (por llave; developer.alegra.com, nov 2026):
@@ -80,6 +82,63 @@ function idContacto(c: Contacto): string {
 }
 const listaDe = <T>(r: unknown): T[] => (Array.isArray(r) ? (r as T[]) : Array.isArray((r as { data?: unknown })?.data) ? ((r as { data: T[] }).data) : []);
 
+/* ---------------- Lo que HACE ---------------- */
+
+function alegraHace<T>(credencial: string, ruta: string, cuerpo: unknown, senal: AbortSignal) {
+  const [correo, token] = partirLlave(credencial, NOMBRE, FORMATO);
+  return enviarJson<T>(NOMBRE, `${API}${ruta}`, { autorizacion: basic3(correo, token), cuerpo, senal, permiso: "Alegra no aceptó tu correo y token para hacer esto. Revísalos en Tu negocio › Apps." });
+}
+
+const alegraContacto = herramienta({
+  nombre: "alegra_crear_cliente",
+  descripcion: "GUARDA un cliente nuevo en Alegra (nombre, RFC opcional, correo y teléfono).",
+  app: "alegra",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ nombre: { type: "string" }, rfc: { type: "string" }, correo: { type: "string" }, telefono: { type: "string" } }, ["nombre"]),
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea(txt(args, "nombre", { requerido: true, max: 120 }), 60)}» como cliente en Alegra` },
+  async ejecutar(args, ctx) {
+    const nombre = txt(args, "nombre", { requerido: true, max: 120 });
+    const rfc = txt(args, "rfc", { max: 13 }).toUpperCase();
+    if (rfc && !/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc)) throw new ErrorProveedor("Ese RFC no tiene la forma correcta.");
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    await alegraHace((await ctx.token()).access_token, "/contacts", { name: nombre, type: ["client"], ...(rfc ? { identification: rfc } : {}), ...(correo ? { email: correo } : {}), ...(telefono ? { phonePrimary: telefono } : {}) }, ctx.senal);
+    return `Listo: guardé a «${linea(nombre, 120)}» en Alegra.`;
+  },
+});
+
+const alegraFactura = herramienta({
+  nombre: "alegra_crear_factura",
+  descripcion: "CREA una factura en Alegra (sin timbrar) para un cliente que ya existe (por su nombre), con concepto y monto. La timbras y mandas desde Alegra después de revisarla.",
+  app: "alegra",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ cliente: { type: "string" }, concepto: { type: "string" }, monto: { type: "number" }, dias_para_pagar: { type: "integer", minimum: 0, maximum: 90 } }, ["cliente", "concepto", "monto"]),
+  hace: { categoria: "dinero", resumen: (args) => `Crear en Alegra una factura (sin timbrar) por ${pesos(argMonto(args))} para ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)}` },
+  async ejecutar(args, ctx) {
+    const cliente = txt(args, "cliente", { requerido: true, max: 120 });
+    const concepto = txt(args, "concepto", { requerido: true, max: 500 });
+    const monto = argMonto(args);
+    const dias = Number.isInteger(Number(args.dias_para_pagar)) ? Math.min(90, Math.max(0, Number(args.dias_para_pagar))) : 0;
+    const t = await ctx.token();
+    const lista = (await api<{ id?: number | string; name?: string }[]>(t.access_token, "/contacts", { query: cliente, type: "client", limit: 5 }, ctx.senal)) ?? [];
+    const c = (Array.isArray(lista) ? lista : []).filter((x) => (x.name ?? "").toLowerCase() === cliente.toLowerCase());
+    if (c.length !== 1) throw new ErrorProveedor(`No encontré a «${linea(cliente, 60)}» en Alegra (escribe su nombre exacto).`);
+    const producto = await alegraHace<{ id?: number | string }>(t.access_token, "/items", { name: concepto.slice(0, 150), price: [{ price: monto }], type: "service" }, ctx.senal);
+    if (!producto.id) throw new ErrorProveedor("Alegra no regresó el concepto.");
+    const hoy = new Date();
+    const fecha = (d: Date) => d.toISOString().slice(0, 10);
+    await alegraHace(t.access_token, "/invoices", {
+      date: fecha(hoy),
+      dueDate: fecha(new Date(hoy.getTime() + dias * 86_400_000)),
+      client: { id: c[0].id },
+      items: [{ id: producto.id, price: monto, quantity: 1, description: concepto }],
+    }, ctx.senal);
+    return `Listo: creé en Alegra la factura por ${pesos(monto)} para ${linea(c[0].name, 80)} (sin timbrar; revísala y tímbrala en Alegra).`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "alegra",
   autenticacion: "llave",
@@ -105,7 +164,7 @@ export const adaptador: Adaptador = {
     return unir(t.extra?.empresa, t.extra?.correo) || "Cuenta de Alegra";
   },
 
-  herramientas: [
+  herramientas: [alegraContacto, alegraFactura, 
     herramienta({
       nombre: "alegra_facturas",
       descripcion:

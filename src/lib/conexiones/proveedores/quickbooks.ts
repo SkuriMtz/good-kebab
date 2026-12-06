@@ -2,6 +2,8 @@ import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { ErrorOAuth } from "../oauth";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, formulario, herramienta, linea, pedirJson, sinRenovacion, unir, variable } from "./_comun-1";
 import { basic3, dinero, fecha3, pedirToken3, sinAcentos } from "./_comun-3";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argTelefono, enviarJson, pesos } from "./_escribe";
 
 /**
  * QUICKBOOKS ONLINE (OAuth 2.0 de Intuit; developer.intuit.com y su
@@ -73,6 +75,36 @@ type Factura = { Id?: string; DocNumber?: string; TxnDate?: string; DueDate?: st
 type Pago = { Id?: string; TxnDate?: string; TotalAmt?: number; UnappliedAmt?: number; CustomerRef?: Ref; CurrencyRef?: Ref; PaymentRefNum?: string; PaymentMethodRef?: Ref; PrivateNote?: string };
 type Cliente = { Id?: string; DisplayName?: string; CompanyName?: string; PrimaryEmailAddr?: { Address?: string }; PrimaryPhone?: { FreeFormNumber?: string }; Mobile?: { FreeFormNumber?: string }; Balance?: number; CurrencyRef?: Ref; Active?: boolean; PrimaryTaxIdentifier?: string };
 
+/* ---------------- Lo que HACE ---------------- */
+
+const qbFactura = herramienta({
+  nombre: "quickbooks_crear_factura",
+  descripcion: "CREA una factura en QuickBooks para un cliente que ya existe (su nombre exacto como aparece en QuickBooks), con concepto y monto, usando tu primer producto o servicio de tipo «Servicio».",
+  app: "quickbooks",
+  agentes: ["iris"],
+  proveedor: NOMBRE,
+  esquema: esquema({ cliente: { type: "string", description: "Nombre del cliente tal como está en QuickBooks." }, concepto: { type: "string" }, monto: { type: "number" } }, ["cliente", "concepto", "monto"]),
+  hace: { categoria: "dinero", resumen: (args) => `Crear en QuickBooks una factura por ${pesos(argMonto(args))} para ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)}` },
+  async ejecutar(args, ctx) {
+    const cliente = txt(args, "cliente", { requerido: true, max: 120 });
+    const concepto = txt(args, "concepto", { requerido: true, max: 1000 });
+    const monto = argMonto(args);
+    const t = await ctx.token();
+    const q = (sql: string) => api<{ QueryResponse?: { Customer?: { Id?: string; DisplayName?: string }[]; Item?: { Id?: string }[] } }>(t, "/query", { query: sql, minorversion: 73 }, ctx.senal);
+    const c = (await q(`select Id, DisplayName from Customer where DisplayName = '${cliente.replace(/\\/g, "").replace(/'/g, "\\'")}'`)).QueryResponse?.Customer ?? [];
+    if (c.length !== 1 || !c[0].Id || !/^\d{1,20}$/.test(c[0].Id)) throw new ErrorProveedor(`No encontré a «${linea(cliente, 60)}» en QuickBooks (escribe su nombre exacto).`);
+    const it = (await q("select Id from Item where Type = 'Service' maxresults 1")).QueryResponse?.Item ?? [];
+    if (!it[0]?.Id || !/^\d{1,20}$/.test(it[0].Id)) throw new ErrorProveedor("Tu QuickBooks no tiene ningún producto o servicio de tipo «Servicio»; crea uno primero.");
+    await enviarJson(NOMBRE, `${base(t)}/invoice?minorversion=73`, {
+      autorizacion: `Bearer ${t.access_token}`,
+      cuerpo: { CustomerRef: { value: c[0].Id }, Line: [{ Amount: monto, Description: concepto, DetailType: "SalesItemLineDetail", SalesItemLineDetail: { ItemRef: { value: it[0].Id }, Qty: 1, UnitPrice: monto } }] },
+      senal: ctx.senal,
+      permiso: "QuickBooks no dio permiso para crear facturas. Vuelve a conectarlo en Tu negocio › Apps.",
+    });
+    return `Listo: creé en QuickBooks la factura por ${pesos(monto)} para ${linea(c[0].DisplayName, 80)}.`;
+  },
+});
+
 export const adaptador: Adaptador = {
   proveedor: "quickbooks",
   autenticacion: "oauth",
@@ -132,7 +164,7 @@ export const adaptador: Adaptador = {
     return linea(c.CompanyInfo?.CompanyName, 120) || "Empresa de QuickBooks";
   },
 
-  herramientas: [
+  herramientas: [qbFactura, 
     herramienta({
       nombre: "quickbooks_facturas",
       descripcion:
