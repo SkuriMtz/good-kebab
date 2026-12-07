@@ -56,6 +56,14 @@ describe("lo que la IA entendió del mensaje", () => {
     expect(precioDelConcepto("Limpieza", 2500, renglon)).toBe(false);
     expect(precioDelConcepto("Uñas acrílicas", 350, renglon)).toBe(true);
     expect(precioDelConcepto("Uñas", 350, "Uñas $350")).toBe(true);
+    // El precio antes del nombre
+    const alReves = "$500 Limpieza, $2,500 Blanqueamiento";
+    expect(precioDelConcepto("Limpieza", 500, alReves)).toBe(true);
+    expect(precioDelConcepto("Limpieza", 2500, alReves)).toBe(false);
+    expect(precioDelConcepto("Blanqueamiento", 2500, "$500 limpieza y $2,500 blanqueamiento")).toBe(true);
+    // Dos precios para lo mismo: no se adivina
+    expect(precioDelConcepto("Consulta", 350, "Consulta $350\nConsulta $800")).toBe(false);
+    expect(precioDelConcepto("Corte y peinado", 300, "Corte y peinado $300")).toBe(true);
   });
   it("uno de cada tipo y cancelar gana a mover", () => {
     const r = leer([

@@ -147,34 +147,44 @@ function preciosConFin(texto: string): { n: number; inicio: number; fin: number 
 
 export const preciosDe = (texto: string): number[] => preciosConFin(texto).map((p) => p.n);
 
+/** Los pedazos de una lista de precios: renglones, frases y comas (la coma de «1,200» no corta: no lleva espacio). */
+function pedazosDe(precios: string): string[] {
+  const r: string[] = [];
+  for (const renglon of precios.slice(0, 4000).split(/[\n;•·|]/)) {
+    for (const parte of renglon.split(/\.\s+(?=\D)|,\s+|\s+\/\s+/)) {
+      // «Limpieza $500 y blanqueamiento $2,500»: con dos precios, también se corta en la «y»
+      r.push(...(preciosConFin(parte).length > 1 ? parte.split(/\s+(?:y|e)\s+/i) : [parte]));
+    }
+  }
+  return r;
+}
+
 /**
- * ¿Ese monto es EL precio de ese servicio en tu lista? Cada precio va con las palabras que tiene
- * ANTES (desde el precio anterior o el inicio del renglón): «Limpieza $500, Blanqueamiento $2,500»
- * da Limpieza → 500 y Blanqueamiento → 2,500. Gana el pedazo que más se parece a lo que quiere
- * pagar, y el monto tiene que ser su precio. Así un cliente no puede pagar una cosa con el precio
- * de otra (ni con una hora o un teléfono).
+ * ¿Ese monto es EL precio de ese servicio en tu lista? La lista se corta en pedazos (renglones,
+ * frases, comas) y solo cuentan los pedazos con UN solo precio (antes o después del nombre). Gana
+ * el pedazo que más se parece a lo que quiere pagar; si hay empate con precios distintos, o algo
+ * no está claro, no se cobra solo (queda como pendiente para el dueño). Así un cliente no puede
+ * pagar una cosa con el precio de otra (ni con una hora o un teléfono).
  */
 export function precioDelConcepto(concepto: string, monto: number, precios: string): boolean {
   const palabras = palabrasDe(concepto);
   if (!palabras.length) return false;
   let mejor = 0;
-  let candidatos: number[] = [];
-  for (const renglon of precios.slice(0, 4000).split(/[\n;•·|]/)) {
-    let desde = 0;
-    for (const p of preciosConFin(renglon)) {
-      const pedazo = renglon.slice(desde, p.inicio);
-      desde = p.fin;
-      const reales = new Set(palabrasDe(pedazo));
-      const puntos = palabras.filter((w) => reales.has(w)).length;
-      if (!puntos || puntos < mejor) continue;
-      if (puntos > mejor) {
-        mejor = puntos;
-        candidatos = [];
-      }
-      candidatos.push(p.n);
+  let candidatos = new Set<number>();
+  for (const pedazo of pedazosDe(precios)) {
+    const suyos = preciosDe(pedazo);
+    if (suyos.length !== 1) continue;
+    const reales = new Set(palabrasDe(pedazo));
+    const puntos = palabras.filter((w) => reales.has(w)).length;
+    if (!puntos || puntos < mejor) continue;
+    if (puntos > mejor) {
+      mejor = puntos;
+      candidatos = new Set();
     }
+    candidatos.add(suyos[0]);
   }
-  return candidatos.some((p) => Math.abs(p - monto) < 0.005);
+  // Un solo precio claro para ese servicio, y es ese
+  return candidatos.size === 1 && [...candidatos].some((p) => Math.abs(p - monto) < 0.005);
 }
 
 /**
