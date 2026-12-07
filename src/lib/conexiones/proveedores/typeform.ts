@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import {
   ErrorProveedor,
   argEntero,
@@ -134,6 +135,35 @@ const typeformCrear = herramienta({
     return `Listo: creé el formulario «${linea(titulo, 120)}».${r._links?.display ? ` Link: ${r._links.display}` : ""}`;
   },
 });
+
+/** Las respuestas del último día de los 5 formularios más recientes: cada una es un formulario. */
+export async function eventosTypeform(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const formas = await api<{ items?: { id: string; title?: string }[] }>(t, "/forms", { page_size: 5, sort_by: "last_updated_at", order_by: "desc" }, senal);
+  const desde = new Date(Date.now() - 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const r: EventoEntrante[] = [];
+  for (const f of (formas.items ?? []).filter((x) => /^[A-Za-z0-9]{4,40}$/.test(x.id)).slice(0, 5)) {
+    const resp = await api<{ items?: (Respuesta & { response_id?: string; token?: string })[] }>(t, `/forms/${f.id}/responses`, { page_size: 20, completed: "true", since: desde }, senal);
+    for (const x of resp.items ?? []) {
+      const id = x.response_id ?? x.token;
+      if (!id) continue;
+      const a = x.answers ?? [];
+      const textos = a.map((y) => y.text ?? y.choice?.label ?? (y.number !== undefined ? String(y.number) : "") ?? "").filter(Boolean);
+      r.push({
+        id: `${f.id}:${id}`,
+        tipo: "formulario",
+        quien: a.find((y) => y.type === "text")?.text ?? "",
+        correo: a.find((y) => y.email)?.email ?? "",
+        telefono: a.find((y) => y.phone_number)?.phone_number ?? "",
+        detalle: `${f.title ?? "Formulario"}: ${textos.join(" · ")}`,
+        cuando: "",
+        monto: null,
+        moneda: "",
+        ref: f.title ?? "",
+      });
+    }
+  }
+  return r;
+}
 
 export const adaptador: Adaptador = {
   proveedor: "typeform",

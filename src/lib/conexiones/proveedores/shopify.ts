@@ -1,4 +1,5 @@
 import { createHmac } from "crypto";
+import type { EventoEntrante } from "./comun-ventas";
 import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
 import { argNumero, argTexto, ErrorArgs, fechaMx, linea } from "../http";
 import { ErrorApi, ErrorOAuth, iguales, venceEn } from "../oauth";
@@ -171,6 +172,26 @@ const Q_PEDIDOS = `query Pedidos($n: Int!, $q: String) {
     }
   }
 }`;
+
+/** Los pedidos del último día (sin los cancelados): cada uno es un pedido. */
+export async function eventosShopify(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const desde = new Date(Date.now() - 86_400_000).toISOString();
+  const { data } = await gql<{ orders?: { nodes?: Pedido[] } }>(t, senal, Q_PEDIDOS, { n: 25, q: `created_at:>=${desde}` });
+  return (data?.orders?.nodes ?? [])
+    .filter((p) => p.name && !p.cancelledAt)
+    .map((p) => ({
+      id: String(p.name),
+      tipo: "pedido" as const,
+      quien: p.customer?.displayName ?? "",
+      correo: "",
+      telefono: "",
+      detalle: (p.lineItems?.nodes ?? []).map((x) => `${x.title ?? ""}${x.quantity && x.quantity > 1 ? ` x${x.quantity}` : ""}`).join(", "),
+      cuando: "",
+      monto: Number(p.totalPriceSet?.shopMoney?.amount ?? 0) || null,
+      moneda: String(p.totalPriceSet?.shopMoney?.currencyCode ?? "MXN"),
+      ref: p.displayFinancialStatus ?? "",
+    }));
+}
 
 const pedidos: Herramienta = {
   nombre: "shopify_pedidos_recientes",

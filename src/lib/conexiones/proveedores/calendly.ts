@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import {
   ErrorProveedor,
   argEntero,
@@ -69,6 +70,25 @@ type Evento = {
   invitees_counter?: { active?: number };
 };
 type Invitado = { name?: string; email?: string; status?: string };
+
+/** Las citas próximas (60 días) y quién agendó: cada una es una reserva (la nueva la reconoce el que llama). */
+export async function eventosCalendly(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const usuario = await usuarioDe(t, senal);
+  const ahora = new Date();
+  const datos = await api<{ collection?: Evento[] }>(
+    t.access_token,
+    `/scheduled_events${consulta({ user: usuario, status: "active", sort: "start_time:asc", min_start_time: ahora.toISOString(), max_start_time: new Date(ahora.getTime() + 60 * 86_400_000).toISOString(), count: 50 })}`,
+    senal,
+  );
+  return (datos.collection ?? []).map((e) => ({ id: uuidDe(e.uri), tipo: "reserva" as const, quien: "", correo: "", telefono: "", detalle: e.name ?? "", cuando: fecha(e.start_time), monto: null, moneda: "", ref: "" }));
+}
+
+/** Quién agendó una cita de Calendly (solo para las nuevas). */
+export async function detalleCalendly(t: Tokens, e: EventoEntrante, senal: AbortSignal): Promise<EventoEntrante> {
+  const r = await api<{ collection?: Invitado[] }>(t.access_token, `/scheduled_events/${e.id}/invitees?status=active&count=1`, senal);
+  const v = r.collection?.[0];
+  return { ...e, quien: v?.name ?? "", correo: v?.email ?? "" };
+}
 
 /* ---------------- Lo que HACE ---------------- */
 

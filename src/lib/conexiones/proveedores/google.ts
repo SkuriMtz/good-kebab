@@ -1,4 +1,5 @@
 import type { Adaptador, Herramienta, IdApp, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import { argNumero, argTexto, ErrorArgs, fechaMx, linea, pedirBytes, pedirJson, pedirTexto, rangoFechas, recortar, sinHtml } from "../http";
 import { ErrorOAuth, postarTokens, scopesDeTexto, venceEn } from "../oauth";
 import { textoDeBytes } from "../extraer";
@@ -412,8 +413,37 @@ const contactosBuscar: Herramienta = {
   },
 };
 
-type Resena = { reviewer?: { displayName?: string }; starRating?: string; comment?: string; createTime?: string; reviewReply?: { comment?: string } };
+type Resena = { reviewId?: string; reviewer?: { displayName?: string }; starRating?: string; comment?: string; createTime?: string; reviewReply?: { comment?: string } };
 const ESTRELLAS: Record<string, number> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+/** Las reseñas recientes SIN respuesta de tus negocios en Google: cada una es una reseña (ref = estrellas y negocio). */
+export async function eventosGoogleBusiness(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const p = { token: t.access_token, senal, proveedor: "google" as const };
+  const cuentas = await pedirJson<{ accounts?: { name?: string }[] }>("https://mybusinessaccountmanagement.googleapis.com/v1/accounts", p);
+  const cuenta = cuentas.accounts?.[0]?.name;
+  if (!cuenta || !/^accounts\/\d+$/.test(cuenta)) return [];
+  const locs = await pedirJson<{ locations?: { name?: string; title?: string }[] }>(`https://mybusinessbusinessinformation.googleapis.com/v1/${cuenta}/locations?readMask=name,title&pageSize=5`, p);
+  const r: EventoEntrante[] = [];
+  for (const l of (locs.locations ?? []).filter((x) => /^locations\/\d+$/.test(x.name ?? ""))) {
+    const d = await pedirJson<{ reviews?: Resena[] }>(`https://mybusiness.googleapis.com/v4/${cuenta}/${l.name}/reviews?pageSize=20&orderBy=${encodeURIComponent("updateTime desc")}`, p);
+    for (const x of d.reviews ?? []) {
+      if (!x.reviewId || x.reviewReply?.comment) continue;
+      r.push({
+        id: x.reviewId,
+        tipo: "resena",
+        quien: x.reviewer?.displayName ?? "",
+        correo: "",
+        telefono: "",
+        detalle: x.comment ?? "",
+        cuando: "",
+        monto: null,
+        moneda: "",
+        ref: `${ESTRELLAS[x.starRating ?? ""] ?? 0}|${l.title ?? ""}`,
+      });
+    }
+  }
+  return r;
+}
+
 const resenas: Herramienta = {
   nombre: "google_business_resenas",
   descripcion: "Lee las reseñas recientes de los negocios de la persona en Google (Perfil de Negocio), con estrellas, comentario y si ya tienen respuesta. Solo lectura.",

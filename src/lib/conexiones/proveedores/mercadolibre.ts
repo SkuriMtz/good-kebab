@@ -1,4 +1,5 @@
 import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import { ErrorArgs, fechaMx, linea, pedirJson } from "../http";
 import { ErrorOAuth, postarTokens, venceEn } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
@@ -153,6 +154,34 @@ const preguntas: Herramienta = {
 };
 
 /* ---------------- El adaptador ---------------- */
+
+/** Las ventas del último día y las preguntas sin responder: pedidos y preguntas. */
+export async function eventosMercadolibre(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const qo = new URLSearchParams({ seller: vendedor(t), sort: "date_desc", limit: "30", "order.date_created.from": new Date(Date.now() - 86_400_000).toISOString() });
+  const qp = new URLSearchParams({ seller_id: vendedor(t), status: "UNANSWERED", sort_fields: "date_created", sort_types: "DESC", limit: "20", api_version: "4" });
+  const [o, p] = await Promise.all([
+    pedirJson<{ results?: Orden[] }>(`${API}/orders/search?${qo}`, pedido(t.access_token, senal)),
+    pedirJson<{ questions?: Pregunta[] }>(`${API}/questions/search?${qp}`, pedido(t.access_token, senal)),
+  ]);
+  const ventas = (o.results ?? [])
+    .filter((x) => Number.isInteger(x.id) && x.status !== "cancelled")
+    .map((x) => ({
+      id: `venta:${x.id}`,
+      tipo: "pedido" as const,
+      quien: x.buyer?.nickname ?? "",
+      correo: "",
+      telefono: "",
+      detalle: (x.order_items ?? []).map((i) => `${i.item?.title ?? ""}${i.quantity && i.quantity > 1 ? ` x${i.quantity}` : ""}`).join(", "),
+      cuando: "",
+      monto: Number(x.total_amount) || null,
+      moneda: String(x.currency_id ?? "MXN"),
+      ref: x.status ?? "",
+    }));
+  const preguntas = (p.questions ?? [])
+    .filter((x) => Number.isInteger(x.id) && x.status === "UNANSWERED" && x.text)
+    .map((x) => ({ id: `pregunta:${x.id}`, tipo: "pregunta" as const, quien: "", correo: "", telefono: "", detalle: String(x.text), cuando: "", monto: null, moneda: "", ref: String(x.id) }));
+  return [...ventas, ...preguntas];
+}
 
 /* ---------------- Lo que HACE ---------------- */
 

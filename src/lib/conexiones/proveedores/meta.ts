@@ -1,4 +1,5 @@
 import { createHmac } from "crypto";
+import type { PlaticaEntrante } from "./comun-ventas";
 import type { Adaptador, IdApp, Tokens } from "@/lib/nucleo-tipos";
 import { argTexto,
   ErrorProveedor,
@@ -141,7 +142,7 @@ type Conversacion = {
   id: string;
   updated_time?: string;
   participants?: { data?: Participante[] };
-  messages?: { data?: { message?: string; created_time?: string; from?: Participante }[] };
+  messages?: { data?: { id?: string; message?: string; created_time?: string; from?: Participante }[] };
 };
 
 async function conversaciones(t: Tokens, plataforma: "messenger" | "instagram", args: Record<string, unknown>, senal: AbortSignal) {
@@ -174,6 +175,33 @@ async function conversaciones(t: Tokens, plataforma: "messenger" | "instagram", 
       return [`Conversación con ${quien} (última actividad: ${fecha(c.updated_time) || "sin fecha"})`, ...mensajes].join("\n");
     })
     .join("\n\n");
+}
+
+/** Las pláticas con mensajes de clientes de las últimas 24 horas (Messenger o Instagram), para los movimientos. */
+export async function platicasEntrantesMeta(t: Tokens, plataforma: "messenger" | "instagram", senal: AbortSignal): Promise<PlaticaEntrante[]> {
+  const pagina = t.extra?.page_id;
+  const tokenPagina = t.extra?.page_token;
+  if (!pagina || !tokenPagina) return [];
+  const propio = plataforma === "instagram" ? t.extra?.ig_user_id : pagina;
+  if (!propio) return [];
+  const datos = await graph<{ data?: Conversacion[] }>(
+    `/${pagina}/conversations`,
+    tokenPagina,
+    { platform: plataforma, fields: "participants,updated_time,messages.limit(10){id,message,from,created_time}", limit: 15 },
+    { senal },
+  );
+  const desde = Date.now() - 86_400_000;
+  const r: PlaticaEntrante[] = [];
+  for (const c of datos.data ?? []) {
+    const otro = (c.participants?.data ?? []).find((p) => p.id && p.id !== propio);
+    if (!otro?.id) continue;
+    const mensajes = (c.messages?.data ?? [])
+      .filter((m) => m.id && m.from?.id === otro.id && m.message && new Date(String(m.created_time ?? "")).getTime() > desde)
+      .map((m) => ({ id: String(m.id), texto: String(m.message), fecha: new Date(String(m.created_time)) }))
+      .reverse();
+    if (mensajes.length) r.push({ deId: String(otro.id), deNombre: otro.name || (otro.username ? `@${otro.username}` : ""), mensajes });
+  }
+  return r;
 }
 
 function wabaDe(t: Tokens) {

@@ -108,3 +108,33 @@ export const senalCorta = (ms = 10_000) => AbortSignal.timeout(ms);
 
 /** Un pago que ENTRÓ, tal como lo da la app (sin limpiar): lo usa src/lib/movimientos/pagos.ts. */
 export type PagoEntrante = { id: string; monto: number; moneda: string; quien: string; correo: string; concepto: string; fecha: Date };
+
+/** Una plática con mensajes NUEVOS de un cliente en Telegram, Messenger o Instagram (sin limpiar): la usa src/lib/movimientos/canales.ts. */
+export type PlaticaEntrante = {
+  /** Quién escribió: su id en esa app (estable) y su nombre o @usuario (de fuera). */
+  deId: string;
+  deNombre: string;
+  /** Sus mensajes, del más viejo al más nuevo (id único en esa app). */
+  mensajes: { id: string; texto: string; fecha: Date }[];
+};
+
+/**
+ * Algo que PASÓ en una app (una reserva, un pedido, una pregunta, una respuesta de formulario, una
+ * reseña), tal como lo da la app (sin limpiar): lo usa src/lib/movimientos/eventos.ts.
+ */
+export type EventoEntrante = {
+  /** Único en esa app. */
+  id: string;
+  tipo: "reserva" | "pedido" | "pregunta" | "formulario" | "resena";
+  quien: string;
+  correo: string;
+  telefono: string;
+  /** Qué: el servicio, los productos, la pregunta, las respuestas o el comentario. */
+  detalle: string;
+  /** Una reserva: cuándo es (texto ya legible). */
+  cuando: string;
+  monto: number | null;
+  moneda: string;
+  /** Con qué se contesta (id de la pregunta) o estrellas de una reseña. */
+  ref: string;
+};

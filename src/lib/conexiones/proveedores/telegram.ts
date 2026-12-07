@@ -1,4 +1,5 @@
 import type { Adaptador } from "@/lib/nucleo-tipos";
+import type { PlaticaEntrante } from "./comun-ventas";
 import { ErrorProveedor, argEntero, esquema, fecha, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { argTexto as txt } from "../http";
 import { enviarJson, argFechaHora } from "./_escribe";
@@ -20,6 +21,7 @@ const FORMA_TOKEN = /^\d{5,15}:[A-Za-z0-9_-]{30,64}$/;
 
 type Usuario = { id: number; first_name?: string; last_name?: string; username?: string; is_bot?: boolean };
 type Mensaje = {
+  message_id?: number;
   date?: number;
   text?: string;
   caption?: string;
@@ -72,6 +74,21 @@ function contenido(m: Mensaje): string {
                   ? "contacto"
                   : "mensaje sin texto";
   return `(${tipo})${m.caption ? ` ${linea(m.caption, 200)}` : ""}`;
+}
+
+/** Las pláticas privadas con mensajes al bot en las últimas 24 horas (sin confirmar ni borrar nada), para los movimientos. */
+export async function platicasEntrantesTelegram(token: string, senal: AbortSignal): Promise<PlaticaEntrante[]> {
+  const r = await bot<Update[]>(token, "getUpdates", { limit: "100", timeout: "0" }, senal);
+  const porChat = new Map<number, PlaticaEntrante>();
+  for (const u of r.result ?? []) {
+    const m = u.message ?? u.business_message;
+    const chat = m?.chat;
+    if (!m || !chat || chat.type !== "private" || typeof chat.id !== "number" || typeof m.message_id !== "number" || !m.text) continue;
+    const p = porChat.get(chat.id) ?? { deId: String(chat.id), deNombre: nombreDe(m.from), mensajes: [] };
+    p.mensajes.push({ id: `${chat.id}:${m.message_id}`, texto: m.text, fecha: new Date((m.date ?? 0) * 1000) });
+    porChat.set(chat.id, p);
+  }
+  return Array.from(porChat.values());
 }
 
 /* ---------------- Lo que HACE ---------------- */

@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import { ErrorProveedor, argEntero, argTexto, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 
 /**
@@ -82,6 +83,26 @@ const filaReserva = (b: Reserva) =>
     String(b.is_confirm) === "0" ? "sin confirmar" : "",
     b.status && b.status !== "confirmed" ? linea(b.status, 30) : "",
   )}`;
+
+/** Las reservas próximas (60 días): cada una es una reserva. */
+export async function eventosSimplybook(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const llamar = await sesion(t, senal);
+  return lista<Reserva>(await llamar("getBookings", [{ date_from: dia(), date_to: dia(60), order: "date_start_asc" }]))
+    .filter((r) => r.id !== undefined && String(r.status ?? "").toLowerCase() !== "canceled")
+    .slice(0, 50)
+    .map((r) => ({
+      id: String(r.id),
+      tipo: "reserva" as const,
+      quien: r.client_name ?? "",
+      correo: r.client_email ?? "",
+      telefono: r.client_phone ?? "",
+      detalle: r.event_name ?? r.event ?? "",
+      cuando: String(r.start_date ?? "").slice(0, 16),
+      monto: null,
+      moneda: "",
+      ref: "",
+    }));
+}
 
 /* ---------------- Lo que HACE ---------------- */
 

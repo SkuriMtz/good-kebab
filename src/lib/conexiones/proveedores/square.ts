@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import type { PagoEntrante } from "./comun-ventas";
 import { rangoFechas } from "../http";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, sinRenovacion, unir, variable } from "./_comun-1";
@@ -119,6 +120,22 @@ const ESTADO_CITA: Record<string, string> = {
 const FUENTE: Record<string, string> = { CARD: "tarjeta", CASH: "efectivo", BANK_ACCOUNT: "cuenta bancaria", WALLET: "billetera", EXTERNAL: "externo", SQUARE_ACCOUNT: "saldo de Square" };
 
 const nombreCliente = (c?: ClienteSq) => linea([c?.given_name, c?.family_name].filter(Boolean).join(" ") || c?.company_name, 80);
+
+/** Las citas de Square Appointments de los próximos 31 días: cada una es una reserva (el cliente, en detalleSquare). */
+export async function eventosSquare(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const ahora = Date.now();
+  const r = await api<{ bookings?: Reserva[] }>(t, "/v2/bookings", { params: { start_at_min: new Date(ahora).toISOString(), start_at_max: new Date(ahora + 31 * 86_400_000).toISOString(), limit: 100 }, senal });
+  return (r.bookings ?? [])
+    .filter((b) => b.id && ["ACCEPTED", "PENDING"].includes(String(b.status)))
+    .map((b) => ({ id: String(b.id), tipo: "reserva" as const, quien: "", correo: "", telefono: "", detalle: b.customer_note ?? "", cuando: fecha3(b.start_at), monto: null, moneda: "", ref: b.customer_id ?? "" }));
+}
+
+/** El cliente de una cita nueva de Square. */
+export async function detalleSquare(t: Tokens, e: EventoEntrante, senal: AbortSignal): Promise<EventoEntrante> {
+  if (!/^[A-Za-z0-9_-]{3,64}$/.test(e.ref)) return e;
+  const c = await api<{ customer?: { given_name?: string; family_name?: string; email_address?: string; phone_number?: string } }>(t, `/v2/customers/${e.ref}`, { senal }).catch(() => ({ customer: undefined }));
+  return { ...e, quien: [c.customer?.given_name, c.customer?.family_name].filter(Boolean).join(" "), correo: c.customer?.email_address ?? "", telefono: c.customer?.phone_number ?? "" };
+}
 
 /** Los pagos completados de las últimas 24 horas. */
 export async function pagosEntrantesSquare(t: Tokens, senal: AbortSignal): Promise<PagoEntrante[]> {

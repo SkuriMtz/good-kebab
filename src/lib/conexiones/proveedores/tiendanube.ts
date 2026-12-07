@@ -1,4 +1,5 @@
 import type { Adaptador, Herramienta, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import { argNumero, argTexto, ErrorArgs, fechaMx, linea, pedirJson } from "../http";
 import { ErrorApi, ErrorOAuth, postarTokens } from "../oauth";
 import { argDias, argLimite, argOpcion, consultar, dinero, entero, haceDias, propDias, propLimite, senalCorta, sumar, totales } from "./comun-ventas";
@@ -92,6 +93,26 @@ const ESTADO_PAGO: Record<string, string> = {
   voided: "anulado",
 };
 const ESTADO_ENVIO: Record<string, string> = { unpacked: "sin empacar", unfulfilled: "sin enviar", fulfilled: "enviado", shipped: "enviado", unshipped: "sin enviar", partially_fulfilled: "enviado en parte", delivered: "entregado" };
+
+/** Los pedidos del último día (sin los cancelados): cada uno es un pedido. */
+export async function eventosTiendanube(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const q = new URLSearchParams({ created_at_min: new Date(Date.now() - 86_400_000).toISOString(), per_page: "30", fields: "id,number,created_at,status,payment_status,total,currency,contact_name,products" });
+  const ordenes = await lista<Orden>(`${API}/${tiendaDe(t)}/orders?${q}`, pedido(t, senal));
+  return ordenes
+    .filter((o) => Number.isInteger(o.id) && o.status !== "cancelled")
+    .map((o) => ({
+      id: String(o.id),
+      tipo: "pedido" as const,
+      quien: o.contact_name ?? "",
+      correo: "",
+      telefono: "",
+      detalle: (o.products ?? []).map((x) => `${typeof x.name === "string" ? x.name : typeof x.name === "object" && x.name ? String(Object.values(x.name as Record<string, unknown>)[0] ?? "") : ""}${Number(x.quantity) > 1 ? ` x${x.quantity}` : ""}`).join(", "),
+      cuando: "",
+      monto: Number(o.total) || null,
+      moneda: String(o.currency ?? "MXN"),
+      ref: o.payment_status ?? "",
+    }));
+}
 
 const pedidos: Herramienta = {
   nombre: "tiendanube_pedidos_recientes",

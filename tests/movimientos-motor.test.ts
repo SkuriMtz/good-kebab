@@ -241,7 +241,7 @@ describe("el motor de los movimientos", () => {
     expect(corridas.map((c) => c.nombre)).toEqual(["sheets_crear_hoja", "sheets_agregar_filas"]);
     const fila = (corridas[1].args.filas as unknown[][])[0];
     expect(fila.slice(1)).toEqual(["Ana López", `+${TEL}`, "", "WhatsApp"]);
-    expect(avisos.some((a) => a.tipo === "movio_cliente" && /hoja de clientes/.test(a.corto))).toBe(true);
+    expect(avisos.some((a) => a.tipo === "movio_cliente" && /Clientes — Atendel/.test(a.corto))).toBe(true);
   });
 
   it("con Excel (sin Google Sheets), la hoja de clientes va a tu OneDrive", async () => {
@@ -252,6 +252,17 @@ describe("el motor de los movimientos", () => {
     expect(corridas[1].args).toMatchObject({ id: "01ABC!105", nombre_archivo: "Clientes — Atendel 1.xlsx" });
     const guardada = llamadas.find((l) => l.tabla === "hojas_atendel" && l.op === "upsert")?.datos as Record<string, unknown>;
     expect(guardada).toMatchObject({ app: "excel", spreadsheet_id: "01ABC!105" });
+  });
+
+  it("el cliente nuevo queda en TODAS tus libretas conectadas", async () => {
+    conexiones = [
+      { proveedor: "hubspot", apps: ["hubspot"], estado: "activa" },
+      { proveedor: "google", apps: ["google_contacts"], estado: "activa" },
+    ];
+    resultadoApp = async (h) => (h.nombre === "google_contactos_buscar" ? "No hay contactos que coincidan." : "Listo.");
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [] }));
+    expect(corridas.map((x) => x.nombre)).toEqual(["hubspot_crear_contacto", "google_contactos_buscar", "google_contactos_crear"]);
+    expect(avisos.find((a) => a.tipo === "movio_cliente")?.corto).toBe("Guardé a Ana López como cliente nuevo en HubSpot y tus Contactos de Google.");
   });
 
   it("lo que te toca a ti queda en tus tareas", async () => {

@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { EventoEntrante } from "./comun-ventas";
 import { ErrorProveedor, argEntero, argTexto, basico, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { argTexto as txt } from "../http";
 import { enviarJson, argDia, argFechaHora, argCorreo, argTelefono, coincidePersona } from "./_escribe";
@@ -65,6 +66,25 @@ const filaCita = (c: Cita) =>
     c.notes ? linea(c.notes, 120) : "",
     Number.isInteger(c.id) ? `id ${c.id}` : "",
   )}`;
+
+/** Las citas próximas (60 días): cada una es una reserva. */
+export async function eventosAcuity(t: Tokens, senal: AbortSignal): Promise<EventoEntrante[]> {
+  const lista = await api<Cita[]>(t, "/appointments", { minDate: hoy(), maxDate: hoy(60), max: 50, direction: "ASC" }, senal);
+  return lista
+    .filter((c) => !c.canceled && Number.isInteger(c.id))
+    .map((c) => ({
+      id: String(c.id),
+      tipo: "reserva" as const,
+      quien: [c.firstName, c.lastName].filter(Boolean).join(" "),
+      correo: c.email ?? "",
+      telefono: c.phone ?? "",
+      detalle: c.type ?? "",
+      cuando: [c.date, c.time].filter(Boolean).join(" "),
+      monto: null,
+      moneda: "",
+      ref: "",
+    }));
+}
 
 /* ---------------- Lo que HACE ---------------- */
 
