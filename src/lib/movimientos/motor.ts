@@ -203,6 +203,14 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       );
       return;
     }
+    // Lo que se cortó a medias (apartada hace más de 10 minutos y nunca llegó al calendario) se suelta
+    await admin
+      .from("citas_whatsapp")
+      .delete()
+      .eq("owner_id", c.dueno)
+      .eq("telefono", c.telefono)
+      .is("evento_id", null)
+      .lt("creado_en", new Date(Date.now() - 10 * 60_000).toISOString());
     // Si ya tiene esa misma cita, no se repite; y un número no aparta más de MAX_CITAS_POR_NUMERO a la vez
     const { data: suyas } = await admin
       .from("citas_whatsapp")
@@ -278,6 +286,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       .eq("owner_id", c.dueno)
       .eq("telefono", c.telefono)
       .eq("estado", "activa")
+      .not("evento_id", "is", null)
       .gt("inicio", new Date().toISOString())
       .order("inicio", { ascending: true })
       .limit(3);

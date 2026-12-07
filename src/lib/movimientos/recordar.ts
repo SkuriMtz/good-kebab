@@ -56,6 +56,8 @@ export async function recordarCitas(admin: SupabaseClient, tiempo = 15_000): Pro
     .select("id, owner_id, telefono, nombre, servicio, app, dia, hora")
     .eq("estado", "activa")
     .is("recordatorio", null)
+    // Solo las que quedaron de verdad en el calendario (no una que se cortó a medias)
+    .not("evento_id", "is", null)
     .gte("inicio", new Date(ahora.getTime() + 6 * 3_600_000).toISOString())
     .lte("inicio", new Date(ahora.getTime() + 48 * 3_600_000).toISOString())
     // La que se agendó hace poco ya trae su confirmación: no hace falta recordarla (ni la que apenas se está apartando)

@@ -25,7 +25,10 @@ import { limpio } from "./leer";
  * en la hoja, como texto (nunca fórmula: sheets_agregar_filas usa celdaSegura).
  */
 
-const MAX_POR_VUELTA = 10;
+/** Cuántos pagos se escriben uno por uno en el aviso (los demás, «y N más»; en la hoja van todos). */
+const MAX_EN_AVISO = 10;
+/** La marca de «esta app ya se revisó una vez» (no es un pago: así el primer pago real sí se avisa). */
+const INICIO = "__inicio__";
 const PROVEEDORES = [
   { proveedor: "stripe", app: "stripe", nombre: "Stripe" },
   { proveedor: "mercadopago", app: "mercado_pago", nombre: "Mercado Pago" },
@@ -101,7 +104,7 @@ async function pagosDe(admin: SupabaseClient, dueno: string): Promise<number> {
   const activas = appsActivas(conexiones);
   const senal = AbortSignal.timeout(15_000);
   // Lo viejo ya no hace falta (solo se leen las últimas 24 horas)
-  await admin.from("pagos_vistos").delete().eq("owner_id", dueno).lt("visto_en", new Date(Date.now() - 3 * 86_400_000).toISOString());
+  await admin.from("pagos_vistos").delete().eq("owner_id", dueno).neq("pago_id", INICIO).lt("visto_en", new Date(Date.now() - 3 * 86_400_000).toISOString());
 
   const entraron: PagoNuevo[] = [];
   for (const p of PROVEEDORES) {
@@ -112,30 +115,38 @@ async function pagosDe(admin: SupabaseClient, dueno: string): Promise<number> {
     } catch {
       continue; // la app no respondió o no dio permiso: se intenta en la siguiente vuelta
     }
-    const { count: antes } = await admin.from("pagos_vistos").select("pago_id", { count: "exact", head: true }).eq("owner_id", dueno).eq("proveedor", p.proveedor);
+    const filasVistas = (ids: string[]) => ids.map((id) => ({ owner_id: dueno, proveedor: p.proveedor, pago_id: id }));
+    // La primera vez solo se guarda lo que ya había (sin avisar ni anotar), con la marca de inicio
+    const { data: marca } = await admin.from("pagos_vistos").select("pago_id").eq("owner_id", dueno).eq("proveedor", p.proveedor).eq("pago_id", INICIO).maybeSingle();
+    if (!marca) {
+      await admin.from("pagos_vistos").upsert(filasVistas([INICIO, ...lista.map((x) => x.id)]), { onConflict: "owner_id,proveedor,pago_id", ignoreDuplicates: true });
+      continue;
+    }
     if (!lista.length) continue;
     // Se apartan: solo los que de verdad son nuevos (si dos vueltas coinciden, cada pago sale una vez)
     const { data: apartados } = await admin
       .from("pagos_vistos")
-      .upsert(
-        lista.map((x) => ({ owner_id: dueno, proveedor: p.proveedor, pago_id: x.id })),
-        { onConflict: "owner_id,proveedor,pago_id", ignoreDuplicates: true },
-      )
+      .upsert(filasVistas(lista.map((x) => x.id)), { onConflict: "owner_id,proveedor,pago_id", ignoreDuplicates: true })
       .select("pago_id");
-    // La primera vez solo se guarda lo que ya había (sin avisar ni anotar)
-    if (!antes) continue;
     const ids = new Set((apartados ?? []).map((a) => String(a.pago_id)));
     entraron.push(...lista.filter((x) => ids.has(x.id)));
   }
   if (!entraron.length) return 0;
-  const lista = entraron.sort((a, b) => a.fecha.getTime() - b.fecha.getTime()).slice(0, MAX_POR_VUELTA);
+  const lista = entraron.sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
+  const mas = lista.length - MAX_EN_AVISO;
 
   // 1. El aviso, al momento
   const renglon = (x: PagoNuevo) => `${pesos(x.monto, moneda(x))}${x.quien ? ` de ${x.quien}` : ""} por ${x.app}${x.concepto ? ` («${citar(x.concepto, 80)}»)` : ""}`;
   await notificar(admin, dueno, {
     tipo: "cobro_entro",
     agente: "iris",
-    chat: lista.length === 1 ? `Entró un pago: ${renglon(lista[0])}.` : `Entraron ${lista.length} pagos:\n${lista.map((x) => `- ${renglon(x)}`).join("\n")}`,
+    chat:
+      lista.length === 1
+        ? `Entró un pago: ${renglon(lista[0])}.`
+        : `Entraron ${lista.length} pagos:\n${lista
+            .slice(0, MAX_EN_AVISO)
+            .map((x) => `- ${renglon(x)}`)
+            .join("\n")}${mas > 0 ? `\n- y ${mas} más` : ""}`,
     corto: limpiarCorto(lista.length === 1 ? `Entró un pago de ${pesos(lista[0].monto, moneda(lista[0]))}${lista[0].quien ? ` de ${lista[0].quien}` : ""} por ${lista[0].app}.` : `Entraron ${lista.length} pagos por ${pesos(lista.reduce((n, x) => n + x.monto, 0))} en total.`, 280),
   }).catch(() => undefined);
 

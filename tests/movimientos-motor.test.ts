@@ -356,10 +356,22 @@ describe("los pagos que entran", () => {
   it("la primera vez solo guarda lo que ya había, sin avisar", async () => {
     conFetch();
     conexiones = [{ proveedor: "stripe", apps: ["stripe"], estado: "activa" }];
-    responder = (l) => (l.tabla === "conexiones" ? { data: [{ owner_id: DUENO }] } : l.tabla === "pagos_vistos" && l.op === "select" ? { count: 0 } : normal(l));
+    responder = (l) => (l.tabla === "conexiones" ? { data: [{ owner_id: DUENO }] } : normal(l));
     await revisarPagos(admin as never);
-    expect(llamadas.some((l) => l.tabla === "pagos_vistos" && l.op === "upsert")).toBe(true);
+    // Guarda la marca de inicio y los que ya había
+    const guardados = (llamadas.find((l) => l.tabla === "pagos_vistos" && l.op === "upsert")?.datos as { pago_id: string }[]).map((x) => x.pago_id);
+    expect(guardados).toEqual(["__inicio__", "ch_nuevo123"]);
     expect(avisos).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
+  it("si la primera vez no había pagos, el primer pago real SÍ se avisa", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: [] }), { status: 200 })));
+    conexiones = [{ proveedor: "stripe", apps: ["stripe"], estado: "activa" }];
+    responder = (l) => (l.tabla === "conexiones" ? { data: [{ owner_id: DUENO }] } : normal(l));
+    await revisarPagos(admin as never);
+    const guardados = (llamadas.find((l) => l.tabla === "pagos_vistos" && l.op === "upsert")?.datos as { pago_id: string }[]).map((x) => x.pago_id);
+    expect(guardados).toEqual(["__inicio__"]);
     vi.unstubAllGlobals();
   });
 
@@ -372,7 +384,7 @@ describe("los pagos que entran", () => {
     resultadoApp = async (h) => (h.nombre === "sheets_crear_hoja" ? "Listo: creé la hoja «Pagos — Atendel». Link: https://docs.google.com/spreadsheets/d/abcdefghij1234567890/edit" : "Listo.");
     responder = (l) => {
       if (l.tabla === "conexiones") return { data: [{ owner_id: DUENO }] };
-      if (l.tabla === "pagos_vistos" && l.op === "select") return { count: 4 };
+      if (l.tabla === "pagos_vistos" && l.op === "select") return { data: { pago_id: "__inicio__" } };
       if (l.tabla === "pagos_vistos" && l.op === "upsert") return { data: [{ pago_id: "ch_nuevo123" }] };
       return normal(l);
     };

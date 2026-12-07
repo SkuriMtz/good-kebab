@@ -1,7 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { hacerOEsperarDetalle, type OpcionesAcciones } from "../acciones";
+import { ErrorArgs } from "../conexiones/http";
 import { herramientaPorNombre } from "../conexiones/registro";
+import { pasarLimite } from "../seguridad";
 import type { Celda } from "../conexiones/hojas";
 import { corredor } from "../herramientas/preparar";
 
@@ -44,6 +46,8 @@ export async function anotarEnHojaAtendel(
     // Si crearla ya espera tu aprobación, no se pide otra vez
     const { count: esperando } = await admin.from("acciones").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("estado", "esperando").eq("herramienta", crear.nombre).eq("args->>titulo", def.nombre);
     if ((esperando ?? 0) > 0) return false;
+    // Una sola creación a la vez por cuenta y tipo (si el cron de pagos y un mensaje coinciden, no salen dos hojas)
+    if (!(await pasarLimite(`hoja_crear:${dueno}:${tipo}`, 1, 120, false))) return false;
     const args = { titulo: def.nombre, encabezados: [...def.encabezados], pestana: def.pestana };
     const d = await hacerOEsperarDetalle(dueno, crear, args, reglas, () => correr(crear, args, AbortSignal.timeout(20_000)), agente);
     if (d.estado !== "hecho") return false;
@@ -57,8 +61,9 @@ export async function anotarEnHojaAtendel(
     const d = await hacerOEsperarDetalle(dueno, agregar, args, reglas, () => correr(agregar, args, AbortSignal.timeout(20_000)), agente);
     return d.estado === "hecho";
   } catch (e) {
-    // La borraste o le cambiaste el nombre: la próxima vez se crea otra
-    if (e instanceof Error && /No lo hice|no encontr|404/i.test(e.message)) await admin.from("hojas_atendel").delete().eq("owner_id", dueno).eq("tipo", tipo);
+    // La borraste (404) o le cambiaste el nombre («No lo hice: … se llama …»): la próxima vez se crea otra
+    const borrada = (e as { status?: unknown })?.status === 404 || (e instanceof ErrorArgs && /^No lo hice: /.test(e.message));
+    if (borrada) await admin.from("hojas_atendel").delete().eq("owner_id", dueno).eq("tipo", tipo);
     throw e;
   }
 }

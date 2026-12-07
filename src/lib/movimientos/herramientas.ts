@@ -138,7 +138,8 @@ export function conWhatsapp(base: Herramienta): Herramienta {
       if (a.cita) {
         const ahora = new Date().toISOString();
         if (apartada) {
-          await admin.from("citas_whatsapp").update({ evento_id: idDe(r), actualizado_en: ahora }).eq("id", apartada).eq("owner_id", dueno);
+          // Si la app no dio id, igual queda marcada como creada («sin_id»): una fila con evento_id vacío es una que se cortó a medias
+          await admin.from("citas_whatsapp").update({ evento_id: idDe(r) ?? "sin_id", actualizado_en: ahora }).eq("id", apartada).eq("owner_id", dueno);
         } else if (a.cita.accion === "mover") {
           const inicio = instanteLocal(a.cita.dia, a.cita.hora, zona);
           await admin
