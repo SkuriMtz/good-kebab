@@ -14,7 +14,7 @@ import { corredor } from "../herramientas/preparar";
 import type { Herramienta } from "../nucleo-tipos";
 import { limpiarCorto, nombreSeguro, notificar, type TipoAviso } from "../notificar";
 import { appsActivas, argsCliente, CALENDARIOS, COBROS, elegir, LIBRETAS, LISTAS } from "./apps";
-import { anotarEnHojaAtendel } from "./hojas";
+import { anotarEnHojaAtendel, tieneHojas } from "./hojas";
 import { hashIp, pasarLimite } from "../seguridad";
 import { mandarAlCliente, pedirPlantillaSiFalta } from "./cliente";
 import { dentroDeHorario } from "./horario";
@@ -143,7 +143,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
   async function clienteNuevo() {
     const libreta = elegir(LIBRETAS, conexiones);
     // Sin CRM ni contactos, pero con Google Sheets: a tu hoja «Clientes — Atendel»
-    const enHoja = !libreta && appsActivas(conexiones).has("google_sheets");
+    const enHoja = !libreta && tieneHojas(appsActivas(conexiones));
     if (!libreta && !enHoja) return;
     // Se aparta el número primero: si llegan dos mensajes juntos, solo uno lo guarda
     const { data: apartado } = await admin

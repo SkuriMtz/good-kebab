@@ -244,6 +244,16 @@ describe("el motor de los movimientos", () => {
     expect(avisos.some((a) => a.tipo === "movio_cliente" && /hoja de clientes/.test(a.corto))).toBe(true);
   });
 
+  it("con Excel (sin Google Sheets), la hoja de clientes va a tu OneDrive", async () => {
+    conexiones = [{ proveedor: "microsoft", apps: ["excel"], estado: "activa" }];
+    resultadoApp = async (h) => (h.nombre === "excel_crear_libro" ? "Listo: creé «Clientes — Atendel 1.xlsx». Link: https://x (id 01ABC!105)" : "Listo.");
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [] }));
+    expect(corridas.map((c) => c.nombre)).toEqual(["excel_crear_libro", "excel_agregar_filas"]);
+    expect(corridas[1].args).toMatchObject({ id: "01ABC!105", nombre_archivo: "Clientes — Atendel 1.xlsx" });
+    const guardada = llamadas.find((l) => l.tabla === "hojas_atendel" && l.op === "upsert")?.datos as Record<string, unknown>;
+    expect(guardada).toMatchObject({ app: "excel", spreadsheet_id: "01ABC!105" });
+  });
+
   it("lo que te toca a ti queda en tus tareas", async () => {
     await moverseTrasWhatsapp(admin as never, ctx({ nombrePerfil: null, intenciones: [{ tipo: "pendiente", que: "Mandarle la factura de noviembre" }] }));
     const t = corridas.find((c) => c.nombre === "google_tareas_crear");

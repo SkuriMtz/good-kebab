@@ -13,7 +13,7 @@ import { pesos } from "../conexiones/proveedores/_escribe";
 import { conexionesVigentes, obtenerToken } from "../conexiones/tokens";
 import { limpiarCorto, nombreSeguro, notificar } from "../notificar";
 import { appsActivas } from "./apps";
-import { anotarEnHojaAtendel } from "./hojas";
+import { anotarEnHojaAtendel, tieneHojas } from "./hojas";
 import { limpio } from "./leer";
 
 /**
@@ -177,7 +177,7 @@ async function pagosDe(admin: SupabaseClient, dueno: string): Promise<number> {
   }).catch(() => undefined);
 
   // 2. A tu hoja de pagos (si tienes Google Sheets)
-  if (activas.has("google_sheets")) {
+  if (tieneHojas(activas)) {
     const fecha = new Intl.DateTimeFormat("es-MX", { timeZone: aj.zonaHoraria, dateStyle: "short", timeStyle: "short" });
     const filas = lista.map((x) => [Number.isNaN(x.fecha.getTime()) ? "" : fecha.format(x.fecha), x.quien, x.correo, x.concepto, x.monto, moneda(x), x.app, x.id]);
     await anotarEnHojaAtendel(admin, dueno, "pagos", filas, { zona: aj.zonaHoraria, autonomia: aj.autonomia }).catch((e) => console.error("Pagos que entran: la hoja", e instanceof Error ? e.message : e));
