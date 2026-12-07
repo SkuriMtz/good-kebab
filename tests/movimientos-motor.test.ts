@@ -180,13 +180,28 @@ describe("el motor de los movimientos", () => {
       l.tabla === "citas_whatsapp" && l.op === "select"
         ? { data: [{ id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "A" }, { id: CITA_ID, app: "google_calendar", dia: "2026-12-22", hora: "10:00", titulo: "B" }] }
         : normal(l);
-    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar", cual: null }] }));
     expect(corridas.some((c) => c.nombre.includes("cancelar"))).toBe(false);
     expect(avisos.some((a) => a.tipo === "movio_no_pudo" && /no sé cuál/.test(a.chat ?? ""))).toBe(true);
   });
 
+  it("con dos citas, si dice el día de la que quiere cancelar, cancela esa", async () => {
+    const OTRA = "44444444-4444-4444-8444-444444444444";
+    responder = (l) =>
+      l.tabla === "citas_whatsapp" && l.op === "select"
+        ? { data: [{ id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "A" }, { id: OTRA, app: "google_calendar", dia: "2026-12-22", hora: "10:00", titulo: "B" }] }
+        : normal(l);
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar", cual: { dia: "2026-12-22", hora: "" } }] }));
+    const c = corridas.find((x) => x.nombre === "google_calendar_cancelar_evento__whatsapp");
+    expect(c?.args.cita).toEqual({ accion: "cancelar", id: OTRA });
+    // Un día que no es de ninguna: no adivina
+    corridas.length = 0;
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar", cual: { dia: "2026-12-25", hora: "" } }] }));
+    expect(corridas.some((x) => x.nombre.includes("cancelar"))).toBe(false);
+  });
+
   it("solo cancela SU cita: sin una cita suya, no toca nada y te avisa", async () => {
-    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar", cual: null }] }));
     expect(corridas.some((c) => c.nombre.includes("cancelar"))).toBe(false);
     expect(avisos.some((a) => a.tipo === "movio_no_pudo")).toBe(true);
     const busca = llamadas.find((l) => l.tabla === "citas_whatsapp" && l.op === "select");
@@ -196,7 +211,7 @@ describe("el motor de los movimientos", () => {
 
   it("cancela la suya con la hora y el título que se guardaron", async () => {
     responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "select" ? { data: [{ id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "Limpieza — Ana López" }] } : normal(l));
-    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar", cual: null }] }));
     const c = corridas.find((x) => x.nombre === "google_calendar_cancelar_evento__whatsapp");
     expect(c?.args.base).toEqual({ cuando: "2026-12-20T10:00", buscar: "Limpieza — Ana López" });
     expect(c?.args.cita).toEqual({ accion: "cancelar", id: CITA_ID });
@@ -205,7 +220,7 @@ describe("el motor de los movimientos", () => {
   it("si intentó darle órdenes a Aura, nada de lo que pidió se mueve", async () => {
     await moverseTrasWhatsapp(
       admin as never,
-      ctx({ sospechoso: true, intenciones: [{ tipo: "quiere_pagar", concepto: "Limpieza", monto: 500 }, { tipo: "cita_cancelar" }] }),
+      ctx({ sospechoso: true, intenciones: [{ tipo: "quiere_pagar", concepto: "Limpieza", monto: 500 }, { tipo: "cita_cancelar", cual: null }] }),
     );
     expect(corridas.filter((c) => !c.nombre.startsWith("google_contactos"))).toEqual([]);
   });

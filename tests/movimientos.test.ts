@@ -8,7 +8,7 @@ const ZONA = "America/Mexico_City";
 const AHORA = Date.UTC(2026, 11, 7, 16, 0);
 const PRECIOS = "Limpieza dental $500. Blanqueamiento $1,200. Consulta $350.50\nHorario: lunes a viernes de 9:00 a 18:00. Tel 55 1234 5678. 10% de descuento en efectivo.";
 const leer = (v: unknown) => leerIntenciones(v, { zona: ZONA, ahora: AHORA, precios: PRECIOS });
-const base = { dia: "", hora: "", servicio: "", nombre: "", en_horario: false, concepto: "", monto: 0, que: "" };
+const base = { dia: "", hora: "", servicio: "", nombre: "", en_horario: false, concepto: "", monto: 0, que: "", dia_actual: "", hora_actual: "" };
 
 describe("lo que la IA entendió del mensaje", () => {
   it("una cita con día y hora en el futuro se acepta", () => {
@@ -82,6 +82,10 @@ describe("lo que la IA entendió del mensaje", () => {
       { ...base, tipo: "pendiente", que: "Mandarle la factura" },
     ]);
     expect(r.map((x) => x.tipo)).toEqual(["cita_cancelar", "pendiente"]);
+  });
+  it("entiende cuál de sus citas quiere cambiar", () => {
+    expect(leer([{ ...base, tipo: "cita_cancelar", dia_actual: "2026-12-22", hora_actual: "10:00" }])).toEqual([{ tipo: "cita_cancelar", cual: { dia: "2026-12-22", hora: "10:00" } }]);
+    expect(leer([{ ...base, tipo: "cita_cancelar", dia_actual: "el viernes" }])).toEqual([{ tipo: "cita_cancelar", cual: null }]);
   });
   it("lo que no es lista o trae tipos raros se ignora", () => {
     expect(leer("cita")).toEqual([]);

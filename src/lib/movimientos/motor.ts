@@ -291,8 +291,13 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       .order("inicio", { ascending: true })
       .limit(3);
     const que = i.tipo === "cita_cancelar" ? "cancelar" : "mover";
-    // Con más de una cita, no se adivina cuál: te toca a ti
-    if ((filas ?? []).length > 1) {
+    // Con más de una cita: la del día (y hora) que dijo; si no queda una sola, no se adivina y te toca a ti
+    let suyas = filas ?? [];
+    if (suyas.length > 1 && i.cual) {
+      const cual = i.cual;
+      suyas = suyas.filter((x) => x.dia === cual.dia && (!cual.hora || x.hora === cual.hora));
+    }
+    if (suyas.length > 1 || (!suyas.length && (filas ?? []).length > 1)) {
       await avisar(
         "movio_no_pudo",
         `${citar(quien, 80)} pidió ${que} su cita por WhatsApp, pero tiene ${(filas ?? []).length} próximas y no sé cuál. Revísalo tú en tu agenda.`,
@@ -300,7 +305,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       );
       return;
     }
-    const fila = (filas ?? [])[0];
+    const fila = suyas[0];
     if (!fila) {
       await avisar(
         "movio_no_pudo",

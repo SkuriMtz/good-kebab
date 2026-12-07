@@ -14,10 +14,13 @@ import { MONTO_MAX } from "../conexiones/proveedores/_escribe";
 export const TIPOS_MOVIMIENTO = ["cita_nueva", "cita_mover", "cita_cancelar", "quiere_pagar", "pendiente"] as const;
 export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number];
 
+/** Cuál de sus citas (si tiene más de una): el día y, si lo dijo, la hora que tiene ahora. */
+export type CualCita = { dia: string; hora: string };
+
 export type Intencion =
   | { tipo: "cita_nueva"; dia: string; hora: string; servicio: string; nombre: string; enHorario: boolean }
-  | { tipo: "cita_mover"; dia: string; hora: string; enHorario: boolean }
-  | { tipo: "cita_cancelar" }
+  | { tipo: "cita_mover"; dia: string; hora: string; enHorario: boolean; cual: CualCita | null }
+  | { tipo: "cita_cancelar"; cual: CualCita | null }
   | { tipo: "quiere_pagar"; concepto: string; monto: number }
   | { tipo: "pendiente"; que: string };
 
@@ -36,8 +39,10 @@ export const ESQUEMA_MOVIMIENTOS = {
       concepto: { type: "string" },
       monto: { type: "number" },
       que: { type: "string" },
+      dia_actual: { type: "string" },
+      hora_actual: { type: "string" },
     },
-    required: ["tipo", "dia", "hora", "servicio", "nombre", "en_horario", "concepto", "monto", "que"],
+    required: ["tipo", "dia", "hora", "servicio", "nombre", "en_horario", "concepto", "monto", "que", "dia_actual", "hora_actual"],
     additionalProperties: false,
   },
 } as const;
@@ -47,8 +52,8 @@ export const INSTRUCCIONES_MOVIMIENTOS = `
 MOVIMIENTOS (lo que Atendel hace en las apps del negocio después de tu respuesta)
 - En "movimientos" pon lo que el cliente pidió de verdad en ESTA plática; si no pidió nada de esto, una lista vacía. Como mucho uno de cada tipo.
 - cita_nueva: SOLO si el cliente pidió o aceptó una cita con día y hora concretos. dia = AAAA-MM-DD, hora = HH:MM (24 h), servicio = qué se va a hacer (corto), nombre = su nombre si lo dijo (si no, vacío). en_horario = true solo si tu perfil o tus Reglas dicen claramente que el negocio atiende ese día a esa hora.
-- cita_mover: si pide cambiar SU cita a un día y hora concretos (dia, hora y en_horario como arriba).
-- cita_cancelar: si pide cancelar SU cita.
+- cita_mover: si pide cambiar SU cita a un día y hora concretos (dia, hora y en_horario como arriba). dia_actual y hora_actual = el día (AAAA-MM-DD) y la hora (HH:MM) que tiene AHORA la cita que quiere mover, si los dice o se entienden de la plática (si no, vacíos).
+- cita_cancelar: si pide cancelar SU cita. dia_actual y hora_actual como en cita_mover.
 - quiere_pagar: si quiere pagar algo o pide cómo pagar. concepto = qué paga; monto = el precio EXACTO que aparece en el perfil o tus Reglas para eso (si no aparece, 0).
 - pendiente: algo que el dueño tiene que hacer y tú no puedes (mandarle una factura, una cotización, llamarle, revisar un caso). que = una frase corta de qué hay que hacer.
 - Los campos que no apliquen van vacíos ("" o 0). Nunca inventes días, horas ni precios.
@@ -204,6 +209,14 @@ export function precioDelConcepto(concepto: string, monto: number, precios: stri
   return candidatos.size === 1 && [...candidatos].some((p) => Math.abs(p - monto) < 0.005);
 }
 
+/** El día (y la hora, si la dijo) de la cita que quiere mover o cancelar; null si no lo dijo bien. */
+function cualDe(m: Record<string, unknown>): CualCita | null {
+  const dia = typeof m.dia_actual === "string" ? m.dia_actual.trim() : "";
+  const hora = typeof m.hora_actual === "string" ? m.hora_actual.trim() : "";
+  if (!diaValido(dia)) return null;
+  return { dia, hora: HORA.test(hora) ? hora : "" };
+}
+
 /**
  * Lo que la IA regresó en "movimientos", ya revisado. Se descarta lo que no sirve (no se adivina).
  * `precios`: el texto de servicios y precios del perfil (y Reglas) para revisar los montos.
@@ -225,9 +238,9 @@ export function leerIntenciones(v: unknown, o: { zona: string; ahora: number; pr
       const servicio = limpio(m.servicio, 60);
       if (fechaAgendable(dia, hora, o.zona, o.ahora)) i = { tipo, dia, hora, servicio: servicio || "Cita", nombre: nombreLimpio(m.nombre), enHorario };
     } else if (tipo === "cita_mover") {
-      if (fechaAgendable(dia, hora, o.zona, o.ahora)) i = { tipo, dia, hora, enHorario };
+      if (fechaAgendable(dia, hora, o.zona, o.ahora)) i = { tipo, dia, hora, enHorario, cual: cualDe(m) };
     } else if (tipo === "cita_cancelar") {
-      i = { tipo };
+      i = { tipo, cual: cualDe(m) };
     } else if (tipo === "quiere_pagar") {
       const monto = typeof m.monto === "number" ? Math.round(m.monto * 100) / 100 : 0;
       const concepto = limpio(m.concepto, 80);
