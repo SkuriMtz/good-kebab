@@ -105,3 +105,6 @@ export async function consultar(nombreApp: string, senal: AbortSignal, fn: (sena
 
 /** Para validar llaves y leer la cuenta (fuera del chat): solo un tope de tiempo. */
 export const senalCorta = (ms = 10_000) => AbortSignal.timeout(ms);
+
+/** Un pago que ENTRÓ, tal como lo da la app (sin limpiar): lo usa src/lib/movimientos/pagos.ts. */
+export type PagoEntrante = { id: string; monto: number; moneda: string; quien: string; correo: string; concepto: string; fecha: Date };

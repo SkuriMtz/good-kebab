@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { PagoEntrante } from "./comun-ventas";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { dinero, fecha3, llaveRechazada } from "./_comun-3";
 import { aCentavos, argDiasEntre, argId, argMonto, coincidePersona, pesos } from "./_escribe";
@@ -67,6 +68,23 @@ function metodo(m?: Metodo): string {
   if (t.includes("cash") || t.includes("oxxo")) return "efectivo (OXXO u otra tienda)";
   if (t.includes("spei") || t.includes("bank")) return "transferencia SPEI";
   return linea(m.type, 30);
+}
+
+/** Los cargos pagados de las últimas 24 horas. */
+export async function pagosEntrantesConekta(t: Tokens, senal: AbortSignal): Promise<PagoEntrante[]> {
+  const r = await api<Lista<Cargo>>(t.access_token, "/charges", { limit: 50 }, senal);
+  const desde = Date.now() / 1000 - 86_400;
+  return (r.data ?? [])
+    .filter((c) => c.status === "paid" && c.id && Number(c.paid_at ?? c.created_at ?? 0) >= desde)
+    .map((c) => ({
+      id: String(c.id),
+      monto: (Number(c.amount) || 0) / 100,
+      moneda: String(c.currency ?? "MXN"),
+      quien: "",
+      correo: "",
+      concepto: c.description ?? "",
+      fecha: new Date(Number(c.paid_at ?? c.created_at ?? 0) * 1000),
+    }));
 }
 
 /* ---------------- Lo que HACE ---------------- */

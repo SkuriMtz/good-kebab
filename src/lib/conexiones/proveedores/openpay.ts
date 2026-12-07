@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { PagoEntrante } from "./comun-ventas";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { basic3, diaMx, dinero, fecha3, llaveRechazada, partirLlave, sinAcentos } from "./_comun-3";
 import { argCorreo, argDiasEntre, argId, argMonto, coincidePersona, pesos } from "./_escribe";
@@ -165,6 +166,22 @@ const openpayReembolso = herramienta({
     return `Listo: reembolso de ${pesos(monto || c.amount || 0)}.`;
   },
 });
+
+/** Los cargos completados de ayer y hoy (Openpay filtra por día). */
+export async function pagosEntrantesOpenpay(t: Tokens, senal: AbortSignal): Promise<PagoEntrante[]> {
+  const r = await deTokens<Cargo[]>(t, "/charges", { "creation[gte]": diaMx(1), status: "completed", offset: 0, limit: 100 }, senal);
+  return (Array.isArray(r) ? r : [])
+    .filter((c) => c.status === "completed" && c.id)
+    .map((c) => ({
+      id: String(c.id),
+      monto: Number(c.amount) || 0,
+      moneda: String(c.currency ?? "MXN"),
+      quien: c.card?.holder_name ?? "",
+      correo: "",
+      concepto: c.description ?? "",
+      fecha: new Date(String(c.operation_date || c.creation_date || "")),
+    }));
+}
 
 export const adaptador: Adaptador = {
   proveedor: "openpay",

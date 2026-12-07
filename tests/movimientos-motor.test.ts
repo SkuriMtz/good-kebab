@@ -390,6 +390,36 @@ describe("los pagos que entran", () => {
     vi.unstubAllGlobals();
   });
 
+  it("también avisa los pagos de PayPal", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            transaction_details: [
+              { transaction_info: { transaction_id: "8AB12345CD678901E", transaction_amount: { value: "350.00", currency_code: "MXN" }, transaction_subject: "Consulta" }, payer_info: { email_address: "ana@correo.example", payer_name: { alternate_full_name: "Ana López" } } },
+              { transaction_info: { transaction_id: "COMISION1234", transaction_amount: { value: "-12.00", currency_code: "MXN" } } },
+            ],
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+    conexiones = [{ proveedor: "paypal", apps: ["paypal"], estado: "activa" }];
+    responder = (l) => {
+      if (l.tabla === "conexiones") return { data: [{ owner_id: DUENO }] };
+      if (l.tabla === "pagos_vistos" && l.op === "select") return { data: { pago_id: "__inicio__" } };
+      if (l.tabla === "pagos_vistos" && l.op === "upsert") return { data: [{ pago_id: "8AB12345CD678901E" }] };
+      return normal(l);
+    };
+    await revisarPagos(admin as never);
+    expect(avisos.find((a) => a.tipo === "cobro_entro")?.corto).toBe("Entró un pago de $350.00 de Ana López por PayPal.");
+    // Las comisiones (montos negativos) no son pagos que entraron
+    const apartados = (llamadas.find((l) => l.tabla === "pagos_vistos" && l.op === "upsert")?.datos as { pago_id: string }[]).map((x) => x.pago_id);
+    expect(apartados).toEqual(["8AB12345CD678901E"]);
+    vi.unstubAllGlobals();
+  });
+
   it("un pago nuevo: te avisa y lo anota en tu hoja de pagos", async () => {
     conFetch();
     conexiones = [

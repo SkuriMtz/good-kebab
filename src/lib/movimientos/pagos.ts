@@ -3,7 +3,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { limpiarAjustes } from "../ajustes";
 import { citar } from "../avisos";
 import { pedirJson } from "../conexiones/http";
-import { desdeCentavos } from "../conexiones/proveedores/comun-ventas";
+import { desdeCentavos, type PagoEntrante } from "../conexiones/proveedores/comun-ventas";
+import { pagosEntrantesConekta } from "../conexiones/proveedores/conekta";
+import { pagosEntrantesOpenpay } from "../conexiones/proveedores/openpay";
+import { pagosEntrantesPaypal } from "../conexiones/proveedores/paypal";
+import { pagosEntrantesSquare } from "../conexiones/proveedores/square";
+import type { Tokens } from "../nucleo-tipos";
 import { pesos } from "../conexiones/proveedores/_escribe";
 import { conexionesVigentes, obtenerToken } from "../conexiones/tokens";
 import { limpiarCorto, nombreSeguro, notificar } from "../notificar";
@@ -13,7 +18,7 @@ import { limpio } from "./leer";
 
 /**
  * LOS PAGOS QUE ENTRAN (cada 10 minutos, /api/trabajo?que=pagos, migración 0044):
- * de las cuentas con Stripe o Mercado Pago conectado y «Que Atendel trabaje
+ * de las cuentas con Stripe, Mercado Pago, PayPal, Square, Conekta u Openpay conectado y «Que Atendel trabaje
  * aunque no estés» prendido:
  *  - Lee los pagos aprobados de las últimas 24 horas. Cada uno se revisa una
  *    sola vez (pagos_vistos); la primera vuelta solo guarda los que ya había.
@@ -29,10 +34,31 @@ import { limpio } from "./leer";
 const MAX_EN_AVISO = 10;
 /** La marca de «esta app ya se revisó una vez» (no es un pago: así el primer pago real sí se avisa). */
 const INICIO = "__inicio__";
+/** Las apps de cobro que se revisan (y cómo leer lo que entró en cada una). */
 const PROVEEDORES = [
-  { proveedor: "stripe", app: "stripe", nombre: "Stripe" },
-  { proveedor: "mercadopago", app: "mercado_pago", nombre: "Mercado Pago" },
+  { proveedor: "stripe", app: "stripe", nombre: "Stripe", leer: (t: Tokens, senal: AbortSignal) => pagosRecientes("stripe", t.access_token, senal) },
+  { proveedor: "mercadopago", app: "mercado_pago", nombre: "Mercado Pago", leer: (t: Tokens, senal: AbortSignal) => pagosRecientes("mercadopago", t.access_token, senal) },
+  { proveedor: "paypal", app: "paypal", nombre: "PayPal", leer: (t: Tokens, senal: AbortSignal) => deApp("PayPal", pagosEntrantesPaypal(t, senal)) },
+  { proveedor: "square", app: "square", nombre: "Square", leer: (t: Tokens, senal: AbortSignal) => deApp("Square", pagosEntrantesSquare(t, senal)) },
+  { proveedor: "conekta", app: "conekta", nombre: "Conekta", leer: (t: Tokens, senal: AbortSignal) => deApp("Conekta", pagosEntrantesConekta(t, senal)) },
+  { proveedor: "openpay", app: "openpay", nombre: "Openpay", leer: (t: Tokens, senal: AbortSignal) => deApp("Openpay", pagosEntrantesOpenpay(t, senal)) },
 ] as const;
+
+/** Lo que dio la app, limpio (nombre, correo y concepto vienen de fuera). */
+async function deApp(app: string, pagos: Promise<PagoEntrante[]>): Promise<PagoNuevo[]> {
+  return (await pagos)
+    .filter((x) => ID.test(x.id) && Number.isFinite(x.monto) && x.monto > 0)
+    .map((x) => ({
+      id: x.id,
+      monto: Math.round(x.monto * 100) / 100,
+      moneda: String(x.moneda).toUpperCase().slice(0, 3),
+      quien: nombreSeguro(x.quien, ""),
+      correo: limpioCorreo(x.correo),
+      concepto: limpio(x.concepto, 80),
+      fecha: x.fecha,
+      app,
+    }));
+}
 
 export type PagoNuevo = { id: string; monto: number; moneda: string; quien: string; correo: string; concepto: string; fecha: Date; app: string };
 
@@ -80,7 +106,7 @@ const moneda = (p: PagoNuevo) => (/^[A-Z]{3}$/.test(p.moneda) && ["MXN", "USD", 
 
 export async function revisarPagos(admin: SupabaseClient, tiempo = 40_000): Promise<{ cuentas: number; nuevos: number }> {
   const empezo = Date.now();
-  const { data: cons } = await admin.from("conexiones").select("owner_id").eq("estado", "activa").overlaps("apps", ["stripe", "mercado_pago"]).limit(500);
+  const { data: cons } = await admin.from("conexiones").select("owner_id").eq("estado", "activa").overlaps("apps", PROVEEDORES.map((p) => p.app)).limit(500);
   const duenos = Array.from(new Set((cons ?? []).map((c) => String(c.owner_id)))).sort(() => Math.random() - 0.5);
   let cuentas = 0;
   let nuevos = 0;
@@ -111,7 +137,7 @@ async function pagosDe(admin: SupabaseClient, dueno: string): Promise<number> {
     if (!activas.has(p.app)) continue;
     let lista: PagoNuevo[];
     try {
-      lista = await pagosRecientes(p.proveedor, (await obtenerToken(admin, dueno, p.proveedor)).access_token, senal);
+      lista = await p.leer(await obtenerToken(admin, dueno, p.proveedor), senal);
     } catch {
       continue; // la app no respondió o no dio permiso: se intenta en la siguiente vuelta
     }

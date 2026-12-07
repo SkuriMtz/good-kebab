@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { PagoEntrante } from "./comun-ventas";
 import { rangoFechas } from "../http";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, sinRenovacion, unir, variable } from "./_comun-1";
 import { dinero, fecha3, pedirToken3, sinAcentos } from "./_comun-3";
@@ -118,6 +119,25 @@ const ESTADO_CITA: Record<string, string> = {
 const FUENTE: Record<string, string> = { CARD: "tarjeta", CASH: "efectivo", BANK_ACCOUNT: "cuenta bancaria", WALLET: "billetera", EXTERNAL: "externo", SQUARE_ACCOUNT: "saldo de Square" };
 
 const nombreCliente = (c?: ClienteSq) => linea([c?.given_name, c?.family_name].filter(Boolean).join(" ") || c?.company_name, 80);
+
+/** Los pagos completados de las últimas 24 horas. */
+export async function pagosEntrantesSquare(t: Tokens, senal: AbortSignal): Promise<PagoEntrante[]> {
+  const r = await api<{ payments?: Pago[] }>(t, "/v2/payments", { params: { begin_time: new Date(Date.now() - 86_400_000).toISOString(), sort_order: "DESC", limit: 50 }, senal });
+  return (r.payments ?? [])
+    .filter((p) => p.status === "COMPLETED" && p.id)
+    .map((p) => {
+      const m = p.total_money ?? p.amount_money;
+      return {
+        id: String(p.id),
+        monto: (Number(m?.amount) || 0) / 100,
+        moneda: String(m?.currency ?? "MXN"),
+        quien: "",
+        correo: p.buyer_email_address ?? "",
+        concepto: p.note ?? "",
+        fecha: new Date(String(p.created_at ?? "")),
+      };
+    });
+}
 
 /* ---------------- Lo que HACE ---------------- */
 

@@ -1,4 +1,5 @@
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
+import type { PagoEntrante } from "./comun-ventas";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, formulario, herramienta, linea, pedirJson, sinRenovacion, unir } from "./_comun-1";
 import { basic3, dinero, fecha3, partirLlave, pedirToken3 } from "./_comun-3";
 import { argCorreo, argId, argMoneda, argMonto, claveUnica, coincidePersona, pesos } from "./_escribe";
@@ -78,6 +79,35 @@ type Transaccion = {
   payer_info?: { email_address?: string; payer_name?: { given_name?: string; surname?: string; alternate_full_name?: string } };
 };
 type Busqueda = { transaction_details?: Transaccion[]; total_items?: number; total_pages?: number };
+
+/** Los cobros que entraron en las últimas ~2 días (PayPal tarda hasta 3 horas en mostrarlos). */
+export async function pagosEntrantesPaypal(t: Tokens, senal: AbortSignal): Promise<PagoEntrante[]> {
+  const fin = new Date();
+  const params = {
+    start_date: new Date(fin.getTime() - 2 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z"),
+    end_date: fin.toISOString().replace(/\.\d{3}Z$/, "Z"),
+    fields: "transaction_info,payer_info",
+    transaction_status: "S",
+    page_size: 100,
+    page: 1,
+  };
+  const r = await api<Busqueda>(t, "/v1/reporting/transactions", params, senal);
+  return (r.transaction_details ?? [])
+    .filter((x) => Number(x.transaction_info?.transaction_amount?.value ?? 0) > 0 && x.transaction_info?.transaction_id)
+    .map((x) => {
+      const i = x.transaction_info ?? {};
+      const n = x.payer_info?.payer_name;
+      return {
+        id: String(i.transaction_id),
+        monto: Number(i.transaction_amount?.value ?? 0),
+        moneda: String(i.transaction_amount?.currency_code ?? "MXN"),
+        quien: n?.alternate_full_name || [n?.given_name, n?.surname].filter(Boolean).join(" ") || "",
+        correo: x.payer_info?.email_address ?? "",
+        concepto: i.transaction_subject || i.transaction_note || "",
+        fecha: new Date(String(i.transaction_initiation_date ?? "")),
+      };
+    });
+}
 
 /* ---------------- Lo que HACE ---------------- */
 
