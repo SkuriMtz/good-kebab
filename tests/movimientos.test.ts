@@ -64,6 +64,15 @@ describe("lo que la IA entendió del mensaje", () => {
     // Dos precios para lo mismo: no se adivina
     expect(precioDelConcepto("Consulta", 350, "Consulta $350\nConsulta $800")).toBe(false);
     expect(precioDelConcepto("Corte y peinado", 300, "Corte y peinado $300")).toBe(true);
+    // Lo que «no incluye» o va entre paréntesis no es el nombre de ese precio
+    expect(precioDelConcepto("Blanqueamiento", 500, "Limpieza $500 (no incluye blanqueamiento)")).toBe(false);
+    expect(precioDelConcepto("Blanqueamiento", 500, "Limpieza (sin blanqueamiento) $500")).toBe(false);
+    expect(precioDelConcepto("Limpieza", 500, "Limpieza (sin blanqueamiento) $500")).toBe(false);
+    expect(precioDelConcepto("Limpieza", 500, "Limpieza $500 (no incluye blanqueamiento)")).toBe(true);
+    expect(precioDelConcepto("Corte", 250, "Corte $250 más propina")).toBe(true);
+    expect(precioDelConcepto("Propina", 250, "Corte $250 más propina")).toBe(false);
+    // Un precio «desde» no es un precio fijo
+    expect(precioDelConcepto("Tinte", 800, "Tinte desde $800")).toBe(false);
   });
   it("uno de cada tipo y cancelar gana a mover", () => {
     const r = leer([

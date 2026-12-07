@@ -159,6 +159,23 @@ function pedazosDe(precios: string): string[] {
   return r;
 }
 
+/** Lo que corta el nombre de un servicio: paréntesis y palabras que hablan de OTRA cosa («no incluye…», «desde…»). */
+const CORTE_NOMBRE = /[()[\]{}]|\b(?:no incluye|incluye|sin|aparte|excepto|m[aá]s|menos|a cotizar|desde|hasta|aprox)\b/i;
+
+/**
+ * El nombre que va con ESE precio: lo que tiene justo antes (o, si antes no hay nada, lo de
+ * después), y solo hasta un paréntesis o una palabra como «incluye», «sin» o «desde».
+ */
+function nombreDelPrecio(pedazo: string, p: { inicio: number; fin: number }): string {
+  const antes = pedazo.slice(0, p.inicio);
+  if (/\p{L}/u.test(antes)) {
+    // Lo más cercano al precio: después del último corte
+    const partes = antes.split(CORTE_NOMBRE);
+    return CORTE_NOMBRE.test(antes) && !/\p{L}/u.test(partes[partes.length - 1]) ? "" : (partes[partes.length - 1] ?? "");
+  }
+  return pedazo.slice(p.fin).split(CORTE_NOMBRE)[0] ?? "";
+}
+
 /**
  * ¿Ese monto es EL precio de ese servicio en tu lista? La lista se corta en pedazos (renglones,
  * frases, comas) y solo cuentan los pedazos con UN solo precio (antes o después del nombre). Gana
@@ -172,16 +189,16 @@ export function precioDelConcepto(concepto: string, monto: number, precios: stri
   let mejor = 0;
   let candidatos = new Set<number>();
   for (const pedazo of pedazosDe(precios)) {
-    const suyos = preciosDe(pedazo);
+    const suyos = preciosConFin(pedazo);
     if (suyos.length !== 1) continue;
-    const reales = new Set(palabrasDe(pedazo));
+    const reales = new Set(palabrasDe(nombreDelPrecio(pedazo, suyos[0])));
     const puntos = palabras.filter((w) => reales.has(w)).length;
     if (!puntos || puntos < mejor) continue;
     if (puntos > mejor) {
       mejor = puntos;
       candidatos = new Set();
     }
-    candidatos.add(suyos[0]);
+    candidatos.add(suyos[0].n);
   }
   // Un solo precio claro para ese servicio, y es ese
   return candidatos.size === 1 && [...candidatos].some((p) => Math.abs(p - monto) < 0.005);
