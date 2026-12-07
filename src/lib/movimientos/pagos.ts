@@ -1,16 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hacerOEsperarDetalle, type OpcionesAcciones } from "../acciones";
 import { limpiarAjustes } from "../ajustes";
 import { citar } from "../avisos";
 import { pedirJson } from "../conexiones/http";
 import { desdeCentavos } from "../conexiones/proveedores/comun-ventas";
 import { pesos } from "../conexiones/proveedores/_escribe";
-import { herramientaPorNombre } from "../conexiones/registro";
 import { conexionesVigentes, obtenerToken } from "../conexiones/tokens";
-import { corredor } from "../herramientas/preparar";
 import { limpiarCorto, nombreSeguro, notificar } from "../notificar";
 import { appsActivas } from "./apps";
+import { anotarEnHojaAtendel } from "./hojas";
 import { limpio } from "./leer";
 
 /**
@@ -27,8 +25,6 @@ import { limpio } from "./leer";
  * en la hoja, como texto (nunca fórmula: sheets_agregar_filas usa celdaSegura).
  */
 
-const HOJA = "Pagos — Atendel";
-const ENCABEZADOS = ["Fecha", "Quién pagó", "Correo", "Concepto", "Monto", "Moneda", "App", "Id del pago"];
 const MAX_POR_VUELTA = 10;
 const PROVEEDORES = [
   { proveedor: "stripe", app: "stripe", nombre: "Stripe" },
@@ -144,36 +140,10 @@ async function pagosDe(admin: SupabaseClient, dueno: string): Promise<number> {
   }).catch(() => undefined);
 
   // 2. A tu hoja de pagos (si tienes Google Sheets)
-  if (activas.has("google_sheets")) await anotarEnHoja(admin, dueno, aj.zonaHoraria, aj.autonomia, lista).catch((e) => console.error("Pagos que entran: la hoja", e instanceof Error ? e.message : e));
+  if (activas.has("google_sheets")) {
+    const fecha = new Intl.DateTimeFormat("es-MX", { timeZone: aj.zonaHoraria, dateStyle: "short", timeStyle: "short" });
+    const filas = lista.map((x) => [Number.isNaN(x.fecha.getTime()) ? "" : fecha.format(x.fecha), x.quien, x.correo, x.concepto, x.monto, moneda(x), x.app, x.id]);
+    await anotarEnHojaAtendel(admin, dueno, "pagos", filas, { zona: aj.zonaHoraria, autonomia: aj.autonomia }).catch((e) => console.error("Pagos que entran: la hoja", e instanceof Error ? e.message : e));
+  }
   return lista.length;
-}
-
-async function anotarEnHoja(admin: SupabaseClient, dueno: string, zona: string, autonomia: OpcionesAcciones["autonomia"], lista: PagoNuevo[]) {
-  const correr = corredor(admin, dueno, zona);
-  const o: OpcionesAcciones = { autonomia, origen: "trabajo", externo: () => true, zona, receta: true, callado: true };
-  const crear = herramientaPorNombre("sheets_crear_hoja");
-  const agregar = herramientaPorNombre("sheets_agregar_filas");
-  if (!crear || !agregar) return;
-  const fecha = new Intl.DateTimeFormat("es-MX", { timeZone: zona, dateStyle: "short", timeStyle: "short" });
-  const filas = lista.map((x) => [Number.isNaN(x.fecha.getTime()) ? "" : fecha.format(x.fecha), x.quien, x.correo, x.concepto, x.monto, moneda(x), x.app, x.id]);
-
-  let { data: hoja } = await admin.from("hojas_atendel").select("spreadsheet_id, nombre").eq("owner_id", dueno).eq("tipo", "pagos").maybeSingle();
-  if (!hoja) {
-    // La primera vez: la hoja nueva con sus encabezados (y la recuerda)
-    const args = { titulo: HOJA, encabezados: ENCABEZADOS, pestana: "Pagos" };
-    const d = await hacerOEsperarDetalle(dueno, crear, args, o, () => correr(crear, args, AbortSignal.timeout(20_000)), "iris");
-    if (d.estado !== "hecho") return;
-    const id = /\/spreadsheets\/d\/([A-Za-z0-9_-]{10,200})/.exec(d.resultado)?.[1];
-    if (!id) return;
-    await admin.from("hojas_atendel").upsert({ owner_id: dueno, tipo: "pagos", spreadsheet_id: id, nombre: HOJA }, { onConflict: "owner_id,tipo" });
-    hoja = { spreadsheet_id: id, nombre: HOJA };
-  }
-  const args = { spreadsheetId: String(hoja.spreadsheet_id), nombre_hoja: String(hoja.nombre), filas };
-  try {
-    await hacerOEsperarDetalle(dueno, agregar, args, o, () => correr(agregar, args, AbortSignal.timeout(20_000)), "iris");
-  } catch (e) {
-    // La borraste o le cambiaste el nombre: la próxima vez se crea otra
-    if (e instanceof Error && /No lo hice|no encontr|404/i.test(e.message)) await admin.from("hojas_atendel").delete().eq("owner_id", dueno).eq("tipo", "pagos");
-    throw e;
-  }
 }

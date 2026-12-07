@@ -49,20 +49,22 @@ export function elegir<T extends { app: string }>(lista: readonly T[], conexione
 }
 
 /** Los argumentos para guardar un cliente en esa app (cada una los pide distinto). */
-export function argsCliente(app: (typeof LIBRETAS)[number]["app"], c: { nombre: string; telefono: string; nota: string }): Record<string, unknown> {
+export function argsCliente(app: (typeof LIBRETAS)[number]["app"], c: { nombre: string; telefono: string; nota: string; correo?: string; canal?: string }): Record<string, unknown> {
   const partes = c.nombre.split(" ").filter(Boolean);
-  const nombre = c.nombre || `Cliente ${c.telefono.slice(-4)}`;
+  const nombre = c.nombre || (c.telefono ? `Cliente ${c.telefono.slice(-4)}` : c.correo || "Cliente");
+  // Solo los datos que hay (un cliente por correo no trae teléfono)
+  const datos = { ...(c.telefono ? { telefono: c.telefono } : {}), ...(c.correo ? { correo: c.correo } : {}) };
   switch (app) {
     case "hubspot":
-      return { nombre: partes[0] ?? nombre, ...(partes.length > 1 ? { apellido: partes.slice(1).join(" ") } : {}), telefono: c.telefono };
+      return { nombre: partes[0] ?? nombre, ...(partes.length > 1 ? { apellido: partes.slice(1).join(" ") } : {}), ...datos };
     case "zoho_crm":
       // Zoho pide el apellido sí o sí
-      return partes.length > 1 ? { nombre: partes[0], apellido: partes.slice(1).join(" "), telefono: c.telefono } : { apellido: nombre, telefono: c.telefono };
+      return partes.length > 1 ? { nombre: partes[0], apellido: partes.slice(1).join(" "), ...datos } : { apellido: nombre, ...datos };
     case "kommo":
-      return { titulo: `WhatsApp: ${nombre}`.slice(0, 120), contacto: nombre, telefono: c.telefono };
+      return { titulo: `${c.canal ?? "WhatsApp"}: ${nombre}`.slice(0, 120), contacto: nombre, ...datos };
     case "pipedrive":
-      return { nombre, telefono: c.telefono };
+      return { nombre, ...datos };
     default:
-      return { nombre, telefono: c.telefono, notas: c.nota };
+      return { nombre, ...datos, notas: c.nota };
   }
 }

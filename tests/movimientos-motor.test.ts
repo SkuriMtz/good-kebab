@@ -219,6 +219,16 @@ describe("el motor de los movimientos", () => {
     expect((espera?.datos as { categoria: string }).categoria).toBe("dinero");
   });
 
+  it("sin CRM ni contactos, el cliente nuevo queda en tu hoja de clientes", async () => {
+    conexiones = [{ proveedor: "google", apps: ["google_sheets"], estado: "activa" }];
+    resultadoApp = async (h) => (h.nombre === "sheets_crear_hoja" ? "Listo. Link: https://docs.google.com/spreadsheets/d/hojaClientes12345/edit" : "Listo.");
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [] }));
+    expect(corridas.map((c) => c.nombre)).toEqual(["sheets_crear_hoja", "sheets_agregar_filas"]);
+    const fila = (corridas[1].args.filas as unknown[][])[0];
+    expect(fila.slice(1)).toEqual(["Ana López", `+${TEL}`, "", "WhatsApp"]);
+    expect(avisos.some((a) => a.tipo === "movio_cliente" && /hoja de clientes/.test(a.corto))).toBe(true);
+  });
+
   it("lo que te toca a ti queda en tus tareas", async () => {
     await moverseTrasWhatsapp(admin as never, ctx({ nombrePerfil: null, intenciones: [{ tipo: "pendiente", que: "Mandarle la factura de noviembre" }] }));
     const t = corridas.find((c) => c.nombre === "google_tareas_crear");

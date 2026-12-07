@@ -13,7 +13,8 @@ import { mensajeError } from "../herramientas/ciclo";
 import { corredor } from "../herramientas/preparar";
 import type { Herramienta } from "../nucleo-tipos";
 import { limpiarCorto, nombreSeguro, notificar, type TipoAviso } from "../notificar";
-import { argsCliente, CALENDARIOS, COBROS, elegir, LIBRETAS, LISTAS } from "./apps";
+import { appsActivas, argsCliente, CALENDARIOS, COBROS, elegir, LIBRETAS, LISTAS } from "./apps";
+import { anotarEnHojaAtendel } from "./hojas";
 import { hashIp, pasarLimite } from "../seguridad";
 import { mandarAlCliente, pedirPlantillaSiFalta } from "./cliente";
 import { dentroDeHorario } from "./horario";
@@ -141,9 +142,14 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
 
   async function clienteNuevo() {
     const libreta = elegir(LIBRETAS, conexiones);
-    if (!libreta) return;
+    // Sin CRM ni contactos, pero con Google Sheets: a tu hoja «Clientes — Atendel»
+    const enHoja = !libreta && appsActivas(conexiones).has("google_sheets");
+    if (!libreta && !enHoja) return;
     // Se aparta el número primero: si llegan dos mensajes juntos, solo uno lo guarda
-    const { data: apartado } = await admin.from("clientes_whatsapp").upsert({ owner_id: c.dueno, telefono: c.telefono, app: libreta.app }, { onConflict: "owner_id,telefono", ignoreDuplicates: true }).select("telefono");
+    const { data: apartado } = await admin
+      .from("clientes_whatsapp")
+      .upsert({ owner_id: c.dueno, telefono: c.telefono, app: libreta?.app ?? "google_sheets" }, { onConflict: "owner_id,telefono", ignoreDuplicates: true })
+      .select("telefono");
     if (!apartado?.length) return;
     // Si ya te había escrito antes de hoy, no es nuevo: ya lo tienes
     const { count } = await admin
@@ -154,6 +160,16 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       .eq("direccion", "entrante")
       .lt("creado_en", new Date(Date.now() - 86_400_000).toISOString());
     if ((count ?? 0) > 0) return;
+    if (!libreta) {
+      const hoy = new Intl.DateTimeFormat("es-MX", { timeZone: c.zona, dateStyle: "short" }).format(new Date());
+      const ok = await anotarEnHojaAtendel(admin, c.dueno, "clientes", [[hoy, nombre, `+${c.telefono}`, "", "WhatsApp"]], { zona: c.zona, autonomia: c.autonomia, origen: "whatsapp", agente: "lola" }).catch(() => false);
+      if (!ok) await admin.from("clientes_whatsapp").delete().eq("owner_id", c.dueno).eq("telefono", c.telefono);
+      else {
+        hechos.push("cliente");
+        await avisar("movio_cliente", `Anoté a ${citar(quien, 80)} como cliente nuevo en tu hoja «Clientes — Atendel» (te escribió por primera vez por WhatsApp).`, `Anoté a ${quien} como cliente nuevo en tu hoja de clientes.`);
+      }
+      return;
+    }
     // En tus contactos de Google u Outlook se busca antes (por número o por nombre)
     if (libreta.buscar) {
       const b = herramientaPorNombre(libreta.buscar);
