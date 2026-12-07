@@ -70,6 +70,8 @@ vi.mock("../src/lib/movimientos/cliente", () => ({
     return { ok: true };
   },
   dentroDeVentana: async () => true,
+  pedirPlantillaSiFalta: async () => undefined,
+  recordarConPlantilla: async () => ({ ok: false, error: "x" }),
 }));
 
 const { moverseTrasWhatsapp } = await import("../src/lib/movimientos/motor");

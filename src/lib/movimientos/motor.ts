@@ -15,7 +15,7 @@ import type { Herramienta } from "../nucleo-tipos";
 import { limpiarCorto, nombreSeguro, notificar, type TipoAviso } from "../notificar";
 import { argsCliente, CALENDARIOS, COBROS, elegir, LIBRETAS, LISTAS } from "./apps";
 import { hashIp, pasarLimite } from "../seguridad";
-import { mandarAlCliente } from "./cliente";
+import { mandarAlCliente, pedirPlantillaSiFalta } from "./cliente";
 import { dentroDeHorario } from "./horario";
 import { conWhatsapp, type CitaArgs } from "./herramientas";
 import { diaLargo, textos, type Intencion } from "./leer";
@@ -225,6 +225,8 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
         `Agendé a ${citar(quien, 80)} el ${cuando} (${citar(i.servicio, 60)}) en tu ${nombreApp(cal.app)}.\n\n${citar(d.resultado, 400)}`,
         `Agendé a ${quien} el ${cuando} en tu ${nombreApp(cal.app)}.`,
       );
+      // Para que el recordatorio del día antes pueda salir aunque pasen 24 horas (lo pide a Meta una vez)
+      await pedirPlantillaSiFalta(admin, c.dueno).catch(() => undefined);
     } else if (d.estado === "error") {
       if (d.deArgs && CHOCA.test(d.error)) {
         // Choca con otra cita: se le pide otra hora al cliente

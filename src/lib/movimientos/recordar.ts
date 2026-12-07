@@ -5,7 +5,7 @@ import { limpiarAjustes, type AjustesCuenta } from "../ajustes";
 import { cargarCerebro } from "../cerebro";
 import type { Herramienta } from "../nucleo-tipos";
 import { notificar } from "../notificar";
-import { mandarAlCliente } from "./cliente";
+import { mandarAlCliente, recordarConPlantilla } from "./cliente";
 import { diaLargo, textos } from "./leer";
 
 /**
@@ -92,7 +92,16 @@ export async function recordarCitas(admin: SupabaseClient, tiempo = 15_000): Pro
       await marcar("omitido");
       continue;
     }
-    const envio = await mandarAlCliente(admin, dueno, { telefono: String(c.telefono), nombre: c.nombre ? String(c.nombre) : null, texto });
+    let envio = await mandarAlCliente(admin, dueno, { telefono: String(c.telefono), nombre: c.nombre ? String(c.nombre) : null, texto });
+    // Pasaron las 24 horas de WhatsApp: con la plantilla de recordatorio del negocio (si Meta ya la aprobó)
+    if (!envio.ok && envio.fueraDeVentana) {
+      const p = await recordarConPlantilla(admin, dueno, {
+        telefono: String(c.telefono),
+        nombre: c.nombre ? String(c.nombre) : null,
+        variables: [nombre || "👋", servicio && servicio !== "Cita" ? servicio : "tu servicio", diaLargo(String(c.dia)), String(c.hora)],
+      });
+      envio = p.ok ? p : { ok: false, fueraDeVentana: true, error: p.error };
+    }
     const quien = String(c.nombre ?? "") || `+${c.telefono}`;
     const cuando = `${diaLargo(String(c.dia))} a las ${c.hora}`;
     if (envio.ok) {

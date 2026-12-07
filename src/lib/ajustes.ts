@@ -78,13 +78,13 @@ export type RevisionDiaria = (typeof REVISIONES)[number];
 export const AUTONOMIA = [
   { id: "preguntas", grupo: "Con tus clientes", titulo: "Contestar preguntas", texto: "Horarios, servicios y cómo llegar: lo que está en tu perfil y tus Reglas.", inicio: "solo", fijo: false, alerta: false, con: null },
   { id: "precios", grupo: "Con tus clientes", titulo: "Dar precios y promociones", texto: "Solo si coinciden con tus Reglas.", inicio: "solo", fijo: false, alerta: false, con: null },
-  { id: "citas", grupo: "Con tus clientes", titulo: "Agendar, confirmar, recordar y mover citas", texto: "Dentro de tu horario; también en tu calendario.", inicio: "solo", fijo: false, alerta: false, con: null },
+  { id: "citas", grupo: "Con tus clientes", titulo: "Agendar, confirmar, recordar y mover citas", texto: "Cuando un cliente la pide por WhatsApp: en tu calendario, dentro de tu horario, y se la confirma y recuerda.", inicio: "solo", fijo: false, alerta: false, con: null },
   { id: "seguimiento", grupo: "Con tus clientes", titulo: "Dar seguimiento a clientes", texto: "Después de su visita o a quien preguntó y no agendó.", inicio: "pregunta", fijo: false, alerta: false, con: null },
   { id: "pagos", grupo: "Con tus clientes", titulo: "Recordar pagos pendientes", texto: "Un anticipo o un saldo que te deben. Solo lo recuerda: no cobra nada.", inicio: "pregunta", fijo: false, alerta: false, con: null },
   { id: "correos", grupo: "Correo y apps", titulo: "Mandar correos por ti", texto: "Desde tu Gmail u Outlook. Responder un correo recibido siempre requiere aprobación.", inicio: "pregunta", fijo: false, alerta: false, con: null },
-  { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros.", inicio: "solo", fijo: false, alerta: false, con: null },
+  { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros; y guardar a tus clientes nuevos en tus contactos o tu CRM.", inicio: "solo", fijo: false, alerta: false, con: null },
   { id: "equipo", grupo: "Con tu gente", titulo: "Mensajes a tu equipo", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, alerta: false, con: null },
-  { id: "dinero", grupo: "Dinero", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer, como cancelar con cargo.", inicio: "pregunta", fijo: false, alerta: true, con: null },
+  { id: "dinero", grupo: "Dinero", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer: mandarle a un cliente su link de pago, cobrar, reembolsar o cancelar con cargo.", inicio: "pregunta", fijo: false, alerta: true, con: null },
   { id: "nuevo", grupo: "Siempre requiere aprobación", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, alerta: false, con: null },
 ] as const satisfies readonly { id: string; grupo: string; titulo: string; texto: string; inicio: "solo" | "pregunta"; fijo: boolean; alerta: boolean; con: string | null }[];
 export type IdAutonomia = (typeof AUTONOMIA)[number]["id"];

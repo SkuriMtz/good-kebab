@@ -115,3 +115,13 @@ describe("qué app hace cada cosa", () => {
     }
   });
 });
+
+describe("el recordatorio con plantilla (después de 24 horas)", () => {
+  it("arma el texto que le llega al cliente", async () => {
+    const { textoRecordatorio, PLANTILLA_RECORDATORIO } = await import("../src/lib/whatsapp/cloud");
+    expect(PLANTILLA_RECORDATORIO).toMatch(/^[a-z0-9_]{1,512}$/);
+    expect(textoRecordatorio(["Ana", "limpieza dental", "jueves, 10 de diciembre", "11:00"])).toBe(
+      "Hola Ana, te recordamos tu cita de limpieza dental el jueves, 10 de diciembre a las 11:00. Si necesitas cambiarla o cancelarla, contéstanos por aquí.",
+    );
+  });
+});

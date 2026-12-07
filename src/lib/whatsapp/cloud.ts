@@ -217,3 +217,91 @@ export async function tieneAcceso(
     return "no_se";
   }
 }
+
+/* ---------------- Plantillas del número del negocio (recordatorios fuera de las 24 h) ---------------- */
+
+/**
+ * La plantilla con la que Atendel recuerda una cita cuando ya pasaron más de 24 horas desde el
+ * último mensaje del cliente (WhatsApp solo deja escribir libre dentro de 24 h). Se crea sola en
+ * la cuenta de WhatsApp Business del negocio (tipo Utilidad) y Meta la revisa; mientras no la
+ * aprueba, el recordatorio no sale y se le avisa al dueño.
+ */
+export const PLANTILLA_RECORDATORIO = "atendel_recordatorio_cita";
+const IDIOMA_PLANTILLA = "es_MX";
+const CUERPO_RECORDATORIO = "Hola {{1}}, te recordamos tu cita de {{2}} el {{3}} a las {{4}}. Si necesitas cambiarla o cancelarla, contéstanos por aquí.";
+
+export type EstadoPlantilla = "aprobada" | "en_revision" | "rechazada" | "no_existe" | "no_se";
+
+/** ¿Cómo va la plantilla de recordatorios en la cuenta de WhatsApp Business del negocio? */
+export async function estadoPlantillaRecordatorio(token: string, wabaId: string): Promise<EstadoPlantilla> {
+  if (!ID_META.test(wabaId) || !secreto()) return "no_se";
+  try {
+    const q = new URLSearchParams({ name: PLANTILLA_RECORDATORIO, fields: "name,status,language", appsecret_proof: prueba(token) });
+    const r = await fetch(`${GRAPH}/${wabaId}/message_templates?${q}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000), cache: "no-store" });
+    if (!r.ok) return "no_se";
+    const datos = lista(obj(await r.json().catch(() => null)).data).map(obj);
+    const suya = datos.find((d) => d.name === PLANTILLA_RECORDATORIO && d.language === IDIOMA_PLANTILLA);
+    if (!suya) return "no_existe";
+    const estado = txt(suya.status, 30).toUpperCase();
+    return estado === "APPROVED" ? "aprobada" : estado === "REJECTED" || estado === "DISABLED" || estado === "PAUSED" ? "rechazada" : "en_revision";
+  } catch {
+    return "no_se";
+  }
+}
+
+/** Le pide a Meta crear la plantilla de recordatorios (tipo Utilidad, español de México). */
+export async function crearPlantillaRecordatorio(token: string, wabaId: string): Promise<boolean> {
+  if (!ID_META.test(wabaId) || !secreto()) return false;
+  try {
+    const r = await fetch(`${GRAPH}/${wabaId}/message_templates?appsecret_proof=${prueba(token)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: PLANTILLA_RECORDATORIO,
+        language: IDIOMA_PLANTILLA,
+        category: "UTILITY",
+        components: [{ type: "BODY", text: CUERPO_RECORDATORIO, example: { body_text: [["Ana", "limpieza dental", "jueves, 10 de diciembre", "11:00"]] } }],
+      }),
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** El texto del recordatorio con la plantilla (lo que le llega al cliente, para guardarlo). */
+export const textoRecordatorio = (v: [string, string, string, string]) => v.reduce((t, x, i) => t.replace(`{{${i + 1}}}`, x), CUERPO_RECORDATORIO);
+
+/** Manda el recordatorio con la plantilla aprobada. Las variables no aceptan saltos de línea ni tabuladores. */
+export async function mandarRecordatorioPlantilla(o: { token: string; phoneNumberId: string; a: string; variables: [string, string, string, string] }): Promise<ResultadoEnvio> {
+  if (!ID_META.test(o.phoneNumberId) || !NUMERO.test(o.a)) return { ok: false, error: "El número no es válido." };
+  if (!secreto()) return { ok: false, error: "Falta configurar META_APP_SECRET en Vercel." };
+  const variables = o.variables.map((v) => v.replace(/\s+/g, " ").trim().slice(0, 60) || "-");
+  try {
+    const r = await fetch(`${GRAPH}/${o.phoneNumberId}/messages?appsecret_proof=${prueba(o.token)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${o.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: o.a,
+        type: "template",
+        template: { name: PLANTILLA_RECORDATORIO, language: { code: IDIOMA_PLANTILLA }, components: [{ type: "body", parameters: variables.map((text) => ({ type: "text", text })) }] },
+      }),
+      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+    });
+    const j = obj(await r.json().catch(() => null));
+    if (r.ok) {
+      const waId = txt(obj(lista(j.messages)[0]).id, 200);
+      return waId ? { ok: true, waId } : { ok: false, error: "WhatsApp no confirmó el envío." };
+    }
+    const codigo = Number(obj(j.error).code);
+    if (codigo === 190 || codigo === 102) return { ok: false, error: "Tu conexión con Meta venció: vuelve a conectarla en Tu negocio → Apps.", vencida: true };
+    return { ok: false, error: `WhatsApp no mandó el recordatorio (error ${Number.isFinite(codigo) ? codigo : r.status}).` };
+  } catch {
+    return { ok: false, error: "WhatsApp no respondió. Intenta de nuevo en un momento." };
+  }
+}
