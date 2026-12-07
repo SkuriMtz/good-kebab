@@ -49,7 +49,7 @@ vi.mock("../src/lib/movimientos/horario", () => ({ dentroDeHorario: async () => 
 vi.mock("../src/lib/seguridad", async (orig) => ({ ...(await orig<object>()), pasarLimite: async () => pasa }));
 
 vi.mock("../src/lib/supabase/servicio", () => ({ clienteServicio: () => admin }));
-vi.mock("../src/lib/conexiones/tokens", async (orig) => ({ ...(await orig<object>()), conexionesVigentes: async () => conexiones }));
+vi.mock("../src/lib/conexiones/tokens", async (orig) => ({ ...(await orig<object>()), conexionesVigentes: async () => conexiones, obtenerToken: async () => ({ access_token: "rk_test_x" }) }));
 vi.mock("../src/lib/herramientas/preparar", () => ({
   corredor: () => async (h: Herramienta, args: Record<string, unknown>) => {
     corridas.push({ nombre: h.nombre, args });
@@ -80,6 +80,7 @@ const { porQueEspera } = await import("../src/lib/acciones");
 const { AJUSTES_INICIALES } = await import("../src/lib/ajustes");
 const { herramientaPorNombre } = await import("../src/lib/conexiones/registro");
 const { tocaRecordar } = await import("../src/lib/movimientos/recordar");
+const { revisarPagos, pagosRecientes } = await import("../src/lib/movimientos/pagos");
 
 const DUENO = "11111111-1111-4111-8111-111111111111";
 const TEL = "5215511112222";
@@ -323,5 +324,56 @@ describe("el recordatorio del día antes", () => {
     expect(tocaRecordar("2026-12-11", "America/Mexico_City", ahora)).toBe(false);
     expect(tocaRecordar("2026-12-10", "America/Mexico_City", new Date("2026-12-09T14:00:00Z"))).toBe(false);
     expect(tocaRecordar("2026-12-10", "America/Mexico_City", new Date("2026-12-10T03:00:00Z"))).toBe(false);
+  });
+});
+
+describe("los pagos que entran", () => {
+  const cargo = { id: "ch_nuevo123", amount: 120000, currency: "mxn", created: Math.floor(Date.now() / 1000) - 60, status: "succeeded", paid: true, description: "Blanqueamiento =HYPERLINK(\"x\")", billing_details: { name: "Ana López", email: "ana@correo.example" } };
+  const conFetch = () =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ data: [cargo, { ...cargo, id: "ch_fallido1", status: "failed" }] }), { status: 200 })),
+    );
+
+  it("lee los pagos aprobados de Stripe, limpios", async () => {
+    conFetch();
+    const r = await pagosRecientes("stripe", "rk_test_x", new AbortController().signal);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ id: "ch_nuevo123", monto: 1200, moneda: "MXN", quien: "Ana López", correo: "ana@correo.example", app: "Stripe" });
+    vi.unstubAllGlobals();
+  });
+
+  it("la primera vez solo guarda lo que ya había, sin avisar", async () => {
+    conFetch();
+    conexiones = [{ proveedor: "stripe", apps: ["stripe"], estado: "activa" }];
+    responder = (l) => (l.tabla === "conexiones" ? { data: [{ owner_id: DUENO }] } : l.tabla === "pagos_vistos" && l.op === "select" ? { count: 0 } : normal(l));
+    await revisarPagos(admin as never);
+    expect(llamadas.some((l) => l.tabla === "pagos_vistos" && l.op === "upsert")).toBe(true);
+    expect(avisos).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
+  it("un pago nuevo: te avisa y lo anota en tu hoja de pagos", async () => {
+    conFetch();
+    conexiones = [
+      { proveedor: "stripe", apps: ["stripe"], estado: "activa" },
+      { proveedor: "google", apps: ["google_sheets"], estado: "activa" },
+    ];
+    resultadoApp = async (h) => (h.nombre === "sheets_crear_hoja" ? "Listo: creé la hoja «Pagos — Atendel». Link: https://docs.google.com/spreadsheets/d/abcdefghij1234567890/edit" : "Listo.");
+    responder = (l) => {
+      if (l.tabla === "conexiones") return { data: [{ owner_id: DUENO }] };
+      if (l.tabla === "pagos_vistos" && l.op === "select") return { count: 4 };
+      if (l.tabla === "pagos_vistos" && l.op === "upsert") return { data: [{ pago_id: "ch_nuevo123" }] };
+      return normal(l);
+    };
+    await revisarPagos(admin as never);
+    expect(avisos.find((a) => a.tipo === "cobro_entro")?.corto).toBe("Entró un pago de $1,200.00 de Ana López por Stripe.");
+    const agregar = corridas.find((c) => c.nombre === "sheets_agregar_filas");
+    expect(agregar?.args.spreadsheetId).toBe("abcdefghij1234567890");
+    expect(agregar?.args.nombre_hoja).toBe("Pagos — Atendel");
+    const fila = (agregar?.args.filas as unknown[][])[0];
+    // No empieza con «=»: en la hoja es texto (y la herramienta igual lo pasa por celdaSegura)
+    expect(fila.slice(1)).toEqual(["Ana López", "ana@correo.example", "Blanqueamiento =HYPERLINK(\"x\")", 1200, "MXN", "Stripe", "ch_nuevo123"]);
+    vi.unstubAllGlobals();
   });
 });

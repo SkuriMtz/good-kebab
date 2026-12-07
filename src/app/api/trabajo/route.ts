@@ -8,6 +8,7 @@ import { apartarTarea, ejecutarTarea, tareasQueTocan } from "@/lib/tareas";
 import { FALLA_DE_IA, reintentable, trabajarPara } from "@/lib/trabajo";
 import { vigilarAgenda } from "@/lib/vigilar-agenda";
 import { recordarCitas } from "@/lib/movimientos/recordar";
+import { revisarPagos } from "@/lib/movimientos/pagos";
 import { vigilarCorreos } from "@/lib/vigilar-correos";
 import { pasarLimite, registrarEvento } from "@/lib/seguridad";
 
@@ -80,6 +81,11 @@ export async function POST(req: NextRequest) {
   // con su WhatsApp de avisos conectado, una vez al día (src/lib/afuera.ts)
   if (que === "afuera") {
     const r = await revisarAfuera(admin, 270_000);
+    return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
+  }
+  // Los pagos que entran (cada 10 minutos, migración 0044): Stripe y Mercado Pago → aviso y tu hoja de pagos
+  if (que === "pagos") {
+    const r = await revisarPagos(admin, 40_000);
     return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
   }
   // Tu agenda (cada 10 minutos, migración 0029): de las cuentas con Google Calendar o el calendario de Outlook

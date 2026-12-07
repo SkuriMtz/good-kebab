@@ -238,7 +238,7 @@ export const GRUPOS_AVISO = [
   { id: "cita_pronto", tema: "Agenda", titulo: "Tu próxima cita y tu agenda de mañana", tipos: ["cita_pronto", "agenda_manana"] },
   { id: "correos", tema: "Correo", titulo: "Correos importantes", texto: "Los que necesitan algo de ti, las respuestas listas para aprobar y los que siguen sin respuesta.", tipos: ["correo_importante", "correo_respuesta_lista", "correo_sin_respuesta"] },
   { id: "no_llego", tema: "Correo", titulo: "Lo que no llegó o no se pudo hacer", texto: "Un correo o mensaje que no llegó, correos que no pude revisar o algo que aprobaste y no se pudo hacer.", tipos: ["correo_rebote", "correo_sin_revisar", "mensaje_no_llego", "accion_fallo"] },
-  { id: "pago_entro", tema: "Dinero", titulo: "Entró un pago", tipos: ["pago_entro"] },
+  { id: "pago_entro", tema: "Dinero", titulo: "Entró un pago", tipos: ["pago_entro", "cobro_entro"] },
   { id: "dinero_problema", tema: "Dinero", titulo: "Problemas de dinero", texto: "Un pago que falló, una disputa o reembolso, o una factura que vence.", tipos: ["pago_fallido", "disputa_reembolso", "factura_vencida"] },
   { id: "pedidos", tema: "Dinero", titulo: "Un pedido espera", tipos: ["pedido_pendiente"] },
   { id: "espera_ok", tema: "Tu Bandeja", titulo: "Algo requiere tu aprobación", texto: "También cuando sigue esperando o hay algo para revisar.", tipos: ["accion_espera_ok", "accion_sigue_esperando", "oficina_espera"] },

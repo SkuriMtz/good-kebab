@@ -47,6 +47,8 @@ export const AVISOS = {
   correo_sin_revisar: { nivel: "importante", titulo: "No pude revisar unos correos", grupo: "correo" },
   // Dinero y ventas (de la revisión del día)
   pago_entro: { nivel: "info", titulo: "Entró un pago", grupo: "dinero" }, // 16
+  // Al momento (src/lib/movimientos/pagos.ts): lo importante del dueño
+  cobro_entro: { nivel: "importante", titulo: "Entró un pago" },
   pago_fallido: { nivel: "urgente", titulo: "Un pago falló" }, // 17
   disputa_reembolso: { nivel: "urgente", titulo: "Disputa o reembolso" }, // 18
   factura_vencida: { nivel: "importante", titulo: "Una factura vence o ya venció" }, // 19
