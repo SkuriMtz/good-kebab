@@ -6,7 +6,8 @@ import { registrarEvento } from "@/lib/seguridad";
 /**
  * POST /api/whatsapp/responder {id}: la base de datos lo llama al llegar un
  * mensaje de un cliente (migración 0022, pg_net). Aura contesta sola o deja
- * la respuesta en espera de tu aprobación (src/lib/whatsapp/responder.ts).
+ * la respuesta en espera de tu aprobación (src/lib/whatsapp/responder.ts), y
+ * luego hace en tus apps lo que el cliente pidió (src/lib/movimientos).
  *
  * Seguridad: solo con la llave que la base de datos guarda en su Vault
  * (cabecera x-atendel-llave), validada con llave_trabajo_valida(), igual
@@ -14,7 +15,8 @@ import { registrarEvento } from "@/lib/seguridad";
  */
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// Contesta (hasta ~45 s) y luego se mueve en tus apps (agendar, cobrar, guardar al cliente)
+export const maxDuration = 120;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const error = (mensaje: string, status: number) => NextResponse.json({ error: mensaje }, { status });

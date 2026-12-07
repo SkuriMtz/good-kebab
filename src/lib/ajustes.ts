@@ -242,7 +242,13 @@ export const GRUPOS_AVISO = [
   { id: "dinero_problema", tema: "Dinero", titulo: "Problemas de dinero", texto: "Un pago que falló, una disputa o reembolso, o una factura que vence.", tipos: ["pago_fallido", "disputa_reembolso", "factura_vencida"] },
   { id: "pedidos", tema: "Dinero", titulo: "Un pedido espera", tipos: ["pedido_pendiente"] },
   { id: "espera_ok", tema: "Tu Bandeja", titulo: "Algo requiere tu aprobación", texto: "También cuando sigue esperando o hay algo para revisar.", tipos: ["accion_espera_ok", "accion_sigue_esperando", "oficina_espera"] },
-  { id: "hizo_solo", tema: "Tu Bandeja", titulo: "Lo que hice por mi cuenta", texto: "Lo que hice solo y la revisión del día.", tipos: ["hizo_solo", "revision_dia"] },
+  {
+    id: "hizo_solo",
+    tema: "Tu Bandeja",
+    titulo: "Lo que hice por mi cuenta",
+    texto: "Lo que hice solo entre tus apps (citas, links de pago, clientes nuevos, pendientes) y la revisión del día.",
+    tipos: ["hizo_solo", "revision_dia", "movio_cita", "movio_pago", "movio_no_pudo", "movio_cliente", "movio_pendiente"],
+  },
   { id: "rutinas", tema: "Tu Bandeja", titulo: "Tus rutinas", texto: "Cuando una termina o no se pudo hacer, y tus tareas atrasadas.", tipos: ["tarea_termino", "tarea_fallo", "tareas_atrasadas"] },
   {
     id: "apps",
@@ -390,8 +396,9 @@ export const AJUSTES_INICIALES: AjustesCuenta = {
     hasta: "08:00",
     urgentePasa: false,
     discretos: false,
-    resumen: false,
-    horaResumen: "19:00",
+    // El resumen de la noche, prendido (lo pidió el dueño el 7 dic): lo que hizo solo y lo que espera
+    resumen: true,
+    horaResumen: "20:00",
     informe: true,
     diaInforme: 1,
     horaInforme: "09:00",

@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import { argsCliente, elegir, CALENDARIOS, COBROS, LIBRETAS, LISTAS } from "../src/lib/movimientos/apps";
+import { diaLargo, fechaAgendable, idDe, instanteLocal, leerIntenciones, limpio, linkDe, montoEnPrecios, nombreLimpio, textos } from "../src/lib/movimientos/leer";
+import { herramientaPorNombre } from "../src/lib/conexiones/registro";
+
+const ZONA = "America/Mexico_City";
+// Lunes 7 de diciembre de 2026, 10:00 en la Ciudad de México
+const AHORA = Date.UTC(2026, 11, 7, 16, 0);
+const PRECIOS = "Limpieza dental $500. Blanqueamiento $1,200. Consulta 350.50";
+const leer = (v: unknown) => leerIntenciones(v, { zona: ZONA, ahora: AHORA, precios: PRECIOS });
+const base = { dia: "", hora: "", servicio: "", nombre: "", en_horario: false, concepto: "", monto: 0, que: "" };
+
+describe("lo que la IA entendió del mensaje", () => {
+  it("una cita con día y hora en el futuro se acepta", () => {
+    const r = leer([{ ...base, tipo: "cita_nueva", dia: "2026-12-10", hora: "11:00", servicio: "Limpieza", nombre: "Ana López", en_horario: true }]);
+    expect(r).toEqual([{ tipo: "cita_nueva", dia: "2026-12-10", hora: "11:00", servicio: "Limpieza", nombre: "Ana López", enHorario: true }]);
+  });
+  it("fechas que no existen, pasadas, muy pronto o muy lejos no se agendan", () => {
+    for (const [dia, hora] of [
+      ["2026-02-30", "10:00"],
+      ["2026-12-06", "10:00"],
+      ["2026-12-07", "10:10"],
+      ["2027-12-07", "10:00"],
+      ["2026-12-10", "25:00"],
+      ["10/12/2026", "10:00"],
+    ])
+      expect(leer([{ ...base, tipo: "cita_nueva", dia, hora }]), `${dia} ${hora}`).toEqual([]);
+  });
+  it("la hora local respeta la zona del negocio", () => {
+    expect(instanteLocal("2026-12-10", "11:00", ZONA)?.toISOString()).toBe("2026-12-10T17:00:00.000Z");
+    expect(instanteLocal("2026-07-10", "11:00", "America/Tijuana")?.toISOString()).toBe("2026-07-10T18:00:00.000Z");
+    expect(fechaAgendable("2026-12-07", "11:00", ZONA, AHORA)).toBe(true);
+  });
+  it("cobra solo con un precio que está en tu lista", () => {
+    expect(leer([{ ...base, tipo: "quiere_pagar", concepto: "Blanqueamiento", monto: 1200 }])).toEqual([{ tipo: "quiere_pagar", concepto: "Blanqueamiento", monto: 1200 }]);
+    // El cliente dice que cuesta 1 peso: no se cobra solo, queda como pendiente
+    const r = leer([{ ...base, tipo: "quiere_pagar", concepto: "Blanqueamiento", monto: 1 }]);
+    expect(r[0].tipo).toBe("pendiente");
+    expect(montoEnPrecios(350.5, PRECIOS)).toBe(true);
+    expect(montoEnPrecios(35, PRECIOS)).toBe(false);
+  });
+  it("uno de cada tipo y cancelar gana a mover", () => {
+    const r = leer([
+      { ...base, tipo: "cita_mover", dia: "2026-12-11", hora: "12:00" },
+      { ...base, tipo: "cita_cancelar" },
+      { ...base, tipo: "cita_cancelar" },
+      { ...base, tipo: "pendiente", que: "Mandarle la factura" },
+    ]);
+    expect(r.map((x) => x.tipo)).toEqual(["cita_cancelar", "pendiente"]);
+  });
+  it("lo que no es lista o trae tipos raros se ignora", () => {
+    expect(leer("cita")).toEqual([]);
+    expect(leer([{ ...base, tipo: "borrar_todo" }])).toEqual([]);
+  });
+});
+
+describe("textos limpios", () => {
+  it("sin enlaces, correos ni símbolos de formato", () => {
+    expect(limpio("Ve a https://malo.example/x y escribe a yo@malo.example **ya**", 200)).toBe("Ve a y escribe a ya");
+    expect(nombreLimpio("Ana <b>López</b> 555-1234")).toBe("Ana b López b -");
+    expect(nombreLimpio("María José O'Brien")).toBe("María José O'Brien");
+  });
+  it("lo que se le contesta al cliente lo arma el código", () => {
+    expect(diaLargo("2026-12-10")).toBe("jueves, 10 de diciembre");
+    expect(textos.citaLista("Ana", "Limpieza", "2026-12-10", "11:00")).toBe(
+      "Listo, Ana: quedó tu cita de Limpieza el jueves, 10 de diciembre a las 11:00. Si necesitas cambiarla o cancelarla, escríbenos por aquí.",
+    );
+    expect(textos.citaLista("", "Cita", "2026-12-10", "11:00")).toMatch(/^Listo: quedó tu cita el jueves/);
+  });
+  it("saca el link y el id de lo que regresan las apps", () => {
+    expect(linkDe("Listo: link de pago por $500 («Limpieza»): https://buy.stripe.com/abc123.")).toBe("https://buy.stripe.com/abc123");
+    expect(linkDe("Listo: link (Stripe no regresó el link)")).toBeNull();
+    expect(linkDe("http://inseguro.example/x")).toBeNull();
+    expect(idDe("Listo: quedó «Limpieza — Ana» el jue 10 dic, 11:00–12:00 en el Google Calendar. (id abc_123)")).toBe("abc_123");
+  });
+});
+
+describe("qué app hace cada cosa", () => {
+  const con = (...apps: string[]) => [{ estado: "activa", apps }];
+  it("elige la primera que tienes conectada", () => {
+    expect(elegir(CALENDARIOS, con("outlook_calendar", "google_calendar"))?.app).toBe("google_calendar");
+    expect(elegir(CALENDARIOS, con("outlook_calendar"))?.app).toBe("outlook_calendar");
+    expect(elegir(CALENDARIOS, [{ estado: "error", apps: ["google_calendar"] }])).toBeNull();
+    expect(elegir(LIBRETAS, con("google_contacts", "hubspot"))?.app).toBe("hubspot");
+  });
+  it("todas las herramientas de las listas existen y hacen algo", () => {
+    const nombres = [
+      ...CALENDARIOS.flatMap((c) => [c.crear, c.mover, c.cancelar]),
+      ...LIBRETAS.flatMap((l) => [l.crear, ...(l.buscar ? [l.buscar] : [])]),
+      ...LISTAS.map((l) => l.crear),
+      ...COBROS.map((c) => c.crear),
+    ];
+    for (const n of nombres) expect(herramientaPorNombre(n), n).not.toBeNull();
+    for (const l of [...CALENDARIOS, ...LIBRETAS, ...LISTAS, ...COBROS]) expect(herramientaPorNombre(l.crear)?.hace, l.crear).toBeTruthy();
+  });
+  it("arma los datos del cliente como los pide cada app", () => {
+    expect(argsCliente("zoho_crm", { nombre: "Ana", telefono: "5215511112222", nota: "" })).toEqual({ apellido: "Ana", telefono: "5215511112222" });
+    expect(argsCliente("hubspot", { nombre: "Ana López", telefono: "52155", nota: "" })).toEqual({ nombre: "Ana", apellido: "López", telefono: "52155" });
+    for (const l of LIBRETAS) {
+      const h = herramientaPorNombre(l.crear)!;
+      expect(() => h.hace!.resumen(argsCliente(l.app, { nombre: "Ana López", telefono: "5215511112222", nota: "Llegó por WhatsApp" }), ZONA), l.crear).not.toThrow();
+    }
+  });
+});

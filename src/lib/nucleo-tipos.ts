@@ -225,6 +225,8 @@ export type ContextoHerramienta = {
   senal: AbortSignal;
   /** La zona horaria de la cuenta (por omisión, la de la Ciudad de México). */
   zona?: string;
+  /** El dueño de la cuenta (solo servidor): lo usan los movimientos que además avisan por WhatsApp. */
+  dueno?: string;
 };
 
 export type Herramienta = {

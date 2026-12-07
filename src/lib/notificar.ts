@@ -22,7 +22,7 @@ import { destinoWhatsapp, mandarAvisoWhatsapp } from "./whatsapp/aviso-plantilla
 
 export type NivelAviso = NivelPush;
 /** Los avisos de trabajo que hizo un empleado: van firmados con su nombre. */
-const FIRMADOS = new Set(["hizo_solo", "accion_espera_ok", "correo_respuesta_lista", "tarea_termino"]);
+const FIRMADOS = new Set(["hizo_solo", "accion_espera_ok", "correo_respuesta_lista", "tarea_termino", "movio_cita", "movio_pago", "movio_cliente", "movio_pendiente", "movio_no_pudo"]);
 
 type DefAviso = { nivel: NivelAviso; titulo: string; grupo?: string; siempre?: boolean };
 
@@ -54,6 +54,12 @@ export const AVISOS = {
   // Lo que Atendel hizo o quiere hacer
   accion_espera_ok: { nivel: "urgente", titulo: "Algo requiere tu aprobación", grupo: "pendientes" }, // 21
   hizo_solo: { nivel: "info", titulo: "Lo hice por mi cuenta", grupo: "hecho" }, // 13 y 22
+  // Lo que hizo solo entre tus apps por algo que pasó (src/lib/movimientos): lo importante, al momento
+  movio_cita: { nivel: "importante", titulo: "Lo hice en tu agenda" },
+  movio_pago: { nivel: "importante", titulo: "Le mandé un link de pago" },
+  movio_no_pudo: { nivel: "importante", titulo: "Un cliente pidió algo que no pude hacer" },
+  movio_cliente: { nivel: "info", titulo: "Guardé un cliente nuevo", grupo: "hecho" },
+  movio_pendiente: { nivel: "info", titulo: "Te dejé un pendiente", grupo: "hecho" },
   // Lo que revisó por ti
   revision_dia: { nivel: "importante", titulo: "Revisé todo por ti", grupo: "revision" }, // 26
   error_encontrado: { nivel: "urgente", titulo: "Encontré un problema que no puedo arreglar solo" }, // 28
@@ -87,7 +93,8 @@ export const AVISOS = {
   uso_80: { nivel: "importante", titulo: "Vas en el 80 % de tu semana", grupo: "uso" }, // 46
   limite_trabajo: { nivel: "urgente", titulo: "Se pausó el trabajo por su cuenta", grupo: "uso" }, // 47
   plan_cambio: { nivel: "importante", titulo: "Cambió tu plan" }, // 48 (lo pone la base: migración 0026)
-  resumen_dia: { nivel: "info", titulo: "Tu resumen del día", grupo: "informe" }, // 49
+  // Importante: así también llega por WhatsApp (decisión del dueño, 7 dic: «lo importante + resumen en la noche»)
+  resumen_dia: { nivel: "importante", titulo: "Tu resumen del día", grupo: "informe" }, // 49
   informe_semana: { nivel: "importante", titulo: "Tu informe de la semana", grupo: "informe" }, // 50
   // Lo que pasa afuera y puede afectar tu negocio (solo por WhatsApp; src/lib/afuera.ts)
   afecta_negocio: { nivel: "importante", titulo: "Algo que puede afectar tu negocio", grupo: "afuera" },

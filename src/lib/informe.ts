@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { limpiarAjustes } from "./ajustes";
-import { citarLineas } from "./avisos";
+import { citar, citarLineas } from "./avisos";
 import { conexionesSemana, cosechaMes } from "./cosecha";
 import { NOMBRE_PROVEEDOR } from "./conexiones/oauth";
 import { cargarCuenta } from "./cuenta";
@@ -35,6 +35,12 @@ type Numeros = {
   descartadas: number;
   esperanOk: number;
   citas: number;
+  /** Lo que hizo solo entre tus apps por lo que pidieron tus clientes (src/lib/movimientos). */
+  linksPago: number;
+  clientesNuevos: number;
+  pendientes: number;
+  /** Lo que hizo solo hoy, en una línea cada cosa (solo para el chat). */
+  hechasLista: string[];
   tareas: number;
   oficina: number;
   appsConProblema: string[];
@@ -43,6 +49,9 @@ type Numeros = {
 
 const HERRAMIENTAS_CORREO = ["gmail_enviar_correo", "outlook_enviar_correo"];
 const CITAS = /calendar_(crear|mover|cancelar)_evento/;
+const LINKS = /link_de_pago/;
+const CLIENTES = /contactos_crear|crear_contacto|crear_persona|crear_lead/;
+const PENDIENTES = /tareas_crear|todo_crear|crear_tarea/;
 
 async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zona: string): Promise<Numeros> {
   const cuenta = await cargarCuenta(admin, dueno);
@@ -51,13 +60,13 @@ async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zo
     admin.from("whatsapp_mensajes").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("direccion", "saliente").eq("autor", "lola").gte("creado_en", desde),
     admin.from("whatsapp_mensajes").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("direccion", "entrante").in("estado", ["esperando_ok", "sin_respuesta"]),
     admin.from("correos_vistos").select("mensaje_id", { count: "exact", head: true }).eq("owner_id", dueno).gte("visto_en", desde),
-    admin.from("acciones").select("herramienta, estado, origen, creado_en, resuelto_en").eq("owner_id", dueno).gte("creado_en", desde).limit(1000),
+    admin.from("acciones").select("herramienta, estado, origen, creado_en, resuelto_en, resumen").eq("owner_id", dueno).gte("creado_en", desde).limit(1000),
     admin.from("acciones").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("estado", "esperando"),
     admin.from("trabajos").select("titulo").eq("owner_id", dueno).gte("creado_en", desde).limit(500),
     admin.from("conexiones").select("proveedor, estado").eq("owner_id", dueno),
     admin.from("trabajo_uso").select("costo").eq("owner_id", dueno).gte("creado_en", inicioSemana(zona)),
   ]);
-  const lista = (acciones.data ?? []) as { herramienta: string; estado: string; origen: string; creado_en: string; resuelto_en: string | null }[];
+  const lista = (acciones.data ?? []) as { herramienta: string; estado: string; origen: string; creado_en: string; resuelto_en: string | null; resumen: string | null }[];
   // Lo que se hizo solo se guarda ya resuelto; lo que aprobaste, horas o minutos después
   const alMomento = (a: (typeof lista)[number]) => Boolean(a.resuelto_en) && new Date(a.resuelto_en!).getTime() - new Date(a.creado_en).getTime() < 10_000;
   const hechas = lista.filter((a) => a.estado === "hecha");
@@ -74,6 +83,14 @@ async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zo
     descartadas: lista.filter((a) => a.estado === "descartada").length,
     esperanOk: esperanOk.count ?? 0,
     citas: hechas.filter((a) => CITAS.test(a.herramienta)).length,
+    linksPago: hechas.filter((a) => LINKS.test(a.herramienta)).length,
+    clientesNuevos: hechas.filter((a) => a.origen === "whatsapp" && CLIENTES.test(a.herramienta)).length,
+    pendientes: hechas.filter((a) => a.origen !== "chat" && PENDIENTES.test(a.herramienta)).length,
+    hechasLista: hechas
+      .filter(alMomento)
+      .slice(-8)
+      .map((a) => String(a.resumen ?? "").trim())
+      .filter(Boolean),
     tareas: tit.filter((t) => t.startsWith("Tarea:")).length,
     oficina: tit.filter((t) => !t.startsWith("Tarea:")).length,
     appsConProblema: ((conexiones.data ?? []) as { proveedor: string; estado: string }[]).filter((c) => c.estado === "error").map((c) => NOMBRE_PROVEEDOR[c.proveedor as Proveedor] ?? c.proveedor),
@@ -81,7 +98,8 @@ async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zo
   };
 }
 
-const vacio = (n: Numeros) => !n.mensajes && !n.correos && !n.hechasSolo && !n.aprobadas && !n.descartadas && !n.citas && !n.tareas && !n.oficina && !n.esperanOk && !n.esperanRespuesta;
+const vacio = (n: Numeros) =>
+  !n.mensajes && !n.correos && !n.hechasSolo && !n.aprobadas && !n.descartadas && !n.citas && !n.linksPago && !n.clientesNuevos && !n.pendientes && !n.tareas && !n.oficina && !n.esperanOk && !n.esperanRespuesta;
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 /** Los renglones del informe (solo lo que tuvo algo). */
@@ -97,6 +115,16 @@ function renglones(n: Numeros): string[] {
       `- **Lo que hice:** ${plural(n.hechasSolo, "cosa", "cosas")} por mi cuenta y ${plural(n.aprobadas, "que aprobaste", "que aprobaste")}${n.descartadas ? `; descartaste ${n.descartadas}` : ""}.${n.esperanOk ? ` ${plural(n.esperanOk, "espera", "esperan")} tu aprobación.` : ""}`,
     );
   if (n.citas) r.push(`- **Citas:** ${plural(n.citas, "creada, movida o cancelada", "creadas, movidas o canceladas")}.`);
+  if (n.linksPago || n.clientesNuevos || n.pendientes)
+    r.push(
+      `- **Entre tus apps:** ${[
+        n.linksPago ? plural(n.linksPago, "link de pago mandado", "links de pago mandados") : "",
+        n.clientesNuevos ? plural(n.clientesNuevos, "cliente nuevo guardado", "clientes nuevos guardados") : "",
+        n.pendientes ? plural(n.pendientes, "pendiente anotado", "pendientes anotados") : "",
+      ]
+        .filter(Boolean)
+        .join(", ")}.`,
+    );
   if (n.tareas || n.oficina) r.push(`- **Tu Bandeja:** ${plural(n.tareas, "rutina terminada", "rutinas terminadas")} y ${plural(n.oficina, "cosa nueva", "cosas nuevas")} de la revisión del día.`);
   if (n.appsConProblema.length) r.push(`- **Apps con problema:** ${n.appsConProblema.join(", ")}. Vuelve a conectarlas en [Tu negocio → Apps](/panel?vista=negocio&tab=apps).`);
   if (n.usoTrabajo != null && n.usoTrabajo > 0) r.push(`- **Trabajo por mi cuenta:** llevo ${n.usoTrabajo} % de lo de esta semana.`);
@@ -107,6 +135,9 @@ function renglones(n: Numeros): string[] {
 function corto(n: Numeros, inicio: string): string {
   const partes = [
     n.mensajes ? plural(n.mensajes, "mensaje de clientes", "mensajes de clientes") : "",
+    n.citas ? plural(n.citas, "cita en tu agenda", "citas en tu agenda") : "",
+    n.linksPago ? plural(n.linksPago, "link de pago", "links de pago") : "",
+    n.clientesNuevos ? plural(n.clientesNuevos, "cliente nuevo", "clientes nuevos") : "",
     n.hechasSolo + n.aprobadas ? plural(n.hechasSolo + n.aprobadas, "cosa hecha", "cosas hechas") : "",
     n.correos ? plural(n.correos, "correo revisado", "correos revisados") : "",
     n.esperanOk + n.esperanRespuesta ? `${n.esperanOk + n.esperanRespuesta} ${n.esperanOk + n.esperanRespuesta === 1 ? "espera" : "esperan"} tu respuesta u OK` : "",
@@ -167,7 +198,7 @@ async function marcarSinNada(admin: SupabaseClient, dueno: string, tipo: "inform
   await admin.from("avisos_salida").insert({
     owner_id: dueno,
     tipo,
-    nivel: tipo === "informe_semana" ? "importante" : "info",
+    nivel: "importante",
     titulo: tipo === "informe_semana" ? "Tu informe de la semana" : "Tu resumen del día",
     texto: "Sin movimiento: no se mandó.",
     clave,
@@ -226,7 +257,8 @@ async function resumenDia(admin: SupabaseClient, dueno: string): Promise<boolean
     await marcarSinNada(admin, dueno, "resumen_dia", clave);
     return false;
   }
-  const chat = [`**Tu día con Atendel:**`, "", ...renglones(n)].join("\n");
+  const lo = n.hechasLista.length ? ["", "**Lo que hice solo hoy:**", ...n.hechasLista.map((x) => `- ${citar(x, 200)}`)] : [];
+  const chat = [`**Tu día con Atendel:**`, "", ...renglones(n), ...lo].join("\n");
   const r = await notificar(admin, dueno, { tipo: "resumen_dia", agente: "iris", chat, corto: corto(n, "Hoy"), clave });
   return r !== "repetido" && r !== "fallo";
 }

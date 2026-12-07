@@ -18,6 +18,11 @@ import { clienteServicio } from "./supabase/servicio";
  * - Un correo que saldría solo pasa además por el verificador de Reglas.
  * - Lo que pasa fuera del chat (tareas, trabajo por su cuenta) te lo avisa en
  *   «Avisos de Atendel».
+ * - RECETAS (src/lib/movimientos): cuando algo de fuera dispara un movimiento
+ *   (un cliente pide cita por WhatsApp), la IA solo EXTRAE datos con un esquema
+ *   fijo y el CÓDIGO arma los argumentos ya revisados (día, hora, nombre, un
+ *   precio de tu lista). Esas sí pueden hacerse solas aunque vengan de fuera
+ *   (`receta: true`), pero siguen «Qué hace solo» y el verificador de Reglas.
  * La tabla solo la escribe el servidor; el dueño la lee y decide.
  */
 
@@ -32,6 +37,13 @@ export type OpcionesAcciones = {
   conversacionId?: string | null;
   /** Para revisar lo que sale solo a otras personas (correos). */
   reglas?: Regla[];
+  /**
+   * Los argumentos los armó el código de una receta fija (src/lib/movimientos) con datos ya
+   * revisados, no la IA libre: lo de fuera no frena la acción (sí «Qué hace solo» y las Reglas).
+   */
+  receta?: boolean;
+  /** No avisar «Lo hice por mi cuenta» (quien la llama manda su propio aviso). */
+  callado?: boolean;
 };
 
 const TITULO = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.titulo])) as Record<string, string>;
@@ -56,7 +68,7 @@ export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<st
   const categoria = categoriaDe(h, args);
   if (!categoria) return "no se sabe qué tipo de acción es";
   if (o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y está configurado para requerir tu aprobación`;
-  if (o.externo()) return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps), y con eso nada se hace solo";
+  if (!o.receta && o.externo()) return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps), y con eso nada se hace solo";
   // Lo que les llega a otras personas pasa por el verificador de Reglas antes de salir solo
   const sale = h.hace?.textoQueSale?.(args) ?? "";
   if (hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» está configurado para requerir tu aprobación`;
@@ -143,26 +155,27 @@ async function avisarPermisos(dueno: string, e: ErrorPermiso, agente: "lola" | "
   });
 }
 
+/** Lo que pasó con una acción: hecha (con lo que dijo la app), esperando tu aprobación (con su id) o no se pudo ni guardar. */
+export type DesenlaceAccion = { estado: "hecho"; resultado: string } | { estado: "esperando"; id: string; motivo: string } | { estado: "no_guardada" };
+
 /**
- * Una herramienta que HACE algo, con la regla de «Qué hace solo» encima.
- * `hacer` la corre de verdad (con el token de la persona). Al modelo le
- * regresa "HECHO: …" o "NO SE HIZO TODAVÍA: …" para que nunca diga que hizo
- * algo que no se hizo.
+ * Una herramienta que HACE algo, con la regla de «Qué hace solo» encima, y lo que pasó (para los
+ * movimientos, que arman su propio aviso). `hacer` la corre de verdad (con el token de la persona).
  */
-export async function hacerOEsperar(
+export async function hacerOEsperarDetalle(
   dueno: string,
   h: Herramienta,
   args: Record<string, unknown>,
   o: OpcionesAcciones,
   hacer: () => Promise<string>,
   agente: "lola" | "clara" | "victor" | "iris",
-): Promise<string> {
-  // Si los datos no sirven, el modelo recibe el porqué (ErrorArgs) y nada se guarda
+): Promise<DesenlaceAccion> {
+  // Si los datos no sirven, se lanza el porqué (ErrorArgs) y nada se guarda
   const resumen = h.hace!.resumen(args, o.zona);
   const espera = await porQueEspera(h, args, o);
   if (espera) {
     const id = await guardarPendiente(dueno, h, args, resumen, espera, o);
-    if (!id) return "NO SE HIZO: no pude dejarlo listo para su aprobación (algo falló al guardarlo o ya hay demasiadas cosas esperando). Díselo en una frase.";
+    if (!id) return { estado: "no_guardada" };
     if (o.origen !== "chat") {
       const admin = clienteServicio();
       if (admin)
@@ -174,7 +187,7 @@ export async function hacerOEsperar(
           enlace: `/panel?aprobar=${id}`,
         });
     }
-    return `NO SE HIZO TODAVÍA: quedó esperando el OK del dueño («${resumen}»), porque ${espera}. Dile en una frase que lo dejaste listo y pon, en una línea aparte, este botón tal cual: [Aprobar y hacer](/panel?aprobar=${id}) — con un clic se hace. No digas que ya se hizo.`;
+    return { estado: "esperando", id, motivo: espera };
   }
   let resultado: string;
   try {
@@ -185,7 +198,7 @@ export async function hacerOEsperar(
     throw e;
   }
   await registrarHecha(dueno, h, args, resumen, resultado, o);
-  if (o.origen !== "chat") {
+  if (o.origen !== "chat" && !o.callado) {
     const admin = clienteServicio();
     if (admin)
       await notificar(admin, dueno, {
@@ -195,5 +208,25 @@ export async function hacerOEsperar(
         corto: `Hice esto por mi cuenta: ${limpiarCorto(resumen, 200)}.`,
       });
   }
-  return `HECHO: ${resultado}`;
+  return { estado: "hecho", resultado };
+}
+
+/**
+ * Una herramienta que HACE algo, con la regla de «Qué hace solo» encima.
+ * Al modelo le regresa "HECHO: …" o "NO SE HIZO TODAVÍA: …" para que nunca diga que hizo
+ * algo que no se hizo.
+ */
+export async function hacerOEsperar(
+  dueno: string,
+  h: Herramienta,
+  args: Record<string, unknown>,
+  o: OpcionesAcciones,
+  hacer: () => Promise<string>,
+  agente: "lola" | "clara" | "victor" | "iris",
+): Promise<string> {
+  const d = await hacerOEsperarDetalle(dueno, h, args, o, hacer, agente);
+  if (d.estado === "no_guardada") return "NO SE HIZO: no pude dejarlo listo para su aprobación (algo falló al guardarlo o ya hay demasiadas cosas esperando). Díselo en una frase.";
+  if (d.estado === "esperando")
+    return `NO SE HIZO TODAVÍA: quedó esperando el OK del dueño («${h.hace!.resumen(args, o.zona)}»), porque ${d.motivo}. Dile en una frase que lo dejaste listo y pon, en una línea aparte, este botón tal cual: [Aprobar y hacer](/panel?aprobar=${d.id}) — con un clic se hace. No digas que ya se hizo.`;
+  return `HECHO: ${d.resultado}`;
 }

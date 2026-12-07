@@ -70,7 +70,7 @@ export function corredor(supabase: SupabaseClient, userId: string, zona?: string
       if (esFallaDeLaApp(e, senal)) await contarFallaApp(userId, h.app);
     };
     try {
-      return await h.ejecutar(args, { token: () => token(p), senal, zona });
+      return await h.ejecutar(args, { token: () => token(p), senal, zona, dueno: userId });
     } catch (e) {
       if (status(e) !== 401) {
         await contar(e);
@@ -79,7 +79,7 @@ export function corredor(supabase: SupabaseClient, userId: string, zona?: string
       // El token ya no sirve: se renueva y se intenta una vez más
       await token(p, true);
       try {
-        return await h.ejecutar(args, { token: () => token(p), senal, zona });
+        return await h.ejecutar(args, { token: () => token(p), senal, zona, dueno: userId });
       } catch (e2) {
         if (status(e2) !== 401) {
           await contar(e2);

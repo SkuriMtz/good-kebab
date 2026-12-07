@@ -5,10 +5,10 @@ import { citar } from "@/lib/avisos";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { ErrorPermiso } from "@/lib/conexiones/http";
 import { limpiarCorto, notificar } from "@/lib/notificar";
-import { herramientaPorNombre } from "@/lib/conexiones/registro";
 import { conexionesVigentes } from "@/lib/conexiones/tokens";
 import { mensajeError } from "@/lib/herramientas/ciclo";
 import { corredor } from "@/lib/herramientas/preparar";
+import { buscarHerramienta } from "@/lib/movimientos/herramientas";
 import { createClient } from "@/lib/supabase/server";
 import { clienteServicio } from "@/lib/supabase/servicio";
 
@@ -80,7 +80,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     });
     return error(mensaje, status);
   };
-  const h = herramientaPorNombre(String(fila.herramienta));
+  // Las de las apps y las que además le avisan al cliente por WhatsApp (src/lib/movimientos)
+  const h = buscarHerramienta(String(fila.herramienta));
   if (!h?.hace || h.app !== fila.app) return fallo("Eso ya no se puede hacer desde aquí.", 409);
   const app = APP_POR_ID[h.app];
   const conexiones = await conexionesVigentes(supabase, user.id);

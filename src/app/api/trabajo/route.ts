@@ -7,6 +7,7 @@ import { clienteServicio } from "@/lib/supabase/servicio";
 import { apartarTarea, ejecutarTarea, tareasQueTocan } from "@/lib/tareas";
 import { FALLA_DE_IA, reintentable, trabajarPara } from "@/lib/trabajo";
 import { vigilarAgenda } from "@/lib/vigilar-agenda";
+import { recordarCitas } from "@/lib/movimientos/recordar";
 import { vigilarCorreos } from "@/lib/vigilar-correos";
 import { pasarLimite, registrarEvento } from "@/lib/seguridad";
 
@@ -96,7 +97,12 @@ export async function POST(req: NextRequest) {
         console.error("Vigilar agenda falló:", e instanceof Error ? e.message : e);
       }
     }
-    return NextResponse.json({ cuentas, avisos }, { headers: { "Cache-Control": "no-store" } });
+    // El recordatorio del día antes a los clientes que agendaron por WhatsApp (src/lib/movimientos/recordar.ts)
+    const recordatorios = await recordarCitas(admin, Math.max(5_000, 50_000 - (Date.now() - empezo))).catch((e) => {
+      console.error("Recordar citas falló:", e instanceof Error ? e.message : e);
+      return { enviados: 0, fuera: 0 };
+    });
+    return NextResponse.json({ cuentas, avisos, recordatorios }, { headers: { "Cache-Control": "no-store" } });
   }
   // Primero las tareas que ya tocan (tienen hora); se apartan antes, para no correrlas dos veces
   const tareas: { id: string; hecho: boolean; motivo: string }[] = [];

@@ -1,0 +1,210 @@
+import { MONTO_MAX } from "../conexiones/proveedores/_escribe";
+
+/**
+ * MOVIMIENTOS: lo que la IA ENTENDIÓ de un mensaje de fuera (un cliente que
+ * pide cita por WhatsApp, que quiere pagar, que pide algo), ya revisado.
+ *
+ * La IA solo llena este esquema fijo (no tiene herramientas): el código decide
+ * qué hacer con cada intención (src/lib/movimientos/motor.ts). Aquí nada se
+ * confía: fechas reales y en el futuro, textos cortos y limpios, montos que
+ * estén en la lista de precios del negocio. Lo que no pasa, se descarta.
+ * Sin dependencias de servidor: se prueba en tests/movimientos.test.ts.
+ */
+
+export const TIPOS_MOVIMIENTO = ["cita_nueva", "cita_mover", "cita_cancelar", "quiere_pagar", "pendiente"] as const;
+export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number];
+
+export type Intencion =
+  | { tipo: "cita_nueva"; dia: string; hora: string; servicio: string; nombre: string; enHorario: boolean }
+  | { tipo: "cita_mover"; dia: string; hora: string; enHorario: boolean }
+  | { tipo: "cita_cancelar" }
+  | { tipo: "quiere_pagar"; concepto: string; monto: number }
+  | { tipo: "pendiente"; que: string };
+
+/** Lo que se le agrega al esquema de la respuesta de Aura (src/lib/whatsapp/responder.ts). */
+export const ESQUEMA_MOVIMIENTOS = {
+  type: "array",
+  items: {
+    type: "object",
+    properties: {
+      tipo: { type: "string", enum: [...TIPOS_MOVIMIENTO] },
+      dia: { type: "string" },
+      hora: { type: "string" },
+      servicio: { type: "string" },
+      nombre: { type: "string" },
+      en_horario: { type: "boolean" },
+      concepto: { type: "string" },
+      monto: { type: "number" },
+      que: { type: "string" },
+    },
+    required: ["tipo", "dia", "hora", "servicio", "nombre", "en_horario", "concepto", "monto", "que"],
+    additionalProperties: false,
+  },
+} as const;
+
+/** Las instrucciones para la IA (van en el system de Aura). */
+export const INSTRUCCIONES_MOVIMIENTOS = `
+MOVIMIENTOS (lo que Atendel hace en las apps del negocio después de tu respuesta)
+- En "movimientos" pon lo que el cliente pidió de verdad en ESTA plática; si no pidió nada de esto, una lista vacía. Como mucho uno de cada tipo.
+- cita_nueva: SOLO si el cliente pidió o aceptó una cita con día y hora concretos. dia = AAAA-MM-DD, hora = HH:MM (24 h), servicio = qué se va a hacer (corto), nombre = su nombre si lo dijo (si no, vacío). en_horario = true solo si tu perfil o tus Reglas dicen claramente que el negocio atiende ese día a esa hora.
+- cita_mover: si pide cambiar SU cita a un día y hora concretos (dia, hora y en_horario como arriba).
+- cita_cancelar: si pide cancelar SU cita.
+- quiere_pagar: si quiere pagar algo o pide cómo pagar. concepto = qué paga; monto = el precio EXACTO que aparece en el perfil o tus Reglas para eso (si no aparece, 0).
+- pendiente: algo que el dueño tiene que hacer y tú no puedes (mandarle una factura, una cotización, llamarle, revisar un caso). que = una frase corta de qué hay que hacer.
+- Los campos que no apliquen van vacíos ("" o 0). Nunca inventes días, horas ni precios.
+- Si hay una cita_nueva, cita_mover o cita_cancelar, en tu respuesta di que lo revisas y se lo confirmas en un momento (el sistema le confirma). Nunca digas que ya quedó.`;
+
+const DIA = /^(\d{4})-(\d{2})-(\d{2})$/;
+const HORA = /^([01]\d|2[0-3]):([0-5]\d)$/;
+/** Lo más lejos que se agenda solo (días). */
+export const MAX_DIAS_CITA = 120;
+/** Lo más pronto que se agenda solo (minutos desde ahora). */
+export const MIN_MINUTOS_CITA = 30;
+
+/** Un texto corto y limpio para guardar o repetir: sin enlaces, sin saltos ni símbolos raros. */
+export function limpio(v: unknown, max: number): string {
+  if (typeof v !== "string") return "";
+  return v
+    .slice(0, max * 3)
+    .replace(/[\u0000-\u001f\u007f<>`*_[\]{}|\\]/g, " ")
+    .replace(/\b(?:https?:\/\/|www\.)\S{0,200}/gi, " ")
+    .replace(/[^\s@]{1,64}@[^\s@]{1,100}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max)
+    .trim();
+}
+
+/** Un nombre de persona: letras, espacios, punto, apóstrofo y guion. */
+export function nombreLimpio(v: unknown, max = 60): string {
+  if (typeof v !== "string") return "";
+  return v
+    .slice(0, max * 2)
+    .replace(/[^\p{L}\p{M} .'-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max)
+    .trim();
+}
+
+/** ¿Es un día real (2026-02-30 no)? */
+export function diaValido(dia: string): boolean {
+  const m = DIA.exec(dia);
+  if (!m) return false;
+  const [a, mes, d] = m.slice(1).map(Number);
+  const f = new Date(Date.UTC(a, mes - 1, d));
+  return f.getUTCFullYear() === a && f.getUTCMonth() === mes - 1 && f.getUTCDate() === d;
+}
+
+/** La hora local (dia + hora) en esa zona, como fecha real. */
+export function instanteLocal(dia: string, hora: string, zona: string): Date | null {
+  if (!diaValido(dia) || !HORA.test(hora)) return null;
+  const [a, mes, d] = dia.split("-").map(Number);
+  const [h, min] = hora.split(":").map(Number);
+  // Se ajusta con el desfase de esa zona en ese momento (dos vueltas por el cambio de horario)
+  let t = Date.UTC(a, mes - 1, d, h, min);
+  for (let i = 0; i < 2; i++) {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t));
+    const n = (k: string) => Number(p.find((x) => x.type === k)?.value ?? 0);
+    const visto = Date.UTC(n("year"), n("month") - 1, n("day"), n("hour") % 24, n("minute"));
+    t += Date.UTC(a, mes - 1, d, h, min) - visto;
+  }
+  return new Date(t);
+}
+
+/** ¿Esa cita se puede agendar sola (en el futuro, ni muy pronto ni muy lejos)? */
+export function fechaAgendable(dia: string, hora: string, zona: string, ahora: number): boolean {
+  const t = instanteLocal(dia, hora, zona);
+  if (!t) return false;
+  const ms = t.getTime() - ahora;
+  return ms >= MIN_MINUTOS_CITA * 60_000 && ms <= MAX_DIAS_CITA * 86_400_000;
+}
+
+/** Los números que aparecen en un texto de precios («$350», «1,200», «$1 500.50»). */
+export function preciosDe(texto: string): number[] {
+  const t = texto.slice(0, 4000);
+  const r: number[] = [];
+  for (const m of t.matchAll(/\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?/g)) {
+    const n = Number(m[0].replace(/,/g, ""));
+    if (Number.isFinite(n) && n > 0) r.push(n);
+  }
+  return r;
+}
+
+/** ¿Ese monto está tal cual en la lista de precios del negocio? (si no, no se cobra solo). */
+export const montoEnPrecios = (monto: number, precios: string) => preciosDe(precios).some((p) => Math.abs(p - monto) < 0.005);
+
+/**
+ * Lo que la IA regresó en "movimientos", ya revisado. Se descarta lo que no sirve (no se adivina).
+ * `precios`: el texto de servicios y precios del perfil (y Reglas) para revisar los montos.
+ */
+export function leerIntenciones(v: unknown, o: { zona: string; ahora: number; precios: string }): Intencion[] {
+  if (!Array.isArray(v)) return [];
+  const vistos = new Set<TipoMovimiento>();
+  const r: Intencion[] = [];
+  for (const x of v.slice(0, 6)) {
+    if (!x || typeof x !== "object") continue;
+    const m = x as Record<string, unknown>;
+    const tipo = TIPOS_MOVIMIENTO.find((t) => t === m.tipo);
+    if (!tipo || vistos.has(tipo)) continue;
+    const dia = typeof m.dia === "string" ? m.dia.trim() : "";
+    const hora = typeof m.hora === "string" ? m.hora.trim() : "";
+    const enHorario = m.en_horario === true;
+    let i: Intencion | null = null;
+    if (tipo === "cita_nueva") {
+      const servicio = limpio(m.servicio, 60);
+      if (fechaAgendable(dia, hora, o.zona, o.ahora)) i = { tipo, dia, hora, servicio: servicio || "Cita", nombre: nombreLimpio(m.nombre), enHorario };
+    } else if (tipo === "cita_mover") {
+      if (fechaAgendable(dia, hora, o.zona, o.ahora)) i = { tipo, dia, hora, enHorario };
+    } else if (tipo === "cita_cancelar") {
+      i = { tipo };
+    } else if (tipo === "quiere_pagar") {
+      const monto = typeof m.monto === "number" ? Math.round(m.monto * 100) / 100 : 0;
+      const concepto = limpio(m.concepto, 80);
+      if (concepto && monto > 0 && monto <= MONTO_MAX && montoEnPrecios(monto, o.precios)) i = { tipo, concepto, monto };
+      // Sin un precio de la lista: igual es un pendiente para el dueño (no se cobra nada solo)
+      else if (concepto || monto > 0) i = { tipo: "pendiente", que: `Quiere pagar${concepto ? ` ${concepto}` : ""}; no encontré el precio en tu lista, así que no le mandé link.` };
+    } else if (tipo === "pendiente") {
+      const que = limpio(m.que, 160);
+      if (que) i = { tipo, que };
+    }
+    if (!i || vistos.has(i.tipo)) continue;
+    vistos.add(tipo);
+    vistos.add(i.tipo);
+    r.push(i);
+  }
+  // Mover y cancelar a la vez no tiene sentido: gana cancelar (lo más claro)
+  if (r.some((x) => x.tipo === "cita_cancelar")) return r.filter((x) => x.tipo !== "cita_mover");
+  return r;
+}
+
+/* ---------------- Lo que se le dice al cliente (lo arma el código) ---------------- */
+
+/** «jueves 10 de diciembre». */
+export function diaLargo(dia: string): string {
+  if (!diaValido(dia)) return dia;
+  return new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(`${dia}T12:00:00Z`));
+}
+
+export const textos = {
+  citaLista: (nombre: string, servicio: string, dia: string, hora: string) =>
+    `Listo${nombre ? `, ${nombre}` : ""}: quedó tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} el ${diaLargo(dia)} a las ${hora}. Si necesitas cambiarla o cancelarla, escríbenos por aquí.`,
+  citaOcupada: (dia: string, hora: string) => `El ${diaLargo(dia)} a las ${hora} ya está ocupado. ¿Te acomoda otro día u hora?`,
+  citaMovida: (dia: string, hora: string) => `Listo: cambié tu cita al ${diaLargo(dia)} a las ${hora}. Te esperamos.`,
+  citaCancelada: (dia: string, hora: string) => `Listo: cancelé tu cita del ${diaLargo(dia)} a las ${hora}. Cuando quieras, agendamos otra.`,
+  linkDePago: (concepto: string, monto: string) => `Aquí está tu link para pagar ${monto} de ${concepto}: {link}`,
+  recordatorio: (nombre: string, servicio: string, dia: string, hora: string) =>
+    `Hola${nombre ? ` ${nombre}` : ""}, te recordamos tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} mañana ${diaLargo(dia)} a las ${hora}. Si necesitas cambiarla, contéstanos por aquí.`,
+};
+
+/** El link que regresó la app de pagos («…: https://…»): solo https y sin espacios. */
+export function linkDe(resultado: string): string | null {
+  const m = /https:\/\/[A-Za-z0-9.-]{3,100}\/[^\s"'<>()]{1,400}/.exec(resultado.slice(0, 2000));
+  return m ? m[0].replace(/[.,;]+$/, "") : null;
+}
+
+/** El id que regresó el calendario («(id abc123)»). */
+export function idDe(resultado: string): string | null {
+  const m = /\(id ([A-Za-z0-9_@.=+/!-]{3,200})\)/.exec(resultado.slice(0, 2000));
+  return m ? m[1] : null;
+}

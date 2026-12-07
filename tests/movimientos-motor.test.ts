@@ -1,0 +1,247 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Herramienta } from "../src/lib/nucleo-tipos";
+
+/* ---------- Una base de datos de mentira: anota cada consulta y contesta lo que diga la prueba ---------- */
+type Llamada = { tabla: string; op: string; datos?: unknown; filtros: [string, unknown][] };
+type Respuesta = { data?: unknown; count?: number | null; error?: unknown };
+/** Lo normal: lo que se guarda, se guarda (y regresa su id). */
+const normal = (l: Llamada): Respuesta =>
+  l.tabla === "acciones" && l.op === "insert" ? { data: { id: "33333333-3333-4333-8333-333333333333" } } : l.op === "upsert" ? { data: [{ telefono: "x" }] } : {};
+let responder: (l: Llamada) => Respuesta = normal;
+const llamadas: Llamada[] = [];
+const admin = {
+  from(tabla: string) {
+    const l: Llamada = { tabla, op: "select", filtros: [] };
+    const q: unknown = new Proxy(
+      {},
+      {
+        get(_, k) {
+          if (k === "then") {
+            llamadas.push(l);
+            const r = responder(l);
+            return (ok: (v: unknown) => void) => ok({ data: null, error: null, count: null, ...r });
+          }
+          return (...a: unknown[]) => {
+            const n = String(k);
+            if (["insert", "update", "upsert", "delete"].includes(n)) {
+              l.op = n;
+              l.datos = a[0];
+            } else if (["eq", "gt", "gte", "lt", "lte", "is", "in", "neq"].includes(n)) l.filtros.push([String(a[0]), a[1]]);
+            return q;
+          };
+        },
+      },
+    );
+    return q;
+  },
+};
+const filtro = (l: Llamada, k: string) => l.filtros.find(([c]) => c === k)?.[1];
+
+/* ---------- Lo de fuera, simulado ---------- */
+const corridas: { nombre: string; args: Record<string, unknown> }[] = [];
+let resultadoApp: (h: Herramienta, args: Record<string, unknown>) => Promise<string> = async () => "Listo.";
+const avisos: { tipo: string; chat?: string; corto: string }[] = [];
+const alCliente: { telefono: string; texto: string }[] = [];
+let conexiones: { proveedor: string; apps: string[]; estado: string }[] = [];
+
+vi.mock("../src/lib/supabase/servicio", () => ({ clienteServicio: () => admin }));
+vi.mock("../src/lib/conexiones/tokens", async (orig) => ({ ...(await orig<object>()), conexionesVigentes: async () => conexiones }));
+vi.mock("../src/lib/herramientas/preparar", () => ({
+  corredor: () => async (h: Herramienta, args: Record<string, unknown>) => {
+    corridas.push({ nombre: h.nombre, args });
+    return resultadoApp(h, args);
+  },
+}));
+vi.mock("../src/lib/notificar", async (orig) => ({
+  ...(await orig<object>()),
+  notificar: async (_a: unknown, _d: string, x: { tipo: string; chat?: string; corto: string }) => {
+    avisos.push(x);
+    return "enviado";
+  },
+  recordar: async () => "pendiente",
+}));
+vi.mock("../src/lib/movimientos/cliente", () => ({
+  mandarAlCliente: async (_a: unknown, _d: string, c: { telefono: string; texto: string }) => {
+    alCliente.push(c);
+    return { ok: true };
+  },
+  dentroDeVentana: async () => true,
+}));
+
+const { moverseTrasWhatsapp } = await import("../src/lib/movimientos/motor");
+const { buscarHerramienta, conWhatsapp } = await import("../src/lib/movimientos/herramientas");
+const { porQueEspera } = await import("../src/lib/acciones");
+const { AJUSTES_INICIALES } = await import("../src/lib/ajustes");
+const { herramientaPorNombre } = await import("../src/lib/conexiones/registro");
+const { tocaRecordar } = await import("../src/lib/movimientos/recordar");
+
+const DUENO = "11111111-1111-4111-8111-111111111111";
+const TEL = "5215511112222";
+const CITA_ID = "22222222-2222-4222-8222-222222222222";
+const ctx = (extra: Partial<Parameters<typeof moverseTrasWhatsapp>[1]> = {}) => ({
+  dueno: DUENO,
+  telefono: TEL,
+  nombrePerfil: "Ana López",
+  intenciones: [],
+  zona: "America/Mexico_City",
+  autonomia: { ...AJUSTES_INICIALES.autonomia },
+  reglas: [],
+  sospechoso: false,
+  ...extra,
+});
+const enUnosDias = () => {
+  const d = new Date(Date.now() + 3 * 86_400_000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+};
+
+beforeEach(() => {
+  llamadas.length = 0;
+  corridas.length = 0;
+  avisos.length = 0;
+  alCliente.length = 0;
+  conexiones = [{ proveedor: "google", apps: ["google_calendar", "google_contacts", "google_tasks"], estado: "activa" }];
+  resultadoApp = async () => "Listo.";
+  responder = normal;
+  delete process.env.ANTHROPIC_API_KEY;
+});
+
+describe("el motor de los movimientos", () => {
+  it("un cliente pide cita: la pone en tu calendario y te avisa", async () => {
+    const dia = enUnosDias();
+    resultadoApp = async (h) => (h.nombre.startsWith("google_contactos_buscar") ? "No hay contactos que coincidan." : "Listo: quedó la cita. (id ev123)");
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia, hora: "11:00", servicio: "Limpieza", nombre: "Ana López", enHorario: true }] }));
+    const cita = corridas.find((c) => c.nombre === "google_calendar_crear_evento__whatsapp");
+    expect(cita, JSON.stringify(corridas.map((c) => c.nombre))).toBeTruthy();
+    expect((cita!.args.base as Record<string, unknown>).inicio).toBe(`${dia}T11:00`);
+    expect(cita!.args.telefono).toBe(TEL);
+    expect(String(cita!.args.mensaje)).toMatch(/^Listo, Ana: quedó tu cita de Limpieza/);
+    expect(avisos.some((a) => a.tipo === "movio_cita" && /Agendé a Ana López/.test(a.corto))).toBe(true);
+    // El cliente nuevo también quedó en tus contactos
+    expect(corridas.some((c) => c.nombre === "google_contactos_crear")).toBe(true);
+  });
+
+  it("si la hora choca, le pide otra hora al cliente", async () => {
+    const { ErrorArgs } = await import("../src/lib/conexiones/http");
+    resultadoApp = async (h) => {
+      if (h.nombre.includes("crear_evento")) throw new ErrorArgs("No la creé: a esa hora ya hay otro evento (11:00–12:00).");
+      return "No hay contactos que coincidan.";
+    };
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "11:00", servicio: "Limpieza", nombre: "", enHorario: true }] }));
+    expect(alCliente.some((m) => /ya está ocupado/.test(m.texto))).toBe(true);
+    expect(avisos.some((a) => a.tipo === "movio_cita" && /ocupado/.test(a.corto))).toBe(true);
+  });
+
+  it("fuera de tu horario no agenda solo: te pide aprobación", async () => {
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "23:00", servicio: "Limpieza", nombre: "", enHorario: false }] }));
+    expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
+    expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert" && (l.datos as { herramienta: string }).herramienta === "google_calendar_crear_evento__whatsapp")).toBe(true);
+    expect(avisos.some((a) => a.tipo === "accion_espera_ok")).toBe(true);
+  });
+
+  it("solo cancela SU cita: sin una cita suya, no toca nada y te avisa", async () => {
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
+    expect(corridas.some((c) => c.nombre.includes("cancelar"))).toBe(false);
+    expect(avisos.some((a) => a.tipo === "movio_no_pudo")).toBe(true);
+    const busca = llamadas.find((l) => l.tabla === "citas_whatsapp" && l.op === "select");
+    expect(filtro(busca!, "telefono")).toBe(TEL);
+    expect(filtro(busca!, "owner_id")).toBe(DUENO);
+  });
+
+  it("cancela la suya con la hora y el título que se guardaron", async () => {
+    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "select" ? { data: { id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "Limpieza — Ana López" } } : normal(l));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
+    const c = corridas.find((x) => x.nombre === "google_calendar_cancelar_evento__whatsapp");
+    expect(c?.args.base).toEqual({ cuando: "2026-12-20T10:00", buscar: "Limpieza — Ana López" });
+    expect(c?.args.cita).toEqual({ accion: "cancelar", id: CITA_ID });
+  });
+
+  it("si intentó darle órdenes a Aura, nada de lo que pidió se mueve", async () => {
+    await moverseTrasWhatsapp(
+      admin as never,
+      ctx({ sospechoso: true, intenciones: [{ tipo: "quiere_pagar", concepto: "Limpieza", monto: 500 }, { tipo: "cita_cancelar" }] }),
+    );
+    expect(corridas.filter((c) => !c.nombre.startsWith("google_contactos"))).toEqual([]);
+  });
+
+  it("un link de pago, con Dinero en «con aprobación», espera tu OK", async () => {
+    conexiones = [{ proveedor: "stripe", apps: ["stripe"], estado: "activa" }];
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "quiere_pagar", concepto: "Limpieza", monto: 500 }] }));
+    expect(corridas).toEqual([]);
+    const espera = llamadas.find((l) => l.tabla === "acciones" && l.op === "insert");
+    expect((espera?.datos as { herramienta: string; categoria: string }).herramienta).toBe("stripe_crear_link_de_pago__whatsapp");
+    expect((espera?.datos as { categoria: string }).categoria).toBe("dinero");
+  });
+
+  it("lo que te toca a ti queda en tus tareas", async () => {
+    await moverseTrasWhatsapp(admin as never, ctx({ nombrePerfil: null, intenciones: [{ tipo: "pendiente", que: "Mandarle la factura de noviembre" }] }));
+    const t = corridas.find((c) => c.nombre === "google_tareas_crear");
+    expect(String(t?.args.titulo)).toBe(`+${TEL}: Mandarle la factura de noviembre`);
+  });
+});
+
+describe("las acciones que además avisan por WhatsApp", () => {
+  it("solo existen para el calendario y los cobros", () => {
+    expect(buscarHerramienta("google_calendar_crear_evento__whatsapp")?.app).toBe("google_calendar");
+    expect(buscarHerramienta("stripe_crear_link_de_pago__whatsapp")?.hace?.categoria).toBe("dinero");
+    expect(buscarHerramienta("gmail_enviar_correo__whatsapp")).toBeNull();
+    expect(buscarHerramienta("google_calendar_crear_evento")?.nombre).toBe("google_calendar_crear_evento");
+  });
+
+  it("el resumen dice qué le va a llegar al cliente; al verificador va lo que pidió", () => {
+    const h = buscarHerramienta("google_calendar_crear_evento__whatsapp")!;
+    const args = { base: { titulo: "Limpieza — Ana", inicio: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo, Ana: quedó tu cita.", revisar: "Limpieza" };
+    expect(h.hace!.resumen(args, "America/Mexico_City")).toMatch(/Google Calendar, y avisarle a Ana por WhatsApp: «Listo, Ana: quedó tu cita\.»/);
+    expect(h.hace!.textoQueSale!(args)).toBe("Limpieza");
+    expect(() => h.hace!.resumen({ ...args, telefono: "123" }, "America/Mexico_City")).toThrow();
+  });
+
+  it("no mueve una cita que no es de ese cliente", async () => {
+    const base = herramientaPorNombre("google_calendar_cancelar_evento")!;
+    const spy = vi.spyOn(base, "ejecutar");
+    responder = () => ({ data: null });
+    const h = conWhatsapp(base);
+    await expect(
+      h.ejecutar({ base: { cuando: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo.", cita: { accion: "cancelar", id: CITA_ID } }, { token: async () => ({ access_token: "x" }), senal: new AbortController().signal, dueno: DUENO }),
+    ).rejects.toThrow(/no es de ese cliente/);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it("al agendar guarda de quién es la cita y le confirma", async () => {
+    const base = herramientaPorNombre("google_calendar_crear_evento")!;
+    const spy = vi.spyOn(base, "ejecutar").mockResolvedValue("Listo: quedó. (id ev_9)");
+    const h = conWhatsapp(base);
+    const r = await h.ejecutar(
+      { base: { titulo: "Limpieza — Ana", inicio: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo, Ana: quedó tu cita.", cita: { accion: "crear", dia: "2026-12-20", hora: "10:00", servicio: "Limpieza", titulo: "Limpieza — Ana" } },
+      { token: async () => ({ access_token: "x" }), senal: new AbortController().signal, dueno: DUENO, zona: "America/Mexico_City" },
+    );
+    const guardada = llamadas.find((l) => l.tabla === "citas_whatsapp" && l.op === "insert")?.datos as Record<string, unknown>;
+    expect(guardada).toMatchObject({ owner_id: DUENO, telefono: TEL, evento_id: "ev_9", dia: "2026-12-20", hora: "10:00", inicio: "2026-12-20T16:00:00.000Z" });
+    expect(alCliente).toEqual([{ telefono: TEL, nombre: "Ana", texto: "Listo, Ana: quedó tu cita." }]);
+    expect(r).toMatch(/Le avisé a Ana por WhatsApp/);
+    spy.mockRestore();
+  });
+});
+
+describe("la regla de «Qué hace solo» con recetas", () => {
+  const h = { hace: { categoria: "citas" as const, resumen: () => "x" } };
+  const o = { autonomia: { ...AJUSTES_INICIALES.autonomia }, origen: "whatsapp" as const, externo: () => true, zona: "America/Mexico_City" };
+  it("algo de fuera frena a la IA libre, pero no a una receta del código", async () => {
+    expect(await porQueEspera(h, {}, o)).toMatch(/cosas de fuera/);
+    expect(await porQueEspera(h, {}, { ...o, receta: true })).toBeNull();
+  });
+  it("la receta igual respeta «Qué hace solo»", async () => {
+    expect(await porQueEspera(h, {}, { ...o, receta: true, autonomia: { ...o.autonomia, citas: "pregunta" } })).toMatch(/requerir tu aprobación/);
+  });
+});
+
+describe("el recordatorio del día antes", () => {
+  it("sale el día anterior, de 10:00 a 20:00 de tu zona", () => {
+    // 9 de diciembre, 11:00 en la Ciudad de México
+    const ahora = new Date("2026-12-09T17:00:00Z");
+    expect(tocaRecordar("2026-12-10", "America/Mexico_City", ahora)).toBe(true);
+    expect(tocaRecordar("2026-12-11", "America/Mexico_City", ahora)).toBe(false);
+    expect(tocaRecordar("2026-12-10", "America/Mexico_City", new Date("2026-12-09T14:00:00Z"))).toBe(false);
+    expect(tocaRecordar("2026-12-10", "America/Mexico_City", new Date("2026-12-10T03:00:00Z"))).toBe(false);
+  });
+});
