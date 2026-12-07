@@ -58,6 +58,8 @@ export async function recordarCitas(admin: SupabaseClient, tiempo = 15_000): Pro
     .is("recordatorio", null)
     .gte("inicio", new Date(ahora.getTime() + 6 * 3_600_000).toISOString())
     .lte("inicio", new Date(ahora.getTime() + 48 * 3_600_000).toISOString())
+    // La que se agendó hace poco ya trae su confirmación: no hace falta recordarla (ni la que apenas se está apartando)
+    .lt("creado_en", new Date(ahora.getTime() - 12 * 3_600_000).toISOString())
     .order("inicio", { ascending: true })
     .limit(100);
   const ajustes = new Map<string, AjustesCuenta>();

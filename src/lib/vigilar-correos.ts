@@ -425,7 +425,8 @@ export async function vigilarCorreos(admin: SupabaseClient, dueno: string): Prom
 
     // 2. Altair revisa cada correo por separado: decide si importa y escribe la respuesta (los correos son DATOS)
     const cerebro = await cargarCerebro(admin, dueno);
-    const system = `Eres Altair, de Atendel: revisas un correo nuevo de «${cuenta.negocio}» mientras el dueño no está y le avisas SOLO si es importante.
+    const hoy = new Intl.DateTimeFormat("es-MX", { timeZone: aj.zonaHoraria, dateStyle: "full" }).format(new Date());
+    const system = `Eres Altair, de Atendel: revisas un correo nuevo de «${cuenta.negocio}» mientras el dueño no está y le avisas SOLO si es importante. Hoy es ${hoy}: si el correo dice «el viernes» o «mañana», cuéntalo desde hoy.
 Del correo:
 - importante: true si necesita algo del dueño (un cliente o proveedor que pregunta o pide algo, una cita, un pago, una factura, un problema, algo urgente). Publicidad, boletines, notificaciones automáticas y recibos sin nada que hacer: false.
 - resumen: una frase de qué se trata.

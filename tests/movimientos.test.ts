@@ -50,6 +50,12 @@ describe("lo que la IA entendió del mensaje", () => {
     expect(precioDelConcepto("Consulta completa", 350, lista)).toBe(false);
     expect(precioDelConcepto("Corte de cabello", 250, lista)).toBe(true);
     expect(precioDelConcepto("Pago", 800, lista)).toBe(false);
+    // En un solo renglón con comas: cada precio con su servicio
+    const renglon = "Limpieza $500, Blanqueamiento $2,500 y uñas acrílicas $350";
+    expect(precioDelConcepto("Limpieza", 500, renglon)).toBe(true);
+    expect(precioDelConcepto("Limpieza", 2500, renglon)).toBe(false);
+    expect(precioDelConcepto("Uñas acrílicas", 350, renglon)).toBe(true);
+    expect(precioDelConcepto("Uñas", 350, "Uñas $350")).toBe(true);
   });
   it("uno de cada tipo y cancelar gana a mover", () => {
     const r = leer([

@@ -128,25 +128,31 @@ const sinAcentos = (t: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 /** Palabras que no dicen qué servicio es. */
-const VACIAS = new Set(["para", "por", "con", "del", "los", "las", "una", "unos", "unas", "que", "sesion", "servicio", "pago", "pagar", "precio", "total", "cita"]);
+// Ojo: sin «unas» (así queda «uñas» sin la tilde)
+const VACIAS = new Set(["para", "por", "con", "del", "los", "las", "que", "sesion", "servicio", "pago", "pagar", "precio", "total", "cita"]);
 const palabrasDe = (t: string) => sinAcentos(t).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4 && !VACIAS.has(w));
 
-/** Los precios de un pedazo de texto: SOLO con signo de pesos («$350», «$ 1,200.50») o «pesos»/«MXN» después (nunca horas, teléfonos ni porcentajes). */
-export function preciosDe(texto: string): number[] {
-  const t = texto.slice(0, 4000);
-  const r: number[] = [];
-  const NUM = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d{1,7}(?:\\.\\d{1,2})?)";
-  for (const m of t.matchAll(new RegExp(`\\$\\s?${NUM}(?![\\d:%])|${NUM}\\s?(?:pesos|mxn)\\b`, "gi"))) {
+const NUM = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d{1,7}(?:\\.\\d{1,2})?)";
+const PRECIO = new RegExp(`\\$\\s?${NUM}(?![\\d:%])|${NUM}\\s?(?:pesos|mxn)\\b`, "gi");
+
+/** Los precios de un texto con dónde termina cada uno: SOLO con signo de pesos («$350», «$ 1,200.50») o «pesos»/«MXN» después (nunca horas, teléfonos ni porcentajes). */
+function preciosConFin(texto: string): { n: number; inicio: number; fin: number }[] {
+  const r: { n: number; inicio: number; fin: number }[] = [];
+  for (const m of texto.slice(0, 4000).matchAll(PRECIO)) {
     const n = Number((m[1] ?? m[2] ?? "").replace(/,/g, ""));
-    if (Number.isFinite(n) && n > 0) r.push(n);
+    if (Number.isFinite(n) && n > 0) r.push({ n, inicio: m.index ?? 0, fin: (m.index ?? 0) + m[0].length });
   }
   return r;
 }
 
+export const preciosDe = (texto: string): number[] => preciosConFin(texto).map((p) => p.n);
+
 /**
- * ¿Ese monto es EL precio de ese servicio en tu lista? Se busca el renglón (o la frase) que más
- * se parece a lo que quiere pagar, y el monto tiene que estar en ese mismo renglón, con signo de
- * pesos. Así un cliente no puede pagar una consulta con el precio de otra cosa (ni con una hora).
+ * ¿Ese monto es EL precio de ese servicio en tu lista? Cada precio va con las palabras que tiene
+ * ANTES (desde el precio anterior o el inicio del renglón): «Limpieza $500, Blanqueamiento $2,500»
+ * da Limpieza → 500 y Blanqueamiento → 2,500. Gana el pedazo que más se parece a lo que quiere
+ * pagar, y el monto tiene que ser su precio. Así un cliente no puede pagar una cosa con el precio
+ * de otra (ni con una hora o un teléfono).
  */
 export function precioDelConcepto(concepto: string, monto: number, precios: string): boolean {
   const palabras = palabrasDe(concepto);
@@ -154,17 +160,18 @@ export function precioDelConcepto(concepto: string, monto: number, precios: stri
   let mejor = 0;
   let candidatos: number[] = [];
   for (const renglon of precios.slice(0, 4000).split(/[\n;•·|]/)) {
-    for (const frase of renglon.split(/\.\s+(?=\D)/)) {
-      const reales = new Set(palabrasDe(frase));
-      const puntos = palabras.filter((p) => reales.has(p)).length;
+    let desde = 0;
+    for (const p of preciosConFin(renglon)) {
+      const pedazo = renglon.slice(desde, p.inicio);
+      desde = p.fin;
+      const reales = new Set(palabrasDe(pedazo));
+      const puntos = palabras.filter((w) => reales.has(w)).length;
       if (!puntos || puntos < mejor) continue;
-      const suyos = preciosDe(frase);
-      if (!suyos.length) continue;
       if (puntos > mejor) {
         mejor = puntos;
         candidatos = [];
       }
-      candidatos.push(...suyos);
+      candidatos.push(p.n);
     }
   }
   return candidatos.some((p) => Math.abs(p - monto) < 0.005);

@@ -174,6 +174,16 @@ describe("el motor de los movimientos", () => {
     expect(avisos.some((a) => a.tipo === "movio_no_pudo")).toBe(true);
   });
 
+  it("con dos citas, no adivina cuál cancelar: te avisa", async () => {
+    responder = (l) =>
+      l.tabla === "citas_whatsapp" && l.op === "select"
+        ? { data: [{ id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "A" }, { id: CITA_ID, app: "google_calendar", dia: "2026-12-22", hora: "10:00", titulo: "B" }] }
+        : normal(l);
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
+    expect(corridas.some((c) => c.nombre.includes("cancelar"))).toBe(false);
+    expect(avisos.some((a) => a.tipo === "movio_no_pudo" && /no sé cuál/.test(a.chat ?? ""))).toBe(true);
+  });
+
   it("solo cancela SU cita: sin una cita suya, no toca nada y te avisa", async () => {
     await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
     expect(corridas.some((c) => c.nombre.includes("cancelar"))).toBe(false);
@@ -184,7 +194,7 @@ describe("el motor de los movimientos", () => {
   });
 
   it("cancela la suya con la hora y el título que se guardaron", async () => {
-    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "select" ? { data: { id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "Limpieza — Ana López" } } : normal(l));
+    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "select" ? { data: [{ id: CITA_ID, app: "google_calendar", dia: "2026-12-20", hora: "10:00", titulo: "Limpieza — Ana López" }] } : normal(l));
     await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_cancelar" }] }));
     const c = corridas.find((x) => x.nombre === "google_calendar_cancelar_evento__whatsapp");
     expect(c?.args.base).toEqual({ cuando: "2026-12-20T10:00", buscar: "Limpieza — Ana López" });
@@ -231,6 +241,35 @@ describe("las acciones que además avisan por WhatsApp", () => {
     expect(() => h.hace!.resumen({ ...args, telefono: "123" }, "America/Mexico_City")).toThrow();
   });
 
+  it("si otro mensaje ya apartó esa cita, no se crea otra ni se confirma dos veces", async () => {
+    const base = herramientaPorNombre("google_calendar_crear_evento")!;
+    const spy = vi.spyOn(base, "ejecutar");
+    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "insert" ? { error: { code: "23505" } } : normal(l));
+    await expect(
+      conWhatsapp(base).ejecutar(
+        { base: { titulo: "Limpieza — Ana", inicio: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo.", cita: { accion: "crear", dia: "2026-12-20", hora: "10:00", servicio: "Limpieza", titulo: "Limpieza — Ana" } },
+        { token: async () => ({ access_token: "x" }), senal: new AbortController().signal, dueno: DUENO },
+      ),
+    ).rejects.toThrow(/ya quedó apartada/);
+    expect(spy).not.toHaveBeenCalled();
+    expect(alCliente).toEqual([]);
+    spy.mockRestore();
+  });
+
+  it("si el calendario falla, suelta lo apartado", async () => {
+    const base = herramientaPorNombre("google_calendar_crear_evento")!;
+    const spy = vi.spyOn(base, "ejecutar").mockRejectedValue(new Error("se cayó"));
+    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "insert" ? { data: { id: CITA_ID } } : normal(l));
+    await expect(
+      conWhatsapp(base).ejecutar(
+        { base: { titulo: "Limpieza — Ana", inicio: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo.", cita: { accion: "crear", dia: "2026-12-20", hora: "10:00", servicio: "Limpieza", titulo: "Limpieza — Ana" } },
+        { token: async () => ({ access_token: "x" }), senal: new AbortController().signal, dueno: DUENO },
+      ),
+    ).rejects.toThrow(/se cayó/);
+    expect(llamadas.some((l) => l.tabla === "citas_whatsapp" && l.op === "delete")).toBe(true);
+    spy.mockRestore();
+  });
+
   it("no mueve una cita que no es de ese cliente", async () => {
     const base = herramientaPorNombre("google_calendar_cancelar_evento")!;
     const spy = vi.spyOn(base, "ejecutar");
@@ -246,13 +285,18 @@ describe("las acciones que además avisan por WhatsApp", () => {
   it("al agendar guarda de quién es la cita y le confirma", async () => {
     const base = herramientaPorNombre("google_calendar_crear_evento")!;
     const spy = vi.spyOn(base, "ejecutar").mockResolvedValue("Listo: quedó. (id ev_9)");
+    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "insert" ? { data: { id: CITA_ID } } : normal(l));
     const h = conWhatsapp(base);
     const r = await h.ejecutar(
       { base: { titulo: "Limpieza — Ana", inicio: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo, Ana: quedó tu cita.", cita: { accion: "crear", dia: "2026-12-20", hora: "10:00", servicio: "Limpieza", titulo: "Limpieza — Ana" } },
       { token: async () => ({ access_token: "x" }), senal: new AbortController().signal, dueno: DUENO, zona: "America/Mexico_City" },
     );
     const guardada = llamadas.find((l) => l.tabla === "citas_whatsapp" && l.op === "insert")?.datos as Record<string, unknown>;
-    expect(guardada).toMatchObject({ owner_id: DUENO, telefono: TEL, evento_id: "ev_9", dia: "2026-12-20", hora: "10:00", inicio: "2026-12-20T16:00:00.000Z" });
+    expect(guardada).toMatchObject({ owner_id: DUENO, telefono: TEL, dia: "2026-12-20", hora: "10:00", inicio: "2026-12-20T16:00:00.000Z" });
+    // Se apartó ANTES de crear el evento y luego se le puso el id que dio el calendario
+    const orden = llamadas.filter((l) => l.tabla === "citas_whatsapp").map((l) => l.op);
+    expect(orden).toEqual(["insert", "update"]);
+    expect((llamadas.find((l) => l.tabla === "citas_whatsapp" && l.op === "update")?.datos as Record<string, unknown>).evento_id).toBe("ev_9");
     expect(alCliente).toEqual([{ telefono: TEL, nombre: "Ana", texto: "Listo, Ana: quedó tu cita." }]);
     expect(r).toMatch(/Le avisé a Ana por WhatsApp/);
     spy.mockRestore();

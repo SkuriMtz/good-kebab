@@ -17,7 +17,7 @@ import { argsCliente, CALENDARIOS, COBROS, elegir, LIBRETAS, LISTAS } from "./ap
 import { hashIp, pasarLimite } from "../seguridad";
 import { mandarAlCliente, pedirPlantillaSiFalta } from "./cliente";
 import { dentroDeHorario } from "./horario";
-import { conWhatsapp, type CitaArgs } from "./herramientas";
+import { conWhatsapp, YA_APARTADA, type CitaArgs } from "./herramientas";
 import { diaLargo, textos, type Intencion } from "./leer";
 
 /**
@@ -50,7 +50,9 @@ export type ContextoMovimiento = {
   horario: string;
 };
 
-const TIEMPO_MS = 20_000;
+const TIEMPO_MS = 15_000;
+/** Lo más que se le dedica a los movimientos de un mensaje (Aura ya usó hasta ~45 s de los 120 de la ruta). */
+const PRESUPUESTO_MS = 50_000;
 /** Lo más que un número puede tener agendado a la vez por WhatsApp (más, lo agendas tú). */
 const MAX_CITAS_POR_NUMERO = 2;
 /** Topes de movimientos (para que nadie llene tu agenda ni tu lista de aprobaciones). */
@@ -62,6 +64,7 @@ const CHOCA = /a esa hora ya hay/;
 const nombreApp = (app: string) => (APP_POR_ID as Record<string, { nombre: string } | undefined>)[app]?.nombre ?? "tu app";
 
 export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovimiento): Promise<string[]> {
+  const empezo = Date.now();
   const hechos: string[] = [];
   const conexiones = await conexionesVigentes(admin, c.dueno).catch(() => []);
   const correr = corredor(admin, c.dueno, c.zona);
@@ -120,6 +123,11 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
   }
 
   for (const i of c.intenciones) {
+    // Un tope de tiempo para todo (la ruta vive 120 s y antes contestó): lo que no alcance, te lo dejo dicho
+    if (Date.now() - empezo > PRESUPUESTO_MS) {
+      await avisar("movio_no_pudo", `${citar(quien, 80)} pidió varias cosas por WhatsApp y no me alcanzó el tiempo para todas. Revisa la plática.`, `${quien} pidió varias cosas; revisa la plática.`);
+      break;
+    }
     try {
       if (i.tipo === "cita_nueva") await citaNueva(i);
       else if (i.tipo === "cita_mover" || i.tipo === "cita_cancelar") await citaCambia(i);
@@ -158,6 +166,8 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
     const h = herramientaPorNombre(libreta.crear);
     if (!h) return;
     const d = await hacer(h, argsCliente(libreta.app, { nombre, telefono: c.telefono, nota: "Llegó por WhatsApp (lo guardó Atendel)." }));
+    // Si la app falló, se suelta el número para intentarlo con su siguiente mensaje
+    if (d.estado === "error" || d.estado === "no_guardada") await admin.from("clientes_whatsapp").delete().eq("owner_id", c.dueno).eq("telefono", c.telefono);
     if (d.estado === "hecho") {
       hechos.push("cliente");
       await avisar("movio_cliente", `Guardé a ${citar(quien, 80)} como cliente nuevo en ${nombreApp(libreta.app)} (te escribió por primera vez por WhatsApp).`, `Guardé a ${quien} como cliente nuevo en ${nombreApp(libreta.app)}.`);
@@ -228,6 +238,8 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       // Para que el recordatorio del día antes pueda salir aunque pasen 24 horas (lo pide a Meta una vez)
       await pedirPlantillaSiFalta(admin, c.dueno).catch(() => undefined);
     } else if (d.estado === "error") {
+      // Otro mensaje del mismo cliente ya la apartó (y la confirmó): nada más que hacer
+      if (d.error.startsWith(YA_APARTADA)) return;
       if (d.deArgs && CHOCA.test(d.error)) {
         // Choca con otra cita: se le pide otra hora al cliente
         const envio = await mandarAlCliente(admin, c.dueno, { telefono: c.telefono, nombre: c.nombrePerfil, texto: textos.citaOcupada(i.dia, i.hora) });
@@ -244,7 +256,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
 
   async function citaCambia(i: Extract<Intencion, { tipo: "cita_mover" | "cita_cancelar" }>) {
     // Solo SUS citas: las que Atendel le agendó a este número y que todavía no pasan
-    const { data: fila } = await admin
+    const { data: filas } = await admin
       .from("citas_whatsapp")
       .select("id, app, dia, hora, titulo, servicio")
       .eq("owner_id", c.dueno)
@@ -252,9 +264,18 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       .eq("estado", "activa")
       .gt("inicio", new Date().toISOString())
       .order("inicio", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+      .limit(3);
     const que = i.tipo === "cita_cancelar" ? "cancelar" : "mover";
+    // Con más de una cita, no se adivina cuál: te toca a ti
+    if ((filas ?? []).length > 1) {
+      await avisar(
+        "movio_no_pudo",
+        `${citar(quien, 80)} pidió ${que} su cita por WhatsApp, pero tiene ${(filas ?? []).length} próximas y no sé cuál. Revísalo tú en tu agenda.`,
+        `${quien} pidió ${que} una de sus citas; revísalo tú.`,
+      );
+      return;
+    }
+    const fila = (filas ?? [])[0];
     if (!fila) {
       await avisar(
         "movio_no_pudo",
@@ -310,6 +331,16 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       return;
     }
     const h = conWhatsapp(herramientaPorNombre(cobro.crear)!);
+    // El mismo link al mismo cliente no se repite en 30 minutos (hecho o esperando tu aprobación)
+    const { count: reciente } = await admin
+      .from("acciones")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", c.dueno)
+      .eq("herramienta", h.nombre)
+      .eq("args->>telefono", c.telefono)
+      .in("estado", ["esperando", "haciendo", "hecha"])
+      .gte("creado_en", new Date(Date.now() - 30 * 60_000).toISOString());
+    if ((reciente ?? 0) > 0) return;
     const d = await hacer(h, { base: { concepto: i.concepto, monto: i.monto }, telefono: c.telefono, nombre, mensaje: textos.linkDePago(i.concepto, monto), revisar: i.concepto });
     if (d.estado === "hecho") {
       hechos.push("pago");

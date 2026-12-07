@@ -24,6 +24,8 @@ import { diaValido, idDe, instanteLocal, limpio, linkDe, nombreLimpio } from "./
  */
 
 export const SUFIJO = "__whatsapp";
+/** Lo que dice cuando otro mensaje ya apartó esa misma cita (el motor no avisa nada: ya se hizo). */
+export const YA_APARTADA = "Esa cita ya quedó apartada.";
 const BASES = new Set<string>([...CALENDARIOS.flatMap((c) => [c.crear, c.mover, c.cancelar]), ...COBROS.map((c) => c.crear)]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -99,26 +101,44 @@ export function conWhatsapp(base: Herramienta): Herramienta {
         const { data } = await admin.from("citas_whatsapp").select("id").eq("id", a.cita.id).eq("owner_id", dueno).eq("telefono", a.telefono).eq("estado", "activa").maybeSingle();
         if (!data) throw new ErrorArgs("Esa cita ya no está activa (o no es de ese cliente).");
       }
-      const r = await base.ejecutar(a.base, ctx);
-
-      // Lo que queda registrado de la cita (de quién es), con la hora de la app
-      if (a.cita) {
-        const ahora = new Date().toISOString();
-        if (a.cita.accion === "crear") {
-          const inicio = instanteLocal(a.cita.dia, a.cita.hora, zona);
-          const { error } = await admin.from("citas_whatsapp").insert({
+      // Una cita nueva se APARTA antes de crearla en el calendario (índice único por número, día y hora):
+      // si llegan dos mensajes casi juntos pidiendo lo mismo, solo uno la crea y la confirma
+      let apartada: string | null = null;
+      if (a.cita?.accion === "crear") {
+        const inicio = instanteLocal(a.cita.dia, a.cita.hora, zona);
+        const { data, error } = await admin
+          .from("citas_whatsapp")
+          .insert({
             owner_id: dueno,
             telefono: a.telefono,
             nombre: a.nombre || null,
             servicio: a.cita.servicio || null,
             app: base.app,
-            evento_id: idDe(r),
             titulo: a.cita.titulo,
             dia: a.cita.dia,
             hora: a.cita.hora,
             inicio: (inicio ?? new Date()).toISOString(),
-          });
-          if (error) console.error("Movimientos: no se guardó la cita", { code: error.code, message: error.message });
+          })
+          .select("id")
+          .single();
+        if (error?.code === "23505") throw new ErrorArgs(`${YA_APARTADA} Ese cliente ya tiene esa cita.`);
+        if (error || !data) throw new ErrorArgs("No pude apartar la cita (algo falló al guardarla). Intenta en un momento.");
+        apartada = String(data.id);
+      }
+      let r: string;
+      try {
+        r = await base.ejecutar(a.base, ctx);
+      } catch (e) {
+        // No quedó en el calendario: se suelta lo apartado
+        if (apartada) await admin.from("citas_whatsapp").delete().eq("id", apartada).eq("owner_id", dueno);
+        throw e;
+      }
+
+      // Lo que queda registrado de la cita (de quién es), con la hora y el id de la app
+      if (a.cita) {
+        const ahora = new Date().toISOString();
+        if (apartada) {
+          await admin.from("citas_whatsapp").update({ evento_id: idDe(r), actualizado_en: ahora }).eq("id", apartada).eq("owner_id", dueno);
         } else if (a.cita.accion === "mover") {
           const inicio = instanteLocal(a.cita.dia, a.cita.hora, zona);
           await admin
@@ -126,7 +146,7 @@ export function conWhatsapp(base: Herramienta): Herramienta {
             .update({ dia: a.cita.dia, hora: a.cita.hora, inicio: (inicio ?? new Date()).toISOString(), recordatorio: null, actualizado_en: ahora })
             .eq("id", a.cita.id)
             .eq("owner_id", dueno);
-        } else {
+        } else if (a.cita.accion === "cancelar") {
           await admin.from("citas_whatsapp").update({ estado: "cancelada", actualizado_en: ahora }).eq("id", a.cita.id).eq("owner_id", dueno);
         }
       }
