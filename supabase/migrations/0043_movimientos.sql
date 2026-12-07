@@ -85,3 +85,8 @@ as $$
 $$;
 revoke execute on function public.informes_que_tocan() from public, anon, authenticated;
 grant execute on function public.informes_que_tocan() to service_role;
+
+-- Una misma cita activa por número, día y hora (si llegan dos mensajes juntos, no se duplica)
+create unique index if not exists citas_whatsapp_una on public.citas_whatsapp (owner_id, telefono, dia, hora) where estado = 'activa';
+-- Para seguir los cambios que haces en tu calendario (src/lib/vigilar-agenda.ts)
+create index if not exists citas_whatsapp_evento on public.citas_whatsapp (owner_id, app, evento_id) where evento_id is not null;

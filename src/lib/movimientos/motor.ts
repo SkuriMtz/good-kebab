@@ -14,7 +14,9 @@ import { corredor } from "../herramientas/preparar";
 import type { Herramienta } from "../nucleo-tipos";
 import { limpiarCorto, nombreSeguro, notificar, type TipoAviso } from "../notificar";
 import { argsCliente, CALENDARIOS, COBROS, elegir, LIBRETAS, LISTAS } from "./apps";
+import { hashIp, pasarLimite } from "../seguridad";
 import { mandarAlCliente } from "./cliente";
+import { dentroDeHorario } from "./horario";
 import { conWhatsapp, type CitaArgs } from "./herramientas";
 import { diaLargo, textos, type Intencion } from "./leer";
 
@@ -44,9 +46,16 @@ export type ContextoMovimiento = {
   reglas: Regla[];
   /** El cliente intentó darle órdenes a Aura: nada de lo que la IA entendió se mueve. */
   sospechoso: boolean;
+  /** Tu horario (perfil y Reglas): con él, una IA aparte revisa que la cita caiga en horario. */
+  horario: string;
 };
 
 const TIEMPO_MS = 20_000;
+/** Lo más que un número puede tener agendado a la vez por WhatsApp (más, lo agendas tú). */
+const MAX_CITAS_POR_NUMERO = 2;
+/** Topes de movimientos (para que nadie llene tu agenda ni tu lista de aprobaciones). */
+const TOPE_NUMERO_HORA = 6;
+const TOPE_CUENTA_HORA = 60;
 /** Lo que dice el calendario cuando la hora ya está ocupada (google-acciones.ts y microsoft-acciones.ts). */
 const CHOCA = /a esa hora ya hay/;
 
@@ -74,6 +83,15 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
 
   /** Queda en «Para aprobar» con un motivo propio (por ejemplo, fuera de tu horario). */
   async function esperar(h: Herramienta, args: Record<string, unknown>, motivo: string): Promise<boolean> {
+    // Una sola cosa igual esperando por número: no se repite en tu lista de aprobaciones
+    const { count: igual } = await admin
+      .from("acciones")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", c.dueno)
+      .eq("estado", "esperando")
+      .eq("herramienta", h.nombre)
+      .eq("args->>telefono", c.telefono);
+    if ((igual ?? 0) > 0) return false;
     let resumen: string;
     try {
       resumen = h.hace!.resumen(args, c.zona);
@@ -88,7 +106,18 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
 
   // 1. Cliente nuevo: a tu CRM o tus contactos (una sola vez por número)
   await clienteNuevo().catch((e) => console.error("Movimientos: cliente nuevo", e instanceof Error ? e.message : e));
-  if (c.sospechoso) return hechos;
+  if (c.sospechoso || !c.intenciones.length) return hechos;
+  // Topes: por número y por cuenta, por hora (el número va en hash)
+  const porNumero = await pasarLimite(`movimientos:${c.dueno}:${hashIp(`tel|${c.telefono}`)}`, TOPE_NUMERO_HORA, 3600, false);
+  const porCuenta = porNumero && (await pasarLimite(`movimientos:${c.dueno}`, TOPE_CUENTA_HORA, 3600, false));
+  if (!porNumero || !porCuenta) {
+    await avisar(
+      "movio_no_pudo",
+      `${citar(quien, 80)} pidió algo por WhatsApp, pero ${porNumero ? "ya hice muchos movimientos en la última hora" : "ese número ya pidió muchas cosas en la última hora"}, así que no hice nada más por ahora. Revísalo tú.`,
+      `${quien} pidió algo más por WhatsApp; por seguridad no lo hice. Revísalo tú.`,
+    );
+    return hechos;
+  }
 
   for (const i of c.intenciones) {
     try {
@@ -148,9 +177,24 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       );
       return;
     }
-    // Si ya tiene esa misma cita, no se repite
-    const { data: ya } = await admin.from("citas_whatsapp").select("id").eq("owner_id", c.dueno).eq("telefono", c.telefono).eq("estado", "activa").eq("dia", i.dia).eq("hora", i.hora).limit(1);
-    if (ya?.length) return;
+    // Si ya tiene esa misma cita, no se repite; y un número no aparta más de MAX_CITAS_POR_NUMERO a la vez
+    const { data: suyas } = await admin
+      .from("citas_whatsapp")
+      .select("dia, hora")
+      .eq("owner_id", c.dueno)
+      .eq("telefono", c.telefono)
+      .eq("estado", "activa")
+      .gt("inicio", new Date().toISOString())
+      .limit(10);
+    if ((suyas ?? []).some((x) => x.dia === i.dia && x.hora === i.hora)) return;
+    if ((suyas ?? []).length >= MAX_CITAS_POR_NUMERO) {
+      await avisar(
+        "movio_no_pudo",
+        `${citar(quien, 80)} pidió otra cita (${citar(i.servicio, 60)}) el ${cuando}, pero ya tiene ${(suyas ?? []).length} próximas que agendé yo. Si de verdad quiere otra, agéndala tú.`,
+        `${quien} pidió otra cita el ${cuando}; ya tiene ${(suyas ?? []).length} próximas. Agéndala tú si hace falta.`,
+      );
+      return;
+    }
     const titulo = `${i.servicio} — ${persona || `+${c.telefono}`}`.slice(0, 120);
     const base = herramientaPorNombre(cal.crear)!;
     const cita: CitaArgs = { accion: "crear", dia: i.dia, hora: i.hora, servicio: i.servicio, titulo };
@@ -168,8 +212,8 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       cita,
     };
     const h = conWhatsapp(base);
-    // Fuera de tu horario (o sin saberlo): siempre te pregunta
-    if (!i.enHorario) {
+    // Fuera de tu horario (o sin saberlo): siempre te pregunta. Lo revisa también una IA aparte que solo ve tu horario
+    if (!i.enHorario || !(await dentroDeHorario(admin, c.dueno, { horario: c.horario, dia: i.dia, hora: i.hora }))) {
       if (await esperar(h, args, "no está claro que esa hora esté dentro de tu horario (agrégalo a tu perfil o a tus Reglas para que agende solo)")) hechos.push("cita_espera");
       return;
     }
@@ -238,7 +282,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
     const despues = `${diaLargo(i.dia)} a las ${i.hora}`;
     const h = conWhatsapp(herramientaPorNombre(cal.mover)!);
     const args = { base: { ...cual, nuevo_inicio: `${i.dia}T${i.hora}` }, telefono: c.telefono, nombre, mensaje: textos.citaMovida(i.dia, i.hora), cita: { accion: "mover", id: String(fila.id), dia: i.dia, hora: i.hora } };
-    if (!i.enHorario) {
+    if (!i.enHorario || !(await dentroDeHorario(admin, c.dueno, { horario: c.horario, dia: i.dia, hora: i.hora }))) {
       await esperar(h, args, "no está claro que la nueva hora esté dentro de tu horario");
       return;
     }
@@ -275,7 +319,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
 
   async function pendiente(que: string) {
     const lista = elegir(LISTAS, conexiones);
-    const titulo = `${quien}: ${que}`.slice(0, 200);
+    const titulo = `${quien} (WhatsApp): ${que}`.slice(0, 200);
     const nota = `Lo pidió por WhatsApp (+${c.telefono}). Lo anotó Atendel.`;
     if (lista) {
       const h = herramientaPorNombre(lista.crear)!;

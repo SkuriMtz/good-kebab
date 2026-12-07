@@ -69,6 +69,8 @@ export function limpio(v: unknown, max: number): string {
     .replace(/[\u0000-\u001f\u007f<>`*_[\]{}|\\]/g, " ")
     .replace(/\b(?:https?:\/\/|www\.)\S{0,200}/gi, " ")
     .replace(/[^\s@]{1,64}@[^\s@]{1,100}/g, " ")
+    // También dominios sueltos («pago-banco.mx/x», «bit.ly/abc»): nada que parezca un enlace
+    .replace(/\b[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){0,3}\.[a-z]{2,10}\b(?:\/\S{0,100})?/gi, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max)
@@ -120,19 +122,53 @@ export function fechaAgendable(dia: string, hora: string, zona: string, ahora: n
   return ms >= MIN_MINUTOS_CITA * 60_000 && ms <= MAX_DIAS_CITA * 86_400_000;
 }
 
-/** Los números que aparecen en un texto de precios («$350», «1,200», «$1 500.50»). */
+const sinAcentos = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+/** Palabras que no dicen qué servicio es. */
+const VACIAS = new Set(["para", "por", "con", "del", "los", "las", "una", "unos", "unas", "que", "sesion", "servicio", "pago", "pagar", "precio", "total", "cita"]);
+const palabrasDe = (t: string) => sinAcentos(t).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4 && !VACIAS.has(w));
+
+/** Los precios de un pedazo de texto: SOLO con signo de pesos («$350», «$ 1,200.50») o «pesos»/«MXN» después (nunca horas, teléfonos ni porcentajes). */
 export function preciosDe(texto: string): number[] {
   const t = texto.slice(0, 4000);
   const r: number[] = [];
-  for (const m of t.matchAll(/\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?/g)) {
-    const n = Number(m[0].replace(/,/g, ""));
+  const NUM = "(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d{1,7}(?:\\.\\d{1,2})?)";
+  for (const m of t.matchAll(new RegExp(`\\$\\s?${NUM}(?![\\d:%])|${NUM}\\s?(?:pesos|mxn)\\b`, "gi"))) {
+    const n = Number((m[1] ?? m[2] ?? "").replace(/,/g, ""));
     if (Number.isFinite(n) && n > 0) r.push(n);
   }
   return r;
 }
 
-/** ¿Ese monto está tal cual en la lista de precios del negocio? (si no, no se cobra solo). */
-export const montoEnPrecios = (monto: number, precios: string) => preciosDe(precios).some((p) => Math.abs(p - monto) < 0.005);
+/**
+ * ¿Ese monto es EL precio de ese servicio en tu lista? Se busca el renglón (o la frase) que más
+ * se parece a lo que quiere pagar, y el monto tiene que estar en ese mismo renglón, con signo de
+ * pesos. Así un cliente no puede pagar una consulta con el precio de otra cosa (ni con una hora).
+ */
+export function precioDelConcepto(concepto: string, monto: number, precios: string): boolean {
+  const palabras = palabrasDe(concepto);
+  if (!palabras.length) return false;
+  let mejor = 0;
+  let candidatos: number[] = [];
+  for (const renglon of precios.slice(0, 4000).split(/[\n;•·|]/)) {
+    for (const frase of renglon.split(/\.\s+(?=\D)/)) {
+      const reales = new Set(palabrasDe(frase));
+      const puntos = palabras.filter((p) => reales.has(p)).length;
+      if (!puntos || puntos < mejor) continue;
+      const suyos = preciosDe(frase);
+      if (!suyos.length) continue;
+      if (puntos > mejor) {
+        mejor = puntos;
+        candidatos = [];
+      }
+      candidatos.push(...suyos);
+    }
+  }
+  return candidatos.some((p) => Math.abs(p - monto) < 0.005);
+}
 
 /**
  * Lo que la IA regresó en "movimientos", ya revisado. Se descarta lo que no sirve (no se adivina).
@@ -161,7 +197,7 @@ export function leerIntenciones(v: unknown, o: { zona: string; ahora: number; pr
     } else if (tipo === "quiere_pagar") {
       const monto = typeof m.monto === "number" ? Math.round(m.monto * 100) / 100 : 0;
       const concepto = limpio(m.concepto, 80);
-      if (concepto && monto > 0 && monto <= MONTO_MAX && montoEnPrecios(monto, o.precios)) i = { tipo, concepto, monto };
+      if (concepto && monto > 0 && monto <= MONTO_MAX && precioDelConcepto(concepto, monto, o.precios)) i = { tipo, concepto, monto };
       // Sin un precio de la lista: igual es un pendiente para el dueño (no se cobra nada solo)
       else if (concepto || monto > 0) i = { tipo: "pendiente", que: `Quiere pagar${concepto ? ` ${concepto}` : ""}; no encontré el precio en tu lista, así que no le mandé link.` };
     } else if (tipo === "pendiente") {

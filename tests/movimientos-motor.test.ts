@@ -43,6 +43,10 @@ let resultadoApp: (h: Herramienta, args: Record<string, unknown>) => Promise<str
 const avisos: { tipo: string; chat?: string; corto: string }[] = [];
 const alCliente: { telefono: string; texto: string }[] = [];
 let conexiones: { proveedor: string; apps: string[]; estado: string }[] = [];
+let enHorario = true;
+let pasa = true;
+vi.mock("../src/lib/movimientos/horario", () => ({ dentroDeHorario: async () => enHorario }));
+vi.mock("../src/lib/seguridad", async (orig) => ({ ...(await orig<object>()), pasarLimite: async () => pasa }));
 
 vi.mock("../src/lib/supabase/servicio", () => ({ clienteServicio: () => admin }));
 vi.mock("../src/lib/conexiones/tokens", async (orig) => ({ ...(await orig<object>()), conexionesVigentes: async () => conexiones }));
@@ -87,6 +91,7 @@ const ctx = (extra: Partial<Parameters<typeof moverseTrasWhatsapp>[1]> = {}) => 
   autonomia: { ...AJUSTES_INICIALES.autonomia },
   reglas: [],
   sospechoso: false,
+  horario: "Lunes a sábado de 9:00 a 19:00",
   ...extra,
 });
 const enUnosDias = () => {
@@ -102,6 +107,8 @@ beforeEach(() => {
   conexiones = [{ proveedor: "google", apps: ["google_calendar", "google_contacts", "google_tasks"], estado: "activa" }];
   resultadoApp = async () => "Listo.";
   responder = normal;
+  enHorario = true;
+  pasa = true;
   delete process.env.ANTHROPIC_API_KEY;
 });
 
@@ -136,6 +143,33 @@ describe("el motor de los movimientos", () => {
     expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
     expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert" && (l.datos as { herramienta: string }).herramienta === "google_calendar_crear_evento__whatsapp")).toBe(true);
     expect(avisos.some((a) => a.tipo === "accion_espera_ok")).toBe(true);
+  });
+
+  it("si la IA del horario dice que no, tampoco agenda sola", async () => {
+    enHorario = false;
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "11:00", servicio: "Limpieza", nombre: "", enHorario: true }] }));
+    expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
+    expect(avisos.some((a) => a.tipo === "accion_espera_ok")).toBe(true);
+  });
+
+  it("no repite en tu lista algo que ya espera tu aprobación", async () => {
+    responder = (l) => (l.tabla === "acciones" && l.op === "select" ? { count: 1 } : normal(l));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "23:00", servicio: "Limpieza", nombre: "", enHorario: false }] }));
+    expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert")).toBe(false);
+  });
+
+  it("un número no aparta más de 2 citas", async () => {
+    responder = (l) => (l.tabla === "citas_whatsapp" && l.op === "select" ? { data: [{ dia: "2026-12-20", hora: "10:00" }, { dia: "2026-12-21", hora: "10:00" }] } : normal(l));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "11:00", servicio: "Limpieza", nombre: "", enHorario: true }] }));
+    expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
+    expect(avisos.some((a) => a.tipo === "movio_no_pudo" && /ya tiene 2/.test(a.corto))).toBe(true);
+  });
+
+  it("con muchos pedidos en una hora, frena y te avisa", async () => {
+    pasa = false;
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "pendiente", que: "Llamarle" }] }));
+    expect(corridas.filter((c) => !c.nombre.startsWith("google_contactos"))).toEqual([]);
+    expect(avisos.some((a) => a.tipo === "movio_no_pudo")).toBe(true);
   });
 
   it("solo cancela SU cita: sin una cita suya, no toca nada y te avisa", async () => {
@@ -175,7 +209,7 @@ describe("el motor de los movimientos", () => {
   it("lo que te toca a ti queda en tus tareas", async () => {
     await moverseTrasWhatsapp(admin as never, ctx({ nombrePerfil: null, intenciones: [{ tipo: "pendiente", que: "Mandarle la factura de noviembre" }] }));
     const t = corridas.find((c) => c.nombre === "google_tareas_crear");
-    expect(String(t?.args.titulo)).toBe(`+${TEL}: Mandarle la factura de noviembre`);
+    expect(String(t?.args.titulo)).toBe(`+${TEL} (WhatsApp): Mandarle la factura de noviembre`);
   });
 });
 

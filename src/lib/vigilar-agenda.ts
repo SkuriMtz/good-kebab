@@ -262,8 +262,23 @@ export async function vigilarAgenda(admin: SupabaseClient, dueno: string): Promi
   const sinResolver = new Set(faltan.filter((f) => !resueltas.has(`${f.proveedor}:${f.evento_id}`)).map((f) => `${f.proveedor}:${f.evento_id}`));
   let avisos = 0;
 
+  // Lo que Atendel acaba de hacer por WhatsApp (agendar, mover o cancelar) ya te lo avisó: no se repite
+  const { data: deAtendel } = await admin
+    .from("citas_whatsapp")
+    .select("app, evento_id")
+    .eq("owner_id", dueno)
+    .gte("actualizado_en", new Date(Date.now() - 30 * 60_000).toISOString())
+    .not("evento_id", "is", null)
+    .limit(50);
+  const yaAvisadas = new Set((deAtendel ?? []).map((x) => `${x.app === "outlook_calendar" ? "microsoft" : "google"}:${x.evento_id}`));
+  const esDeAtendel = (e: { proveedor: Proveedor; evento_id?: string; id?: string }) => yaAvisadas.has(`${e.proveedor}:${e.evento_id ?? e.id}`);
+  const nuevosAvisar = nuevos.filter((e) => !esDeAtendel(e));
+  const movidosAvisar = movidos.filter((m) => !esDeAtendel(m.antes));
+  const canceladasAvisar = canceladas.filter((f) => !esDeAtendel(f));
+
   // 6. Citas nuevas (una sola notificación con todas)
-  if (nuevos.length) {
+  if (nuevosAvisar.length) {
+    const nuevos = nuevosAvisar;
     const lista = nuevos.slice(0, 8);
     await notificar(admin, dueno, {
       tipo: "cita_nueva",
@@ -274,7 +289,9 @@ export async function vigilarAgenda(admin: SupabaseClient, dueno: string): Promi
     avisos++;
   }
   // 7. Movidas o canceladas
-  if (movidos.length || canceladas.length) {
+  if (movidosAvisar.length || canceladasAvisar.length) {
+    const movidos = movidosAvisar;
+    const canceladas = canceladasAvisar;
     const lineas = [
       ...movidos.slice(0, 8).map((m) => `- Se movió «${nombreDe(m.ahora)}»: de ${cuandoEs(m.antes, zona)} a ${cuandoEs(m.ahora, zona)}`),
       ...canceladas.slice(0, 8).map((f) => `- Se canceló «${nombreDe(f)}» (${cuandoEs(f, zona)})`),
@@ -293,6 +310,9 @@ export async function vigilarAgenda(admin: SupabaseClient, dueno: string): Promi
     });
     avisos++;
   }
+  // Las citas que Atendel agendó por WhatsApp siguen a tu calendario: si la borraste, ya no se le
+  // recuerda al cliente; si la moviste, el recordatorio sale con la hora nueva (src/lib/movimientos)
+  await seguirCitasWhatsapp(admin, dueno, zona, canceladas, movidos).catch((e) => console.error("Vigilar agenda: citas de WhatsApp", e instanceof Error ? e.message : e));
   // 8. Dos citas que chocan por algo nuevo o movido (las que ya chocaban antes no se repiten)
   const cambiadas = new Set([...nuevos.map(clave), ...movidos.map((m) => clave(m.ahora))]);
   const conMovidas = [...actuales.filter((e) => !movidos.some((m) => clave(m.ahora) === clave(e))), ...movidos.map((m) => m.ahora)];
@@ -376,4 +396,27 @@ export async function vigilarAgenda(admin: SupabaseClient, dueno: string): Promi
     { onConflict: "owner_id,proveedor" },
   );
   return { avisos };
+}
+
+const appDe = (p: Proveedor) => (p === "google" ? "google_calendar" : "outlook_calendar");
+
+/** Si borraste o moviste en tu calendario una cita que Atendel agendó por WhatsApp, se anota (filtrando por dueño). */
+async function seguirCitasWhatsapp(admin: SupabaseClient, dueno: string, zona: string, canceladas: Foto[], movidos: { antes: Foto; ahora: Evento }[]) {
+  const ahora = new Date().toISOString();
+  for (const f of canceladas.slice(0, 20)) {
+    await admin.from("citas_whatsapp").update({ estado: "cancelada", actualizado_en: ahora }).eq("owner_id", dueno).eq("app", appDe(f.proveedor)).eq("evento_id", f.evento_id).eq("estado", "activa");
+  }
+  for (const m of movidos.slice(0, 20)) {
+    const inicio = new Date(m.ahora.inicio);
+    if (Number.isNaN(inicio.getTime())) continue;
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(inicio);
+    const n = (k: string) => p.find((x) => x.type === k)?.value ?? "";
+    await admin
+      .from("citas_whatsapp")
+      .update({ inicio: inicio.toISOString(), dia: `${n("year")}-${n("month")}-${n("day")}`, hora: `${n("hour")}:${n("minute")}`, recordatorio: null, actualizado_en: ahora })
+      .eq("owner_id", dueno)
+      .eq("app", appDe(m.antes.proveedor))
+      .eq("evento_id", m.antes.evento_id)
+      .eq("estado", "activa");
+  }
 }

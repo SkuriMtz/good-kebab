@@ -169,7 +169,7 @@ const crearCita: Herramienta = {
         const ya = await ocupado(ctx, c.inicio, c.fin);
         if (ya.length) throw new ErrorArgs(`No la creé: ${choque(ya, zona)}. Propón otra hora, o créala de todos modos con aunque_choque si el dueño lo pide.`);
       }
-      await pedirJson(`${GRAPH}/me/events`, {
+      const ev = await pedirJson<{ id?: string }>(`${GRAPH}/me/events`, {
         ...(await pedido(ctx)),
         metodo: "POST",
         cuerpo: {
@@ -181,7 +181,9 @@ const crearCita: Herramienta = {
           ...(c.invitados.length ? { attendees: c.invitados.map((address) => ({ emailAddress: { address }, type: "required" })) } : {}),
         },
       });
-      return `Listo: quedó «${linea(c.titulo, 120)}» el ${horas(c.inicio, c.fin, zona)} en el calendario de Outlook${c.invitados.length ? `, con invitación a ${c.invitados.join(", ")}` : ""}.`;
+      // El id completo (sin cortar): con él Atendel reconoce la cita si la mueves o la borras en Outlook
+      const id = typeof ev.id === "string" && /^[A-Za-z0-9_=+/!.-]{5,200}$/.test(ev.id) ? ev.id : "";
+      return `Listo: quedó «${linea(c.titulo, 120)}» el ${horas(c.inicio, c.fin, zona)} en el calendario de Outlook${c.invitados.length ? `, con invitación a ${c.invitados.join(", ")}` : ""}.${id ? ` (id ${id})` : ""}`;
     } catch (e) {
       if (e instanceof ErrorArgs) throw e;
       sinPermiso(e, "outlook_calendar", "crear citas en tu calendario");

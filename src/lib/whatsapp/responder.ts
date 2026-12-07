@@ -303,6 +303,8 @@ ${perfilTexto}
       // Tus Reglas y tus precios del perfil (como al contestar), para el verificador
       reglas: [...cerebro.reglas, ...(precios ? [{ id: "perfil", tipo: "dato" as const, texto: `Del perfil del negocio, servicios y precios: ${precios}` }] : [])],
       sospechoso: mover.sospechoso,
+      // Solo datos tuyos (perfil y Reglas), nunca lo que escribió el cliente
+      horario: [corta(datosPerfil?.horarios, 1500), ...cerebro.reglas.map((x) => x.texto)].filter(Boolean).join("\n").slice(0, 3000),
     }).catch((e) => console.error("WhatsApp: movimientos", e instanceof Error ? e.message : e));
   }
   return resultado;

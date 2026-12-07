@@ -49,6 +49,8 @@ export type OpcionesAcciones = {
 const TITULO = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.titulo])) as Record<string, string>;
 /** Lo más que puede esperar tu aprobación a la vez (para que nada llene la lista). */
 const MAX_ESPERANDO = 100;
+/** De eso, lo más que puede venir de mensajes de clientes (así lo tuyo siempre tiene lugar). */
+const MAX_DE_CLIENTES = 30;
 
 /** La categoría con esos argumentos (una cita con invitados manda correos). */
 export const categoriaDe = (h: Pick<Herramienta, "hace">, args: Record<string, unknown>) => h.hace?.categoriaDe?.(args) ?? h.hace?.categoria;
@@ -85,6 +87,10 @@ export async function guardarPendiente(dueno: string, h: Herramienta, args: Reco
   if (!admin || !h.hace) return null;
   const { count } = await admin.from("acciones").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("estado", "esperando");
   if ((count ?? 0) >= MAX_ESPERANDO) return null;
+  if (o.origen === "whatsapp") {
+    const { count: deClientes } = await admin.from("acciones").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("estado", "esperando").eq("origen", "whatsapp");
+    if ((deClientes ?? 0) >= MAX_DE_CLIENTES) return null;
+  }
   const { data, error } = await admin
     .from("acciones")
     .insert({

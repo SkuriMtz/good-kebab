@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { argsCliente, elegir, CALENDARIOS, COBROS, LIBRETAS, LISTAS } from "../src/lib/movimientos/apps";
-import { diaLargo, fechaAgendable, idDe, instanteLocal, leerIntenciones, limpio, linkDe, montoEnPrecios, nombreLimpio, textos } from "../src/lib/movimientos/leer";
+import { diaLargo, fechaAgendable, idDe, instanteLocal, leerIntenciones, limpio, linkDe, nombreLimpio, precioDelConcepto, textos } from "../src/lib/movimientos/leer";
 import { herramientaPorNombre } from "../src/lib/conexiones/registro";
 
 const ZONA = "America/Mexico_City";
 // Lunes 7 de diciembre de 2026, 10:00 en la Ciudad de México
 const AHORA = Date.UTC(2026, 11, 7, 16, 0);
-const PRECIOS = "Limpieza dental $500. Blanqueamiento $1,200. Consulta 350.50";
+const PRECIOS = "Limpieza dental $500. Blanqueamiento $1,200. Consulta $350.50\nHorario: lunes a viernes de 9:00 a 18:00. Tel 55 1234 5678. 10% de descuento en efectivo.";
 const leer = (v: unknown) => leerIntenciones(v, { zona: ZONA, ahora: AHORA, precios: PRECIOS });
 const base = { dia: "", hora: "", servicio: "", nombre: "", en_horario: false, concepto: "", monto: 0, que: "" };
 
@@ -36,8 +36,20 @@ describe("lo que la IA entendió del mensaje", () => {
     // El cliente dice que cuesta 1 peso: no se cobra solo, queda como pendiente
     const r = leer([{ ...base, tipo: "quiere_pagar", concepto: "Blanqueamiento", monto: 1 }]);
     expect(r[0].tipo).toBe("pendiente");
-    expect(montoEnPrecios(350.5, PRECIOS)).toBe(true);
-    expect(montoEnPrecios(35, PRECIOS)).toBe(false);
+    expect(precioDelConcepto("Consulta", 350.5, PRECIOS)).toBe(true);
+    expect(precioDelConcepto("Consulta", 35, PRECIOS)).toBe(false);
+  });
+  it("el monto tiene que ser EL precio de ese servicio (no una hora, un teléfono ni otro servicio)", () => {
+    expect(precioDelConcepto("Consulta", 9, PRECIOS)).toBe(false);
+    expect(precioDelConcepto("Consulta", 18, PRECIOS)).toBe(false);
+    expect(precioDelConcepto("Consulta", 5678, PRECIOS)).toBe(false);
+    expect(precioDelConcepto("Consulta", 10, PRECIOS)).toBe(false);
+    expect(precioDelConcepto("Limpieza dental", 1200, PRECIOS)).toBe(false);
+    const lista = "Consulta completa $800; Consulta de valoración $350; Corte 250 pesos";
+    expect(precioDelConcepto("Consulta completa", 800, lista)).toBe(true);
+    expect(precioDelConcepto("Consulta completa", 350, lista)).toBe(false);
+    expect(precioDelConcepto("Corte de cabello", 250, lista)).toBe(true);
+    expect(precioDelConcepto("Pago", 800, lista)).toBe(false);
   });
   it("uno de cada tipo y cancelar gana a mover", () => {
     const r = leer([
@@ -57,6 +69,7 @@ describe("lo que la IA entendió del mensaje", () => {
 describe("textos limpios", () => {
   it("sin enlaces, correos ni símbolos de formato", () => {
     expect(limpio("Ve a https://malo.example/x y escribe a yo@malo.example **ya**", 200)).toBe("Ve a y escribe a ya");
+    expect(limpio("Paga en pago-banco.mx/x o bit.ly/abc", 200)).toBe("Paga en o");
     expect(nombreLimpio("Ana <b>López</b> 555-1234")).toBe("Ana b López b -");
     expect(nombreLimpio("María José O'Brien")).toBe("María José O'Brien");
   });
