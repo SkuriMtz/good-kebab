@@ -174,12 +174,11 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "capacidades", titulo: "Modelo: lo elige Atendel", claves: "modelo rapido avanzado inteligencia" },
   { parte: "capacidades", titulo: "Modo plática", claves: "voz hablar platica microfono escuchar" },
   { parte: "autonomia", titulo: "Automático o con aprobación", claves: "que hace solo socio autonomia solo pregunta permiso aprobar visto bueno" },
-  { parte: "permisos", titulo: "En tus apps", claves: "permisos leer escribir mandar agendar dar permiso google gmail calendar acceso" },
+  { parte: "privacidad", titulo: "En tus apps", claves: "permisos leer escribir mandar agendar dar permiso google gmail calendar acceso" },
   { parte: "permisos", titulo: "Notificaciones de este aparato", claves: "permiso notificaciones bloqueadas navegador avisos" },
   { parte: "permisos", titulo: "Micrófono", claves: "permiso microfono voz platica hablar" },
   { parte: "conexiones", titulo: "Conectar una app", claves: "apps conectar gmail google calendar whatsapp outlook drive integraciones" },
-  { parte: "permisos", titulo: "Política de acceso a tus cuentas", claves: "acceso cuentas conectadas tokens cifrado google" },
-  { parte: "permisos", titulo: "Tus hojas de Atendel", claves: "hojas excel sheets pagos clientes pedidos anota" },
+  { parte: "privacidad", titulo: "Política de acceso a tus cuentas", claves: "acceso cuentas conectadas tokens cifrado google" },
   { parte: "notificaciones", titulo: "Avisos en este aparato", claves: "activar notificaciones celular push prueba" },
   { parte: "notificaciones", titulo: "Instalar Atendel", claves: "app pantalla de inicio icono instalar" },
   { parte: "notificaciones", titulo: "En la app", claves: "que tanto todo importante urgente nada" },
@@ -264,7 +263,7 @@ const PARTES: Parte[] = [
     sub: "Lo que puede hacer en cada app, tus hojas de Atendel y los permisos de este aparato.",
   },
   { id: "equipo", etiqueta: "Equipo", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 2, sub: "Los contactos de tu gente." },
-  { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad cerrar sesion todos lados contrasenas", grupo: 2, sub: "Exportar tus datos, cerrar sesión en todos lados y borrar tu cuenta." },
+  { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad cerrar sesion todos lados contrasenas permisos apps leer escribir dar permiso quitar acceso", grupo: 2, sub: "Tus datos, tus sesiones, lo que puede hacer en tus apps y borrar tu cuenta." },
   { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", claves: "ayuda soporte contacto escribenos dudas preguntas tutorial comentarios terminos", grupo: 3, sub: "Cómo se usa, posibles preguntas y cómo escribirnos." },
 ];
 
@@ -2029,8 +2028,9 @@ export function VentanaAjustes({
             </button>
           </Fila>
         </Grupo>
+        {grupoApps}
         <Grupo titulo="Seguridad">
-          <Fila titulo="Tus cuentas conectadas, cifradas" texto="Atendel nunca guarda las contraseñas de tus apps. Los permisos que le das se guardan cifrados y los quitas cuando quieras.">
+          <Fila ancla="Política de acceso a tus cuentas" titulo="Tus cuentas conectadas, cifradas" texto="Atendel nunca guarda las contraseñas de tus apps. Los permisos que le das se guardan cifrados y los quitas cuando quieras.">
             {legalesCompletos() ? (
               <a href="/acceso-a-tus-datos" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
                 Ver política
@@ -2168,7 +2168,13 @@ export function VentanaAjustes({
       ancho="ancho"
       className={`pc-ajustes pc-ajustes--${pantalla}`}
     >
-      <div className="pc-aj">
+      <div
+        className="pc-aj"
+        onClickCapture={(e) => {
+          const a = (e.target as HTMLElement).closest("a");
+          if (a && !a.hasAttribute("download") && a.target !== "_blank" && (a.getAttribute("href") ?? "").startsWith("/")) alCerrar();
+        }}
+      >
         <nav className="pc-aj__nav" aria-label="Partes de Ajustes">
           <label className="pc-aj__buscar">
             <Icono nombre="buscar" tam={16} />
@@ -2182,19 +2188,28 @@ export function VentanaAjustes({
                 data-inicio={i === 0 || partes[i - 1].grupo !== p.grupo ? "" : undefined}
                 data-fin={i === partes.length - 1 || partes[i + 1].grupo !== p.grupo ? "" : undefined}
               >
-                <button
-                  type="button"
-                  className="pc-aj__parte"
-                  aria-current={p.id === seccion ? "page" : undefined}
-                  onClick={() => {
-                    alElegir(p.id);
-                    setPantalla("parte");
-                  }}
-                >
-                  {p.icono === "marca" ? <Marca className="pc-aj__marca" /> : <Icono nombre={p.icono} tam={18} />}
-                  {p.etiqueta}
-                  <Icono nombre="chevron-derecha" tam={16} className="pc-aj__flecha" />
-                </button>
+                {p.id === "permisos" ? (
+                  // Integraciones: directo a tus apps (Tu negocio › Apps)
+                  <Enlace href={datos.hrefs.apps} className="pc-aj__parte">
+                    <Icono nombre={p.icono as NombreIcono} tam={18} />
+                    {p.etiqueta}
+                    <Icono nombre="chevron-derecha" tam={16} className="pc-aj__flecha" />
+                  </Enlace>
+                ) : (
+                  <button
+                    type="button"
+                    className="pc-aj__parte"
+                    aria-current={p.id === seccion ? "page" : undefined}
+                    onClick={() => {
+                      alElegir(p.id);
+                      setPantalla("parte");
+                    }}
+                  >
+                    {p.icono === "marca" ? <Marca className="pc-aj__marca" /> : <Icono nombre={p.icono} tam={18} />}
+                    {p.etiqueta}
+                    <Icono nombre="chevron-derecha" tam={16} className="pc-aj__flecha" />
+                  </button>
+                )}
               </li>
             ))}
             {opciones.length ? (
@@ -2204,6 +2219,14 @@ export function VentanaAjustes({
                 </li>
                 {opciones.map((o) => (
                   <li key={`${o.parte}-${o.titulo}`}>
+                    {o.parte === "permisos" ? (
+                      <Enlace href={datos.hrefs.apps} className="pc-aj__parte pc-aj__opcion">
+                        <span className="pc-aj__opcion-textos">
+                          <span className="pc-aj__opcion-titulo">{o.titulo}</span>
+                          <span className="pc-aj__opcion-donde">{PARTES.find((p) => p.id === o.parte)?.etiqueta}</span>
+                        </span>
+                      </Enlace>
+                    ) : (
                     <button
                       type="button"
                       className="pc-aj__parte pc-aj__opcion"
@@ -2218,6 +2241,7 @@ export function VentanaAjustes({
                         <span className="pc-aj__opcion-donde">{PARTES.find((p) => p.id === o.parte)?.etiqueta}</span>
                       </span>
                     </button>
+                    )}
                   </li>
                 ))}
               </>

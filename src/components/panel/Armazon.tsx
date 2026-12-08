@@ -298,7 +298,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   const routerAjustes = useRouter();
   const abrirAjustes = useCallback(
     (parte?: string | null) => {
-      const movida = parte ? ({ negocio: "perfil", agentes: "reglas", conexiones: "apps" } as Record<string, string>)[parte] : undefined;
+      const movida = parte ? ({ negocio: "perfil", agentes: "reglas", conexiones: "apps", permisos: "apps" } as Record<string, string>)[parte] : undefined;
       if (movida) {
         routerAjustes.replace(`${hrefs.negocio}&tab=${movida}`);
         return;
