@@ -57,7 +57,7 @@ export const CATALOGO: readonly AppConectable[] = [
   app("excel", "Excel", "documentos", "microsoft", "oauth", ["iris"], "Leer tus archivos de Excel en OneDrive, y crear libros nuevos o escribir en ellos por ti."),
   app("outlook_contacts", "Contactos de Outlook", "clientes", "microsoft", "oauth", ["victor", "lola"], "Buscar los datos de tus clientes en tus contactos de Outlook, y guardar o actualizar contactos por ti."),
   // Mensajes
-  app("whatsapp_business", "WhatsApp Business", "mensajes", "meta", "oauth", ["lola"], "Ver tus números y plantillas de WhatsApp Business (los mensajes llegarán cuando se active el webhook). Solo lectura.", {
+  app("whatsapp_business", "WhatsApp Business", "mensajes", "meta", "oauth", ["lola"], "Contestar a tus clientes por WhatsApp (solo o con tu aprobación), agendar sus citas y mandarles recordatorios.", {
     requiereAprobacion: META,
   }),
   app("instagram", "Instagram", "mensajes", "meta", "oauth", ["lola", "victor"], "Leer los mensajes directos de tu cuenta de negocio y contestarlos por ti (con tu aprobación).", { requiereAprobacion: META }),

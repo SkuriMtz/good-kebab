@@ -190,6 +190,13 @@ permiso**. Entrar a Atendel con Google solo pide el correo y el nombre.
      | `.../auth/forms.responses.readonly`, `.../auth/forms.body.readonly` | Google Forms | al conectar | sensible |
      | `.../auth/business.manage` | Perfil de Negocio | al conectar (y solo si Google aprobó el acceso) | el que marque Google |
 
+     Además, para que Atendel **haga** cosas (lo pide con «Dar permiso»):
+     `.../auth/calendar`, `.../auth/calendar.readonly`, `.../auth/spreadsheets`
+     (hojas «Pagos/Clientes/Pedidos — Atendel»), `.../auth/contacts` (guardar
+     clientes nuevos), `.../auth/forms.body`, `.../auth/gmail.compose` y
+     `.../auth/gmail.modify`. La lista completa está en
+     `src/lib/conexiones/permisos-google.ts`.
+
      (`...` es `https://www.googleapis.com`.) Si Google marca alguno distinto
      a esta tabla, manda lo que diga la consola.
 
