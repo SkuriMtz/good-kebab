@@ -8,7 +8,8 @@ const llamadas: Llamada[] = [];
 let marca = true;
 const normal = (l: Llamada): Respuesta => {
   if (l.tabla === "conexiones") return { data: [{ owner_id: DUENO }] };
-  if (l.tabla === "eventos_vistos" && l.op === "select") return { data: marca ? { evento_id: "__inicio__" } : null };
+  if (l.tabla === "eventos_vistos" && l.op === "select") return l.filtros.some(([k, v]) => k === "evento_id" && v === "__inicio__") ? { data: marca ? { evento_id: "__inicio__" } : null } : { data: [] };
+  if (l.tabla === "perfil_negocio") return { data: { horarios: "Lunes a viernes de 9:00 a 19:00. Sábados de 9:00 a 14:00." } };
   if (l.tabla === "eventos_vistos" && l.op === "upsert") return { data: (l.datos as { evento_id: string }[]).filter((x) => x.evento_id !== "__inicio__").map((x) => ({ evento_id: x.evento_id })) };
   if (l.tabla === "acciones" && l.op === "insert") return { data: { id: "33333333-3333-4333-8333-333333333333" } };
   if (l.op === "upsert") return { data: [{ x: 1 }] };
@@ -149,6 +150,16 @@ describe("Atendel atiende en todas tus apps", () => {
       expect(corridas, JSON.stringify(extra)).toEqual([]);
       expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert" && (l.datos as { herramienta: string }).herramienta === "telegram_responder"), JSON.stringify(extra)).toBe(true);
       expect(avisos.some((a) => a.tipo === "mensaje_nuevo" && /aprobar/.test(a.chat ?? "")), JSON.stringify(extra)).toBe(true);
+    }
+  });
+
+  it("nunca sale sola una respuesta con enlace, teléfono, un número que no está en tus datos o un tema delicado", async () => {
+    conexiones = [{ proveedor: "telegram", apps: ["telegram"], estado: "activa" }];
+    for (const respuesta of ["Paga aquí: https://x.example/pago", "Llámanos al 55 1234 5678", "Cuesta $99", "Claro, te hacemos el reembolso"]) {
+      corridas.length = 0;
+      respuestaIa = lectura({ respuesta });
+      await revisarEventos(admin as never);
+      expect(corridas, respuesta).toEqual([]);
     }
   });
 

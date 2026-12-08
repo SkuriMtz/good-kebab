@@ -7,6 +7,7 @@ import { ErrorPermiso } from "./conexiones/http";
 import { APP_POR_ID } from "./conexiones/catalogo";
 import type { Herramienta } from "./nucleo-tipos";
 import { clienteServicio } from "./supabase/servicio";
+import type { Gasto } from "./uso";
 
 /**
  * LO QUE ATENDEL HACE EN TUS APPS (crear, mover o cancelar citas, mandar
@@ -44,6 +45,8 @@ export type OpcionesAcciones = {
   receta?: boolean;
   /** No avisar «Lo hice por mi cuenta» (quien la llama manda su propio aviso). */
   callado?: boolean;
+  /** A dónde va lo que gasta el verificador de Reglas (para que cuente en el límite del trabajo por su cuenta). */
+  gasto?: Gasto;
 };
 
 const TITULO = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.titulo])) as Record<string, string>;
@@ -75,7 +78,7 @@ export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<st
   const sale = h.hace?.textoQueSale?.(args) ?? "";
   if (hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» está configurado para requerir tu aprobación`;
   if (sale.trim()) {
-    const v = await verificarContraReglas(sale, o.reglas ?? [], undefined, { estricto: true }).catch(() => ({ ok: false, problemas: ["no se pudo revisar contra tus Reglas"] }));
+    const v = await verificarContraReglas(sale, o.reglas ?? [], o.gasto, { estricto: true }).catch(() => ({ ok: false, problemas: ["no se pudo revisar contra tus Reglas"] }));
     if (!v.ok) return `no cuadra con tus Reglas (${v.problemas.map((p) => citar(p, 150)).join("; ") || "revísalo"})`;
   }
   return null;

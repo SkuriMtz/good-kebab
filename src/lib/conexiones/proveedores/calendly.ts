@@ -80,7 +80,7 @@ export async function eventosCalendly(t: Tokens, senal: AbortSignal): Promise<Ev
     `/scheduled_events${consulta({ user: usuario, status: "active", sort: "start_time:asc", min_start_time: ahora.toISOString(), max_start_time: new Date(ahora.getTime() + 60 * 86_400_000).toISOString(), count: 50 })}`,
     senal,
   );
-  return (datos.collection ?? []).map((e) => ({ id: uuidDe(e.uri), tipo: "reserva" as const, quien: "", correo: "", telefono: "", detalle: e.name ?? "", cuando: fecha(e.start_time), monto: null, moneda: "", ref: "" }));
+  return (datos.collection ?? []).filter((e) => /^[A-Za-z0-9-]{10,60}$/.test(uuidDe(e.uri))).map((e) => ({ id: uuidDe(e.uri), tipo: "reserva" as const, quien: "", correo: "", telefono: "", detalle: e.name ?? "", cuando: fecha(e.start_time), monto: null, moneda: "", ref: "" }));
 }
 
 /** Quién agendó una cita de Calendly (solo para las nuevas). */
