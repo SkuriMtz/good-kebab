@@ -70,7 +70,7 @@ export const zh: Diccionario = {
     locale: "zh_CN",
     tituloInicio: "Atendel — 帮你服务客人的 AI 伙伴",
     descripcionInicio:
-      "Atendel 会看到你生意里发生的事，并和团队一起处理好：Aura 负责你的预约（WhatsApp 即将推出），Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在的时候它也在工作，并在手机上通知你。",
+      "Atendel 会看到你生意里发生的事，并和团队一起处理好：Aura 负责你的 WhatsApp、私信和预约，Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在的时候它也在工作，并通过 WhatsApp 告诉你它做了什么。",
     agentes: ["智能体", "Atendel 和它的团队：Aura、Altair、Rigel 和 Mira。每个人做什么，以及他们如何协作。"],
     precios: ["价格", "Atendel Free 免费，包含整个团队，可以先试用。One 和 Max 适合日常使用；Max 的用量是 One 的 5 倍。"],
     preguntas: [
@@ -441,7 +441,7 @@ export const zh: Diccionario = {
     todoLoQueHace: "他们做的所有事",
     vieneEn: "包含在",
     /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
-    whatsappPronto: "目前先帮你写好消息，WhatsApp 即将推出。",
+    whatsappPronto: "现在可以回复你的 WhatsApp，自动或经你批准。",
     conversacionCon: (nombre: string) => `与 ${nombre} 的对话示例`,
   },
 
@@ -613,7 +613,7 @@ export const zh: Diccionario = {
       agentes: {
         nombre: "智能体",
         preguntas: [
-          { p: "智能体是什么？", r: "它们是你的 AI 助手，每个都有自己的工作：Aura 负责预约（WhatsApp 即将推出），Altair 负责邮件，Rigel 让老客人回来，Mira 负责办公室的事务。" },
+          { p: "智能体是什么？", r: "它们是你的 AI 助手，每个都有自己的工作：Aura 负责 WhatsApp、私信和预约，Altair 负责邮件，Rigel 让老客人回来，Mira 负责办公室的事务。" },
           { p: "它们怎么工作？", r: "收到一条消息，或者你向 Atendel 提出需求。Atendel 把它交给合适的智能体，处理好后通知你。你没有允许它自己做的事，它都会先问你。" },
           {
             p: "我需要指定由哪位智能体来做吗？",
@@ -984,29 +984,29 @@ export const zh: Diccionario = {
       },
       mensajes: {
         nombre: "消息",
-        texto: "Aura 阅读客人发给你的消息，Mira 总结你团队的频道。只读。",
+        texto: "Aura 在 Telegram、Messenger 和 Instagram 上替你回复（自动或经你批准），Mira 总结你团队的频道。",
       },
       agenda: {
         nombre: "日历和任务",
         texto:
           "Aura 能看到你的日历，在 Google Calendar 和 Outlook 里创建、改期或取消预约，并确保不会冲突。Mira 能看到你的待办事项，并可以创建或完成它们。",
       },
-      reservas: { nombre: "预订", texto: "Aura 能看到你的预约、每位客人的预订和你的服务项目。只读。" },
+      reservas: { nombre: "预订", texto: "Aura 查看你的预订，提醒你新的预订，保存每位客人，并能取消或改约。" },
       documentos: {
         nombre: "文件",
         texto: "Mira 阅读你指给她的文件和表格，用来做总结或计算数字；在 Airtable 和 Trello 里，她还可以添加记录或卡片。",
       },
       clientes: {
         nombre: "客户",
-        texto: "Rigel 在你的联系人和 CRM 里查找你的客户，并阅读你的表单回复和营销活动的效果。只读。",
+        texto: "Rigel 把新客户存进你的 CRM 和联系人，阅读你的表单，并准备营销活动。",
       },
-      resenas: { nombre: "评价", texto: "Rigel 阅读你收到的评价，建议你怎么回复。只读。" },
+      resenas: { nombre: "评价", texto: "Rigel 阅读你的评价并准备好回复；如果你愿意，好评它可以自己回复。" },
       pagos: {
         nombre: "付款和销售",
-        texto: "Mira 查看你的收费、付款、订单和销售，帮你掌握数字。只读：Atendel 不会动你的钱。",
+        texto: "Mira 跟踪你的收费、付款、订单和销售，告诉你进账情况，并准备付款链接和退款（涉及钱的事需经你批准）。",
       },
-      contabilidad: { nombre: "会计", texto: "Mira 查看你的发票、收款和客户。只读：不会开具或作废发票。" },
-      facturacion: { nombre: "电子发票", texto: "Mira 阅读你的电子发票 (CFDI)，帮你跟踪收款和付款。只读。" },
+      contabilidad: { nombre: "会计", texto: "Mira 查看你的发票、收款和客户，并替你创建发票或客户（经你批准）。" },
+      facturacion: { nombre: "电子发票", texto: "Mira 阅读你的电子发票 (CFDI)，并可开具或作废发票，始终经你批准。" },
     },
   },
 

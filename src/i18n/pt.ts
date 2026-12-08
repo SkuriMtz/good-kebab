@@ -74,7 +74,7 @@ export const pt: Diccionario = {
     locale: "pt_BR",
     tituloInicio: "Atendel — Seu sócio de IA para atender o seu negócio",
     descripcionInicio:
-      "O Atendel vê o que acontece no seu negócio e resolve com a equipe: Aura cuida dos seus agendamentos (e em breve do seu WhatsApp), Altair do seu e-mail, Rigel dos seus clientes e Mira do escritório. Funciona mesmo quando você não está e te avisa no celular.",
+      "O Atendel vê o que acontece no seu negócio e resolve com a equipe: Aura cuida do seu WhatsApp, das suas mensagens e dos seus agendamentos, Altair do seu e-mail, Rigel dos seus clientes e Mira do escritório. Funciona mesmo quando você não está e te conta pelo WhatsApp o que fez.",
     agentes: ["Agentes", "O Atendel e sua equipe: Aura, Altair, Rigel e Mira. O que cada um faz e como trabalham juntos."],
     precios: ["Preços", "O Atendel Free é grátis e traz a equipe inteira para você testar. One e Max são para o seu dia a dia; o Max, com 5 vezes o uso do One."],
     preguntas: [
@@ -445,7 +445,7 @@ export const pt: Diccionario = {
     todoLoQueHace: "Tudo o que faz",
     vieneEn: "Incluído em",
     /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
-    whatsappPronto: "Hoje prepara as mensagens. Pelo WhatsApp, em breve.",
+    whatsappPronto: "Agora responde seu WhatsApp, sozinha ou com sua aprovação.",
     conversacionCon: (nombre: string) => `Conversa de exemplo com ${nombre}`,
   },
 
@@ -617,7 +617,7 @@ export const pt: Diccionario = {
       agentes: {
         nombre: "Os agentes",
         preguntas: [
-          { p: "O que são os agentes?", r: "São seus assistentes de IA. Cada um tem seu trabalho: Aura cuida dos seus horários e, em breve, do seu WhatsApp; Altair cuida do seu e-mail, Rigel traz seus clientes de volta e Mira cuida do escritório." },
+          { p: "O que são os agentes?", r: "São seus assistentes de IA. Cada um tem seu trabalho: Aura cuida do seu WhatsApp, das suas mensagens e dos seus horários; Altair cuida do seu e-mail, Rigel traz seus clientes de volta e Mira cuida do escritório." },
           { p: "Como eles funcionam?", r: "Chega uma mensagem ou você pede algo ao Atendel. O Atendel passa para o agente certo, que resolve e te avisa. O que você não deixou ele fazer sozinho, ele pergunta antes." },
           {
             p: "Preciso dizer qual agente deve fazer a tarefa?",
@@ -988,29 +988,29 @@ export const pt: Diccionario = {
       },
       mensajes: {
         nombre: "Mensagens",
-        texto: "A Aura lê as mensagens que seus clientes enviam e a Mira resume os canais da sua equipe. Somente leitura.",
+        texto: "A Aura responde por você no Telegram, Messenger e Instagram (sozinha ou com sua aprovação) e a Mira resume os canais da sua equipe.",
       },
       agenda: {
         nombre: "Agenda e tarefas",
         texto:
           "A Aura vê sua agenda e, no Google Calendar e no Outlook, cria, move ou cancela horários, conferindo que não haja conflito. A Mira vê suas pendências e pode criá-las ou concluí-las.",
       },
-      reservas: { nombre: "Reservas", texto: "A Aura vê seus agendamentos, as reservas de cada cliente e seus serviços. Somente leitura." },
+      reservas: { nombre: "Reservas", texto: "A Aura vê suas reservas, avisa das novas, salva cada cliente e pode cancelar ou remarcar horários." },
       documentos: {
         nombre: "Documentos",
         texto: "A Mira lê os arquivos e planilhas que você indicar, para resumi-los ou fazer as contas; no Airtable e no Trello ela também pode adicionar registros ou cartões.",
       },
       clientes: {
         nombre: "Clientes",
-        texto: "O Rigel procura seus clientes nos seus contatos e no CRM, e lê as respostas dos seus formulários e os resultados das suas campanhas. Somente leitura.",
+        texto: "O Rigel salva seus clientes novos no CRM e nos contatos, lê seus formulários e prepara suas campanhas.",
       },
-      resenas: { nombre: "Avaliações", texto: "O Rigel lê suas avaliações para sugerir como respondê-las. Somente leitura." },
+      resenas: { nombre: "Avaliações", texto: "O Rigel lê suas avaliações e deixa a resposta pronta; as boas ele pode responder sozinho, se você quiser." },
       pagos: {
         nombre: "Pagamentos e vendas",
-        texto: "A Mira vê suas cobranças, pagamentos, pedidos e vendas para acompanhar os números. Somente leitura: o Atendel não movimenta dinheiro.",
+        texto: "A Mira acompanha suas cobranças, pagamentos, pedidos e vendas, avisa o que entra e prepara links de pagamento e reembolsos (o que envolve dinheiro, com sua aprovação).",
       },
-      contabilidad: { nombre: "Contabilidade", texto: "A Mira vê suas notas fiscais, cobranças e clientes. Somente leitura: não emite nem cancela notas." },
-      facturacion: { nombre: "Notas fiscais eletrônicas", texto: "A Mira lê suas notas fiscais eletrônicas (CFDI) para acompanhar cobranças e pagamentos. Somente leitura." },
+      contabilidad: { nombre: "Contabilidade", texto: "A Mira vê suas notas fiscais, cobranças e clientes, e cria notas ou clientes por você (com sua aprovação)." },
+      facturacion: { nombre: "Notas fiscais eletrônicas", texto: "A Mira lê suas notas fiscais eletrônicas (CFDI) e pode emiti-las ou cancelá-las, sempre com sua aprovação." },
     },
   },
 

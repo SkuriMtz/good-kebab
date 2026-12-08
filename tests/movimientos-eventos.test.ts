@@ -155,7 +155,7 @@ describe("Atendel atiende en todas tus apps", () => {
 
   it("nunca sale sola una respuesta con enlace, teléfono, un número que no está en tus datos o un tema delicado", async () => {
     conexiones = [{ proveedor: "telegram", apps: ["telegram"], estado: "activa" }];
-    for (const respuesta of ["Paga aquí: https://x.example/pago", "Llámanos al 55 1234 5678", "Cuesta $99", "Claro, te hacemos el reembolso"]) {
+    for (const respuesta of ["Paga aquí: https://x.example/pago", "Más info en misitio.mx", "Búscanos en clinica punto com", "Llámanos al 55 1234 5678", "Cuesta $99", "Claro, te hacemos el reembolso"]) {
       corridas.length = 0;
       respuestaIa = lectura({ respuesta });
       await revisarEventos(admin as never);

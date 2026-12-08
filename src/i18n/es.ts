@@ -46,7 +46,7 @@ export const es = {
     locale: "es_MX",
     tituloInicio: "Atendel — Tu socio de IA para atender tu negocio",
     descripcionInicio:
-      "Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo: Aura lleva tus citas (y muy pronto tu WhatsApp), Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés y te avisa en tu celular.",
+      "Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo: Aura atiende tu WhatsApp, tus mensajes y tus citas, Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés y te avisa por WhatsApp de lo que hizo.",
     agentes: ["Agentes", "Atendel y su equipo: Aura, Altair, Rigel y Mira. Qué hace cada uno y cómo trabajan juntos."],
     precios: ["Precios", "Atendel Free es gratis y trae a todo el equipo para probarlo. One y Max son para el día a día; Max, con 5 veces el uso de One."],
     preguntas: [
@@ -269,7 +269,7 @@ export const es = {
     todoLoQueHace: "Todo lo que hace",
     vieneEn: "Viene en",
     /** Debajo de Aura y Rigel: lo que hacen hoy, sin WhatsApp todavía. */
-    whatsappPronto: "Hoy prepara los mensajes. Por WhatsApp, muy pronto.",
+    whatsappPronto: "Ya contesta tu WhatsApp, sola o con tu aprobación.",
     conversacionCon: (nombre: string) => `Conversación de ejemplo con ${nombre}`,
   },
 
@@ -406,7 +406,7 @@ export const es = {
       agentes: {
         nombre: "Los agentes",
         preguntas: [
-          { p: "¿Qué son los agentes?", r: "Son tus asistentes de IA. Cada uno tiene su trabajo: Aura lleva tus citas y, muy pronto, tu WhatsApp; Altair lleva tu correo, Rigel trae de vuelta a tus clientes y Mira se encarga de la oficina." },
+          { p: "¿Qué son los agentes?", r: "Son tus asistentes de IA. Cada uno tiene su trabajo: Aura atiende tu WhatsApp, tus mensajes y tus citas; Altair lleva tu correo, Rigel trae de vuelta a tus clientes y Mira se encarga de la oficina." },
           { p: "¿Cómo funcionan?", r: "Llega un mensaje o tú le pides algo a Atendel. Atendel se lo pasa al agente indicado, que lo resuelve y te avisa. Lo que no le hayas dejado hacer solo, te lo pregunta antes." },
           {
             p: "¿Tengo que decirle a qué agente le toca?",
@@ -725,29 +725,29 @@ export const es = {
       },
       mensajes: {
         nombre: "Mensajes",
-        texto: "Aura lee los mensajes que te mandan tus clientes y Mira resume los canales de tu equipo. Solo lectura.",
+        texto: "Aura contesta por ti en Telegram, Messenger e Instagram (sola o con tu aprobación) y Mira resume los canales de tu equipo.",
       },
       agenda: {
         nombre: "Agenda y pendientes",
         texto:
           "Aura ve tu agenda y, en Google Calendar y Outlook, crea, mueve o cancela citas revisando que no choquen. Mira ve tus pendientes y puede crearlos o completarlos.",
       },
-      reservas: { nombre: "Reservas", texto: "Aura ve tus citas, las de cada cliente y tus servicios. Solo lectura." },
+      reservas: { nombre: "Reservas", texto: "Aura ve tus reservas, te avisa de las nuevas, guarda a cada cliente y puede cancelar o mover citas." },
       documentos: {
         nombre: "Documentos",
         texto: "Mira lee los archivos y hojas que le indiques para resumirlos o sacar cuentas; en Airtable y Trello también agrega registros o tarjetas.",
       },
       clientes: {
         nombre: "Clientes",
-        texto: "Rigel busca a tus clientes en tus contactos y tu CRM, y lee las respuestas de tus formularios y cómo les fue a tus campañas. Solo lectura.",
+        texto: "Rigel guarda a tus clientes nuevos en tu CRM y tus contactos, lee tus formularios y prepara tus campañas.",
       },
-      resenas: { nombre: "Reseñas", texto: "Rigel lee tus reseñas para proponerte cómo contestarlas. Solo lectura." },
+      resenas: { nombre: "Reseñas", texto: "Rigel lee tus reseñas y deja lista la respuesta; las buenas las puede contestar solo, si así lo eliges." },
       pagos: {
         nombre: "Pagos y ventas",
-        texto: "Mira ve tus cobros, pagos, pedidos y ventas para llevar las cuentas. Solo lectura: Atendel no mueve dinero.",
+        texto: "Mira lleva tus cobros, pagos, pedidos y ventas, te avisa de lo que entra y prepara links de pago y reembolsos (lo de dinero, con tu aprobación).",
       },
-      contabilidad: { nombre: "Contabilidad", texto: "Mira ve tus facturas, cobros y clientes. Solo lectura: no timbra ni cancela facturas." },
-      facturacion: { nombre: "Facturas electrónicas", texto: "Mira lee tus facturas electrónicas (CFDI) para llevar cobros y pagos. Solo lectura." },
+      contabilidad: { nombre: "Contabilidad", texto: "Mira ve tus facturas, cobros y clientes, y crea facturas o clientes por ti (con tu aprobación)." },
+      facturacion: { nombre: "Facturas electrónicas", texto: "Mira lee tus facturas electrónicas (CFDI) y puede timbrarlas o cancelarlas, siempre con tu aprobación." },
     } satisfies Record<CategoriaApp, { nombre: string; texto: string }>,
   },
 

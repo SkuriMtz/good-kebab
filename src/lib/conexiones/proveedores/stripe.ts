@@ -397,7 +397,7 @@ export const stripe: Adaptador = {
   async validarLlave(llave) {
     const k = llave.trim();
     if (/^(sk|pk)_/.test(k)) throw new ErrorArgs(MENSAJE_NO_RESTRINGIDA);
-    if (!RESTRINGIDA.test(k)) throw new ErrorArgs("Esa no parece una llave de Stripe: usa una llave restringida de solo lectura (empieza con rk_live_).");
+    if (!RESTRINGIDA.test(k)) throw new ErrorArgs("Esa no parece una llave de Stripe: usa una llave restringida (empieza con rk_live_).");
     try {
       await pedirJson(`${API}/balance`, { token: k, senal: senalCorta(), proveedor: "stripe" });
     } catch (e) {

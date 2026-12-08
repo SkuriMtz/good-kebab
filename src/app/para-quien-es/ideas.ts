@@ -8,15 +8,15 @@ import type { IdAgente } from "@/lib/agentes";
  */
 export type IdCaso = "citas" | "mensajes" | "regresan" | "oficina" | "ventas" | "cobros" | "proveedores";
 
-/** `pronto`: necesita WhatsApp o buscar en internet, que todavía no están para todos («Muy pronto»). */
+/** `pronto`: necesita escribirle primero a tus clientes por WhatsApp o buscar en internet, que todavía no están («Muy pronto»). */
 const IDEAS: { id: string; caso: IdCaso; agente: IdAgente; pronto?: true }[] = [
   { id: "c1", caso: "citas", agente: "lola", pronto: true },
   { id: "c2", caso: "citas", agente: "lola" },
-  { id: "c3", caso: "citas", agente: "lola", pronto: true },
+  { id: "c3", caso: "citas", agente: "lola" },
   { id: "c4", caso: "citas", agente: "iris" },
-  { id: "m1", caso: "mensajes", agente: "lola", pronto: true },
-  { id: "m2", caso: "mensajes", agente: "lola", pronto: true },
-  { id: "m3", caso: "mensajes", agente: "lola", pronto: true },
+  { id: "m1", caso: "mensajes", agente: "lola" },
+  { id: "m2", caso: "mensajes", agente: "lola" },
+  { id: "m3", caso: "mensajes", agente: "lola" },
   { id: "m4", caso: "mensajes", agente: "clara" },
   { id: "r1", caso: "regresan", agente: "victor" },
   { id: "r2", caso: "regresan", agente: "victor" },
@@ -28,12 +28,12 @@ const IDEAS: { id: string; caso: IdCaso; agente: IdAgente; pronto?: true }[] = [
   { id: "o4", caso: "oficina", agente: "clara" },
   { id: "v1", caso: "ventas", agente: "iris" },
   { id: "v2", caso: "ventas", agente: "victor", pronto: true },
-  { id: "v3", caso: "ventas", agente: "lola", pronto: true },
+  { id: "v3", caso: "ventas", agente: "lola" },
   { id: "v4", caso: "ventas", agente: "clara" },
   { id: "f1", caso: "cobros", agente: "clara" },
   { id: "f2", caso: "cobros", agente: "iris" },
   { id: "f3", caso: "cobros", agente: "clara" },
-  { id: "f4", caso: "cobros", agente: "lola", pronto: true },
+  { id: "f4", caso: "cobros", agente: "lola" },
   { id: "p1", caso: "proveedores", agente: "iris", pronto: true },
   { id: "p2", caso: "proveedores", agente: "clara" },
   { id: "p3", caso: "proveedores", agente: "iris", pronto: true },

@@ -62,22 +62,22 @@ const INSIGNIA: Record<EstadoAppPersona["estado"], { texto: string; tono: string
 const PASOS_CONFIGURAR: Partial<Record<Proveedor, string[]>> = {
   google: [
     "En Google Cloud, crea un proyecto y activa las APIs de las apps que vas a usar (Gmail, Calendar, Drive, Sheets, Picker…).",
-    "En la pantalla de permisos (OAuth), agrega los permisos de solo lectura que pide la guía.",
+    "En la pantalla de permisos (OAuth), agrega los permisos que pide la guía.",
     "Crea un «ID de cliente de OAuth» de tipo aplicación web y pega la dirección de regreso de abajo.",
   ],
   microsoft: [
     "En Azure, en «Registros de aplicaciones», registra una app para cuentas de cualquier organización y personales.",
-    "Pega la dirección de regreso de abajo como «Web», agrega los permisos de solo lectura de la guía y crea un secreto de cliente.",
+    "Pega la dirección de regreso de abajo como «Web», agrega los permisos de la guía y crea un secreto de cliente.",
   ],
   notion: ["En Notion, en «Mis integraciones», crea una integración pública con permiso de solo leer contenido.", "Pega la dirección de regreso de abajo."],
   meta: ["En Meta for Developers, crea una app de negocio y agrega los productos que vas a usar.", "Pega la dirección de regreso de abajo. Para usarla con cualquier cuenta, Meta revisa la app."],
 };
-const PASOS_CONFIGURAR_OTRO = (p: Proveedor) => [`En el portal para desarrolladores de ${NOMBRE_PROVEEDOR[p]}, registra una app de Atendel con permisos de solo lectura.`, "Pega la dirección de regreso de abajo."];
+const PASOS_CONFIGURAR_OTRO = (p: Proveedor) => [`En el portal para desarrolladores de ${NOMBRE_PROVEEDOR[p]}, registra una app de Atendel con los permisos de la guía.`, "Pega la dirección de regreso de abajo."];
 
 /** Para la persona: cómo sacar SU llave en las apps que se conectan por llave. */
 const PASOS_LLAVE: Partial<Record<Proveedor, string[]>> = {
   telegram: ["En Telegram, abre @BotFather y escribe /newbot (o /mybots si ya tienes el bot de tu negocio).", "Copia el token que te da y pégalo aquí."],
-  stripe: ["En Stripe, entra a Desarrolladores → Claves de API.", "Crea una clave restringida con permisos de solo lectura, cópiala y pégala aquí."],
+  stripe: ["En Stripe, entra a Desarrolladores → Claves de API.", "Crea una clave restringida con permisos de lectura (y de escritura en Payment Links, Products, Prices y Refunds si quieres que haga links de pago o reembolsos), cópiala y pégala aquí."],
   airtable: [
     "En Airtable, entra a Developer hub → Personal access tokens.",
     "Crea un token con data.records:read y schema.bases:read (y data.records:write si quieres que Atendel agregue registros), elige tus bases, cópialo y pégalo aquí.",
@@ -540,7 +540,7 @@ export function AppsNegocio({
         {cuadroApp ? (
           <div className="pc-guia">
             <p>
-              Eliges tu cuenta, ves los permisos (solo lectura) y regresas aquí con la app conectada. Después, {nombresDe(cuadroApp.agentes)} {cuadroApp.agentes.length > 1 ? "pueden" : "puede"}{" "}
+              Eliges tu cuenta, ves los permisos que pide y regresas aquí con la app conectada. Después, {nombresDe(cuadroApp.agentes)} {cuadroApp.agentes.length > 1 ? "pueden" : "puede"}{" "}
               {cuadroApp.puede.replace(/\. Solo lectura\.?$/, "").replace(/\.$/, "").replace(/^./, (c) => c.toLocaleLowerCase("es-MX"))}.
             </p>
             <p className="pc-modal__nota">Esto es un ejemplo: aquí no se abre ninguna cuenta.</p>
@@ -587,7 +587,7 @@ function ModalDato({ app, alCerrar }: { app?: AppConectable; alCerrar: () => voi
       abierto={Boolean(app && dato)}
       alCerrar={alCerrar}
       titulo={app ? `Conectar ${app.nombre}` : "Conectar"}
-      descripcion={app?.proveedor ? `Después se abre ${NOMBRE_PROVEEDOR[app.proveedor]} para dar permiso (solo lectura).` : undefined}
+      descripcion={app?.proveedor ? `Después se abre ${NOMBRE_PROVEEDOR[app.proveedor]} para dar permiso.` : undefined}
       pie={
         <>
           <button type="button" className={claseBoton("fantasma")} onClick={alCerrar}>

@@ -123,8 +123,8 @@ const ES: Textos = {
           {
             id: "bandeja",
             titulo: "Aprueba en tu Bandeja",
-            corto: "Nada sale sin tu aprobación",
-            intro: "Lo que va a salir a tus clientes espera tu aprobación en la Bandeja.",
+            corto: "Tú decides qué sale solo",
+            intro: "Lo que Atendel no hace solo (según Ajustes › Qué hace solo) espera tu aprobación en la Bandeja.",
             pasos: ["En Bandeja › Para aprobar ves cada mensaje antes de que salga.", "Edítalo si quieres y toca «Aprobar». Tienes unos segundos para deshacer.", "Lo que tu equipo terminó queda en «Hecho»."],
           },
           {
@@ -250,8 +250,8 @@ const EN: Textos = {
           {
             id: "bandeja",
             titulo: "Approve in your Inbox",
-            corto: "Nothing goes out without your approval",
-            intro: "Whatever goes out to your clients waits for your approval in the Inbox.",
+            corto: "You decide what goes out on its own",
+            intro: "Whatever Atendel doesn't do on its own (Settings › What it does on its own) waits for your approval in the Inbox.",
             pasos: ["In Inbox › To approve you see each message before it goes out.", "Edit it if you want and tap “Approve”. You have a few seconds to undo.", "What your team finished stays in “Done”."],
           },
           {
@@ -378,8 +378,8 @@ const DE: Textos = {
           {
             id: "bandeja",
             titulo: "Im Posteingang freigeben",
-            corto: "Nichts geht ohne deine Freigabe raus",
-            intro: "Was an deine Kunden geht, wartet im Posteingang auf deine Freigabe.",
+            corto: "Du entscheidest, was allein rausgeht",
+            intro: "Was Atendel nicht allein erledigt (Einstellungen › Was es allein macht), wartet im Posteingang auf deine Freigabe.",
             pasos: ["Unter Posteingang › Freigeben siehst du jede Nachricht, bevor sie rausgeht.", "Bearbeite sie, wenn du willst, und tippe auf „Freigeben“. Du hast ein paar Sekunden zum Rückgängigmachen.", "Was dein Team erledigt hat, steht unter „Erledigt“."],
           },
           {
@@ -505,8 +505,8 @@ const FR: Textos = {
           {
             id: "bandeja",
             titulo: "Approuvez dans votre boîte",
-            corto: "Rien ne part sans votre accord",
-            intro: "Ce qui part vers vos clients attend votre approbation dans la boîte de réception.",
+            corto: "Vous décidez ce qui part tout seul",
+            intro: "Ce qu'Atendel ne fait pas seul (Réglages › Ce qu'il fait seul) attend votre approbation dans la boîte de réception.",
             pasos: ["Dans Boîte de réception › À approuver, vous voyez chaque message avant qu'il parte.", "Modifiez-le si vous voulez et touchez « Approuver ». Vous avez quelques secondes pour annuler.", "Ce que votre équipe a terminé reste dans « Fait »."],
           },
           {
@@ -632,8 +632,8 @@ const IT: Textos = {
           {
             id: "bandeja",
             titulo: "Approva nella tua Posta",
-            corto: "Niente parte senza la tua approvazione",
-            intro: "Quello che va ai tuoi clienti aspetta la tua approvazione nella Posta in arrivo.",
+            corto: "Decidi tu cosa parte da solo",
+            intro: "Quello che Atendel non fa da solo (Impostazioni › Cosa fa da solo) aspetta la tua approvazione nella Posta in arrivo.",
             pasos: ["In Posta in arrivo › Da approvare vedi ogni messaggio prima che parta.", "Modificalo se vuoi e tocca «Approva». Hai qualche secondo per annullare.", "Quello che il tuo team ha finito resta in «Fatto»."],
           },
           {
@@ -759,8 +759,8 @@ const PT: Textos = {
           {
             id: "bandeja",
             titulo: "Aprove na sua Caixa",
-            corto: "Nada sai sem sua aprovação",
-            intro: "O que vai para seus clientes espera sua aprovação na Caixa de entrada.",
+            corto: "Você decide o que sai sozinho",
+            intro: "O que o Atendel não faz sozinho (Ajustes › O que faz sozinho) espera sua aprovação na Caixa de entrada.",
             pasos: ["Em Caixa de entrada › Para aprovar, você vê cada mensagem antes de sair.", "Edite se quiser e toque em “Aprovar”. Você tem alguns segundos para desfazer.", "O que sua equipe terminou fica em “Feito”."],
           },
           {
@@ -886,8 +886,8 @@ const ZH: Textos = {
           {
             id: "bandeja",
             titulo: "在收件箱里批准",
-            corto: "未经你批准，什么都不会发出",
-            intro: "发给客户的内容会在收件箱里等你批准。",
+            corto: "由你决定哪些内容自动发出",
+            intro: "Atendel 不自动做的事（设置 › 自动做的事）会在收件箱里等你批准。",
             pasos: ["在“收件箱 › 待批准”里，每条消息发出前你都能看到。", "需要的话先修改，再点“批准”。你有几秒钟可以撤销。", "团队完成的事情留在“已完成”里。"],
           },
           {

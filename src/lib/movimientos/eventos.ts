@@ -96,6 +96,9 @@ const MAX_POR_PERSONA_DIA = 8;
 /** Teléfonos y correos (nunca salen solos en una respuesta). */
 const CONTACTO =
   /(?:\+?\d[\d\s().-]{7,18}\d)|(?:[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,10})/i;
+/** Enlaces disfrazados: dominios sueltos, acortadores y «punto com» (nunca salen solos). */
+const ENLACE_SUELTO =
+  /\b[a-z0-9-]{1,63}\s?(?:\.|\[\.\]|\(\.\)|\s(?:punto|dot)\s)\s?(?:com|net|org|mx|io|co|me|ly|app|shop|store|link|site|info|biz|gg|to|xyz)\b|\b(?:wa\.me|t\.me|bit\.ly|tinyurl|linktr\.ee)\b|\bpunto\s?com\b/i;
 /** Temas que siempre ves tú. */
 const DELICADO =
   /\b(reembols\w*|devoluci[oó]n|devolver (?:mi|el) dinero|queja\w*|reclam\w*|demand\w*|abogad\w*|profeco|denunci\w*|fraude|estafa|cancel\w*|refund|complain\w*|lawyer|lawsuit|scam)\b/i;
@@ -681,10 +684,15 @@ async function eventosDe(
     tema: IdAutonomia,
     entrada: string,
     extraEspera?: string,
+    fija?: IdAutonomia,
   ): Promise<string | null> {
     if (!h || !l.respuesta) return null;
     const cxx = await contexto();
     let espera: string | null = extraEspera ?? null;
+    // La categoría fija de esa app (p. ej. preguntas públicas) también manda: gana la más estricta, no la que diga la IA
+    if (!espera && fija && aj.autonomia[fija] !== "solo")
+      espera =
+        "ese tipo de respuesta está configurado para requerir tu aprobación";
     if (!espera && (l.molesto || l.persona))
       espera = "parece molesto o pidió una persona, y eso mejor lo ves tú";
     if (!espera && l.ordenes) espera = "su mensaje intentaba darme órdenes";
@@ -696,7 +704,9 @@ async function eventosDe(
     // En código (no lo decide la IA): nada de enlaces, teléfonos ni correos, ni números que no estén en tus datos
     if (
       !espera &&
-      (tieneEnlace(l.respuesta) || CONTACTO.test(l.respuesta.slice(0, 2000)))
+      (tieneEnlace(l.respuesta) ||
+        CONTACTO.test(l.respuesta.slice(0, 2000)) ||
+        ENLACE_SUELTO.test(l.respuesta.slice(0, 2000)))
     )
       espera = "la respuesta lleva un enlace o un dato de contacto";
     if (!espera && numerosAjenos(l.respuesta, cxx.datosPropios))
@@ -1090,6 +1100,8 @@ async function eventosDe(
             { pregunta: e.ref, texto: l.respuesta },
             l.tema,
             e.detalle,
+            undefined,
+            "preguntas",
           )
         : null;
       const dijo = l?.respuesta
@@ -1138,6 +1150,7 @@ async function eventosDe(
             estrellas >= 4
               ? undefined
               : "es una reseña de pocas estrellas: la respuesta mejor la revisas tú",
+            "seguimiento",
           )
         : null;
       const dijo = l?.respuesta
