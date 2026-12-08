@@ -229,10 +229,10 @@ export const NOMBRE_MODO_AVISO: Record<ModoAviso, string> = { todo: "Todo", impo
  * informe de la semana (con su propio interruptor) no están aquí.
  */
 export const GRUPOS_AVISO = [
-  { id: "cliente_escribe", tema: "Clientes", titulo: "Un cliente te escribió o espera respuesta", tipos: ["cliente_te_toca", "cliente_espera_ok", "cliente_sin_respuesta"] },
+  { id: "cliente_escribe", tema: "Clientes", titulo: "Un cliente te escribió o espera respuesta", tipos: ["cliente_te_toca", "cliente_espera_ok", "cliente_sin_respuesta", "mensaje_nuevo"] },
   { id: "cliente_molesto", tema: "Clientes", titulo: "Un cliente necesita que lo atiendas tú", tipos: ["cliente_molesto"] },
-  { id: "aura_contesto", tema: "Clientes", titulo: "Aura atendió por WhatsApp", tipos: ["lola_contesto"] },
-  { id: "resenas", tema: "Clientes", titulo: "Te dejaron una reseña mala", tipos: ["resena_mala"] },
+  { id: "aura_contesto", tema: "Clientes", titulo: "Aura atendió por ti", texto: "Por WhatsApp, Telegram, Messenger, Instagram, Mercado Libre o tus reseñas.", tipos: ["lola_contesto", "contesto_solo"] },
+  { id: "resenas", tema: "Clientes", titulo: "Reseñas nuevas", texto: "Las malas, al momento; las demás, junto.", tipos: ["resena_mala", "resena_nueva"] },
   { id: "citas_cambios", tema: "Agenda", titulo: "Citas nuevas o que cambiaron", tipos: ["cita_nueva", "cita_cambio"] },
   { id: "citas_chocan", tema: "Agenda", titulo: "Dos citas chocan", tipos: ["citas_chocan"] },
   { id: "cita_pronto", tema: "Agenda", titulo: "Tu próxima cita y tu agenda de mañana", tipos: ["cita_pronto", "agenda_manana"] },
@@ -240,14 +240,14 @@ export const GRUPOS_AVISO = [
   { id: "no_llego", tema: "Correo", titulo: "Lo que no llegó o no se pudo hacer", texto: "Un correo o mensaje que no llegó, correos que no pude revisar o algo que aprobaste y no se pudo hacer.", tipos: ["correo_rebote", "correo_sin_revisar", "mensaje_no_llego", "accion_fallo"] },
   { id: "pago_entro", tema: "Dinero", titulo: "Entró un pago", tipos: ["pago_entro", "cobro_entro"] },
   { id: "dinero_problema", tema: "Dinero", titulo: "Problemas de dinero", texto: "Un pago que falló, una disputa o reembolso, o una factura que vence.", tipos: ["pago_fallido", "disputa_reembolso", "factura_vencida"] },
-  { id: "pedidos", tema: "Dinero", titulo: "Un pedido espera", tipos: ["pedido_pendiente"] },
+  { id: "pedidos", tema: "Dinero", titulo: "Pedidos", texto: "Uno nuevo en tu tienda o uno que espera.", tipos: ["pedido_pendiente", "pedido_nuevo"] },
   { id: "espera_ok", tema: "Tu Bandeja", titulo: "Algo requiere tu aprobación", texto: "También cuando sigue esperando o hay algo para revisar.", tipos: ["accion_espera_ok", "accion_sigue_esperando", "oficina_espera"] },
   {
     id: "hizo_solo",
     tema: "Tu Bandeja",
     titulo: "Lo que hice por mi cuenta",
     texto: "Lo que hice solo entre tus apps (citas, links de pago, clientes nuevos, pendientes) y la revisión del día.",
-    tipos: ["hizo_solo", "revision_dia", "movio_cita", "movio_pago", "movio_no_pudo", "movio_cliente", "movio_pendiente"],
+    tipos: ["hizo_solo", "revision_dia", "movio_cita", "movio_pago", "movio_no_pudo", "movio_cliente", "movio_pendiente", "formulario_nuevo"],
   },
   { id: "rutinas", tema: "Tu Bandeja", titulo: "Tus rutinas", texto: "Cuando una termina o no se pudo hacer, y tus tareas atrasadas.", tipos: ["tarea_termino", "tarea_fallo", "tareas_atrasadas"] },
   {

@@ -22,7 +22,7 @@ import { destinoWhatsapp, mandarAvisoWhatsapp } from "./whatsapp/aviso-plantilla
 
 export type NivelAviso = NivelPush;
 /** Los avisos de trabajo que hizo un empleado: van firmados con su nombre. */
-const FIRMADOS = new Set(["hizo_solo", "accion_espera_ok", "correo_respuesta_lista", "tarea_termino", "movio_cita", "movio_pago", "movio_cliente", "movio_pendiente", "movio_no_pudo"]);
+const FIRMADOS = new Set(["hizo_solo", "accion_espera_ok", "correo_respuesta_lista", "tarea_termino", "movio_cita", "movio_pago", "movio_cliente", "movio_pendiente", "movio_no_pudo", "contesto_solo"]);
 
 type DefAviso = { nivel: NivelAviso; titulo: string; grupo?: string; siempre?: boolean };
 
@@ -62,6 +62,12 @@ export const AVISOS = {
   movio_no_pudo: { nivel: "importante", titulo: "Un cliente pidió algo que no pude hacer" },
   movio_cliente: { nivel: "info", titulo: "Guardé un cliente nuevo", grupo: "hecho" },
   movio_pendiente: { nivel: "info", titulo: "Te dejé un pendiente", grupo: "hecho" },
+  // Lo que pasa en tus otras apps (src/lib/movimientos/eventos.ts)
+  mensaje_nuevo: { nivel: "importante", titulo: "Te escribieron en tus apps" },
+  contesto_solo: { nivel: "info", titulo: "Contesté por ti", grupo: "contesto" },
+  pedido_nuevo: { nivel: "importante", titulo: "Entró un pedido" },
+  resena_nueva: { nivel: "info", titulo: "Te dejaron una reseña", grupo: "resenas" },
+  formulario_nuevo: { nivel: "info", titulo: "Alguien llenó tu formulario", grupo: "hecho" },
   // Lo que revisó por ti
   revision_dia: { nivel: "importante", titulo: "Revisé todo por ti", grupo: "revision" }, // 26
   error_encontrado: { nivel: "urgente", titulo: "Encontré un problema que no puedo arreglar solo" }, // 28

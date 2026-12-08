@@ -22,6 +22,7 @@ import { appsActivas } from "./apps";
 export const HOJAS = {
   pagos: { nombre: "Pagos — Atendel", pestana: "Pagos", encabezados: ["Fecha", "Quién pagó", "Correo", "Concepto", "Monto", "Moneda", "App", "Id del pago"] },
   clientes: { nombre: "Clientes — Atendel", pestana: "Clientes", encabezados: ["Fecha", "Nombre", "Teléfono", "Correo", "Cómo llegó"] },
+  pedidos: { nombre: "Pedidos — Atendel", pestana: "Pedidos", encabezados: ["Fecha", "Tienda", "Pedido", "Cliente", "Productos", "Total", "Moneda", "Estado de pago"] },
 } as const;
 
 export type TipoHoja = keyof typeof HOJAS;
