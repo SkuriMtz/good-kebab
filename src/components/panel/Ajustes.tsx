@@ -234,39 +234,62 @@ const ESCONDIDAS = new Set([
 ]);
 const OPCIONES: Opcion[] = TODAS_LAS_OPCIONES.filter((o) => !ESCONDIDAS.has(`${o.parte}:${o.titulo}`)).map((o) => ({ ...o, parte: UNIDAS[o.parte] ?? o.parte }));
 const PARTES: Parte[] = [
-  { id: "cuenta", etiqueta: "Cuenta", icono: "persona", claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica", grupo: 0, sub: "Tu perfil, tu zona horaria y tu sesión." },
-  { id: "plan", etiqueta: "Plan y facturación", icono: "facturacion", claves: "plan max one free pago tarjeta facturas cfdi rfc sat regimen", grupo: 0, sub: "Tu plan, la forma de pago y tus datos para el CFDI." },
-  { id: "uso", etiqueta: "Uso", icono: "grafica", claves: "uso limite sesion semana reinicia documentos espacio rapido avanzado", grupo: 0, sub: "Cuánto has usado y cuándo se reinicia." },
-  { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 1, sub: "Tema, color, letra e idioma." },
+  { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 0, sub: "Tema, color, letra e idioma." },
+  {
+    id: "cuenta",
+    etiqueta: "Cuenta",
+    icono: "persona",
+    claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica plan max one free pago tarjeta facturas cfdi rfc sat regimen",
+    grupo: 0,
+    sub: "Tu perfil, tu plan y tu sesión.",
+  },
   {
     id: "atendel",
     etiqueta: "Tu Atendel",
     icono: "marca",
-    claves: "instrucciones como escriben clientes trato tono estilo firma perfil negocio horario precios servicios documentos reglas",
+    claves:
+      "instrucciones como escriben clientes trato tono estilo firma perfil negocio horario precios servicios documentos reglas socio autonomia solo pregunta permiso aprobar visto bueno revision diaria trabajo aunque no estes rutinas avisos notificaciones celular whatsapp silencio informe resumen equipo personas empleados gente",
     grupo: 1,
-    sub: "Cómo le escribe a tus clientes y lo que sabe de tu negocio.",
+    sub: "Cómo escribe, qué hace solo, cómo te avisa y tu gente.",
   },
+  { id: "uso", etiqueta: "Uso", icono: "grafica", claves: "uso limite sesion semana reinicia documentos espacio rapido avanzado", grupo: 1, sub: "Cuánto has usado y cuándo se reinicia." },
   {
-    id: "autonomia",
-    etiqueta: "Qué hace solo",
-    icono: "rayo",
-    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas",
+    id: "privacidad",
+    etiqueta: "Privacidad",
+    icono: "escudo",
+    claves: "aviso borrar exportar datos seguridad privacidad cerrar sesion todos lados contrasenas apps conectar permisos leer escribir hacer quitar acceso hojas sheets excel notificaciones microfono navegador",
     grupo: 1,
-    sub: "Que trabaje aunque no estés, tus rutinas y qué requiere tu aprobación.",
+    sub: "Tus datos, tus sesiones y lo que puede hacer en tus apps.",
   },
-  { id: "notificaciones", etiqueta: "Avisos", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba informe semana resumen", grupo: 1, sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
-  {
-    id: "permisos",
-    etiqueta: "Apps y permisos",
-    icono: "enlace",
-    claves: "apps conectar permisos leer escribir hacer quitar acceso hojas sheets excel notificaciones microfono navegador",
-    grupo: 2,
-    sub: "Lo que puede hacer en cada app, tus hojas de Atendel y los permisos de este aparato.",
-  },
-  { id: "equipo", etiqueta: "Personas de tu negocio", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 2, sub: "Los contactos de tu gente." },
-  { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad cerrar sesion todos lados contrasenas", grupo: 2, sub: "Exportar tus datos, cerrar sesión en todos lados y borrar tu cuenta." },
-  { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", claves: "ayuda soporte contacto escribenos dudas preguntas tutorial comentarios terminos", grupo: 3, sub: "Cómo se usa, posibles preguntas y cómo escribirnos." },
+  { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", claves: "ayuda soporte contacto escribenos dudas preguntas tutorial comentarios terminos", grupo: 2, sub: "Cómo se usa, posibles preguntas y cómo escribirnos." },
 ];
+
+/** Lo que va dentro de cada tema principal, como pestañas (cada una sigue siendo su propia parte: los enlaces ?seccion= siguen sirviendo). */
+const DENTRO: Partial<Record<IdAjuste, { id: IdAjuste; etiqueta: string; sub: string }[]>> = {
+  cuenta: [
+    { id: "cuenta", etiqueta: "Perfil", sub: "Tu perfil, tu zona horaria y tu sesión." },
+    { id: "plan", etiqueta: "Plan y facturación", sub: "Tu plan, la forma de pago y tus datos para el CFDI." },
+  ],
+  atendel: [
+    { id: "atendel", etiqueta: "Cómo escribe", sub: "Cómo le escribe a tus clientes y lo que sabe de tu negocio." },
+    { id: "autonomia", etiqueta: "Qué hace solo", sub: "Que trabaje aunque no estés, tus rutinas y qué requiere tu aprobación." },
+    { id: "notificaciones", etiqueta: "Avisos", sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
+    { id: "equipo", etiqueta: "Tu gente", sub: "Las personas de tu negocio a las que tus agentes les pueden escribir." },
+  ],
+  privacidad: [
+    { id: "privacidad", etiqueta: "Privacidad y seguridad", sub: "Exportar tus datos, cerrar sesión en todos lados y borrar tu cuenta." },
+    { id: "permisos", etiqueta: "Apps y permisos", sub: "Lo que puede hacer en cada app, tus hojas de Atendel y los permisos de este aparato." },
+  ],
+};
+/** El tema principal (el de la lista) de cada parte. */
+const principalDe = (id: IdAjuste): IdAjuste => (Object.keys(DENTRO) as IdAjuste[]).find((p) => DENTRO[p]?.some((d) => d.id === id)) ?? id;
+/** «Tu Atendel › Avisos», para el buscador. */
+const nombreDe = (id: IdAjuste): string => {
+  const p = principalDe(id);
+  const parte = PARTES.find((x) => x.id === p)?.etiqueta ?? "";
+  const dentro = DENTRO[p];
+  return dentro && dentro[0].id !== id ? `${parte} › ${dentro.find((d) => d.id === id)?.etiqueta ?? ""}` : parte;
+};
 
 /** Con qué letra se ve cada opción en su desplegable (las variables las pone el armazón del panel). */
 const LETRA_FUENTE: Record<Fuente, string> = {
@@ -1326,7 +1349,9 @@ export function VentanaAjustes({
     }, 60);
     return () => window.clearTimeout(t);
   }, [resaltar, seccion]);
-  const parte = PARTES.find((p) => p.id === seccion) ?? PARTES[0];
+  const parte = PARTES.find((p) => p.id === principalDe(seccion)) ?? PARTES[0];
+  const pestanas = DENTRO[parte.id];
+  const pestana = pestanas?.find((d) => d.id === seccion);
   const conectada = (app: string) => (app === "gmail" && datos.gmail) || datos.conectadas.includes(app);
 
   const tuyas = [...new Set([...(datos.gmail ? ["gmail"] : []), ...datos.conectadas])].filter((id): id is IdApp => esIdApp(id));
@@ -2185,7 +2210,7 @@ export function VentanaAjustes({
                 <button
                   type="button"
                   className="pc-aj__parte"
-                  aria-current={p.id === seccion ? "page" : undefined}
+                  aria-current={p.id === parte.id ? "page" : undefined}
                   onClick={() => {
                     alElegir(p.id);
                     setPantalla("parte");
@@ -2215,7 +2240,7 @@ export function VentanaAjustes({
                     >
                       <span className="pc-aj__opcion-textos">
                         <span className="pc-aj__opcion-titulo">{o.titulo}</span>
-                        <span className="pc-aj__opcion-donde">{PARTES.find((p) => p.id === o.parte)?.etiqueta}</span>
+                        <span className="pc-aj__opcion-donde">{nombreDe(o.parte)}</span>
                       </span>
                     </button>
                   </li>
@@ -2233,7 +2258,12 @@ export function VentanaAjustes({
         </nav>
         <div className="pc-aj__contenido" key={seccion} tabIndex={-1} {...AUTOFOCO}>
           <h2 className="pc-aj__titulo">{parte.etiqueta}</h2>
-          <p className="pc-aj__sub">{parte.sub}</p>
+          <p className="pc-aj__sub">{pestana?.sub ?? parte.sub}</p>
+          {pestanas ? (
+            <div className="pc-aj__pestanas">
+              <Segmentos<IdAjuste> etiqueta={`Partes de ${parte.etiqueta}`} opciones={pestanas} activa={seccion} alElegir={(id) => alElegir(id)} />
+            </div>
+          ) : null}
           {datos.demo ? <p className="pc-aj__aviso">Datos de ejemplo de Estudio Luna: puedes mover todo, pero nada se guarda.</p> : null}
           {contenido}
         </div>

@@ -6126,6 +6126,24 @@ a.pc-correo__accion:hover {
   color: var(--pc-texto-2);
   font-size: 13.5px;
 }
+/* Lo que va dentro de un tema principal (Tu Atendel: Cómo escribe, Qué hace solo…): el mismo selector de siempre */
+.pc-aj__pestanas {
+  margin-top: 16px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pc-aj__pestanas::-webkit-scrollbar {
+  display: none;
+}
+.pc-aj__pestanas .pc-aj-seg__op {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .pc-aj__pestanas .pc-aj-seg__op {
+    padding: 0 8px;
+  }
+}
 .pc-aj__aviso,
 .pc-aj-nota {
   margin-top: 14px;
