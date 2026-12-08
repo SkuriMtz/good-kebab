@@ -14,6 +14,7 @@ import { Gasto } from "../uso";
 import { ESQUEMA_MOVIMIENTOS, INSTRUCCIONES_MOVIMIENTOS, leerIntenciones, type Intencion } from "../movimientos/leer";
 import { moverseTrasWhatsapp } from "../movimientos/motor";
 import { mandarTexto, tieneAcceso } from "./cloud";
+import { CONFIRMA_BAJA, darDeBaja, esBaja } from "./escribir-primero";
 
 /**
  * LOLA CONTESTA TU WHATSAPP (la llama la base de datos al llegar un
@@ -200,6 +201,18 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
   if (acceso === "sin_permiso") return soltarNumero(phoneNumberId, "Meta dice que tu conexión ya no tiene permiso sobre tu número");
   if (acceso === "token_invalido") return pedirReconectar("tu conexión con Meta ya no sirve.");
   if (acceso !== "si") return pedirReconectar("no pude confirmar con Meta tu permiso sobre el número (Meta no respondió).");
+
+  // 2b. Pidió no recibir más avisos ni promociones («Ya no quiero mensajes» o BAJA): se apunta y se le confirma, sin IA
+  if (esBaja(String(m.texto ?? ""))) {
+    await darDeBaja(admin, dueno, String(m.telefono));
+    const envio = await mandarTexto({ token, phoneNumberId, a: String(m.telefono), texto: CONFIRMA_BAJA });
+    if (envio.ok)
+      await admin
+        .from("whatsapp_mensajes")
+        .insert({ owner_id: dueno, telefono: m.telefono, nombre: m.nombre ?? null, direccion: "saliente", texto: CONFIRMA_BAJA, wa_id: envio.waId, estado: "enviado", autor: "lola" });
+    await marcar(envio.ok ? "respondido" : "sin_respuesta", { motivo: "Pidió no recibir más avisos ni promociones: ya no le llegan." });
+    return { estado: envio.ok ? "respondido" : "sin_respuesta", motivo: "baja" };
+  }
 
   // 3. ¿Puede trabajar?
   const [{ data: filaAjustes }, cuenta] = await Promise.all([admin.from("ajustes_cuenta").select("datos").eq("owner_id", dueno).maybeSingle(), cargarCuenta(admin, dueno)]);

@@ -85,6 +85,7 @@ export const AUTONOMIA = [
   { id: "apps", grupo: "Correo y apps", titulo: "Crear y cambiar cosas en tus apps", texto: "Tareas, notas, tarjetas y registros; y guardar a tus clientes nuevos en tus contactos o tu CRM.", inicio: "solo", fijo: false, alerta: false, con: null },
   { id: "equipo", grupo: "Con tu gente", titulo: "Mensajes a tu equipo", texto: "Por WhatsApp a las personas de tu negocio, con un archivo si hace falta.", inicio: "pregunta", fijo: false, alerta: false, con: null },
   { id: "dinero", grupo: "Dinero", titulo: "Dinero: cobros, descuentos y reembolsos", texto: "Lo que mueve dinero o no se puede deshacer: mandarle a un cliente su link de pago, cobrar, reembolsar o cancelar con cargo.", inicio: "pregunta", fijo: false, alerta: true, con: null },
+  { id: "masivos", grupo: "Siempre requiere aprobación", titulo: "Mensajes a varios clientes a la vez", texto: "Avisos, promociones o pedir reseñas por WhatsApp a más de un cliente.", inicio: "pregunta", fijo: true, alerta: false, con: null },
   { id: "nuevo", grupo: "Siempre requiere aprobación", titulo: "Lo que tus Reglas y Procesos no cubren", texto: "Algo nuevo o que no sabe cómo hacer.", inicio: "pregunta", fijo: true, alerta: false, con: null },
 ] as const satisfies readonly { id: string; grupo: string; titulo: string; texto: string; inicio: "solo" | "pregunta"; fijo: boolean; alerta: boolean; con: string | null }[];
 export type IdAutonomia = (typeof AUTONOMIA)[number]["id"];

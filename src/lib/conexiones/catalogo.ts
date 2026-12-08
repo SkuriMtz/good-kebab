@@ -133,7 +133,7 @@ export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_cal
   "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square",
   "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
   "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "typeform", "simplybook",
-  "cfdi", "facturama", "alegra", "quickbooks", "zoho_books", "messenger", "instagram"];
+  "cfdi", "facturama", "alegra", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";

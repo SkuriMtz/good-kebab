@@ -1,6 +1,7 @@
 import { createHmac } from "crypto";
 import type { PlaticaEntrante } from "./comun-ventas";
 import type { Adaptador, IdApp, Tokens } from "@/lib/nucleo-tipos";
+import { whatsappClientes, whatsappEscribirAClientes } from "@/lib/whatsapp/escribir-primero";
 import { argTexto,
   ErrorProveedor,
   argEntero,
@@ -323,7 +324,7 @@ export const adaptador: Adaptador = {
     return (await graph<{ name?: string }>("/me", t.access_token, { fields: "name" })).name || "Cuenta de Meta";
   },
 
-  herramientas: [messengerResponder, instagramResponder, 
+  herramientas: [messengerResponder, instagramResponder, whatsappClientes, whatsappEscribirAClientes,
     herramienta({
       nombre: "meta_facebook_resenas",
       descripcion:

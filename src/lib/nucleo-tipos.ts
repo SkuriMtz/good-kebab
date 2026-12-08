@@ -218,7 +218,7 @@ export type Tokens = {
  * De qué tipo es algo que Atendel HACE (para «Qué hace solo» en Ajustes): las mismas
  * categorías de AUTONOMIA (src/lib/ajustes.ts).
  */
-export type CategoriaAccion = "preguntas" | "citas" | "seguimiento" | "precios" | "pagos" | "dinero" | "nuevo" | "correos" | "apps" | "equipo";
+export type CategoriaAccion = "preguntas" | "citas" | "seguimiento" | "precios" | "pagos" | "dinero" | "nuevo" | "correos" | "apps" | "equipo" | "masivos";
 
 export type ContextoHerramienta = {
   token: () => Promise<Tokens>;

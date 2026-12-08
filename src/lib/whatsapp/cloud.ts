@@ -232,15 +232,33 @@ const CUERPO_RECORDATORIO = "Hola {{1}}, te recordamos tu cita de {{2}} el {{3}}
 
 export type EstadoPlantilla = "aprobada" | "en_revision" | "rechazada" | "no_existe" | "no_se";
 
-/** ¿Cómo va la plantilla de recordatorios en la cuenta de WhatsApp Business del negocio? */
-export async function estadoPlantillaRecordatorio(token: string, wabaId: string): Promise<EstadoPlantilla> {
-  if (!ID_META.test(wabaId) || !secreto()) return "no_se";
+/**
+ * Una plantilla de Atendel en la cuenta de WhatsApp Business del negocio: su nombre, su tipo
+ * para Meta, el texto con {{1}}, {{2}}… y un ejemplo (Meta lo pide para revisarla). Las de
+ * promoción llevan el botón «Ya no quiero mensajes» (quien lo toca ya no recibe más).
+ */
+export type DefPlantilla = { nombre: string; categoria: "UTILITY" | "MARKETING"; cuerpo: string; ejemplo: string[]; maximos: number[]; baja?: boolean };
+
+/** El botón de baja de las plantillas de promoción (lo que llega cuando lo tocan). */
+export const BOTON_BAJA = "Ya no quiero mensajes";
+
+export const DEF_RECORDATORIO: DefPlantilla = {
+  nombre: PLANTILLA_RECORDATORIO,
+  categoria: "UTILITY",
+  cuerpo: CUERPO_RECORDATORIO,
+  ejemplo: ["Ana", "limpieza dental", "jueves, 10 de diciembre", "11:00"],
+  maximos: [60, 60, 60, 60],
+};
+
+/** ¿Cómo va esa plantilla en la cuenta de WhatsApp Business del negocio? */
+export async function estadoPlantilla(token: string, wabaId: string, nombre: string): Promise<EstadoPlantilla> {
+  if (!ID_META.test(wabaId) || !secreto() || !/^[a-z0-9_]{1,60}$/.test(nombre)) return "no_se";
   try {
-    const q = new URLSearchParams({ name: PLANTILLA_RECORDATORIO, fields: "name,status,language", appsecret_proof: prueba(token) });
+    const q = new URLSearchParams({ name: nombre, fields: "name,status,language", appsecret_proof: prueba(token) });
     const r = await fetch(`${GRAPH}/${wabaId}/message_templates?${q}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000), cache: "no-store" });
     if (!r.ok) return "no_se";
     const datos = lista(obj(await r.json().catch(() => null)).data).map(obj);
-    const suya = datos.find((d) => d.name === PLANTILLA_RECORDATORIO && d.language === IDIOMA_PLANTILLA);
+    const suya = datos.find((d) => d.name === nombre && d.language === IDIOMA_PLANTILLA);
     if (!suya) return "no_existe";
     const estado = txt(suya.status, 30).toUpperCase();
     return estado === "APPROVED" ? "aprobada" : estado === "REJECTED" || estado === "DISABLED" || estado === "PAUSED" ? "rechazada" : "en_revision";
@@ -249,19 +267,16 @@ export async function estadoPlantillaRecordatorio(token: string, wabaId: string)
   }
 }
 
-/** Le pide a Meta crear la plantilla de recordatorios (tipo Utilidad, español de México). */
-export async function crearPlantillaRecordatorio(token: string, wabaId: string): Promise<boolean> {
+/** Le pide a Meta crear esa plantilla (español de México). */
+export async function crearPlantilla(token: string, wabaId: string, def: DefPlantilla): Promise<boolean> {
   if (!ID_META.test(wabaId) || !secreto()) return false;
+  const componentes: Record<string, unknown>[] = [{ type: "BODY", text: def.cuerpo, example: { body_text: [def.ejemplo] } }];
+  if (def.baja) componentes.push({ type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: BOTON_BAJA }] });
   try {
     const r = await fetch(`${GRAPH}/${wabaId}/message_templates?appsecret_proof=${prueba(token)}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: PLANTILLA_RECORDATORIO,
-        language: IDIOMA_PLANTILLA,
-        category: "UTILITY",
-        components: [{ type: "BODY", text: CUERPO_RECORDATORIO, example: { body_text: [["Ana", "limpieza dental", "jueves, 10 de diciembre", "11:00"]] } }],
-      }),
+      body: JSON.stringify({ name: def.nombre, language: IDIOMA_PLANTILLA, category: def.categoria, components: componentes }),
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
@@ -271,14 +286,17 @@ export async function crearPlantillaRecordatorio(token: string, wabaId: string):
   }
 }
 
-/** El texto del recordatorio con la plantilla (lo que le llega al cliente, para guardarlo). */
-export const textoRecordatorio = (v: [string, string, string, string]) => v.reduce((t, x, i) => t.replace(`{{${i + 1}}}`, x), CUERPO_RECORDATORIO);
+/** Las variables como las acepta Meta: sin saltos de línea ni tabuladores, con su tope y nunca vacías. */
+export const variablesDe = (def: DefPlantilla, v: readonly string[]) => def.maximos.map((max, i) => (v[i] ?? "").replace(/\s+/g, " ").trim().slice(0, max) || "-");
 
-/** Manda el recordatorio con la plantilla aprobada. Las variables no aceptan saltos de línea ni tabuladores. */
-export async function mandarRecordatorioPlantilla(o: { token: string; phoneNumberId: string; a: string; variables: [string, string, string, string] }): Promise<ResultadoEnvio> {
+/** El texto que le llega al cliente (para guardarlo). */
+export const textoPlantilla = (def: DefPlantilla, v: readonly string[]) => variablesDe(def, v).reduce((t, x, i) => t.replace(`{{${i + 1}}}`, x), def.cuerpo);
+
+/** Manda una plantilla aprobada. */
+export async function mandarPlantilla(o: { token: string; phoneNumberId: string; a: string; def: DefPlantilla; variables: readonly string[] }): Promise<ResultadoEnvio> {
   if (!ID_META.test(o.phoneNumberId) || !NUMERO.test(o.a)) return { ok: false, error: "El número no es válido." };
   if (!secreto()) return { ok: false, error: "Falta configurar META_APP_SECRET en Vercel." };
-  const variables = o.variables.map((v) => v.replace(/\s+/g, " ").trim().slice(0, 60) || "-");
+  const variables = variablesDe(o.def, o.variables);
   try {
     const r = await fetch(`${GRAPH}/${o.phoneNumberId}/messages?appsecret_proof=${prueba(o.token)}`, {
       method: "POST",
@@ -288,7 +306,7 @@ export async function mandarRecordatorioPlantilla(o: { token: string; phoneNumbe
         recipient_type: "individual",
         to: o.a,
         type: "template",
-        template: { name: PLANTILLA_RECORDATORIO, language: { code: IDIOMA_PLANTILLA }, components: [{ type: "body", parameters: variables.map((text) => ({ type: "text", text })) }] },
+        template: { name: o.def.nombre, language: { code: IDIOMA_PLANTILLA }, components: [{ type: "body", parameters: variables.map((text) => ({ type: "text", text })) }] },
       }),
       signal: AbortSignal.timeout(15_000),
       cache: "no-store",
@@ -300,8 +318,15 @@ export async function mandarRecordatorioPlantilla(o: { token: string; phoneNumbe
     }
     const codigo = Number(obj(j.error).code);
     if (codigo === 190 || codigo === 102) return { ok: false, error: "Tu conexión con Meta venció: vuelve a conectarla en Tu negocio → Apps.", vencida: true };
-    return { ok: false, error: `WhatsApp no mandó el recordatorio (error ${Number.isFinite(codigo) ? codigo : r.status}).` };
+    return { ok: false, error: `WhatsApp no mandó el mensaje (error ${Number.isFinite(codigo) ? codigo : r.status}).` };
   } catch {
     return { ok: false, error: "WhatsApp no respondió. Intenta de nuevo en un momento." };
   }
 }
+
+/* El recordatorio de citas (como antes): las mismas funciones con su plantilla. */
+export const estadoPlantillaRecordatorio = (token: string, wabaId: string) => estadoPlantilla(token, wabaId, PLANTILLA_RECORDATORIO);
+export const crearPlantillaRecordatorio = (token: string, wabaId: string) => crearPlantilla(token, wabaId, DEF_RECORDATORIO);
+export const textoRecordatorio = (v: [string, string, string, string]) => textoPlantilla(DEF_RECORDATORIO, v);
+export const mandarRecordatorioPlantilla = (o: { token: string; phoneNumberId: string; a: string; variables: [string, string, string, string] }) =>
+  mandarPlantilla({ ...o, def: DEF_RECORDATORIO });
