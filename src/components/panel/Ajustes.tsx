@@ -67,7 +67,7 @@ import { cuandoReinicia, pctDe, type EstadoUso } from "@/lib/uso-estado";
  * WhatsApp) dice «Muy pronto». En /pruebalo nada se guarda.
  */
 
-export const IDS_AJUSTE = ["atendel", "autonomia", "capacidades", "apariencia", "negocio", "agentes", "permisos", "conexiones", "equipo", "notificaciones", "uso", "plan", "privacidad", "cuenta"] as const;
+export const IDS_AJUSTE = ["atendel", "autonomia", "capacidades", "apariencia", "negocio", "agentes", "permisos", "conexiones", "equipo", "notificaciones", "uso", "plan", "privacidad", "cuenta", "ayuda"] as const;
 export type IdAjuste = (typeof IDS_AJUSTE)[number];
 /** Secciones que ya no se muestran (lo suyo vive en Tu negocio o todavía no funciona): más simple. */
 const OCULTAS: readonly string[] = ["negocio", "agentes"];
@@ -77,7 +77,7 @@ export const esIdAjuste = (v: unknown): v is IdAjuste => typeof v === "string" &
  * tu negocio y Privacidad y seguridad. Las demás ya no se ven solas: su
  * contenido vive en otra parte (nada se borró) y sus enlaces viejos llevan ahí.
  */
-const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { plan: "cuenta", uso: "cuenta", atendel: "autonomia", capacidades: "autonomia", permisos: "privacidad", conexiones: "privacidad" };
+const UNIDAS: Partial<Record<IdAjuste, IdAjuste>> = { capacidades: "autonomia", conexiones: "permisos" };
 /** La parte que se ve para un id (las unidas llevan a donde viven ahora); null si no es de Ajustes. */
 export const parteVisible = (v: unknown): IdAjuste | null => (esIdAjuste(v) ? (UNIDAS[v] ?? v) : null);
 /** Los idiomas que se ofrecen (los demás siguen funcionando si alguien ya los tenía). */
@@ -160,7 +160,8 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "atendel", titulo: "Tus instrucciones", claves: "como escriben trato tono estilo forma de hablar ia prompt clientes" },
   { parte: "atendel", titulo: "Tu forma de escribir", claves: "huella de voz estilo como escribo correos enviados aprender tono" },
   { parte: "atendel", titulo: "Firma", claves: "nombre mensajes despedida" },
-  { parte: "atendel", titulo: "Perfil del negocio", claves: "datos negocio" },
+  { parte: "atendel", titulo: "Perfil del negocio", claves: "datos negocio horario servicios precios ubicacion formas de pago" },
+  { parte: "atendel", titulo: "Reglas", claves: "reglas siempre nunca politicas lo que no debe" },
   { parte: "atendel", titulo: "Documentos", claves: "archivos pdf docx subir" },
   { parte: "autonomia", titulo: "Tu visto bueno antes de enviar", claves: "aprobar aprobacion enviar revisar" },
   { parte: "apariencia", titulo: "Tema", claves: "oscuro claro sistema modo noche dia" },
@@ -177,7 +178,8 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "permisos", titulo: "Notificaciones de este aparato", claves: "permiso notificaciones bloqueadas navegador avisos" },
   { parte: "permisos", titulo: "Micrófono", claves: "permiso microfono voz platica hablar" },
   { parte: "conexiones", titulo: "Conectar una app", claves: "apps conectar gmail google calendar whatsapp outlook drive integraciones" },
-  { parte: "privacidad", titulo: "Política de acceso a tus cuentas", claves: "acceso cuentas conectadas tokens cifrado google" },
+  { parte: "permisos", titulo: "Política de acceso a tus cuentas", claves: "acceso cuentas conectadas tokens cifrado google" },
+  { parte: "permisos", titulo: "Tus hojas de Atendel", claves: "hojas excel sheets pagos clientes pedidos anota" },
   { parte: "notificaciones", titulo: "Avisos en este aparato", claves: "activar notificaciones celular push prueba" },
   { parte: "notificaciones", titulo: "Instalar Atendel", claves: "app pantalla de inicio icono instalar" },
   { parte: "notificaciones", titulo: "En la app", claves: "que tanto todo importante urgente nada" },
@@ -214,54 +216,56 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "cuenta", titulo: "¿A qué se dedica tu negocio?", claves: "giro negocio trabajo industria dedica" },
   { parte: "cuenta", titulo: "Correo", claves: "email correo electronico" },
   { parte: "cuenta", titulo: "Zona horaria", claves: "hora horario zona" },
+  { parte: "ayuda", titulo: "Escríbenos", claves: "contacto soporte ayuda dudas problema correo comentarios sugerencia mejorar idea" },
+  { parte: "ayuda", titulo: "Cómo se usa Atendel", claves: "tutorial guia aprender como funciona" },
+  { parte: "ayuda", titulo: "Posibles preguntas", claves: "preguntas dudas faq" },
   { parte: "privacidad", titulo: "Dónde iniciaste sesión", claves: "sesiones dispositivos aparatos ubicacion donde entre cerrar sesion en todos lados" },
 ];
 /** Lo que ya no se ve en Ajustes (sigue en el código, para cuando vuelva). */
 const ESCONDIDAS = new Set([
   "atendel:Tu forma de escribir",
-  "atendel:Perfil del negocio",
-  "atendel:Documentos",
   "autonomia:Tu visto bueno antes de enviar",
   "apariencia:Voz de Atendel",
   "capacidades:Modelo: lo elige Atendel",
   "capacidades:Modo plática",
-  "permisos:Notificaciones de este aparato",
-  "permisos:Micrófono",
-  "conexiones:Conectar una app",
-  "privacidad:Política de acceso a tus cuentas",
   "equipo:Invitar personas",
   "equipo:Roles",
   "equipo:Agenda por persona",
 ]);
 const OPCIONES: Opcion[] = TODAS_LAS_OPCIONES.filter((o) => !ESCONDIDAS.has(`${o.parte}:${o.titulo}`)).map((o) => ({ ...o, parte: UNIDAS[o.parte] ?? o.parte }));
 const PARTES: Parte[] = [
+  { id: "cuenta", etiqueta: "Cuenta", icono: "persona", claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica", grupo: 0, sub: "Tu perfil, tu zona horaria y tu sesión." },
+  { id: "plan", etiqueta: "Plan y facturación", icono: "facturacion", claves: "plan max one free pago tarjeta facturas cfdi rfc sat regimen", grupo: 0, sub: "Tu plan, la forma de pago y tus datos para el CFDI." },
+  { id: "uso", etiqueta: "Uso", icono: "grafica", claves: "uso limite sesion semana reinicia documentos espacio rapido avanzado", grupo: 0, sub: "Cuánto has usado y cuándo se reinicia." },
+  { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 1, sub: "Tema, color, letra e idioma." },
   {
-    id: "cuenta",
-    etiqueta: "Cuenta",
-    icono: "persona",
-    claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica plan pago facturas cfdi rfc sat uso sesion semana reinicia limite",
-    grupo: 0,
-    sub: "Tus datos, tu plan, facturación (CFDI) y uso.",
+    id: "atendel",
+    etiqueta: "Tu Atendel",
+    icono: "marca",
+    claves: "instrucciones como escriben clientes trato tono estilo firma perfil negocio horario precios servicios documentos reglas",
+    grupo: 1,
+    sub: "Cómo le escribe a tus clientes y lo que sabe de tu negocio.",
   },
-  { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 0, sub: "Tema, color, letra e idioma." },
   {
     id: "autonomia",
     etiqueta: "Qué hace solo",
     icono: "rayo",
-    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas instrucciones como escriben clientes trato tono estilo firma",
+    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas",
     grupo: 1,
-    sub: "Que trabaje aunque no estés, tus rutinas, qué requiere tu aprobación y cómo se escribe a tus clientes.",
+    sub: "Que trabaje aunque no estés, tus rutinas y qué requiere tu aprobación.",
   },
   { id: "notificaciones", etiqueta: "Avisos", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba informe semana resumen", grupo: 1, sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
-  { id: "equipo", etiqueta: "Personas de tu negocio", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 1, sub: "Los contactos de tu gente." },
   {
-    id: "privacidad",
-    etiqueta: "Privacidad y seguridad",
-    icono: "escudo",
-    claves: "aviso borrar exportar datos seguridad privacidad acceso cuentas cerrar sesion todos lados permisos apps leer escribir",
+    id: "permisos",
+    etiqueta: "Apps y permisos",
+    icono: "enlace",
+    claves: "apps conectar permisos leer escribir hacer quitar acceso hojas sheets excel notificaciones microfono navegador",
     grupo: 2,
-    sub: "Exportar tus datos, cerrar sesión en todos lados, lo que puede hacer en tus apps y borrar tu cuenta.",
+    sub: "Lo que puede hacer en cada app, tus hojas de Atendel y los permisos de este aparato.",
   },
+  { id: "equipo", etiqueta: "Personas de tu negocio", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 2, sub: "Los contactos de tu gente." },
+  { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad cerrar sesion todos lados contrasenas", grupo: 2, sub: "Exportar tus datos, cerrar sesión en todos lados y borrar tu cuenta." },
+  { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", claves: "ayuda soporte contacto escribenos dudas preguntas tutorial comentarios terminos", grupo: 3, sub: "Cómo se usa, posibles preguntas y cómo escribirnos." },
 ];
 
 /** Con qué letra se ve cada opción en su desplegable (las variables las pone el armazón del panel). */
@@ -1373,8 +1377,8 @@ export function VentanaAjustes({
   if (seccion === "atendel") {
     contenido = (
       <>
-        <Grupo titulo="Cómo le escriben a tus clientes">
-          <Fila titulo="Tus instrucciones" texto="Escríbelo con tus palabras, como se lo explicarías a alguien nuevo. Tus agentes lo siguen en cada mensaje que te proponen." apilada>
+        <Grupo titulo="Cómo le escribe a tus clientes">
+          <Fila titulo="Tus instrucciones" texto="Escríbelo con tus palabras, como se lo explicarías a alguien nuevo. Tus agentes lo siguen en cada mensaje." apilada>
             <Area
               etiqueta="Cómo quieres que le escriban a tus clientes"
               valor={ajustes.instrucciones}
@@ -1391,17 +1395,23 @@ export function VentanaAjustes({
             <Campo etiqueta="Firma" valor={ajustes.firma} alCambiar={(v) => cambiar("firma", v)} ejemplo={datos.negocio} max={MAX_FIRMA} />
           </Fila>
           <Fila
-            titulo="Tu forma de escribir"
-            texto="Tu huella de voz: Atendel la aprende de tus correos enviados (Gmail) o de textos tuyos, y escribe con tu estilo lo que redacta a tu nombre. Revísala y cámbiala cuando quieras."
-            apilada
+            titulo="En WhatsApp y tus apps"
+            texto="Aura contesta sola lo que marcaste como «Automático» en Qué hace solo, siempre con tus Reglas. Lo demás te lo deja en tu Bandeja para aprobar. Nunca dice que algo salió si no salió."
           >
-            <HuellaVoz valor={ajustes.voz} alCambiar={(v) => cambiar("voz", v)} />
+            <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
+              Qué hace solo
+            </button>
           </Fila>
         </Grupo>
-        <Grupo titulo="Lo que saben de tu negocio">
-          <Fila titulo="Perfil del negocio" texto="A qué te dedicas, servicios, horario y más: lo leen antes de contestar.">
-            <Enlace href={datos.hrefs.negocio} className={claseBoton("borde", true)}>
+        <Grupo titulo="Lo que sabe de tu negocio" texto="Con tu horario y tus precios puede agendar y dar precios solo. Si faltan, te pregunta antes.">
+          <Fila titulo="Perfil del negocio" texto="A qué te dedicas, horario, servicios con su precio (uno por renglón, con $), ubicación y formas de pago.">
+            <Enlace href={`${datos.hrefs.negocio}&tab=perfil`} className={claseBoton("borde", true)}>
               Editar
+            </Enlace>
+          </Fila>
+          <Fila titulo="Reglas" texto="Lo que siempre o nunca debe hacer. Las sigue en cada respuesta, también cuando trabaja solo.">
+            <Enlace href={`${datos.hrefs.negocio}&tab=reglas`} className={claseBoton("borde", true)}>
+              Ver reglas
             </Enlace>
           </Fila>
           <Fila titulo="Documentos" texto="Listas de precios, políticas, menús: tus agentes los consultan.">
@@ -1507,28 +1517,6 @@ export function VentanaAjustes({
               </span>
             </Fila>
           ))}
-        </Grupo>
-        <Grupo titulo="Mensajes a tus clientes">
-          <Fila titulo="Tus instrucciones" texto="Escríbelo con tus palabras, como se lo explicarías a alguien nuevo. Tus agentes lo siguen en cada mensaje que te proponen." apilada>
-            <Area
-              etiqueta="Cómo quieres que le escriban a tus clientes"
-              valor={ajustes.instrucciones}
-              alCambiar={(v) => cambiar("instrucciones", v)}
-              ejemplo={"Ej.: Háblales de tú y con calidez. Mensajes cortos, sin emojis. Si preguntan precio, dáselo y ofrece agendar. Despídete con «Gracias por escribirnos»."}
-              max={MAX_INSTRUCCIONES}
-              filas={5}
-            />
-            <span className="pc-aj-cuenta">
-              {ajustes.instrucciones.length.toLocaleString("es-MX")} / {MAX_INSTRUCCIONES.toLocaleString("es-MX")}
-            </span>
-          </Fila>
-          <Fila titulo="Firma" texto="Con qué nombre firman los mensajes para tus clientes.">
-            <Campo etiqueta="Firma" valor={ajustes.firma} alCambiar={(v) => cambiar("firma", v)} ejemplo={datos.negocio} max={MAX_FIRMA} />
-          </Fila>
-          <Fila
-            titulo="WhatsApp de tus clientes"
-            texto="Con WhatsApp Business conectado (Tu negocio › Apps), Aura contesta sola lo que marcaste como «Automático», siempre con tus Reglas. Lo demás te lo deja en tu Bandeja (Para aprobar), y de todo te avisa en el chat («Avisos de Atendel»). Nunca dice que algo salió si no salió."
-          />
         </Grupo>
       </>
     );
@@ -1667,6 +1655,17 @@ export function VentanaAjustes({
     contenido = (
       <>
         {grupoApps}
+        <Grupo titulo="Conectar">
+          <Fila titulo="Conectar una app" texto="Correo, agenda, WhatsApp, pagos, tiendas, reservas y más, cada una con tu propia cuenta.">
+            <Enlace href={datos.hrefs.apps} className={claseBoton("borde", true)}>
+              Ver apps
+            </Enlace>
+          </Fila>
+          <Fila
+            titulo="Tus hojas de Atendel"
+            texto="Si conectas Google Sheets o Excel, Atendel anota ahí los pagos que entran, tus clientes nuevos y tus pedidos, en hojas llamadas «Pagos — Atendel», «Clientes — Atendel» y «Pedidos — Atendel»."
+          />
+        </Grupo>
         <Grupo titulo="Lo que hace sin preguntarte">
           <Fila
             titulo="Autonomía"
@@ -1679,15 +1678,17 @@ export function VentanaAjustes({
         </Grupo>
         <Grupo titulo="En este aparato">
           <PermisoAparato tipo="notificaciones" alIr={() => alElegir("notificaciones")} />
-          <PermisoAparato tipo="microfono" alIr={() => alElegir("capacidades")} />
+          <PermisoAparato tipo="microfono" alIr={() => alElegir("notificaciones")} />
         </Grupo>
-        <Grupo>
-          <Fila titulo="Política de acceso a tus cuentas" texto="Qué ve Atendel en tus apps, cómo lo cuida y cómo lo quitas.">
-            <a href="/acceso-a-tus-datos" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
-              Leer
-            </a>
-          </Fila>
-        </Grupo>
+        {legalesCompletos() ? (
+          <Grupo>
+            <Fila titulo="Política de acceso a tus cuentas" texto="Qué ve Atendel en tus apps, cómo lo cuida y cómo lo quitas.">
+              <a href="/acceso-a-tus-datos" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
+                Leer
+              </a>
+            </Fila>
+          </Grupo>
+        ) : null}
       </>
     );
   } else if (seccion === "conexiones") {
@@ -2028,7 +2029,6 @@ export function VentanaAjustes({
             </button>
           </Fila>
         </Grupo>
-        {grupoApps}
         <Grupo titulo="Seguridad">
           <Fila titulo="Tus cuentas conectadas, cifradas" texto="Atendel nunca guarda las contraseñas de tus apps. Los permisos que le das se guardan cifrados y los quitas cuando quieras.">
             {legalesCompletos() ? (
@@ -2040,6 +2040,50 @@ export function VentanaAjustes({
           <Fila titulo="Contraseñas y llaves" texto="Atendel nunca te las pide en el chat. Si alguien lo hace a nombre de Atendel, no las des." />
           <Fila titulo="Cada cuenta ve solo lo suyo" texto="Nadie más puede leer tus conversaciones ni tus números." />
         </Grupo>
+      </>
+    );
+  } else if (seccion === "ayuda") {
+    contenido = (
+      <>
+        <Grupo titulo="Aprender">
+          <Fila titulo="Cómo se usa Atendel" texto="Los primeros pasos y lo que hace cada agente.">
+            <a href="/como-se-usa" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
+              Ver
+            </a>
+          </Fila>
+          <Fila titulo="Lo que hace en cada app" texto="Qué lee y qué puede hacer en cada app que conectes.">
+            <a href="/apps" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
+              Ver apps
+            </a>
+          </Fila>
+          <Fila titulo="Posibles preguntas" texto="Planes, datos, apps y cómo trabaja tu equipo.">
+            <a href="/preguntas" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
+              Ver
+            </a>
+          </Fila>
+          <Fila titulo="Pregúntale en el chat" texto="También le puedes preguntar a Atendel cómo se hace algo: «¿cómo conecto mi WhatsApp?»." />
+        </Grupo>
+        <Grupo titulo="Contacto">
+          <Fila titulo="Escríbenos" texto="Una duda, algo que no funciona o una idea para mejorar: te contestamos por correo.">
+            <Enlace href="/contacto" className={claseBoton("borde", true)}>
+              Escribir
+            </Enlace>
+          </Fila>
+        </Grupo>
+        {legalesCompletos() ? (
+          <Grupo titulo="Lo legal">
+            <Fila titulo="Términos" texto="Las condiciones para usar Atendel.">
+              <a href="/terminos" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
+                Leer
+              </a>
+            </Fila>
+            <Fila titulo="Reembolsos" texto="Cuándo y cómo te regresamos tu pago.">
+              <a href="/reembolsos" target="_blank" rel="noopener" className={claseBoton("borde", true)}>
+                Leer
+              </a>
+            </Fila>
+          </Grupo>
+        ) : null}
       </>
     );
   } else {
@@ -2071,8 +2115,6 @@ export function VentanaAjustes({
             <Selector etiqueta="Zona horaria" valor={ajustes.zonaHoraria} alCambiar={(v) => cambiar("zonaHoraria", v)} opciones={ZONAS_HORARIAS} />
           </Fila>
         </Grupo>
-        {contenidoDe("plan")}
-        {contenidoDe("uso")}
         <Grupo titulo="Sesión">
           <Fila titulo={datos.salir.etiqueta} texto={datos.salir.texto}>
             {datos.salir.href ? (
