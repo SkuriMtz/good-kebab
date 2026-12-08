@@ -68,7 +68,7 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 
 19. (5 dic) **«Quita los botones de Pruébalo y Empieza gratis, y quita la demo: no quiero una demo, que sea como una página normal».** → Sin demo en el sitio público: /pruebalo lleva al inicio y /api/demo/* no contesta (src/middleware.ts; el código sigue en el repo). La barra solo lleva los menús, Entrar y el ícono del menú. Ningún botón ni enlace a una demo.
 
-20. (8 dic) **Ajustes:** probó 6 temas con pestañas adentro (Apariencia, Cuenta, Tu Atendel, Uso, Privacidad, Ayuda) y dijo «mejor el de hace rato». → Ajustes se queda como lista de temas en 4 bloques (Cuenta, Plan y facturación, Uso · Apariencia, Tu Atendel, Qué hace solo, Avisos · Apps y permisos, Personas de tu negocio, Privacidad y seguridad · Ayuda), sin pestañas dentro.
+20. (8 dic) **Ajustes:** probó 6 temas con pestañas adentro (Apariencia, Cuenta, Tu Atendel, Uso, Privacidad, Ayuda) y dijo «mejor el de hace rato». → Ajustes se queda como lista de temas en 4 bloques, sin pestañas dentro. Después pidió «nombres profesionales y los logos de un mismo tema»: Cuenta, Facturación, Uso · Apariencia, Personalización, Autonomía, Notificaciones · Integraciones, Equipo, Privacidad y seguridad · Ayuda, todos con íconos de línea de `Iconos.tsx` (nada de logos de colores en la lista).
 
 ### Lo que se aprendió del historial (git log)
 - Hubo más de 10 rediseños (editorial "título de cine", "cuarto oscuro" nogal y crema, cuaderno de papel cálido, Dala negro/violeta/ámbar, escena 3D). Los que se rechazaron cambiaban el estilo pero no la composición: se sentían como la misma página con otra piel.

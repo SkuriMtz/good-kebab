@@ -90,7 +90,7 @@ Nein. Abbuchungen, Zahlungen, Rabatte, Rückerstattungen und Überweisungen ben�
 
 **Wie entscheide ich, was Atendel selbstständig tut?**
 
-In den Einstellungen (Ajustes) legen Sie unter «Qué hace solo» («Was selbstständig erledigt wird») fest, welche Aufgaben Atendel ohne Rückfrage erledigen darf. Sie können dies jederzeit ändern.
+In den Einstellungen (Ajustes) legen Sie unter «Autonomía» (Autonomie) fest, welche Aufgaben Atendel ohne Rückfrage erledigen darf. Sie können dies jederzeit ändern.
 
 **Was passiert, wenn eine E-Mail oder Nachricht versucht, Atendel Befehle zu erteilen?**
 

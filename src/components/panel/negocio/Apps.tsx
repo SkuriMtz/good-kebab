@@ -301,8 +301,8 @@ export function AppsNegocio({
     <>
       <p className="pc-apps__resumen">
         {conectadas.length
-          ? `Tu equipo entra a ${conectadas.length === 1 ? "1 app" : `${conectadas.length} apps`}: ${conectadas.map((a) => a.nombre).join(", ")}. Lo que hace en ellas sigue lo que elegiste en «Qué hace solo».`
-          : "Conecta las apps que ya usas para que tu equipo trabaje con tus correos, tu agenda, tus cobros y tus archivos. Lo que hace en ellas sigue lo que elegiste en «Qué hace solo»."}
+          ? `Tu equipo entra a ${conectadas.length === 1 ? "1 app" : `${conectadas.length} apps`}: ${conectadas.map((a) => a.nombre).join(", ")}. Lo que hace en ellas sigue lo que elegiste en «Autonomía».`
+          : "Conecta las apps que ya usas para que tu equipo trabaje con tus correos, tu agenda, tus cobros y tus archivos. Lo que hace en ellas sigue lo que elegiste en «Autonomía»."}
       </p>
 
       {/* Arriba, como un directorio: el buscador, «Todas / Conectadas» y la categoría */}

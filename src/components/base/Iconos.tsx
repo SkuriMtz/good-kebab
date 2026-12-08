@@ -63,6 +63,7 @@ export type NombreIcono =
   | "puntos"
   | "check-doble"
   | "rayo"
+  | "controles"
   // Tu negocio: subir documentos y agregar links
   | "subir"
   | "enlace"
@@ -301,6 +302,14 @@ const TRAZOS: Record<NombreIcono, ReactNode> = {
   ),
   "check-doble": <path d="m2.5 12.5 4.5 4.5 9-9.5M12 16l1 1 9-9.5" />,
   rayo: <path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12L13 3Z" />,
+  /* Dos perillas: personalizar */
+  controles: (
+    <>
+      <path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9" />
+      <circle cx="15" cy="7.5" r="2" />
+      <circle cx="9" cy="16.5" r="2" />
+    </>
+  ),
   /* Subir un archivo: la flecha sale de la bandeja */
   subir: (
     <>

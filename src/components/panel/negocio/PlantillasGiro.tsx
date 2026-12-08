@@ -151,7 +151,7 @@ export function PlantillasGiro({
 
               <fieldset className="pc-plantillas__paso">
                 <legend className="pc-cerebro__titulo">Rutinas que te propongo</legend>
-                <p className="pc-plantillas__ayuda">Atendel las ejecuta a su hora. Lo que prepara se envía de forma automática o espera tu aprobación, según lo que elegiste en Ajustes › Qué hace solo.</p>
+                <p className="pc-plantillas__ayuda">Atendel las ejecuta a su hora. Lo que prepara se envía de forma automática o espera tu aprobación, según lo que elegiste en Ajustes › Autonomía.</p>
                 <ul className="pc-plantillas__lista">
                   {rutinas.map((r, i) => (
                     <li key={r.id} className="pc-plantillas__fila" data-apagada={r.marcada ? undefined : ""}>

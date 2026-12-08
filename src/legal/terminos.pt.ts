@@ -292,7 +292,7 @@ Uma das principais funcionalidades da Atendel consiste em executar determinadas 
 
 **10.1. Configuração das automações**
 
-O usuário poderá determinar quais atividades deseja que a Atendel realize automaticamente por meio da seção «Qué hace solo» («O que faz sozinho»), disponível em Ajustes.
+O usuário poderá determinar quais atividades deseja que a Atendel realize automaticamente por meio da seção «Autonomía» (Autonomia), disponível em Ajustes.
 
 As configurações estabelecidas poderão incluir permissões para consultar informações, organizar comunicações, preparar respostas e executar tarefas previamente autorizadas.
 

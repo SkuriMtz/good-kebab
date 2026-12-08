@@ -293,7 +293,7 @@ One of Atendel's main features is carrying out certain activities automatically,
 
 **10.1. Setting up automations**
 
-The user can decide which activities they want Atendel to carry out automatically through the «Qué hace solo» (What it does on its own) section, available in Ajustes (Settings).
+The user can decide which activities they want Atendel to carry out automatically through the «Autonomía» (Autonomy) section, available in Ajustes (Settings).
 
 The settings established may include permissions to consult information, organize communications, prepare replies and carry out previously authorized tasks.
 

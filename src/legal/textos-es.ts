@@ -165,7 +165,7 @@ export function terminosEs(d: DatosLegales): Documento {
         titulo: "La IA puede equivocarse",
         parrafos: [
           "Atendel usa inteligencia artificial y puede equivocarse. Revisa lo importante antes de mandarlo a un cliente. Lo que tiene que ver con dinero (cobros, pagos, descuentos, reembolsos) siempre pide tu aprobación.",
-          "Tú decides qué hace solo en «Qué hace solo» (Ajustes). Lo que permites que haga sin preguntarte, y lo que apruebas, es tu decisión y tu responsabilidad.",
+          "Tú decides qué hace solo en «Autonomía». Lo que permites que haga sin preguntarte, y lo que apruebas, es tu decisión y tu responsabilidad.",
         ],
       },
       {

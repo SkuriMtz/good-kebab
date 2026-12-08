@@ -173,7 +173,7 @@ const TODAS_LAS_OPCIONES: Opcion[] = [
   { parte: "autonomia", titulo: "Tus rutinas", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio" },
   { parte: "capacidades", titulo: "Modelo: lo elige Atendel", claves: "modelo rapido avanzado inteligencia" },
   { parte: "capacidades", titulo: "Modo plática", claves: "voz hablar platica microfono escuchar" },
-  { parte: "autonomia", titulo: "Qué hace solo", claves: "socio autonomia solo pregunta permiso aprobar visto bueno" },
+  { parte: "autonomia", titulo: "Automático o con aprobación", claves: "que hace solo socio autonomia solo pregunta permiso aprobar visto bueno" },
   { parte: "permisos", titulo: "En tus apps", claves: "permisos leer escribir mandar agendar dar permiso google gmail calendar acceso" },
   { parte: "permisos", titulo: "Notificaciones de este aparato", claves: "permiso notificaciones bloqueadas navegador avisos" },
   { parte: "permisos", titulo: "Micrófono", claves: "permiso microfono voz platica hablar" },
@@ -235,35 +235,35 @@ const ESCONDIDAS = new Set([
 const OPCIONES: Opcion[] = TODAS_LAS_OPCIONES.filter((o) => !ESCONDIDAS.has(`${o.parte}:${o.titulo}`)).map((o) => ({ ...o, parte: UNIDAS[o.parte] ?? o.parte }));
 const PARTES: Parte[] = [
   { id: "cuenta", etiqueta: "Cuenta", icono: "persona", claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica", grupo: 0, sub: "Tu perfil, tu zona horaria y tu sesión." },
-  { id: "plan", etiqueta: "Plan y facturación", icono: "facturacion", claves: "plan max one free pago tarjeta facturas cfdi rfc sat regimen", grupo: 0, sub: "Tu plan, la forma de pago y tus datos para el CFDI." },
+  { id: "plan", etiqueta: "Facturación", icono: "facturacion", claves: "plan max one free pago tarjeta facturas cfdi rfc sat regimen", grupo: 0, sub: "Tu plan, la forma de pago y tus datos para el CFDI." },
   { id: "uso", etiqueta: "Uso", icono: "grafica", claves: "uso limite sesion semana reinicia documentos espacio rapido avanzado", grupo: 0, sub: "Cuánto has usado y cuándo se reinicia." },
   { id: "apariencia", etiqueta: "Apariencia", icono: "sol", claves: "tema oscuro claro colores acento letra idioma", grupo: 1, sub: "Tema, color, letra e idioma." },
   {
     id: "atendel",
-    etiqueta: "Tu Atendel",
-    icono: "marca",
+    etiqueta: "Personalización",
+    icono: "controles",
     claves: "instrucciones como escriben clientes trato tono estilo firma perfil negocio horario precios servicios documentos reglas",
     grupo: 1,
     sub: "Cómo le escribe a tus clientes y lo que sabe de tu negocio.",
   },
   {
     id: "autonomia",
-    etiqueta: "Qué hace solo",
+    etiqueta: "Autonomía",
     icono: "rayo",
-    claves: "socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas",
+    claves: "que hace solo socio autonomia solo pregunta permiso aprobar visto bueno confianza revision diaria hora trabajo por su cuenta aunque no estes rutinas tareas",
     grupo: 1,
     sub: "Que trabaje aunque no estés, tus rutinas y qué requiere tu aprobación.",
   },
-  { id: "notificaciones", etiqueta: "Avisos", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba informe semana resumen", grupo: 1, sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
+  { id: "notificaciones", etiqueta: "Notificaciones", icono: "campana", claves: "avisos notificaciones celular telefono app instalar aparato whatsapp silencio noche prueba informe semana resumen", grupo: 1, sub: "Cuánto te llega, horas de silencio, tus aparatos y el informe de la semana." },
   {
     id: "permisos",
-    etiqueta: "Apps y permisos",
+    etiqueta: "Integraciones",
     icono: "enlace",
     claves: "apps conectar permisos leer escribir hacer quitar acceso hojas sheets excel notificaciones microfono navegador",
     grupo: 2,
     sub: "Lo que puede hacer en cada app, tus hojas de Atendel y los permisos de este aparato.",
   },
-  { id: "equipo", etiqueta: "Personas de tu negocio", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 2, sub: "Los contactos de tu gente." },
+  { id: "equipo", etiqueta: "Equipo", icono: "usuarios", claves: "equipo personas empleados whatsapp contactos telefono gente", grupo: 2, sub: "Los contactos de tu gente." },
   { id: "privacidad", etiqueta: "Privacidad y seguridad", icono: "escudo", claves: "aviso borrar exportar datos seguridad privacidad cerrar sesion todos lados contrasenas", grupo: 2, sub: "Exportar tus datos, cerrar sesión en todos lados y borrar tu cuenta." },
   { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", claves: "ayuda soporte contacto escribenos dudas preguntas tutorial comentarios terminos", grupo: 3, sub: "Cómo se usa, posibles preguntas y cómo escribirnos." },
 ];
@@ -1396,10 +1396,10 @@ export function VentanaAjustes({
           </Fila>
           <Fila
             titulo="En WhatsApp y tus apps"
-            texto="Aura contesta sola lo que marcaste como «Automático» en Qué hace solo, siempre con tus Reglas. Lo demás te lo deja en tu Bandeja para aprobar. Nunca dice que algo salió si no salió."
+            texto="Aura contesta sola lo que marcaste como «Automático» en Autonomía, siempre con tus Reglas. Lo demás te lo deja en tu Bandeja para aprobar. Nunca dice que algo salió si no salió."
           >
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
-              Qué hace solo
+              Autonomía
             </button>
           </Fila>
         </Grupo>
@@ -1465,7 +1465,7 @@ export function VentanaAjustes({
             }
           >
             {AUTONOMIA_ELEGIBLE.filter((x) => x.grupo === grupo).map((x) => (
-              <Fila key={x.id} ancla={x.id === "preguntas" ? "Qué hace solo" : undefined} titulo={x.titulo} texto={x.texto}>
+              <Fila key={x.id} ancla={x.id === "preguntas" ? "Automático o con aprobación" : undefined} titulo={x.titulo} texto={x.texto}>
                 <Segmentos<ModoAutonomia>
                   etiqueta={x.titulo}
                   opciones={[
@@ -1735,7 +1735,7 @@ export function VentanaAjustes({
     contenido = (
       <>
         <Grupo titulo="Tu gente" texto="Las personas de tu negocio. Tus agentes les pueden mandar cosas por WhatsApp (una presentación, un aviso), siempre con tu visto bueno. No entran al panel.">
-          <div className="pc-aj-tabla" role="table" aria-label="Personas de tu negocio">
+          <div className="pc-aj-tabla" role="table" aria-label="Equipo">
             <div className="pc-aj-tabla__fila pc-aj-tabla__fila--equipo pc-aj-tabla__fila--cabeza" role="row">
               <span role="columnheader">Nombre</span>
               <span role="columnheader">Puesto</span>

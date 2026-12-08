@@ -90,7 +90,7 @@ No. Charges, payments, discounts, refunds and transfers always need your approva
 
 **How do I decide what Atendel does on its own?**
 
-In Ajustes, under «Qué hace solo» (What it does on its own), you choose which tasks it can do without asking you. You can change it whenever you want.
+In Ajustes, under «Autonomía» (Autonomy), you choose which tasks it can do without asking you. You can change it whenever you want.
 
 **What happens if an email or message tries to give orders to Atendel?**
 

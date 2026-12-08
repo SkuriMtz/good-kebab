@@ -195,7 +195,7 @@ Le altre azioni potranno essere soggette a controlli aggiuntivi in base alla con
 
 ### 11. Configurazione dell'autonomia
 
-La sezione «Qué hace solo» («Cosa fa da solo»), disponibile nelle impostazioni dell'attività, consente di determinare la portata di determinate azioni che Atendel può svolgere in modo autonomo.
+La sezione «Autonomía» (Autonomia), disponibile nelle impostazioni dell'attività, consente di determinare la portata di determinate azioni che Atendel può svolgere in modo autonomo.
 
 L'utente dovrà verificare periodicamente:
 

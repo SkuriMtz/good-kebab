@@ -195,7 +195,7 @@ Other actions may be subject to additional controls depending on the configurati
 
 ### 11. Autonomy settings
 
-The «Qué hace solo» (What it does on its own) section, available in the business settings, allows the user to determine the scope of certain actions that Atendel may perform autonomously.
+The «Autonomía» (Autonomy) section, available in the business settings, allows the user to determine the scope of certain actions that Atendel may perform autonomously.
 
 The user must periodically review:
 
