@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { APP_POR_ID, esIdApp } from "@/lib/conexiones/catalogo";
-import { esPendiente } from "@/lib/conexiones/registro";
+import { configuradoApp, esPendiente } from "@/lib/conexiones/registro";
 
 /**
  * "Avísame" de las apps En camino (clip, o una cuyo adaptador aún no se une),
@@ -30,7 +30,8 @@ async function preparar(request: NextRequest) {
   const app = (cuerpo as { app?: unknown } | null)?.app;
   if (!esIdApp(app)) return { fallo: error("Esa app no existe.", 400) } as const;
   const { fase, proveedor } = APP_POR_ID[app];
-  if (fase === 1 && proveedor && !esPendiente(proveedor)) return { fallo: error("Esa app ya se puede conectar.", 400) } as const;
+  // Las que todavía no se configuran en Vercel también se ven como «Muy pronto» (con su «Avísame»)
+  if (fase === 1 && proveedor && !esPendiente(proveedor) && configuradoApp(app).ok) return { fallo: error("Esa app ya se puede conectar.", 400) } as const;
   return { supabase, user, app } as const;
 }
 

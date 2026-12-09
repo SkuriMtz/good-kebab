@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { estadoApps, leerIntereses } from "@/lib/conexiones/estado";
+import { esAdminAtendel, estadoApps, leerIntereses } from "@/lib/conexiones/estado";
 import { conexionesVigentes } from "@/lib/conexiones/tokens";
 
 /**
@@ -25,5 +25,6 @@ export async function GET() {
 
   // Las vencidas sin renovación (p. ej. Meta, ~60 días) salen como error
   const [conexiones, intereses] = await Promise.all([conexionesVigentes(supabase, user.id), leerIntereses(supabase, user.id)]);
-  return NextResponse.json(estadoApps(conexiones, intereses), { headers: { "Cache-Control": "no-store" } });
+  // Solo quien administra Atendel ve qué falta configurar en Vercel; los demás, «Muy pronto»
+  return NextResponse.json(estadoApps(conexiones, intereses, process.env, esAdminAtendel(user.email)), { headers: { "Cache-Control": "no-store" } });
 }

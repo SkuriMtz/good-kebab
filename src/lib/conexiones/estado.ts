@@ -25,14 +25,28 @@ export type ConexionPublica = {
 
 type Entorno = Record<string, string | undefined>;
 
-/** Puro: lo que ve la pestaña Apps. */
-export function estadoApps(conexiones: ConexionPublica[], intereses: IdApp[], env: Entorno = process.env): EstadoAppPersona[] {
+/**
+ * ¿Esa persona administra Atendel? (ATENDEL_ADMINS en Vercel: correos separados por comas). Solo
+ * ella ve «Falta configurar» con las variables que faltan; tus clientes ven esas apps como «Muy pronto».
+ */
+export function esAdminAtendel(correo: string | null | undefined, env: Entorno = process.env): boolean {
+  const c = (correo ?? "").trim().toLowerCase();
+  if (!c) return false;
+  return (env.ATENDEL_ADMINS ?? "")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(c);
+}
+
+/** Puro: lo que ve la pestaña Apps. Sin `verConfiguracion`, lo que falta configurar sale como «Muy pronto». */
+export function estadoApps(conexiones: ConexionPublica[], intereses: IdApp[], env: Entorno = process.env, verConfiguracion = false): EstadoAppPersona[] {
   const pedidas = new Set(intereses);
   return CATALOGO.map((app): EstadoAppPersona => {
     // Sin API todavía (clip) o con su adaptador aún sin unir: "En camino" con "Avísame"
     if (app.fase !== 1 || !app.proveedor || esPendiente(app.proveedor)) return { id: app.id, estado: "en_camino", avisame: pedidas.has(app.id) };
     const cfg = configuradoApp(app.id, env);
-    if (!cfg.ok) return { id: app.id, estado: "sin_configurar", falta: cfg.falta };
+    if (!cfg.ok) return verConfiguracion ? { id: app.id, estado: "sin_configurar", falta: cfg.falta } : { id: app.id, estado: "en_camino", avisame: pedidas.has(app.id) };
     const con = conexiones.find((c) => c.proveedor === app.proveedor && c.apps.includes(app.id));
     if (!con) return { id: app.id, estado: "desconectada" };
     if (con.estado === "error") {
