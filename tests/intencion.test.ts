@@ -45,3 +45,27 @@ describe("con datos de fuera en la plática: lo que pediste claramente se hace",
     expect(await porQueEspera(cita, {}, { ...chat, origen: "trabajo", autonomia: { ...chat.autonomia, citas: "solo" }, pedidoDelDueno: ["Agéndame a Ana"] })).toMatch(/cosas de fuera/);
   });
 });
+
+describe("la regla fija de destinos", async () => {
+  const { destinosEscritosPorElDueno } = await vi.importActual<typeof import("../src/lib/intencion")>("../src/lib/intencion");
+  it("pide coincidencia exacta, no un pedazo", () => {
+    // «ana@x.example» escrito no deja pasar «na@x.example» ni «ana@x.example.malo.example»
+    expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "ana@x.example" })).toBe(true);
+    expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "na@x.example" })).toBe(false);
+    expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "ana@x.example.malo.com" })).toBe(false);
+    expect(destinosEscritosPorElDueno(["ve https://misitio.mx/promo"], { a: "https://misitio.mx/promo" })).toBe(true);
+    expect(destinosEscritosPorElDueno(["ve https://misitio.mx/promo"], { a: "https://misitio.mx/promo/otra" })).toBe(false);
+    expect(destinosEscritosPorElDueno(["agéndame a Ana"], { a: "visita malo.com" })).toBe(false);
+  });
+  it("las fechas y horas de una cita no se confunden con teléfonos", () => {
+    expect(destinosEscritosPorElDueno(["Agéndame a Luis Pérez el viernes a las 12 para corte"], { titulo: "Corte — Luis Pérez", inicio: "2026-12-11T12:00", fin: "2026-12-11T12:30:00-06:00", minutos: 30 })).toBe(true);
+  });
+  it("el teléfono con o sin lada es el mismo; otro número no", () => {
+    expect(destinosEscritosPorElDueno(["su número es 55 1234 5678"], { tel: "+52 55 1234 5678" })).toBe(true);
+    expect(destinosEscritosPorElDueno(["su número es 55 1234 5678"], { tel: "55 1234 9999" })).toBe(false);
+  });
+  it("si los datos son demasiados para revisarlos todos, no pasa", () => {
+    expect(destinosEscritosPorElDueno(["agéndame a Ana"], { lista: Array.from({ length: 150 }, () => "x") })).toBe(false);
+    expect(destinosEscritosPorElDueno(["agéndame a Ana"], { texto: "a".repeat(6000) })).toBe(false);
+  });
+});
