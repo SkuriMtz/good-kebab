@@ -87,9 +87,12 @@ const zonaValida = (zona: unknown) => {
  * Lo usado en la sesión abierta y en la semana. Si la base de datos todavía
  * no tiene la migración 0013, regresa uso en cero (nunca bloquea por eso).
  */
-export async function leerUso(supabase: SupabaseClient, userId: string, plan: Plan): Promise<EstadoUso> {
-  const { data: fila } = await supabase.from("ajustes_cuenta").select("zona:datos->>zonaHoraria").eq("owner_id", userId).maybeSingle();
-  const zona = zonaValida((fila as { zona?: unknown } | null)?.zona);
+export async function leerUso(supabase: SupabaseClient, userId: string, plan: Plan, zonaConocida?: unknown): Promise<EstadoUso> {
+  // Si quien llama ya leyó tus ajustes, se usa esa zona (un viaje menos a la base)
+  const zona =
+    zonaConocida !== undefined
+      ? zonaValida(zonaConocida)
+      : zonaValida(((await supabase.from("ajustes_cuenta").select("zona:datos->>zonaHoraria").eq("owner_id", userId).maybeSingle()).data as { zona?: unknown } | null)?.zona);
   let r = await supabase.rpc("estado_uso", { zona });
   if (r.error && zona !== ZONA_PREDETERMINADA) r = await supabase.rpc("estado_uso", { zona: ZONA_PREDETERMINADA });
   const d = (Array.isArray(r.data) ? r.data[0] : r.data) as { sesion_inicio: string | null; sesion_costo: number | string; semana_inicio: string; semana_costo: number | string } | null;

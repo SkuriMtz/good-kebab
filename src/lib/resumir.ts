@@ -18,7 +18,7 @@ export async function resumirCorreo({
   const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!, timeout: 20_000, maxRetries: 1 });
 
   const respuestaIA = await anthropic.messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-haiku-5-5",
     max_tokens: 300,
     messages: [
       {

@@ -129,13 +129,22 @@ export async function POST(request: NextRequest) {
   // ¿Ya entraron datos de fuera a esta conversación? (migración 0031) Siguen en el historial que se
   // le manda a la IA, así que cuentan en cada mensaje. Si no se puede saber, se toma como que sí.
   let marcada = false;
-  if (conversacionId) {
-    const campos = "id, agente, participantes, tema";
-    const leida = await supabase
-      .from("conversaciones")
-      .select(`${campos}, externo_en`)
-      .eq("id", conversacionId)
-      .maybeSingle();
+  // Rapidez: todo lo que no depende de nada más se pide a la base al mismo tiempo (antes iba uno
+  // por uno): la conversación, tu cuenta, tus ajustes, tu cerebro, tus apps y el historial
+  const campos = "id, agente, participantes, tema";
+  const [leidaPre, cuenta, ajustesGuardados, datosCerebro, conexiones, previosPre] = await Promise.all([
+    conversacionId ? supabase.from("conversaciones").select(`${campos}, externo_en`).eq("id", conversacionId).maybeSingle() : Promise.resolve(null),
+    cargarCuenta(supabase, user.id),
+    supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
+    cargarCerebro(supabase, user.id),
+    conexionesVigentes(supabase, user.id),
+    // RLS: solo regresa mensajes si la conversación es suya (y abajo se revisa que exista)
+    conversacionId
+      ? supabase.from("mensajes").select("rol, contenido, agente").eq("conversacion_id", conversacionId).order("creado_en", { ascending: false }).limit(HISTORIAL)
+      : Promise.resolve(null),
+  ]);
+  if (conversacionId && leidaPre) {
+    const leida = leidaPre;
     let data: Conv | null = leida.data;
     if (leida.error) {
       // Sin la columna todavía (falta aplicar 0031): se lee sin ella
@@ -157,7 +166,6 @@ export async function POST(request: NextRequest) {
   }
 
   // 3. Plan, equipo y uso (todo se decide aquí, nunca en el navegador)
-  const cuenta = await cargarCuenta(supabase, user.id);
   if (!conv) {
     if (!cuenta.activos.length) return error("No tienes agentes en tu equipo. Agrégalos en Agentes.", 403);
     agente = cuenta.activos[0];
@@ -175,7 +183,7 @@ export async function POST(request: NextRequest) {
     );
   }
   // El límite de uso del plan (como Claude: sesión de 5 horas y semana)
-  const uso = await leerUso(supabase, user.id, cuenta.plan);
+  const uso = await leerUso(supabase, user.id, cuenta.plan, (ajustesGuardados.data?.datos as { zonaHoraria?: unknown } | null)?.zonaHoraria ?? null);
   // Atendel elige solo el modelo (Rápido o Avanzado) según lo que le piden, su plan y lo que queda del límite
   const modelo = MODELOS[elegirModelo({ mensaje, plan: cuenta.plan, uso, voz: enVoz })];
   const limite = bloqueoConHora(uso);
@@ -211,12 +219,7 @@ export async function POST(request: NextRequest) {
   let idConversacion = conv?.id ?? null;
   let historial: Anthropic.MessageParam[] = [];
   if (idConversacion) {
-    const { data: previos } = await supabase
-      .from("mensajes")
-      .select("rol, contenido, agente")
-      .eq("conversacion_id", idConversacion)
-      .order("creado_en", { ascending: false })
-      .limit(HISTORIAL);
+    const previos = previosPre?.data ?? [];
     for (const m of (previos ?? []).reverse()) {
       const rol = m.rol === "assistant" ? "assistant" : "user";
       // Sin marcas (Atendel ya no las usa); varias respuestas seguidas se juntan en un solo turno
@@ -256,34 +259,27 @@ export async function POST(request: NextRequest) {
       contenido: mensaje,
     });
   if (errMensaje) return error("No se pudo guardar tu mensaje.", 500);
-  await supabase.rpc("sumar_mensaje");
 
   // 6. Contexto (solo lectura): si Altair está, los resúmenes de correo recientes (nunca el texto
   //    original); para todos, el perfil del negocio y los fragmentos de sus documentos
-  const [correos, perfil, documentos, ajustesGuardados] = await Promise.all([
+  const [correos, perfil, documentos] = await Promise.all([
     participantes.includes("clara")
       ? contextoCorreo(supabase, user.id)
       : undefined,
     contextoPerfil(supabase, user.id),
     bloqueDocumentos(supabase, mensaje),
-    // Lo que el dueño eligió en Ajustes (trato, estilo, firma, zona horaria, reglas por agente)
-    supabase
-      .from("ajustes_cuenta")
-      .select("datos")
-      .eq("owner_id", user.id)
-      .maybeSingle(),
+    // Contarlo (estadísticas) al mismo tiempo que se arma el contexto
+    supabase.rpc("sumar_mensaje"),
   ]);
   // En las instrucciones solo va lo que casi no cambia (para que la IA lo guarde en caché);
   // los fragmentos de documentos cambian con cada mensaje: van junto al mensaje
   const datosNegocio = perfil || "";
   const ajustesCuenta = limpiarAjustes(ajustesGuardados.data?.datos);
   const preferencias = bloqueParaAgentes(ajustesCuenta, participantes);
-  // El cerebro: Reglas (lo que nunca se equivoca), Procesos, Memoria y qué hace solo como socio
-  const datosCerebro = await cargarCerebro(supabase, user.id);
+  // El cerebro: Reglas (lo que nunca se equivoca), Procesos, Memoria y qué hace solo como socio (ya cargado arriba)
   const cerebro = bloqueCerebro(datosCerebro, ajustesCuenta);
 
-  // 6b. Las apps conectadas: herramientas de solo lectura de estos agentes (sin tokens aquí)
-  const conexiones = await conexionesVigentes(supabase, user.id);
+  // 6b. Las apps conectadas (ya cargadas arriba): herramientas de estos agentes (sin tokens aquí)
   // Datos de fuera en este turno: `externo` = se usaron herramientas de apps (la memoria no guarda sola);
   // `contexto` = van correos o documentos en las instrucciones, o la conversación ya tuvo datos de fuera
   // (siguen en el historial que se le manda a la IA). Con cualquiera, una tarea pedida aquí queda

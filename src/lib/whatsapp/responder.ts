@@ -37,7 +37,7 @@ import { CONFIRMA_BAJA, darDeBaja, esBaja } from "./escribir-primero";
  * al límite del trabajo por su cuenta (trabajo_uso), no al del chat.
  */
 
-const ESPERA_MS = 5_000;
+const ESPERA_MS = 3_000;
 const TOPE_POR_HORA = 12;
 const MINIMO = 2_000;
 const TEMAS = ["preguntas", "citas", "seguimiento", "precios", "pagos", "dinero", "nuevo"] as const satisfies readonly IdAutonomia[];

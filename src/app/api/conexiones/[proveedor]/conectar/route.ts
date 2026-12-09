@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cifrarJson } from "@/lib/cifrado";
-import { APP_POR_ID, esIdApp } from "@/lib/conexiones/catalogo";
+import { APP_POR_ID, CATALOGO, esIdApp } from "@/lib/conexiones/catalogo";
 import { aleatorio, leerVolver, nombreCookie, origenPermitido, pkce, queryExtra, rutaCookie, uriCallback, VIDA_COOKIE_S, type EstadoOAuth } from "@/lib/conexiones/oauth";
 import { adaptador, configuradoApp } from "@/lib/conexiones/registro";
 import { errorJson, preparar, volverAApps } from "@/lib/conexiones/rutas";
@@ -44,13 +44,21 @@ export async function GET(request: NextRequest, props: { params: Promise<{ prove
 
   const fila = await leerFila(supabase, user.id, p).catch(() => null);
   const previas = fila && fila.estado === "activa" ? appsDeFila(fila) : [];
-  const apps = Array.from(new Set([...previas, app]));
+  // Rapidez: con Google y Microsoft, una sola pantalla conecta todas sus apps que estén listas (Google
+  // deja desmarcar lo que no quieras y solo se guarda lo que aceptas: appsFinales en el callback)
+  const juntas =
+    p === "google" || p === "microsoft"
+      ? CATALOGO.filter((x) => x.proveedor === p && x.fase === 1 && !x.requiereAprobacion && configuradoApp(x.id).ok).map((x) => x.id)
+      : [];
+  const apps = Array.from(new Set([...previas, app, ...juntas]));
 
   const state = aleatorio();
   const { verifier, challenge } = pkce();
   const redirectUri = uriCallback(origen, p);
   const q = queryExtra(request.nextUrl.searchParams, ["app", "volver", "c", "permiso", "escribir"]);
   if (request.nextUrl.searchParams.get("permiso") === "escribir" && tieneEscritura(app)) q.escribir = app;
+  // Google: al conectar, el permiso de hacer cosas va desde el principio (sin el paso extra de «Dar permiso» después)
+  else if (p === "google") q.escribir = apps.filter((x) => tieneEscritura(x)).join(",");
   let url: string;
   try {
     url = a.urlAutorizacion({ state, redirectUri, apps, codeChallenge: challenge, query: q });
