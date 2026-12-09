@@ -6,7 +6,7 @@ import { instruccionesCoordinador, instruccionesDe, instruccionesEmpleado } from
 import { bloqueParaAgentes, limpiarAjustes } from "@/lib/ajustes";
 import { bloqueCerebro, cargarCerebro, herramientaGuardarRegla, herramientaRecordar } from "@/lib/cerebro";
 import { INSTRUCCIONES_TAREAS, herramientaProgramar } from "@/lib/tareas";
-import { TEMA_AVISOS } from "@/lib/avisos";
+import { TEMA_AVISOS, citar } from "@/lib/avisos";
 import { herramientaContarClientes, herramientaVerAtendel } from "@/lib/herramientas/atendel";
 import { INSTRUCCIONES_VOZ } from "@/lib/platica";
 import { cargarCuenta } from "@/lib/cuenta";
@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
   // Rapidez: todo lo que no depende de nada más se pide a la base al mismo tiempo (antes iba uno
   // por uno): la conversación, tu cuenta, tus ajustes, tu cerebro, tus apps y el historial
   const campos = "id, agente, participantes, tema";
-  const [leidaPre, cuenta, ajustesGuardados, datosCerebro, conexiones, previosPre] = await Promise.all([
+  const [leidaPre, cuenta, ajustesGuardados, datosCerebro, conexiones, previosPre, accionesPre] = await Promise.all([
     conversacionId ? supabase.from("conversaciones").select(`${campos}, externo_en`).eq("id", conversacionId).maybeSingle() : Promise.resolve(null),
     cargarCuenta(supabase, user.id),
     supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
@@ -141,6 +141,10 @@ export async function POST(request: NextRequest) {
     // RLS: solo regresa mensajes si la conversación es suya (y abajo se revisa que exista)
     conversacionId
       ? supabase.from("mensajes").select("rol, contenido, agente").eq("conversacion_id", conversacionId).order("creado_en", { ascending: false }).limit(HISTORIAL)
+      : Promise.resolve(null),
+    // Lo que de verdad se hizo con sus apps en esta conversación (para que nunca diga algo que no pasó)
+    conversacionId
+      ? supabase.from("acciones").select("resumen, app, estado, creado_en").eq("conversacion_id", conversacionId).order("creado_en", { ascending: false }).limit(15)
       : Promise.resolve(null),
   ]);
   if (conversacionId && leidaPre) {
@@ -278,6 +282,18 @@ export async function POST(request: NextRequest) {
   const preferencias = bloqueParaAgentes(ajustesCuenta, participantes);
   // El cerebro: Reglas (lo que nunca se equivoca), Procesos, Memoria y qué hace solo como socio (ya cargado arriba)
   const cerebro = bloqueCerebro(datosCerebro, ajustesCuenta);
+
+  // El registro real de lo que se hizo con sus apps en esta conversación: va junto al mensaje (cambia cada vez).
+  // Así, si le preguntan «¿en qué app lo pusiste?», contesta con lo que pasó y no con lo que recuerda la plática
+  const ESTADO_REGISTRO: Record<string, string> = { hecha: "HECHO", esperando: "ESPERA EL OK DEL DUEÑO", haciendo: "EN CURSO", descartada: "EL DUEÑO LO DESCARTÓ", error: "FALLÓ" };
+  const horaRegistro = new Intl.DateTimeFormat("es-MX", { timeZone: ajustesCuenta.zonaHoraria, dateStyle: "short", timeStyle: "short" });
+  const filasRegistro = (accionesPre?.data ?? []).map(
+    (a) =>
+      `- ${horaRegistro.format(new Date(String(a.creado_en)))} · ${(APP_POR_ID as Record<string, { nombre: string } | undefined>)[String(a.app)]?.nombre ?? String(a.app).slice(0, 40)} · ${ESTADO_REGISTRO[String(a.estado)] ?? String(a.estado).slice(0, 20)} · ${citar(a.resumen, 300)}`,
+  );
+  const registro = filasRegistro.length
+    ? `REGISTRO DE ESTA CONVERSACIÓN: lo que de verdad se hizo con sus apps (del más nuevo al más viejo). Es la verdad: si contradice algo que se dijo antes en la plática, manda el registro. Si te preguntan qué se hizo o en qué app, contesta con esto; lo que no aparezca aquí no se hizo con sus apps.\n${filasRegistro.join("\n")}`
+    : "";
 
   // 6b. Las apps conectadas (ya cargadas arriba): herramientas de estos agentes (sin tokens aquí)
   // Datos de fuera en este turno: `externo` = se usaron herramientas de apps (la memoria no guarda sola);
@@ -489,6 +505,7 @@ export async function POST(request: NextRequest) {
             {
               role: "user" as const,
               content: [
+                ...(registro ? [{ type: "text" as const, text: registro }] : []),
                 ...(documentos
                   ? [{ type: "text" as const, text: documentos }]
                   : []),

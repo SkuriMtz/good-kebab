@@ -64,6 +64,22 @@ describe("la regla fija de destinos", async () => {
     expect(destinosEscritosPorElDueno(["su número es 55 1234 5678"], { tel: "+52 55 1234 5678" })).toBe(true);
     expect(destinosEscritosPorElDueno(["su número es 55 1234 5678"], { tel: "55 1234 9999" })).toBe(false);
   });
+  it("no se escapa con formas raras de escribir un destino", () => {
+    const d = (args: Record<string, unknown>) => destinosEscritosPorElDueno(["Agéndame a Ana López el jueves a las 11"], args);
+    expect(d({ a: "escríbele a ana@méxico.example" })).toBe(false); // correo con acentos
+    expect(d({ a: "manda a ana＠malo．com" })).toBe(false); // @ y punto de ancho completo
+    expect(d({ a: "entra a malo.tienda" })).toBe(false); // terminación que no está en ninguna lista
+    expect(d({ a: "entra a malo.xn--p1ai" })).toBe(false);
+    expect(d({ a: "abre 10.0.0.1/x" })).toBe(false);
+    expect(d({ a: "ftp://malo.example" })).toBe(false);
+    expect(d({ a: "llama al 55/1234/5678" })).toBe(false); // teléfono con diagonales
+    expect(d({ a: "texto 2026-12-1155 1234 5678" })).toBe(false); // una «fecha» pegada a un teléfono
+    expect(d({ a: "llama al ٥٥١٢٣٤٥٦٧٨" })).toBe(false); // otros dígitos
+  });
+  it("lo que escribió el dueño en un enlace sí vale como dominio", () => {
+    expect(destinosEscritosPorElDueno(["mándales https://misitio.mx/promo"], { texto: "Visítanos en misitio.mx" })).toBe(true);
+    expect(destinosEscritosPorElDueno(["mándale a (ana@x.example) su cita"], { para: "ana@x.example" })).toBe(true);
+  });
   it("si los datos son demasiados para revisarlos todos, no pasa", () => {
     expect(destinosEscritosPorElDueno(["agéndame a Ana"], { lista: Array.from({ length: 150 }, () => "x") })).toBe(false);
     expect(destinosEscritosPorElDueno(["agéndame a Ana"], { texto: "a".repeat(6000) })).toBe(false);

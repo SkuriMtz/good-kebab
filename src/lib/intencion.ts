@@ -37,24 +37,37 @@ function textosDe(v: unknown, fuera: string[] = [], hondo = 0): string[] | null 
   return fuera;
 }
 
-const CORREO = /[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}/gi;
-const ENLACE = /\b(?:https?:\/\/|www\.)[^\s<>"']{1,300}/gi;
-const DOMINIO = /\b(?:[a-z0-9-]{1,63}\.){1,5}(?:com|net|org|mx|io|co|me|ly|app|shop|store|link|site|info|biz|gg|to|xyz|dev|ai|us|es|lat|online|page|club)\b/gi;
-const TELEFONO = /\+?\d[\d\s().-]{6,20}\d/g;
+// Extractores AMPLIOS a propósito: ante la duda, algo cuenta como destino y tiene que coincidir con lo
+// que escribió el dueño (si no, la acción espera). Se normaliza antes (letras y puntos de ancho completo).
+const CORREO = /[^\s@]{0,64}@[^\s@]{1,190}/gu; // toda @ pegada a algo
+const ENLACE = /(?:\b[a-z][a-z0-9+.-]{1,20}:\/\/|\bwww\.)[^\s<>"']{1,300}/giu;
+const DOMINIO = /(?<![\p{L}\p{N}_-])(?:[\p{L}\p{N}_-]{1,63}\.){1,8}(?:xn--[\p{L}\p{N}-]{1,59}|\p{L}{2,63})(?![\p{L}\p{N}_-])/giu; // cualquier «algo.algo», sin lista de terminaciones
+const IP = /(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?!\d)/g;
+const TELEFONO = /\+?\d(?:[\s().\/\u2010-\u2015-]{0,2}\d){7,20}/g;
+/** Un campo que es SOLO una fecha u hora válida (inicio, fin…): no es teléfono. Dentro de un texto, no se quita nada. */
+const FECHA_SOLA = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?$/;
+const OTROS_DIGITOS = /(?![0-9])\p{Nd}/u;
 const digitos = (t: string) => t.replace(/\D/g, "");
-const sinPuntuacionFinal = (t: string) => t.replace(/[.,;:!?)\]»"'*]+$/, "").toLowerCase();
+const normal = (t: string) => t.normalize("NFKC").replace(/[\u3002\uFF61\uFF0E]/g, ".");
+const limpio = (t: string) =>
+  t
+    .replace(/^[(<[«"'*¿¡]+/, "")
+    .replace(/[.,;:!?)>\]»"'*]+$/, "")
+    .toLowerCase();
 
 /** Lo que hay en un texto: correos, enlaces, dominios sueltos y teléfonos, ya normalizados. */
-function destinosDe(texto: string) {
-  const correos = new Set((texto.match(CORREO) ?? []).map((c) => c.toLowerCase()));
-  const enlaces = new Set((texto.match(ENLACE) ?? []).map(sinPuntuacionFinal));
+function destinosDe(crudo: string) {
+  const texto = normal(crudo);
+  const correos = new Set(texto.includes("@") ? (texto.match(CORREO) ?? []).map(limpio) : []);
+  const enlaces = new Set((texto.match(ENLACE) ?? []).map(limpio));
+  const dominiosDe = (t: string) => [...(t.match(DOMINIO) ?? []), ...(t.match(IP) ?? [])].map(limpio);
   // Dominios sueltos: quitando antes los correos y enlaces (sus dominios ya se revisan con ellos)
   const resto = texto.replace(CORREO, " ").replace(ENLACE, " ");
-  const dominios = new Set((resto.match(DOMINIO) ?? []).map((d) => d.toLowerCase()));
-  // Las fechas y horas (2026-12-11T12:00) no son teléfonos
-  const sinFechas = resto.replace(/\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?)?/g, " ");
-  const telefonos = (sinFechas.match(TELEFONO) ?? []).map(digitos).filter((d) => d.length >= 8);
-  return { correos, enlaces, dominios, telefonos };
+  const dominios = new Set(dominiosDe(resto));
+  // Los del dueño cuentan también si venían dentro de un enlace o correo que él escribió
+  const dominiosTodos = new Set([...dominios, ...dominiosDe(texto)]);
+  const telefonos = FECHA_SOLA.test(texto.trim()) ? [] : (texto.match(TELEFONO) ?? []).map(digitos).filter((d) => d.length >= 8);
+  return { correos, enlaces, dominios, dominiosTodos, telefonos };
 }
 
 /** El mismo teléfono: igual, o con los mismos últimos 10 dígitos (con o sin lada del país). */
@@ -70,10 +83,11 @@ export function destinosEscritosPorElDueno(pedido: readonly string[], args: Reco
   const textos = textosDe(args);
   if (!textos) return false;
   for (const t of textos) {
+    if (OTROS_DIGITOS.test(t)) return false; // números escritos con otros dígitos: no se pueden revisar bien
     const d = destinosDe(t);
     for (const c of d.correos) if (!dicho.correos.has(c)) return false;
     for (const e of d.enlaces) if (!dicho.enlaces.has(e)) return false;
-    for (const x of d.dominios) if (!dicho.dominios.has(x)) return false;
+    for (const x of d.dominios) if (!dicho.dominiosTodos.has(x)) return false;
     for (const f of d.telefonos) if (!dicho.telefonos.some((p) => mismoTelefono(p, f))) return false;
   }
   return true;
