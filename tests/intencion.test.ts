@@ -75,6 +75,7 @@ describe("la regla fija de destinos", async () => {
     expect(d({ a: "llama al 55/1234/5678" })).toBe(false); // teléfono con diagonales
     expect(d({ a: "texto 2026-12-1155 1234 5678" })).toBe(false); // una «fecha» pegada a un teléfono
     expect(d({ a: "llama al ٥٥١٢٣٤٥٦٧٨" })).toBe(false); // otros dígitos
+    for (const a of ["_malo.com_", "__malo.com__", "malo.com-", "-malo.com", "~malo.com~", "**malo.com**"]) expect(d({ a })).toBe(false); // adornos en las orillas
   });
   it("lo que escribió el dueño en un enlace sí vale como dominio", () => {
     expect(destinosEscritosPorElDueno(["mándales https://misitio.mx/promo"], { texto: "Visítanos en misitio.mx" })).toBe(true);

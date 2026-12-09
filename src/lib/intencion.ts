@@ -41,7 +41,7 @@ function textosDe(v: unknown, fuera: string[] = [], hondo = 0): string[] | null 
 // que escribió el dueño (si no, la acción espera). Se normaliza antes (letras y puntos de ancho completo).
 const CORREO = /[^\s@]{0,64}@[^\s@]{1,190}/gu; // toda @ pegada a algo
 const ENLACE = /(?:\b[a-z][a-z0-9+.-]{1,20}:\/\/|\bwww\.)[^\s<>"']{1,300}/giu;
-const DOMINIO = /(?<![\p{L}\p{N}_-])(?:[\p{L}\p{N}_-]{1,63}\.){1,8}(?:xn--[\p{L}\p{N}-]{1,59}|\p{L}{2,63})(?![\p{L}\p{N}_-])/giu; // cualquier «algo.algo», sin lista de terminaciones
+const DOMINIO = /(?<![\p{L}\p{N}])(?:[\p{L}\p{N}_-]{1,63}\.){1,8}(?:xn--[\p{L}\p{N}-]{1,59}|\p{L}{2,63})(?![\p{L}\p{N}])/giu; // _ y - en las orillas no lo detienen // cualquier «algo.algo», sin lista de terminaciones
 const IP = /(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?!\d)/g;
 const TELEFONO = /\+?\d(?:[\s().\/\u2010-\u2015-]{0,2}\d){7,20}/g;
 /** Un campo que es SOLO una fecha u hora válida (inicio, fin…): no es teléfono. Dentro de un texto, no se quita nada. */
@@ -51,8 +51,8 @@ const digitos = (t: string) => t.replace(/\D/g, "");
 const normal = (t: string) => t.normalize("NFKC").replace(/[\u3002\uFF61\uFF0E]/g, ".");
 const limpio = (t: string) =>
   t
-    .replace(/^[(<[«"'*¿¡]+/, "")
-    .replace(/[.,;:!?)>\]»"'*]+$/, "")
+    .replace(/^[(<[«"'*¿¡_~-]+/, "")
+    .replace(/[.,;:!?)>\]»"'*_~-]+$/, "")
     .toLowerCase();
 
 /** Lo que hay en un texto: correos, enlaces, dominios sueltos y teléfonos, ya normalizados. */
