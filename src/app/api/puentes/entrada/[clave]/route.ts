@@ -27,6 +27,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ clave: 
   if (!admin) return NextResponse.json({ error: "Intenta de nuevo en un momento." }, { status: 503 });
   const { data: fila } = await admin.from("puentes_entrada").select("owner_id").eq("clave_hash", huella).maybeSingle();
   if (!fila?.owner_id) return nada();
+  // Solo mientras «Zapier, Make o n8n» siga conectada (al desconectarla también se borra la dirección)
+  const { data: conexion } = await admin.from("conexiones").select("estado").eq("owner_id", fila.owner_id).eq("proveedor", "puentes").maybeSingle();
+  if (!conexion) return nada();
   if (!(await pasarLimite(`puente_entrada:${huella.slice(0, 32)}`, 120, 3600, false))) return NextResponse.json({ error: "Demasiados avisos. Intenta más tarde." }, { status: 429 });
   if (Number(req.headers.get("content-length") ?? 0) > MAX_CUERPO) return NextResponse.json({ error: "El aviso es muy grande." }, { status: 413 });
   const cuerpo = (await req.text().catch(() => "")).slice(0, MAX_CUERPO);

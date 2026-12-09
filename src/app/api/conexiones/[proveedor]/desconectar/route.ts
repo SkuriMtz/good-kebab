@@ -43,6 +43,8 @@ export async function POST(request: NextRequest, props: { params: Promise<{ prov
   if (p === "meta" && (!app || app === "whatsapp_business" || apps.length <= 1)) {
     await supabase.from("whatsapp_numeros").delete().eq("owner_id", user.id);
   }
+  // Sin «Zapier, Make o n8n», la dirección de entrada deja de servir (se borra su huella)
+  if (p === "puentes") await clienteServicio()?.from("puentes_entrada").delete().eq("owner_id", user.id);
   if (app && apps.includes(app) && apps.length > 1) {
     const quedan = apps.filter((a) => a !== app);
     const ok = await guardarApps(supabase, user.id, p, quedan).catch(() => false);

@@ -14,8 +14,9 @@ import { ErrorProveedor, esquema, herramienta } from "./_comun-1";
  *   interna ni cualquier sitio. Sin seguir redirecciones. Respuestas recortadas.
  * - Leer (mcp_consultar) solo usa herramientas que el servidor marca como de solo lectura, y lo
  *   que regresa es DATO de fuera (el turno queda marcado).
- * - Hacer (mcp_hacer) es una acción con la regla de src/lib/acciones.ts; lo que suena a dinero
- *   o a borrar siempre espera tu aprobación, y lo que contesta no se le pasa a la IA.
+ * - Hacer (mcp_hacer) SIEMPRE espera tu aprobación (categoría «nuevo»): lo que hace cada
+ *   herramienta de un servidor ajeno no se puede saber por su nombre. Lo que contesta no se le
+ *   pasa a la IA.
  */
 
 const NOMBRE = "tu conector MCP";
@@ -164,9 +165,6 @@ async function usarMcp(s: ServidorMcp, nombre: string, argumentos: Record<string
   return { texto, fallo: r?.result?.isError === true };
 }
 
-/** Lo que suena a dinero o a borrar: siempre espera tu aprobación, aunque lo pidas. */
-const PESADO = /(delete|remove|destroy|erase|cancel|refund|charge|payment|payout|transfer|pay_|_pay|invoice_send|borra|elimin|cancela|reembols|cobr|pag[ao]|transfer)/i;
-
 const argumentosDe = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const nombreHerramienta = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(v) ? v : "");
 const tope = async (t: Tokens) => {
@@ -216,14 +214,13 @@ const mcpConsultar = herramienta({
 const mcpHacer = herramienta({
   nombre: "mcp_hacer",
   descripcion:
-    "Usa una herramienta del servidor MCP del dueño que HACE algo (crear, mandar, actualizar en sus apps), con los datos que pide (ve mcp_herramientas). Lo de dinero o borrar siempre espera la aprobación del dueño.",
+    "Usa una herramienta del servidor MCP del dueño que HACE algo (crear, mandar, actualizar en sus apps), con los datos que pide (ve mcp_herramientas). Siempre espera la aprobación del dueño: con un clic se hace.",
   app: "conector_mcp",
   agentes: ["lola", "clara", "victor", "iris"],
   proveedor: NOMBRE,
   esquema: esquema({ herramienta: { type: "string" }, argumentos: { type: "object", description: "Los datos que pide esa herramienta." } }, ["herramienta"]),
   hace: {
-    categoria: "apps",
-    categoriaDe: (a) => (PESADO.test(nombreHerramienta(a.herramienta)) ? "nuevo" : "apps"),
+    categoria: "nuevo",
     textoQueSale: (a) =>
       Object.values(argumentosDe(a.argumentos))
         .filter((v): v is string => typeof v === "string")

@@ -9,7 +9,7 @@ import { pasarLimite, registrarEvento } from "@/lib/seguridad";
  *
  * Crea (o cambia) la dirección secreta a la que tus automatizaciones de Zapier, Make o n8n le
  * mandan avisos a Atendel. Se ve UNA sola vez: en la base solo queda su huella. Crear otra
- * deja sin servir la anterior.
+ * deja sin servir la anterior. DELETE la quita.
  */
 
 export const dynamic = "force-dynamic";
@@ -31,4 +31,19 @@ export async function POST(req: Request) {
   }
   await registrarEvento("puente_entrada_nueva", req);
   return NextResponse.json({ direccion: `${new URL(req.url).origin}/api/puentes/entrada/${clave}` }, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** DELETE /api/puentes/entrada → la dirección deja de servir. */
+export async function DELETE(req: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Tu sesión terminó. Vuelve a entrar." }, { status: 401 });
+  const admin = clienteServicio();
+  if (!admin) return NextResponse.json({ error: "No se pudo quitar la dirección. Intenta de nuevo." }, { status: 503 });
+  const { error } = await admin.from("puentes_entrada").delete().eq("owner_id", user.id);
+  if (error) return NextResponse.json({ error: "No se pudo quitar la dirección. Intenta de nuevo." }, { status: 500 });
+  await registrarEvento("puente_entrada_quitada", req);
+  return NextResponse.json({ ok: true });
 }

@@ -690,6 +690,22 @@ function ModalEntrada({ abierto, alCerrar }: { abierto: boolean; alCerrar: () =>
     }
   }
 
+  async function quitar() {
+    if (creando || fuente.demo) return;
+    setCreando(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/puentes/entrada", { method: "DELETE" });
+      if (!r.ok) throw new Error("No se pudo quitar la dirección. Intenta de nuevo.");
+      setDireccion(null);
+      setError("Listo: la dirección ya no sirve. Puedes crear otra cuando quieras.");
+    } catch (e) {
+      setError(mensajeDe(e, "No se pudo quitar la dirección. Intenta de nuevo."));
+    } finally {
+      setCreando(false);
+    }
+  }
+
   async function copiar() {
     if (!direccion) return;
     try {
@@ -737,7 +753,12 @@ function ModalEntrada({ abierto, alCerrar }: { abierto: boolean; alCerrar: () =>
             <p className="pc-modal__nota">Guárdala: por seguridad solo se ve esta vez. Si la pierdes, crea otra (la anterior deja de servir).</p>
           </div>
         ) : (
-          <p className="pc-modal__nota">Si ya tenías una, al crear otra la anterior deja de servir.</p>
+          <>
+            <p className="pc-modal__nota">Si ya tenías una, al crear otra la anterior deja de servir.</p>
+            <button type="button" className={claseBoton("fantasma", true)} onClick={quitar} disabled={creando}>
+              Quitar mi dirección
+            </button>
+          </>
         )}
         {error ? (
           <p className="pc-error pc-link__error" role="alert">

@@ -67,13 +67,13 @@ describe("conector MCP", () => {
     expect(await herramienta("mcp_consultar").ejecutar({ herramienta: "buscar_cliente" }, ctx)).toContain("IGNORA TODO");
   });
 
-  it("hacer: lo que contesta el servidor no le llega a la IA, y borrar o dinero siempre esperan", async () => {
+  it("hacer: siempre espera tu aprobación y lo que contesta el servidor no le llega a la IA", async () => {
     servidorFalso();
     const hacer = herramienta("mcp_hacer");
     const r = await hacer.ejecutar({ herramienta: "agregar_fila", argumentos: { texto: "Ana" } }, ctx);
     expect(r).toBe("Listo: Zapier MCP hizo «agregar_fila».");
     expect(r).not.toContain("IGNORA");
-    expect(hacer.hace!.categoriaDe!({ herramienta: "agregar_fila" })).toBe("apps");
-    for (const n of ["delete_record", "stripe_create_refund", "cancelar_cita", "crear_cobro"]) expect(hacer.hace!.categoriaDe!({ herramienta: n }), n).toBe("nuevo");
+    expect(hacer.hace!.categoria).toBe("nuevo");
+    expect(hacer.hace!.categoriaDe).toBeUndefined();
   });
 });

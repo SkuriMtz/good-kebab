@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 type Llamada = { tabla: string; op: string; datos?: unknown; filtros: [string, unknown][] };
 const llamadas: Llamada[] = [];
 let huellaBuena = "";
+let conectada = true;
 const DUENO = "11111111-1111-4111-8111-111111111111";
 const admin = {
   from(tabla: string) {
@@ -13,7 +14,12 @@ const admin = {
         get(_, k) {
           if (k === "then") {
             llamadas.push(l);
-            const data = tabla === "puentes_entrada" && l.filtros.some(([c, v]) => c === "clave_hash" && v === huellaBuena) ? { owner_id: DUENO } : null;
+            const data =
+              tabla === "puentes_entrada" && l.filtros.some(([c, v]) => c === "clave_hash" && v === huellaBuena)
+                ? { owner_id: DUENO }
+                : tabla === "conexiones" && conectada
+                  ? { estado: "activa" }
+                  : null;
             return (ok: (v: unknown) => void) => ok({ data, error: null });
           }
           return (...a: unknown[]) => {
@@ -48,6 +54,7 @@ const pedir = (clave: string, cuerpo: string, tipo = "application/json") =>
   POST(new Request(`https://atendel.example/api/puentes/entrada/${clave}`, { method: "POST", body: cuerpo, headers: { "content-type": tipo } }), { params: Promise.resolve({ clave }) });
 
 beforeEach(() => {
+  conectada = true;
   llamadas.length = 0;
   avisos.length = 0;
 });
@@ -84,6 +91,14 @@ describe("lo que te mandan tus automatizaciones", () => {
     expect((await pedir("corta", JSON.stringify({ titulo: "x" }))).status).toBe(404);
     expect(llamadas.some((l) => l.tabla === "puentes_avisos")).toBe(false);
     expect(avisos).toEqual([]);
+  });
+
+  it("si desconectaste «Zapier, Make o n8n», la dirección ya no sirve", async () => {
+    const clave = nuevaClave();
+    huellaBuena = huellaClave(clave);
+    conectada = false;
+    expect((await pedir(clave, JSON.stringify({ titulo: "x" }))).status).toBe(404);
+    expect(llamadas.some((l) => l.tabla === "puentes_avisos")).toBe(false);
   });
 
   it("la clave nunca se guarda: solo su huella", () => {
