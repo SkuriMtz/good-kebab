@@ -258,6 +258,7 @@ export const GRUPOS_AVISO = [
     texto: "Una app que se desconectó, falla o necesita permisos, tu WhatsApp que ya no llega, o un problema que no puedo arreglar solo.",
     tipos: ["app_desconectada", "app_permisos", "app_conectada", "app_falla", "whatsapp_reconectar", "whatsapp_sin_mensajes", "whatsapp_avisos_problema", "error_encontrado"],
   },
+  { id: "automatizaciones", tema: "Apps y uso", titulo: "Avisos de tus automatizaciones", texto: "Lo que te mandan Zapier, Make o n8n.", tipos: ["puente_aviso"] },
   { id: "limite", tema: "Apps y uso", titulo: "Tu límite de uso", texto: "Cuando vas en el 80 % de tu semana o se pausa el trabajo por su cuenta.", tipos: ["uso_80", "limite_trabajo"] },
   {
     id: "afuera",

@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import type { Adaptador, Tokens } from "@/lib/nucleo-tipos";
 import { pasarLimite } from "@/lib/seguridad";
+import { puenteAvisos } from "@/lib/puentes-entrada";
 import { ErrorProveedor, esquema, herramienta } from "./_comun-1";
 
 /**
@@ -141,7 +142,7 @@ export const adaptador: Adaptador = {
     return t.extra?.servicio ? `${t.extra.servicio} (${t.extra.host ?? ""})` : NOMBRE;
   },
 
-  herramientas: [puenteMandar],
+  herramientas: [puenteMandar, puenteAvisos],
 };
 
 /** Con el nombre del proveedor, como lo importa el registro. */

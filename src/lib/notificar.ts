@@ -68,6 +68,8 @@ export const AVISOS = {
   pedido_nuevo: { nivel: "importante", titulo: "Entró un pedido" },
   resena_nueva: { nivel: "info", titulo: "Te dejaron una reseña", grupo: "resenas" },
   formulario_nuevo: { nivel: "info", titulo: "Alguien llenó tu formulario", grupo: "hecho" },
+  // Lo que te mandan tus automatizaciones de Zapier, Make o n8n (src/lib/puentes-entrada.ts)
+  puente_aviso: { nivel: "importante", titulo: "Te avisó tu automatización" },
   // Lo que revisó por ti
   revision_dia: { nivel: "importante", titulo: "Revisé todo por ti", grupo: "revision" }, // 26
   error_encontrado: { nivel: "urgente", titulo: "Encontré un problema que no puedo arreglar solo" }, // 28

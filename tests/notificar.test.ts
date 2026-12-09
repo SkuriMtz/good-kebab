@@ -172,12 +172,12 @@ describe("decidirApp", () => {
   });
 });
 
-describe("De qué te aviso (los 18 interruptores)", () => {
+describe("De qué te aviso (los 19 interruptores)", () => {
   it("cada tipo de los grupos existe y está en un solo grupo", async () => {
     const { AVISOS } = await import("@/lib/notificar");
     const { GRUPOS_AVISO } = await import("@/lib/ajustes");
     const tipos = GRUPOS_AVISO.flatMap((g) => [...g.tipos]);
-    expect(GRUPOS_AVISO.length).toBe(18);
+    expect(GRUPOS_AVISO.length).toBe(19);
     expect(new Set(tipos).size).toBe(tipos.length);
     for (const t of tipos) expect(Object.keys(AVISOS)).toContain(t);
   });

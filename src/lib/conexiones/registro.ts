@@ -18,6 +18,7 @@ import { slack } from "./proveedores/slack";
 import { stripe } from "./proveedores/stripe";
 import { telegram } from "./proveedores/telegram";
 import { puentes } from "./proveedores/puentes";
+import { mcp } from "./proveedores/mcp";
 import { tiendanube } from "./proveedores/tiendanube";
 import { trello } from "./proveedores/trello";
 import { zoom } from "./proveedores/zoom";
@@ -77,6 +78,7 @@ export const ADAPTADORES: Record<Proveedor, Adaptador> = {
   meta,
   telegram,
   puentes,
+  mcp,
   calendly,
   zoom,
   dropbox,

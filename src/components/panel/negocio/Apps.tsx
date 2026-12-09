@@ -17,6 +17,7 @@ const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   meta: "Meta",
   telegram: "Telegram",
   puentes: "Zapier, Make o n8n",
+  mcp: "Conector MCP",
   calendly: "Calendly",
   zoom: "Zoom",
   dropbox: "Dropbox",
@@ -77,6 +78,10 @@ const PASOS_CONFIGURAR_OTRO = (p: Proveedor) => [`En el portal para desarrollado
 
 /** Para la persona: cómo sacar SU llave en las apps que se conectan por llave. */
 const PASOS_LLAVE: Partial<Record<Proveedor, string[]>> = {
+  mcp: [
+    "En Zapier MCP (mcp.zapier.com), Make, n8n Cloud (nodo «MCP Server Trigger») o Stripe, crea tu servidor MCP y elige qué acciones puede usar Atendel.",
+    "Copia su dirección (por ejemplo, https://mcp.zapier.com/api/mcp/s/…/mcp) y pégala aquí. Si te dio una llave, pégala después de un espacio.",
+  ],
   puentes: [
     "En Zapier, Make o n8n crea un escenario que empiece con «Webhook» (Catch Hook, Custom webhook o el nodo Webhook) y, después, lo que quieras que haga en tus apps.",
     "Copia la dirección del webhook (https://hooks.zapier.com/…, https://hook….make.com/… o https://….app.n8n.cloud/webhook/…) y pégala aquí: Atendel le manda una prueba para que tu escenario conozca los datos.",
@@ -118,7 +123,7 @@ const ERRORES_CONEXION: Record<string, string> = {
   guardar: "Se dio el permiso, pero no se pudo guardar la conexión. Vuelve a intentarlo.",
 };
 
-type TipoCuadro = "desconectar" | "configurar" | "demo" | "llave" | "dato";
+type TipoCuadro = "desconectar" | "configurar" | "demo" | "llave" | "dato" | "entrada";
 type Cuadro = { tipo: TipoCuadro; app: AppConectable } | null;
 
 /**
@@ -525,6 +530,9 @@ export function AppsNegocio({
         }}
       />
 
+      {/* Zapier, Make o n8n: la dirección secreta para que tus apps le avisen a Atendel */}
+      <ModalEntrada abierto={cuadro?.tipo === "entrada"} alCerrar={() => setCuadro(null)} />
+
       {/* /pruebalo: no hay permiso de verdad */}
       <Modal
         abierto={cuadro?.tipo === "demo"}
@@ -644,6 +652,104 @@ function ModalDato({ app, alCerrar }: { app?: AppConectable; alCerrar: () => voi
 }
 
 /** Pegar TU llave: campo de contraseña que se muestra u oculta, los pasos para sacarla y Guardar. */
+/** La dirección secreta de entrada: se crea aquí y se ve una sola vez (en la base solo queda su huella). */
+function ModalEntrada({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => void }) {
+  const fuente = useFuenteNegocio();
+  const id = useId();
+  const [direccion, setDireccion] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [creando, setCreando] = useState(false);
+  const [copiada, setCopiada] = useState(false);
+
+  // Al cerrar, la dirección se olvida
+  useEffect(() => {
+    if (abierto) return;
+    setDireccion(null);
+    setError(null);
+    setCopiada(false);
+  }, [abierto]);
+
+  async function crear() {
+    if (creando) return;
+    if (fuente.demo) {
+      setError("Es un ejemplo: aquí no se crea ninguna dirección.");
+      return;
+    }
+    setCreando(true);
+    setError(null);
+    setCopiada(false);
+    try {
+      const r = await fetch("/api/puentes/entrada", { method: "POST" });
+      const j = (await r.json().catch(() => null)) as { direccion?: string; error?: string } | null;
+      if (!r.ok || !j?.direccion) throw new Error(j?.error ?? "No se pudo crear la dirección. Intenta de nuevo.");
+      setDireccion(j.direccion);
+    } catch (e) {
+      setError(mensajeDe(e, "No se pudo crear la dirección. Intenta de nuevo."));
+    } finally {
+      setCreando(false);
+    }
+  }
+
+  async function copiar() {
+    if (!direccion) return;
+    try {
+      await navigator.clipboard.writeText(direccion);
+      setCopiada(true);
+    } catch {
+      setError("No se pudo copiar: selecciónala y cópiala a mano.");
+    }
+  }
+
+  return (
+    <Modal
+      abierto={abierto}
+      alCerrar={() => !creando && alCerrar()}
+      titulo="Que tus apps le avisen a Atendel"
+      descripcion="Con esta dirección, tus escenarios de Zapier, Make o n8n le mandan avisos a Atendel (un cliente nuevo, una venta…). Llegan a tus avisos y tus agentes los pueden leer."
+      pie={
+        <>
+          <button type="button" className={claseBoton("fantasma")} onClick={alCerrar} disabled={creando}>
+            Cerrar
+          </button>
+          <button type="button" className={claseBoton("principal")} onClick={crear} disabled={creando} aria-busy={creando || undefined}>
+            {creando ? <Giro /> : null}
+            {creando ? "Creando…" : direccion ? "Crear otra" : "Crear dirección"}
+          </button>
+        </>
+      }
+    >
+      <div className="pc-guia">
+        <ol className="pc-guia__pasos">
+          <li>En tu escenario agrega un paso que mande datos a una dirección: «Webhooks → POST» en Zapier, «HTTP → Make a request» en Make o «HTTP Request» en n8n.</li>
+          <li>Pega tu dirección y manda JSON con «titulo» y «mensaje» (por ejemplo, «Cliente nuevo de Facebook» y su nombre y teléfono).</li>
+        </ol>
+        {direccion ? (
+          <div className="pc-campo">
+            <label htmlFor={`${id}-dir`} className="pc-campo__etiqueta">
+              Tu dirección de entrada
+            </label>
+            <div className="pc-llave__fila">
+              <input id={`${id}-dir`} className="pc-campo__entrada" readOnly value={direccion} spellCheck={false} onFocus={(e) => e.currentTarget.select()} />
+              <button type="button" className={claseBoton("borde")} onClick={copiar}>
+                {copiada ? "Copiada" : "Copiar"}
+              </button>
+            </div>
+            <p className="pc-modal__nota">Guárdala: por seguridad solo se ve esta vez. Si la pierdes, crea otra (la anterior deja de servir).</p>
+          </div>
+        ) : (
+          <p className="pc-modal__nota">Si ya tenías una, al crear otra la anterior deja de servir.</p>
+        )}
+        {error ? (
+          <p className="pc-error pc-link__error" role="alert">
+            <Icono nombre="alerta" tam={14} />
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </Modal>
+  );
+}
+
 function ModalLlave({ app, alCerrar, alGuardar }: { app?: AppConectable; alCerrar: () => void; alGuardar: (llave: string) => Promise<void> }) {
   const fuente = useFuenteNegocio();
   const id = useId();
@@ -756,7 +862,7 @@ function ModalLlave({ app, alCerrar, alGuardar }: { app?: AppConectable; alCerra
               </p>
             ) : null}
             <p id={`${id}-nota`} className="pc-modal__nota">
-              Atendel solo la usa para leer. Puedes quitarla cuando quieras con «Desconectar».
+              Atendel la usa solo para lo que tú le permitas. Puedes quitarla cuando quieras con «Desconectar».
             </p>
           </div>
           {ejemplo ? (
@@ -823,9 +929,17 @@ function FilaApp({
   switch (estado.estado) {
     case "conectada":
       accion = lista ? (
-        <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("desconectar")} aria-describedby={`${id}-nombre`}>
-          Desconectar
-        </button>
+        <>
+          {/* Zapier, Make o n8n: además, la dirección para que tus apps le avisen a Atendel */}
+          {app.id === "automatizaciones" ? (
+            <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("entrada")} aria-describedby={`${id}-nombre`}>
+              Dirección de entrada
+            </button>
+          ) : null}
+          <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("desconectar")} aria-describedby={`${id}-nombre`}>
+            Desconectar
+          </button>
+        </>
       ) : null;
       break;
     case "sin_configurar":

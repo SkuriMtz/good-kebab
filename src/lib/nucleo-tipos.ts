@@ -96,6 +96,7 @@ export type Proveedor =
   | "meta"
   | "telegram"
   | "puentes"
+  | "mcp"
   | "calendly"
   | "zoom"
   | "dropbox"
@@ -152,6 +153,7 @@ export type IdApp =
   | "messenger"
   | "telegram"
   | "automatizaciones"
+  | "conector_mcp"
   | "slack"
   // Agenda y reuniones
   | "calendly"

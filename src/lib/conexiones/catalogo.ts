@@ -64,6 +64,7 @@ export const CATALOGO: readonly AppConectable[] = [
   app("messenger", "Messenger", "mensajes", "meta", "oauth", ["lola", "victor"], "Leer los mensajes de tu página de Facebook y contestarlos por ti (con tu aprobación).", { requiereAprobacion: META }),
   app("telegram", "Telegram", "mensajes", "telegram", "llave", ["lola"], "Leer los mensajes que recibe el bot de tu negocio y contestarlos por ti."),
   app("automatizaciones", "Zapier, Make o n8n", "automatizacion", "puentes", "llave", ["lola", "clara", "victor", "iris"], "Mandarle acciones a tu escenario de Zapier, Make o n8n para hacer cosas en miles de apps más (siempre con tus reglas de aprobación)."),
+  app("conector_mcp", "Conector MCP", "automatizacion", "mcp", "llave", ["lola", "clara", "victor", "iris"], "Usar las herramientas de tu servidor MCP (Zapier MCP, Make, n8n o Stripe): consultar y hacer cosas en tus apps, con tus reglas de aprobación."),
   app("slack", "Slack", "mensajes", "slack", "oauth", ["iris"], "Leer los canales de tu equipo para resumir lo que pasó y mandar mensajes a un canal por ti."),
   // Agenda y reuniones
   app("calendly", "Calendly", "agenda", "calendly", "oauth", ["lola"], "Ver las citas que agendan en Calendly, cancelarlas y crear links de un solo uso para agendar."),
@@ -134,7 +135,7 @@ export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_cal
   "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square",
   "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
   "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "typeform", "simplybook",
-  "cfdi", "facturama", "alegra", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones"];
+  "cfdi", "facturama", "alegra", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";
@@ -149,6 +150,7 @@ export const PROVEEDORES: readonly Proveedor[] = [
   "meta",
   "telegram",
   "puentes",
+  "mcp",
   "calendly",
   "zoom",
   "dropbox",

@@ -58,6 +58,7 @@ export const LOGO_APP: Record<IdApp, string> = {
   stripe: "/apps/stripe.svg",
   telegram: "/apps/telegram.svg",
   automatizaciones: "/apps/automatizaciones.svg",
+  conector_mcp: "/apps/conector-mcp.svg",
   todoist: "/apps/todoist.svg",
   tienda_nube: "/apps/tiendanube.png",
   trello: "/apps/trello.svg",
