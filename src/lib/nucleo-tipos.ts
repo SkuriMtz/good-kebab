@@ -95,6 +95,7 @@ export type Proveedor =
   | "notion"
   | "meta"
   | "telegram"
+  | "puentes"
   | "calendly"
   | "zoom"
   | "dropbox"
@@ -150,6 +151,7 @@ export type IdApp =
   | "instagram"
   | "messenger"
   | "telegram"
+  | "automatizaciones"
   | "slack"
   // Agenda y reuniones
   | "calendly"
@@ -198,7 +200,7 @@ export type IdApp =
   | "mailchimp"
   | "facebook_resenas";
 
-export type CategoriaApp = "mensajes" | "correo" | "agenda" | "reservas" | "documentos" | "clientes" | "pagos" | "contabilidad" | "resenas" | "facturacion";
+export type CategoriaApp = "mensajes" | "correo" | "agenda" | "reservas" | "documentos" | "clientes" | "pagos" | "contabilidad" | "resenas" | "facturacion" | "automatizacion";
 
 /** Cómo se conecta: OAuth (botón "Conectar") o una llave de la persona (campo en la tarjeta, se guarda cifrada). */
 export type Autenticacion = "oauth" | "llave";

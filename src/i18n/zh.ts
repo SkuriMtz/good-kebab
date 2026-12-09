@@ -1007,6 +1007,7 @@ export const zh: Diccionario = {
       },
       contabilidad: { nombre: "会计", texto: "Mira 查看你的发票、收款和客户，并替你创建发票或客户（经你批准）。" },
       facturacion: { nombre: "电子发票", texto: "Mira 阅读你的电子发票 (CFDI)，并可开具或作废发票，始终经你批准。" },
+      automatizacion: { nombre: "自动化", texto: "连接 Zapier、Make 或 n8n，你的团队就能在成千上万个应用中做事：发社交媒体、添加表格行、发短信……一切都遵循你的审批规则。" },
     },
   },
 

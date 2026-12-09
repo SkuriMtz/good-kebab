@@ -1011,6 +1011,7 @@ export const pt: Diccionario = {
       },
       contabilidad: { nombre: "Contabilidade", texto: "A Mira vê suas notas fiscais, cobranças e clientes, e cria notas ou clientes por você (com sua aprovação)." },
       facturacion: { nombre: "Notas fiscais eletrônicas", texto: "A Mira lê suas notas fiscais eletrônicas (CFDI) e pode emiti-las ou cancelá-las, sempre com sua aprovação." },
+      automatizacion: { nombre: "Automações", texto: "Conecte Zapier, Make ou n8n e sua equipe faz coisas em milhares de apps: publicar nas redes, adicionar linhas, mandar SMS… Tudo segue suas regras de aprovação." },
     },
   },
 

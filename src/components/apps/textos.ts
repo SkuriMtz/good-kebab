@@ -28,6 +28,7 @@ const ES: TextosApps = {
     pagos: "Te avisa de lo que entra y prepara links de pago, con tu aprobación.",
     contabilidad: "Ve tus facturas y cobros, y crea facturas con tu aprobación.",
     facturacion: "Lee tus facturas electrónicas (CFDI) y las timbra con tu aprobación.",
+    automatizacion: "Con Zapier, Make o n8n, hace cosas en miles de apps más.",
   },
 };
 
@@ -47,6 +48,7 @@ const EN: TextosApps = {
     pagos: "Tells you what comes in and prepares payment links, with your OK.",
     contabilidad: "Sees your invoices and collections, and creates invoices with your OK.",
     facturacion: "Reads your electronic invoices (CFDI) and issues them with your OK.",
+    automatizacion: "With Zapier, Make or n8n, it works in thousands more apps.",
   },
 };
 
@@ -66,6 +68,7 @@ const PT: TextosApps = {
     pagos: "Avisa o que entra e prepara links de pagamento, com sua aprovação.",
     contabilidad: "Vê suas notas e cobranças, e cria notas com sua aprovação.",
     facturacion: "Lê suas notas fiscais eletrônicas (CFDI) e as emite com sua aprovação.",
+    automatizacion: "Com Zapier, Make ou n8n, faz coisas em milhares de apps.",
   },
 };
 
@@ -85,6 +88,7 @@ const FR: TextosApps = {
     pagos: "Vous signale ce qui rentre et prépare des liens de paiement, avec votre accord.",
     contabilidad: "Voit vos factures et encaissements, et crée des factures avec votre accord.",
     facturacion: "Lit vos factures électroniques (CFDI) et les émet avec votre accord.",
+    automatizacion: "Avec Zapier, Make ou n8n, il agit dans des milliers d'autres applis.",
   },
 };
 
@@ -104,6 +108,7 @@ const DE: TextosApps = {
     pagos: "Meldet dir, was reinkommt, und bereitet Zahlungslinks vor, mit deinem OK.",
     contabilidad: "Sieht Rechnungen und Einnahmen und legt Rechnungen mit deinem OK an.",
     facturacion: "Liest deine E-Rechnungen (CFDI) und stellt sie mit deinem OK aus.",
+    automatizacion: "Mit Zapier, Make oder n8n arbeitet es in Tausenden weiteren Apps.",
   },
 };
 
@@ -123,6 +128,7 @@ const IT: TextosApps = {
     pagos: "Ti avvisa di ciò che entra e prepara link di pagamento, con il tuo ok.",
     contabilidad: "Vede fatture e incassi, e crea fatture con il tuo ok.",
     facturacion: "Legge le tue fatture elettroniche (CFDI) e le emette con il tuo ok.",
+    automatizacion: "Con Zapier, Make o n8n, lavora in migliaia di altre app.",
   },
 };
 
@@ -142,6 +148,7 @@ const ZH: TextosApps = {
     pagos: "告诉你进账情况，并准备付款链接（经你批准）。",
     contabilidad: "查看发票和收款，经你批准可创建发票。",
     facturacion: "阅读你的电子发票 (CFDI)，经你批准可开具发票。",
+    automatizacion: "通过 Zapier、Make 或 n8n，在成千上万个应用中做事。",
   },
 };
 

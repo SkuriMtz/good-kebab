@@ -1007,6 +1007,7 @@ export const fr: Diccionario = {
       },
       contabilidad: { nombre: "Comptabilité", texto: "Mira voit vos factures, vos encaissements et vos clients, et crée des factures ou des clients pour vous (avec votre accord)." },
       facturacion: { nombre: "Factures électroniques", texto: "Mira lit vos factures électroniques (CFDI) et peut les émettre ou les annuler, toujours avec votre accord." },
+      automatizacion: { nombre: "Automatisations", texto: "Connectez Zapier, Make ou n8n et votre équipe agit dans des milliers d'autres applis : publier sur les réseaux, ajouter des lignes, envoyer des SMS… Tout suit vos règles d'approbation." },
     },
   },
 

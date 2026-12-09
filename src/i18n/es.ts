@@ -748,6 +748,7 @@ export const es = {
       },
       contabilidad: { nombre: "Contabilidad", texto: "Mira ve tus facturas, cobros y clientes, y crea facturas o clientes por ti (con tu aprobación)." },
       facturacion: { nombre: "Facturas electrónicas", texto: "Mira lee tus facturas electrónicas (CFDI) y puede timbrarlas o cancelarlas, siempre con tu aprobación." },
+      automatizacion: { nombre: "Automatizaciones", texto: "Conecta Zapier, Make o n8n y tu equipo hace cosas en miles de apps más: publicar en redes, agregar filas, mandar SMS… Lo que hace sigue tus reglas de aprobación." },
     } satisfies Record<CategoriaApp, { nombre: string; texto: string }>,
   },
 

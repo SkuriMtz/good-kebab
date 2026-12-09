@@ -16,6 +16,7 @@ const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   notion: "Notion",
   meta: "Meta",
   telegram: "Telegram",
+  puentes: "Zapier, Make o n8n",
   calendly: "Calendly",
   zoom: "Zoom",
   dropbox: "Dropbox",
@@ -76,6 +77,10 @@ const PASOS_CONFIGURAR_OTRO = (p: Proveedor) => [`En el portal para desarrollado
 
 /** Para la persona: cómo sacar SU llave en las apps que se conectan por llave. */
 const PASOS_LLAVE: Partial<Record<Proveedor, string[]>> = {
+  puentes: [
+    "En Zapier, Make o n8n crea un escenario que empiece con «Webhook» (Catch Hook, Custom webhook o el nodo Webhook) y, después, lo que quieras que haga en tus apps.",
+    "Copia la dirección del webhook (https://hooks.zapier.com/…, https://hook….make.com/… o https://….app.n8n.cloud/webhook/…) y pégala aquí: Atendel le manda una prueba para que tu escenario conozca los datos.",
+  ],
   telegram: ["En Telegram, abre @BotFather y escribe /newbot (o /mybots si ya tienes el bot de tu negocio).", "Copia el token que te da y pégalo aquí."],
   stripe: ["En Stripe, entra a Desarrolladores → Claves de API.", "Crea una clave restringida con permisos de lectura (y de escritura en Payment Links, Products, Prices y Refunds si quieres que haga links de pago o reembolsos), cópiala y pégala aquí."],
   airtable: [

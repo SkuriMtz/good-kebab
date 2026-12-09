@@ -1011,6 +1011,7 @@ export const de: Diccionario = {
       },
       contabilidad: { nombre: "Buchhaltung", texto: "Mira sieht deine Rechnungen, Einnahmen und Kunden und legt Rechnungen oder Kunden für dich an (mit deinem OK)." },
       facturacion: { nombre: "E-Rechnungen", texto: "Mira liest deine elektronischen Rechnungen (CFDI) und kann sie ausstellen oder stornieren, immer mit deinem OK." },
+      automatizacion: { nombre: "Automatisierungen", texto: "Verbinde Zapier, Make oder n8n, und dein Team arbeitet in Tausenden weiteren Apps: in sozialen Netzwerken posten, Zeilen hinzufügen, SMS senden … Alles folgt deinen Freigaberegeln." },
     },
   },
 

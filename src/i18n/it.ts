@@ -1007,6 +1007,7 @@ export const it: Diccionario = {
       },
       contabilidad: { nombre: "Contabilità", texto: "Mira vede le tue fatture, gli incassi e i clienti, e crea fatture o clienti per te (con il tuo ok)." },
       facturacion: { nombre: "Fatture elettroniche", texto: "Mira legge le tue fatture elettroniche (CFDI) e può emetterle o annullarle, sempre con il tuo ok." },
+      automatizacion: { nombre: "Automazioni", texto: "Collega Zapier, Make o n8n e il tuo team lavora in migliaia di altre app: pubblicare sui social, aggiungere righe, mandare SMS… Tutto segue le tue regole di approvazione." },
     },
   },
 

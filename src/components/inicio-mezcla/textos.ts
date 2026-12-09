@@ -79,6 +79,7 @@ const ES: Contenido = {
       pagos: "¿Cuánto vendí esta semana?",
       contabilidad: "¿Qué facturas tengo por cobrar?",
       facturacion: "¿Qué facturas recibí este mes?",
+      automatizacion: "Publica en mis redes que mañana abrimos a las 9.",
     },
   },
 };
@@ -134,6 +135,7 @@ const EN: Contenido = {
       pagos: "How much did I sell this week?",
       contabilidad: "Which invoices are still unpaid?",
       facturacion: "Which invoices did I get this month?",
+      automatizacion: "Post on my social media that we open at 9 tomorrow.",
     },
   },
 };
@@ -189,6 +191,7 @@ const PT: Contenido = {
       pagos: "Quanto vendi esta semana?",
       contabilidad: "Quais faturas tenho a receber?",
       facturacion: "Quais faturas eletrônicas recebi este mês?",
+      automatizacion: "Publique nas minhas redes que amanhã abrimos às 9.",
     },
   },
 };
@@ -244,6 +247,7 @@ const FR: Contenido = {
       pagos: "Combien ai-je vendu cette semaine ?",
       contabilidad: "Quelles factures restent à encaisser ?",
       facturacion: "Quelles factures électroniques ai-je reçues ce mois-ci ?",
+      automatizacion: "Publie sur mes réseaux que demain on ouvre à 9 h.",
     },
   },
 };
@@ -299,6 +303,7 @@ const DE: Contenido = {
       pagos: "Wie viel habe ich diese Woche verkauft?",
       contabilidad: "Welche Rechnungen sind noch offen?",
       facturacion: "Welche E-Rechnungen habe ich diesen Monat bekommen?",
+      automatizacion: "Poste in meinen sozialen Netzwerken, dass wir morgen um 9 öffnen.",
     },
   },
 };
@@ -354,6 +359,7 @@ const IT: Contenido = {
       pagos: "Quanto ho venduto questa settimana?",
       contabilidad: "Quali fatture devo ancora incassare?",
       facturacion: "Quali fatture elettroniche ho ricevuto questo mese?",
+      automatizacion: "Pubblica sui miei social che domani apriamo alle 9.",
     },
   },
 };
@@ -409,6 +415,7 @@ const ZH: Contenido = {
       pagos: "我这周卖了多少？",
       contabilidad: "哪些发票还没收款？",
       facturacion: "我这个月收到了哪些电子发票？",
+      automatizacion: "在我的社交媒体上发布：明天 9 点开门。",
     },
   },
 };

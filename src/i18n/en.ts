@@ -1011,6 +1011,7 @@ export const en: Diccionario = {
       },
       contabilidad: { nombre: "Accounting", texto: "Mira sees your invoices, collections and clients, and creates invoices or clients for you (with your OK)." },
       facturacion: { nombre: "E-invoices", texto: "Mira reads your electronic invoices (CFDI) and can issue or cancel them, always with your OK." },
+      automatizacion: { nombre: "Automations", texto: "Connect Zapier, Make or n8n and your team works in thousands more apps: post on social media, add rows, send texts… What it does follows your approval rules." },
     },
   },
 

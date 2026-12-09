@@ -17,6 +17,7 @@ export const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   notion: "Notion",
   meta: "Meta",
   telegram: "Telegram",
+  puentes: "Zapier, Make o n8n",
   calendly: "Calendly",
   zoom: "Zoom",
   dropbox: "Dropbox",
