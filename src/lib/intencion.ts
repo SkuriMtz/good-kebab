@@ -49,7 +49,14 @@ const FECHA_SOLA = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?:[T ](?:[0
 const OTROS_DIGITOS = /(?![0-9])\p{Nd}/u;
 const digitos = (t: string) => t.replace(/\D/g, "");
 const normal = (t: string) => t.normalize("NFKC").replace(/[\u3002\uFF61\uFF0E]/g, ".");
+// Correos y enlaces: solo se quitan signos que no pueden ser parte de ellos (_ ~ - ' * sí pueden, y cuentan)
 const limpio = (t: string) =>
+  t
+    .replace(/^[(<[«"¿¡]+/, "")
+    .replace(/[.,;:!?)>\]»"]+$/, "")
+    .toLowerCase();
+// Dominios sueltos: también los adornos de las orillas (un dominio no empieza ni acaba con _ ~ -)
+const limpioDominio = (t: string) =>
   t
     .replace(/^[(<[«"'*¿¡_~-]+/, "")
     .replace(/[.,;:!?)>\]»"'*_~-]+$/, "")
@@ -60,7 +67,7 @@ function destinosDe(crudo: string) {
   const texto = normal(crudo);
   const correos = new Set(texto.includes("@") ? (texto.match(CORREO) ?? []).map(limpio) : []);
   const enlaces = new Set((texto.match(ENLACE) ?? []).map(limpio));
-  const dominiosDe = (t: string) => [...(t.match(DOMINIO) ?? []), ...(t.match(IP) ?? [])].map(limpio);
+  const dominiosDe = (t: string) => [...(t.match(DOMINIO) ?? []), ...(t.match(IP) ?? [])].map(limpioDominio);
   // Dominios sueltos: quitando antes los correos y enlaces (sus dominios ya se revisan con ellos)
   const resto = texto.replace(CORREO, " ").replace(ENLACE, " ");
   const dominios = new Set(dominiosDe(resto));

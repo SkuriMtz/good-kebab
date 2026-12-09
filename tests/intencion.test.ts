@@ -53,6 +53,8 @@ describe("la regla fija de destinos", async () => {
     expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "ana@x.example" })).toBe(true);
     expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "na@x.example" })).toBe(false);
     expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "ana@x.example.malo.com" })).toBe(false);
+    for (const a of ["_ana@x.example", "-ana@x.example", "~ana@x.example", "'ana@x.example", "*ana@x.example", "ana@x.example-"]) expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a })).toBe(false); // otro correo
+    expect(destinosEscritosPorElDueno(["mándale a ana@x.example"], { a: "(ana@x.example)." })).toBe(true);
     expect(destinosEscritosPorElDueno(["ve https://misitio.mx/promo"], { a: "https://misitio.mx/promo" })).toBe(true);
     expect(destinosEscritosPorElDueno(["ve https://misitio.mx/promo"], { a: "https://misitio.mx/promo/otra" })).toBe(false);
     expect(destinosEscritosPorElDueno(["agéndame a Ana"], { a: "visita malo.com" })).toBe(false);
