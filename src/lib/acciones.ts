@@ -1,4 +1,5 @@
 import "server-only";
+import { loPidioElDueno } from "./intencion";
 import { AUTONOMIA, type IdAutonomia, type ModoAutonomia } from "./ajustes";
 import { citar } from "./avisos";
 import { limpiarCorto, notificar, recordar } from "./notificar";
@@ -47,6 +48,11 @@ export type OpcionesAcciones = {
   callado?: boolean;
   /** A dónde va lo que gasta el verificador de Reglas (para que cuente en el límite del trabajo por su cuenta). */
   gasto?: Gasto;
+  /**
+   * En el chat: lo que escribió el dueño (sus últimos mensajes). Con datos de fuera en la plática, el
+   * revisor de intención (src/lib/intencion.ts) compara la acción SOLO contra esto.
+   */
+  pedidoDelDueno?: readonly string[];
 };
 
 const TITULO = Object.fromEntries(AUTONOMIA.map((x) => [x.id, x.titulo])) as Record<string, string>;
@@ -82,8 +88,20 @@ export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<st
   // Lo que TÚ le pides (en el chat o en tus Rutinas) no sigue «Autonomía»: eso es para lo que hace sin que se lo pidas
   const loPidesTu = (o.origen === "chat" || o.origen === "tarea") && !PESADAS.has(categoria);
   if (!loPidesTu && o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y está configurado para requerir tu aprobación`;
-  // Seguridad: si en la plática hay algo de fuera (un correo, un mensaje), una orden escondida ahí nunca se hace sola
-  if (!o.receta && o.externo()) return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps), y con eso nada se hace solo";
+  // Seguridad: si en la plática hay algo de fuera (un correo, un mensaje), una orden escondida ahí nunca se hace sola.
+  // Pero si TÚ la pediste claramente (lo revisa otra IA que solo ve lo que escribiste), en el chat se hace directo
+  if (!o.receta && o.externo()) {
+    if (loPidesTu && o.origen === "chat" && o.pedidoDelDueno?.length) {
+      let resumen = "";
+      try {
+        resumen = h.hace?.resumen(args, o.zona) ?? "";
+      } catch {
+        resumen = "";
+      }
+      if (resumen && (await loPidioElDueno(o.pedidoDelDueno, resumen, o.gasto))) return null;
+    }
+    return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps) y no me quedó claro que tú pediste esto";
+  }
   // En el chat estás ahí: lo que pediste se hace y lo ves al momento
   if (loPidesTu && o.origen === "chat") return null;
   // Lo que les llega a otras personas pasa por el verificador de Reglas antes de salir solo

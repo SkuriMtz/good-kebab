@@ -289,7 +289,20 @@ export async function POST(request: NextRequest) {
   const turno = turnoDelChat({ marcada, enAvisos, conCorreos: Boolean(correos), conDocumentos: Boolean(documentos), datosDeFuera: datosDeFueraDelCuerpo(body) });
   // Las que leen marcan el turno como "con datos de fuera"; las que HACEN algo (crear, mover,
   // mandar…) ya traen la regla de «Qué hace solo» y no regresan datos de fuera
+  // Lo que escribió el dueño (para el revisor de intención): sus 2 mensajes anteriores y el de ahora. Si el
+  // mensaje trae texto pegado de un correo o archivo, no se usa (ese texto no es suyo)
+  const pedidoDelDueno = datosDeFueraDelCuerpo(body)
+    ? undefined
+    : [
+        ...(previosPre?.data ?? [])
+          .filter((m) => m.rol === "user")
+          .slice(0, 2)
+          .map((m) => String(m.contenido))
+          .reverse(),
+        mensaje,
+      ];
   const opcionesAcciones = {
+    pedidoDelDueno,
     autonomia: ajustesCuenta.autonomia,
     origen: "chat" as const,
     // Con correos, documentos o datos de apps en la plática (en este mensaje o en los anteriores), nada se
