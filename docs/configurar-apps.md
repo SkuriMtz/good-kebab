@@ -313,8 +313,10 @@ Fuentes: [verificación de permisos restringidos](https://developers.google.com/
    vence (máximo 24 meses): apunta la fecha para crear otro antes.
 4. **Permisos de API → Agregar un permiso → Microsoft Graph → Permisos
    delegados**, y marca: `offline_access`, `User.Read`, `Mail.Read`,
-   `Calendars.Read`, `Files.Read` y `Contacts.Read`. No agregues "permisos
-   de aplicación".
+   `Mail.Send`, `Calendars.Read`, `Calendars.ReadWrite`, `Tasks.ReadWrite`,
+   `Files.Read`, `Files.ReadWrite`, `Contacts.Read` y `Contacts.ReadWrite`
+   (los de escribir se piden la primera vez que Atendel hace algo). No
+   agregues "permisos de aplicación".
 5. Con cuentas de **trabajo o escuela**, Microsoft puede pedir que un
    administrador de esa empresa apruebe la app, o que verifiques a Atendel
    como editor ("Publisher verification", con una cuenta de Microsoft
