@@ -29,7 +29,13 @@ async function resolver(url: string, cuerpo: Record<string, unknown>): Promise<s
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true });
     if (r.ok) return null;
-    const j = (await r.json().catch(() => null)) as { mensaje?: string; error?: string } | null;
+    const j = (await r.json().catch(() => null)) as { mensaje?: string; error?: string; permiso?: { enlace?: string } } | null;
+    // Falta tu permiso en esa app (se da una sola vez): te lleva directo a darlo; luego lo apruebas otra vez
+    const enlace = j?.permiso?.enlace;
+    if (enlace && /^\/panel\?conectar=[a-z_]{2,40}&permiso=escribir$/.test(enlace)) {
+      window.location.assign(enlace);
+      return "Te llevo a darle el permiso. Cuando regreses, apruébalo otra vez.";
+    }
     return j?.error ?? j?.mensaje ?? "No se pudo. Intenta de nuevo.";
   } catch {
     return "Sin conexión: no se hizo nada.";

@@ -68,15 +68,27 @@ const COBRO =
   /\b(saldos?|adeudos?|adeuda|adeudas|debes|nos debe|me debe|pagos? pendientes?|pendientes? de pago|anticipos? pendientes?|liquidar|liquides|recordatorios? de pago|falta(?:ba)? (?:el|tu|su) pago)\b/i;
 export const hablaDeCobro = (texto: string) => COBRO.test(texto.slice(0, 4000));
 
+/**
+ * Lo PESADO: aunque tú lo pidas, siempre espera tu aprobación (dinero, mensajes a varios clientes
+ * a la vez y lo que tus Reglas no cubren). Lo demás que tú pides, se hace (lo pidió el dueño el 9 dic:
+ * «que solo se lleve a la bandeja cosas que pesen y tengan mucho más valor»).
+ */
+export const PESADAS: ReadonlySet<string> = new Set(["dinero", "masivos", "nuevo"]);
+
 /** Por qué requiere tu aprobación; null si se puede hacer al momento. */
 export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<string, unknown>, o: OpcionesAcciones): Promise<string | null> {
   const categoria = categoriaDe(h, args);
   if (!categoria) return "no se sabe qué tipo de acción es";
-  if (o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y está configurado para requerir tu aprobación`;
+  // Lo que TÚ le pides (en el chat o en tus Rutinas) no sigue «Autonomía»: eso es para lo que hace sin que se lo pidas
+  const loPidesTu = (o.origen === "chat" || o.origen === "tarea") && !PESADAS.has(categoria);
+  if (!loPidesTu && o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y está configurado para requerir tu aprobación`;
+  // Seguridad: si en la plática hay algo de fuera (un correo, un mensaje), una orden escondida ahí nunca se hace sola
   if (!o.receta && o.externo()) return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps), y con eso nada se hace solo";
+  // En el chat estás ahí: lo que pediste se hace y lo ves al momento
+  if (loPidesTu && o.origen === "chat") return null;
   // Lo que les llega a otras personas pasa por el verificador de Reglas antes de salir solo
   const sale = h.hace?.textoQueSale?.(args) ?? "";
-  if (hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» está configurado para requerir tu aprobación`;
+  if (!loPidesTu && hablaDeCobro(sale) && o.autonomia.pagos !== "solo") return `le recuerda un pago a alguien, y «${TITULO.pagos}» está configurado para requerir tu aprobación`;
   if (sale.trim()) {
     const v = await verificarContraReglas(sale, o.reglas ?? [], o.gasto, { estricto: true }).catch(() => ({ ok: false, problemas: ["no se pudo revisar contra tus Reglas"] }));
     if (!v.ok) return `no cuadra con tus Reglas (${v.problemas.map((p) => citar(p, 150)).join("; ") || "revísalo"})`;

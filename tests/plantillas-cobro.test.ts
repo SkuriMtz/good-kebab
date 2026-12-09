@@ -64,7 +64,8 @@ describe("Qué hace solo: un interruptor para todo lo que manda", () => {
 });
 
 describe("mandar a tu gente pasa por la misma regla", () => {
-  const base = { origen: "chat" as const, zona: "America/Mexico_City", reglas: [] };
+  // Cuando lo hace por su cuenta (sin que se lo pidas), sigue «Autonomía»
+  const base = { origen: "trabajo" as const, zona: "America/Mexico_City", reglas: [] };
   const equipo = (texto: string) => ({ hace: { categoria: "equipo" as const, textoQueSale: () => texto, resumen: () => "" } });
   it("con «Te pregunta», espera tu OK", async () => {
     const { porQueEspera } = await import("@/lib/acciones");
@@ -80,5 +81,27 @@ describe("mandar a tu gente pasa por la misma regla", () => {
     const { porQueEspera } = await import("@/lib/acciones");
     const r = await porQueEspera(equipo("Recuérdale a Carla su saldo pendiente."), {}, { ...base, autonomia: { ...AJUSTES_INICIALES.autonomia, equipo: "solo", pagos: "pregunta" }, externo: () => false });
     expect(r).toMatch(/Recordar pagos pendientes/);
+  });
+});
+
+describe("lo que tú le pides se hace; solo lo pesado espera", () => {
+  const chat = { origen: "chat" as const, zona: "America/Mexico_City", reglas: [], autonomia: { ...AJUSTES_INICIALES.autonomia } };
+  const accion = (categoria: "equipo" | "correos" | "dinero" | "masivos" | "nuevo", texto = "Mañana abrimos a las 9.") => ({ hace: { categoria, textoQueSale: () => texto, resumen: () => "" } });
+  it("en el chat, un correo o un mensaje que pediste sale aunque «Autonomía» diga «Con aprobación»", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    expect(await porQueEspera(accion("correos"), {}, { ...chat, externo: () => false })).toBeNull();
+    expect(await porQueEspera(accion("equipo", "Recuérdale a Carla su saldo pendiente."), {}, { ...chat, externo: () => false })).toBeNull();
+  });
+  it("dinero, mensajes a varios clientes y lo nuevo siempre esperan, aunque tú lo pidas", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    for (const c of ["dinero", "masivos", "nuevo"] as const) expect(await porQueEspera(accion(c), {}, { ...chat, externo: () => false }), c).not.toBeNull();
+  });
+  it("si en la plática hay algo de fuera (un correo), por seguridad espera", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    expect(await porQueEspera(accion("correos"), {}, { ...chat, externo: () => true })).toMatch(/cosas de fuera/);
+  });
+  it("en tus Rutinas también se hace, pero pasa por tus Reglas", async () => {
+    const { porQueEspera } = await import("@/lib/acciones");
+    expect(await porQueEspera(accion("correos", ""), {}, { ...chat, origen: "tarea", externo: () => false })).toBeNull();
   });
 });

@@ -1457,7 +1457,7 @@ export function VentanaAjustes({
             titulo={grupo}
             texto={
               n === 0
-                ? "Lo rutinario se hace de forma automática y te avisa después; lo que marques «Con aprobación» espera tu aprobación."
+                ? "Esto es para lo que Atendel hace por su cuenta, sin que se lo pidas. Lo que tú le pides en el chat o en tus Rutinas lo hace al momento, menos lo de dinero, los mensajes a varios clientes y lo nuevo, que siempre esperan tu aprobación."
                 : AUTONOMIA_ELEGIBLE.some((x) => x.grupo === grupo && x.alerta)
                   ? "Empieza con tu aprobación. Si lo haces automático, primero te pedimos confirmarlo."
                   : undefined
