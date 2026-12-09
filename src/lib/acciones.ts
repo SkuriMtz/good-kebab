@@ -1,5 +1,5 @@
 import "server-only";
-import { loPidioElDueno } from "./intencion";
+import { destinosEscritosPorElDueno, loPidioElDueno } from "./intencion";
 import { AUTONOMIA, type IdAutonomia, type ModoAutonomia } from "./ajustes";
 import { citar } from "./avisos";
 import { limpiarCorto, notificar, recordar } from "./notificar";
@@ -98,7 +98,24 @@ export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<st
       } catch {
         resumen = "";
       }
-      if (resumen && (await loPidioElDueno(o.pedidoDelDueno, resumen, o.gasto))) return null;
+      const sale = h.hace?.textoQueSale?.(args) ?? "";
+      // Todo lo que de verdad va a hacer (no un resumen): si es demasiado para revisarlo, espera
+      const completo = JSON.stringify({ resumen, datos: args, texto_que_sale: sale });
+      if (
+        resumen &&
+        completo.length <= 4500 &&
+        // 1. Sin IA: los correos, enlaces y teléfonos tienen que estar en lo que escribiste
+        destinosEscritosPorElDueno(o.pedidoDelDueno, args) &&
+        // 2. El revisor (solo ve tu mensaje y la acción completa)
+        (await loPidioElDueno(o.pedidoDelDueno, completo, o.gasto))
+      ) {
+        // 3. Lo que le llega a otra persona, además, con tus Reglas
+        if (sale.trim()) {
+          const v = await verificarContraReglas(sale, o.reglas ?? [], o.gasto, { estricto: true }).catch(() => ({ ok: false, problemas: ["no se pudo revisar contra tus Reglas"] }));
+          if (!v.ok) return `no cuadra con tus Reglas (${v.problemas.map((p) => citar(p, 150)).join("; ") || "revísalo"})`;
+        }
+        return null;
+      }
     }
     return "en esta conversación hay cosas de fuera (correos, mensajes o datos de tus apps) y no me quedó claro que tú pediste esto";
   }
