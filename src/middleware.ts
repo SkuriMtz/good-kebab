@@ -47,7 +47,7 @@ function armarCsp(nonce: string): string {
     `frame-src 'self' https://docs.google.com https://apis.google.com${TURNSTILE}`,
     "style-src 'self' 'unsafe-inline'",
     // Imágenes: las propias y las de Google (el selector de Drive); ninguna otra
-    "img-src 'self' data: blob: https://*.googleusercontent.com https://ssl.gstatic.com https://www.gstatic.com",
+    "img-src 'self' data: blob: https://*.googleusercontent.com https://ssl.gstatic.com https://www.gstatic.com https://pipedream.com",
     "font-src 'self'",
     `connect-src 'self' ${SUPABASE_ORIGEN} https://www.googleapis.com${TURNSTILE}`,
     // Sin plugins (Flash, Java…) y todo por HTTPS

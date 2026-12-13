@@ -132,7 +132,9 @@ export type Proveedor =
   // Con un clic, por su servidor MCP oficial (OAuth con registro dinámico o con su app)
   | "canva"
   | "asana"
-  | "zapier";
+  | "zapier"
+  // La biblioteca de más de 3,000 apps (Pipedream Connect)
+  | "pipedream";
 
 export type IdApp =
   // Google (un cliente OAuth)
@@ -159,6 +161,7 @@ export type IdApp =
   | "automatizaciones"
   | "conector_mcp"
   | "zapier"
+  | "mas_apps"
   | "slack"
   // Agenda y reuniones
   | "calendly"
@@ -283,6 +286,8 @@ export type Adaptador = {
    * dirección y lo que el callback necesita (va cifrado en la cookie, nunca en la URL).
    */
   prepararAutorizacion?(p: { state: string; redirectUri: string; codeChallenge: string }): Promise<{ url: string; guardar: Record<string, string> }>;
+  /** Se conecta desde la biblioteca «Más apps» (cada app con su permiso en Pipedream), no con un solo botón. */
+  biblioteca?: boolean;
   intercambiar?(p: { code: string; redirectUri: string; codeVerifier?: string; query?: Record<string, string>; guardado?: Record<string, string> }): Promise<Tokens>;
   renovar?(t: Tokens): Promise<Tokens>;
   revocar?(t: Tokens): Promise<void>;

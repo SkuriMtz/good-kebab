@@ -53,6 +53,7 @@ export const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   canva: "Canva",
   asana: "Asana",
   zapier: "Zapier",
+  pipedream: "Más apps",
 };
 
 /* ---------------- Aleatorios y PKCE ---------------- */

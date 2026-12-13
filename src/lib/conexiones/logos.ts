@@ -43,6 +43,7 @@ export const LOGO_APP: Record<IdApp, string> = {
   notion: "/apps/notion.svg",
   canva: "/apps/canva.png",
   zapier: "/apps/zapier.svg",
+  mas_apps: "/apps/mas-apps.svg",
   asana: "/apps/asana.svg",
   microsoft_todo: "/apps/microsofttodo.png",
   onedrive: "/apps/onedrive.png",

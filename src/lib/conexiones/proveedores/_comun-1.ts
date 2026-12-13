@@ -263,7 +263,7 @@ type DefHerramienta = {
   proveedor: string;
   /** Solo en las que HACEN algo: su categoría de «Qué hace solo» y la frase de lo que van a hacer. */
   hace?: Herramienta["hace"];
-  ejecutar(args: Record<string, unknown>, ctx: { token: () => Promise<Tokens>; senal: AbortSignal; zona?: string }): Promise<string>;
+  ejecutar(args: Record<string, unknown>, ctx: { token: () => Promise<Tokens>; senal: AbortSignal; zona?: string; dueno?: string }): Promise<string>;
 };
 
 /**
@@ -287,7 +287,7 @@ export function herramienta(d: DefHerramienta): Herramienta {
           throw e;
         });
       try {
-        const texto = await d.ejecutar(args && typeof args === "object" ? args : {}, { token, senal: ctx.senal, zona: ctx.zona });
+        const texto = await d.ejecutar(args && typeof args === "object" ? args : {}, { token, senal: ctx.senal, zona: ctx.zona, dueno: ctx.dueno });
         return recortar(texto || "Sin resultados.");
       } catch (e) {
         // Los errores con mensaje para personas (datos mal dados, permisos, lo que dijo el proveedor) pasan tal cual
