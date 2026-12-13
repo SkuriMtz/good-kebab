@@ -101,3 +101,15 @@ describe("apps con un clic", () => {
     expect(t.extra?.metodo).toBeUndefined();
   });
 });
+
+describe("la ficha de cada app", async () => {
+  const { QUE_ES } = await import("../src/lib/conexiones/que-es");
+  it("toda app del catálogo dice qué es, en una frase corta", () => {
+    for (const a of CATALOGO) {
+      const t = QUE_ES[a.id];
+      expect(t, a.id).toBeTruthy();
+      expect(t.length, a.id).toBeLessThanOrEqual(110);
+      expect(t.endsWith("."), a.id).toBe(true);
+    }
+  });
+});
