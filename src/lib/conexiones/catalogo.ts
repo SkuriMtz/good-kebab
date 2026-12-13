@@ -142,7 +142,8 @@ export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_cal
   "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
   "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "canva", "asana", "typeform", "simplybook",
   "cfdi", "facturama", "alegra", "holded", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp", "zapier",
-  ...APPS_UN_CLIC.filter((a) => a.hace).map((a) => a.id)];
+  // Todas pueden hacer algo con su herramienta «_hacer» (siempre con tu OK)
+  ...APPS_UN_CLIC.map((a) => a.id)];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";

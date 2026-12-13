@@ -25,7 +25,8 @@ describe("Notion y Canva con un clic (registro dinámico + PKCE)", () => {
     expect(u.origin + u.pathname).toBe("https://mcp.notion.com/authorize");
     expect(Object.fromEntries(u.searchParams)).toMatchObject({ client_id: "cli_123", state: "st", code_challenge: "ch", code_challenge_method: "S256", resource: "https://mcp.notion.com/mcp" });
     expect(u.searchParams.has("client_secret")).toBe(false);
-    expect(r.guardar).toEqual({ client_id: "cli_123", client_secret: "sec_456" });
+    // Sin decir cómo, con secreto: va en el cuerpo (como siempre)
+    expect(r.guardar).toEqual({ client_id: "cli_123", client_secret: "sec_456", metodo: "client_secret_post" });
   });
   it("cambia el código por tokens con el cliente guardado, y renueva con el que quedó en los tokens", async () => {
     const cuerpos: URLSearchParams[] = [];

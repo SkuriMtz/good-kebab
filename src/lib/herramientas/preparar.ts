@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { AGENTE_POR_ID, type IdAgente } from "@/lib/agentes";
 import type { Herramienta, Proveedor, Tokens } from "@/lib/nucleo-tipos";
 import { APP_POR_ID, CATALOGO } from "@/lib/conexiones/catalogo";
+import { APPS_UN_CLIC } from "@/lib/conexiones/apps-un-clic";
 import type { ConexionPublica } from "@/lib/conexiones/estado";
 import { argNumero, argTexto, linea } from "@/lib/conexiones/http";
 import { configuradoApp, esPendiente, herramientasPara, proveedorDe } from "@/lib/conexiones/registro";
@@ -208,13 +209,21 @@ export function instruccionesHerramientas(participantes: readonly IdAgente[], he
     partes.push(
       `La conexión con ${conError.map((a) => a.nombre).join(", ")} tiene un error: si te piden algo de ahí, dilo en una frase y agrega en una línea aparte su enlace para volver a conectarla: ${conError.map((a) => `[Volver a conectar ${a.nombre}](/panel?conectar=${a.id})`).join(" · ")}.`,
     );
-  if (porConectar.length) {
+  // Las de un clic son muchas: van en una sola línea corta (nombre e id) para no llenar el mensaje
+  const unClic = new Set<string>(APPS_UN_CLIC.map((a) => a.id));
+  const principales = porConectar.filter((a) => !unClic.has(a.id));
+  const otras = porConectar.filter((a) => unClic.has(a.id));
+  if (principales.length || otras.length) {
     partes.push(
       [
-        `Apps que la persona todavía no conecta y que te servirían: ${porConectar.map((a) => a.nombre).join(", ")}. No digas que ya las ves.`,
+        principales.length ? `Apps que la persona todavía no conecta y que te servirían: ${principales.map((a) => a.nombre).join(", ")}. No digas que ya las ves.` : "",
+        otras.length ? `También puede conectar con un clic (nombre = id): ${otras.map((a) => `${a.nombre} = ${a.id}`).join(", ")}. Tampoco las ves todavía.` : "",
         "Si te piden algo que necesita una de ellas, dilo en una frase y agrega en una línea aparte su enlace para conectarla sin salir del chat (copia el enlace tal cual; uno solo, el que hace falta):",
-        porConectar.map((a) => `- [Conectar ${a.nombre}](/panel?conectar=${a.id})`).join("\n"),
-      ].join("\n"),
+        principales.map((a) => `- [Conectar ${a.nombre}](/panel?conectar=${a.id})`).join("\n"),
+        otras.length ? "- Para una de un clic: [Conectar <nombre>](/panel?conectar=<id>), con su id de la lista." : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
     );
   }
   return partes.length ? `\n\n${partes.join("\n\n")}` : "";

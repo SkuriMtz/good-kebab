@@ -17,6 +17,9 @@ recomiendan Atendel ni son clientes.
 | Íconos oficiales de producto de Microsoft (Fluent, res-1.cdn.office.net) | Marca de Microsoft | Outlook (correo, calendario y contactos), Excel y OneDrive |
 | Wikimedia Commons, «Microsoft To-Do icon.svg», pasado a PNG de 128 px | Marca de Microsoft | Microsoft To Do |
 | gilbarbara/logos (`@iconify-json/logos`, CC0 1.0), versión a color | CC0 1.0 | Zoho (Books y CRM), Todoist |
+| Apps con un clic (13 dic): gilbarbara/logos (`@iconify-json/logos` 1.2.19, CC0 1.0) | CC0 1.0 | monday.com, Hootsuite, Basecamp, Linear, Descript, ClickUp, Miro, Wix |
+| Apps con un clic (13 dic): Simple Icons (`simple-icons` 16.37.0, CC0 1.0, con el color de cada marca) | CC0 1.0 (la marca sigue siendo de su dueño) | TickTick, Akiflow, Fathom, Twenty, Kit, BigCommerce, Atlassian (Jira y Confluence), Evernote, Baserow, Lucid, Framer, Hostinger, DeepL, Greenhouse, Make, Webflow |
+| Apps con un clic (13 dic): el ícono oficial de cada empresa en su propio sitio (apple-touch-icon o favicon; si no publica uno grande, el que muestra Google para su dominio), pasado a PNG de 64 px | Marca de su dueño | Cal.com, SavvyCal, TidyCal, Sunsama, Fireflies, Otter, tl;dv, Read AI, Granola, Krisp, Attio, Close, Insightly, folk, HighLevel, Jotform, Tally, Fillout, Klaviyo, MailerLite, GetResponse, beehiiv, AWeber, EmailOctopus, Flodesk, Metricool, Planoly, Agorapulse, Bird, Sinch, Quo, Kixie, GoCardless, Kajabi, Podia, Craft, Mem, pCloud, NocoDB, PandaDoc, BoldSign, Whimsical, Duda, HeyGen, Synthesia, Factorial, Workable, Teamtailor, Harvest, Everhour, TimeCamp |
 
 Notas:
 - Desde noviembre de 2026 cada producto de Google y de Microsoft lleva su propio ícono oficial (antes iban la
