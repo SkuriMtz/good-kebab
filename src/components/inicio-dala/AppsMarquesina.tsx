@@ -1,3 +1,4 @@
+import { APPS_UN_CLIC } from "@/lib/conexiones/apps-un-clic";
 import { CATALOGO } from "@/lib/conexiones/catalogo";
 import { LOGO_APP } from "@/lib/conexiones/logos";
 import type { IdApp } from "@/lib/nucleo-tipos";
@@ -24,9 +25,16 @@ const PRIMERO: IdApp[] = [
   "facturama",
 ];
 
+/**
+ * De las apps con un clic (son cientos), en la portada solo salen estas: las tiras de logos van
+ * a velocidad fija por tiempo y con todas irían demasiado rápido. El total sí se dice en el texto.
+ */
+const UN_CLIC_EN_PORTADA = new Set<string>(["calcom", "monday", "clickup", "jotform", "klaviyo", "mailerlite", "hootsuite", "metricool", "wix", "miro", "pandadoc", "linktree", "manychat", "respondio", "bitrix", "sendpulse", "ilovepdf", "bitly", "make", "factorial"]);
+const UN_CLIC = new Set<string>(APPS_UN_CLIC.map((a) => a.id));
+
 /** Las apps que ya se conectan (sin las que están en camino), una por logo. */
 export function appsConLogo() {
-  const listas = CATALOGO.filter((a) => a.fase === 1);
+  const listas = CATALOGO.filter((a) => a.fase === 1 && (!UN_CLIC.has(a.id) || UN_CLIC_EN_PORTADA.has(a.id)));
   const orden = [...PRIMERO.flatMap((id) => listas.filter((a) => a.id === id)), ...listas.filter((a) => !PRIMERO.includes(a.id))];
   const vistos = new Set<string>();
   return orden.filter((a) => {

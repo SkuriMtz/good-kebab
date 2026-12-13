@@ -217,10 +217,11 @@ export function instruccionesHerramientas(participantes: readonly IdAgente[], he
     partes.push(
       [
         principales.length ? `Apps que la persona todavía no conecta y que te servirían: ${principales.map((a) => a.nombre).join(", ")}. No digas que ya las ves.` : "",
-        otras.length ? `También puede conectar con un clic (nombre = id): ${otras.map((a) => `${a.nombre} = ${a.id}`).join(", ")}. Tampoco las ves todavía.` : "",
+        // Solo el id (casi siempre el nombre en minúsculas): son muchas y van en cada mensaje
+        otras.length ? `También puede conectar con un clic estas apps (por su id): ${otras.map((a) => a.id).join(", ")}. Tampoco las ves todavía.` : "",
         "Si te piden algo que necesita una de ellas, dilo en una frase y agrega en una línea aparte su enlace para conectarla sin salir del chat (copia el enlace tal cual; uno solo, el que hace falta):",
         principales.map((a) => `- [Conectar ${a.nombre}](/panel?conectar=${a.id})`).join("\n"),
-        otras.length ? "- Para una de un clic: [Conectar <nombre>](/panel?conectar=<id>), con su id de la lista." : "",
+        otras.length ? "- Para una de un clic: [Conectar <nombre de la app>](/panel?conectar=<id>), con su id tal cual de la lista." : "",
       ]
         .filter(Boolean)
         .join("\n"),
