@@ -521,7 +521,19 @@ export function AppsNegocio({
       <Modal
         abierto={cuadro?.tipo === "info"}
         alCerrar={() => setCuadro(null)}
-        titulo={cuadroApp?.nombre ?? "App"}
+        titulo={
+          cuadroApp ? (
+            <span className="pc-ficha__titulo">
+              <span className="pc-ficha__logo" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo (SVG o PNG de 64 px) */}
+                <img src={LOGO_APP[cuadroApp.id]} alt="" width={18} height={18} />
+              </span>
+              {cuadroApp.nombre}
+            </span>
+          ) : (
+            "App"
+          )
+        }
         descripcion={cuadroApp ? QUE_ES[cuadroApp.id] : undefined}
         pie={
           <>
@@ -534,10 +546,6 @@ export function AppsNegocio({
       >
         {cuadroApp ? (
           <div className="pc-guia">
-            <p className="pc-ficha__logo" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo (SVG o PNG de 64 px) */}
-              <img src={LOGO_APP[cuadroApp.id]} alt="" width={24} height={24} />
-            </p>
             <p>
               <strong>Qué hace Atendel con ella.</strong> {cuadroApp.puede.replace(/^Con un clic: ./, (c) => c.slice(-1).toLocaleUpperCase("es-MX"))}
             </p>
