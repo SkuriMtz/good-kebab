@@ -24,6 +24,13 @@ import { listarMcp, usarMcp, type ServidorMcp } from "./mcp";
  *   llega a la IA: solo los enlaces de la propia app (para que veas lo que se creó).
  */
 
+/** Cómo se presenta Atendel al pedir tokens: sin secreto (PKCE), o con el secreto que dio el registro. */
+export type MetodoCliente = "none" | "client_secret_post" | "client_secret_basic";
+const METODOS: readonly MetodoCliente[] = ["none", "client_secret_post", "client_secret_basic"];
+const metodoDe = (v: unknown): MetodoCliente | undefined => (METODOS as readonly unknown[]).includes(v) ? (v as MetodoCliente) : undefined;
+
+type Cliente = { client_id: string; client_secret?: string; metodo?: MetodoCliente };
+
 type ConfigMcp = {
   proveedor: Proveedor;
   app: IdApp;
@@ -40,6 +47,8 @@ type ConfigMcp = {
   registro?: string;
   revocar?: string;
   scopes?: string[];
+  /** Cómo pide registrarse (por omisión, sin secreto). */
+  metodo?: MetodoCliente;
   variables?: [string, string];
   /** Los hosts de los enlaces que se te pueden mostrar al terminar (lo que se creó). */
   enlaces: RegExp;
@@ -50,7 +59,7 @@ type ConfigMcp = {
 const CLIENTE_ID = /^[A-Za-z0-9._:~-]{1,300}$/;
 
 /** Registra a Atendel en el servidor (una vez por conexión): regresa su client_id (y secreto, si da). */
-async function registrar(c: ConfigMcp, redirectUri: string): Promise<{ client_id: string; client_secret?: string }> {
+async function registrar(c: ConfigMcp, redirectUri: string): Promise<Cliente> {
   let res: Response;
   try {
     res = await fetch(c.registro!, {
@@ -61,7 +70,7 @@ async function registrar(c: ConfigMcp, redirectUri: string): Promise<{ client_id
         redirect_uris: [redirectUri],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
-        token_endpoint_auth_method: "none",
+        token_endpoint_auth_method: c.metodo ?? "none",
         ...(c.scopes?.length ? { scope: c.scopes.join(" ") } : {}),
       }),
       redirect: "manual",
@@ -74,7 +83,11 @@ async function registrar(c: ConfigMcp, redirectUri: string): Promise<{ client_id
   const d = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok || typeof d.client_id !== "string" || !CLIENTE_ID.test(d.client_id)) throw new ErrorOAuth("rechazo", `${c.nombre} no dejó registrar a Atendel.`);
   const secreto = typeof d.client_secret === "string" && d.client_secret.length <= 500 ? d.client_secret : undefined;
-  return { client_id: d.client_id, ...(secreto ? { client_secret: secreto } : {}) };
+  // El servidor dice cómo quedó registrado (puede no ser lo que se pidió)
+  // Sin secreto, va sin secreto (PKCE); con secreto, como lo declaró el servidor
+  const declarado = metodoDe(d.token_endpoint_auth_method);
+  const metodo: MetodoCliente = !secreto ? "none" : (declarado ?? (c.metodo && c.metodo !== "none" ? c.metodo : "client_secret_post"));
+  return { client_id: d.client_id, ...(secreto ? { client_secret: secreto } : {}), metodo };
 }
 
 function clienteFijo(c: ConfigMcp): { client_id: string; client_secret: string } {
@@ -86,14 +99,15 @@ function clienteFijo(c: ConfigMcp): { client_id: string; client_secret: string }
 }
 
 /** El cliente con el que se pidió el permiso: el registrado (va cifrado en la cookie o en los tokens) o el de Vercel. */
-function clienteDe(c: ConfigMcp, guardado?: Record<string, string>): { client_id: string; client_secret?: string } {
+function clienteDe(c: ConfigMcp, guardado?: Record<string, string>): Cliente {
   if (!c.registro) return clienteFijo(c);
   const id = guardado?.client_id ?? "";
   if (!CLIENTE_ID.test(id)) throw new ErrorOAuth("rechazo", `Vuelve a conectar ${c.nombre}.`);
-  return { client_id: id, ...(guardado?.client_secret ? { client_secret: guardado.client_secret } : {}) };
+  const metodo = metodoDe(guardado?.metodo);
+  return { client_id: id, ...(guardado?.client_secret ? { client_secret: guardado.client_secret } : {}), ...(metodo ? { metodo } : {}) };
 }
 
-function aTokens(c: ConfigMcp, d: Record<string, unknown>, cliente: { client_id: string; client_secret?: string }, previo?: Tokens): Tokens {
+function aTokens(c: ConfigMcp, d: Record<string, unknown>, cliente: Cliente, previo?: Tokens): Tokens {
   if (typeof d.access_token !== "string" || !d.access_token) throw new ErrorOAuth("rechazo", `${c.nombre} no mandó el permiso.`);
   return {
     access_token: d.access_token,
@@ -102,14 +116,29 @@ function aTokens(c: ConfigMcp, d: Record<string, unknown>, cliente: { client_id:
     extra: {
       ...(previo?.extra ?? {}),
       // El cliente registrado: para renovar el permiso (va cifrado con los tokens)
-      ...(c.registro ? { client_id: cliente.client_id, ...(cliente.client_secret ? { client_secret: cliente.client_secret } : {}) } : {}),
+      ...(c.registro ? guardarCliente(cliente) : {}),
       huella: createHash("sha256").update(`${c.proveedor}:${cliente.client_id}`).digest("hex").slice(0, 32),
       ...(typeof d.scope === "string" ? { scopes: d.scope.slice(0, 1000) } : {}),
     },
   };
 }
 
-const conCliente = (cliente: { client_id: string; client_secret?: string }) => ({ client_id: cliente.client_id, ...(cliente.client_secret ? { client_secret: cliente.client_secret } : {}) });
+/** Lo que se guarda del cliente registrado (cifrado: la cookie del permiso y token_cifrado). */
+const guardarCliente = (cliente: Cliente): Record<string, string> => ({
+  client_id: cliente.client_id,
+  ...(cliente.client_secret ? { client_secret: cliente.client_secret } : {}),
+  ...(cliente.metodo ? { metodo: cliente.metodo } : {}),
+});
+
+/** Cómo va el cliente al pedir tokens: en el cuerpo (como siempre) o, si así se registró, con Basic. */
+function credenciales(cliente: Cliente): { cuerpo: Record<string, string>; cabeceras: Record<string, string> } {
+  if (cliente.metodo === "client_secret_basic" && cliente.client_secret) {
+    const basic = Buffer.from(`${encodeURIComponent(cliente.client_id)}:${encodeURIComponent(cliente.client_secret)}`).toString("base64");
+    return { cuerpo: {}, cabeceras: { Authorization: `Basic ${basic}` } };
+  }
+  if (cliente.metodo === "none") return { cuerpo: { client_id: cliente.client_id }, cabeceras: {} };
+  return { cuerpo: { client_id: cliente.client_id, ...(cliente.client_secret ? { client_secret: cliente.client_secret } : {}) }, cabeceras: {} };
+}
 
 const argumentosDe = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const nombreHerramienta = (v: unknown) => (typeof v === "string" && /^[A-Za-z0-9_.:-]{1,100}$/.test(v) ? v : "");
@@ -213,7 +242,7 @@ function herramientasDe(c: ConfigMcp): Herramienta[] {
 }
 
 export function adaptadorMcp(c: ConfigMcp): Adaptador {
-  const comunes = (cliente: { client_id: string; client_secret?: string }) => ({ ...conCliente(cliente), ...(c.recurso ? { resource: c.recurso } : {}) });
+  const recurso: Record<string, string> = c.recurso ? { resource: c.recurso } : {};
   return {
     proveedor: c.proveedor,
     autenticacion: "oauth",
@@ -231,19 +260,21 @@ export function adaptadorMcp(c: ConfigMcp): Adaptador {
         ...(c.recurso ? { resource: c.recurso } : {}),
         ...(c.scopes?.length ? { scope: c.scopes.join(" ") } : {}),
       });
-      return { url: `${c.autorizar}?${q}`, guardar: c.registro ? conCliente(cliente) : {} };
+      return { url: `${c.autorizar}?${q}`, guardar: c.registro ? guardarCliente(cliente) : {} };
     },
 
     async intercambiar({ code, redirectUri, codeVerifier, guardado }) {
       const cliente = clienteDe(c, guardado);
-      const d = await postarTokens(c.token, { grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: codeVerifier ?? "", ...comunes(cliente) });
+      const { cuerpo, cabeceras } = credenciales(cliente);
+      const d = await postarTokens(c.token, { grant_type: "authorization_code", code, redirect_uri: redirectUri, code_verifier: codeVerifier ?? "", ...cuerpo, ...recurso }, cabeceras);
       return aTokens(c, d, cliente);
     },
 
     async renovar(t) {
       if (!t.refresh_token) throw new ErrorOAuth("invalid_grant", `Vuelve a conectar ${c.nombre}.`);
       const cliente = clienteDe(c, t.extra);
-      const d = await postarTokens(c.token, { grant_type: "refresh_token", refresh_token: t.refresh_token, ...comunes(cliente) });
+      const { cuerpo, cabeceras } = credenciales(cliente);
+      const d = await postarTokens(c.token, { grant_type: "refresh_token", refresh_token: t.refresh_token, ...cuerpo, ...recurso }, cabeceras);
       return aTokens(c, d, cliente, t);
     },
 
@@ -251,7 +282,8 @@ export function adaptadorMcp(c: ConfigMcp): Adaptador {
       ? {
           async revocar(t: Tokens) {
             const cliente = clienteDe(c, t.extra);
-            await postarTokens(c.revocar!, { token: t.refresh_token ?? t.access_token, ...conCliente(cliente) }).catch(() => undefined);
+            const { cuerpo, cabeceras } = credenciales(cliente);
+            await postarTokens(c.revocar!, { token: t.refresh_token ?? t.access_token, ...cuerpo }, cabeceras).catch(() => undefined);
           },
         }
       : {}),

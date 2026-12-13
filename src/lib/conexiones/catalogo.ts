@@ -1,5 +1,6 @@
 import type { AppConectable, Autenticacion, CategoriaApp, IdApp, Proveedor } from "@/lib/nucleo-tipos";
 import type { IdAgente } from "@/lib/agentes";
+import { APPS_UN_CLIC } from "./apps-un-clic";
 
 /**
  * CATÁLOGO DE APPS CONECTABLES (las 30 IdApp del contrato v2).
@@ -121,6 +122,8 @@ export const CATALOGO: readonly AppConectable[] = [
   }),
   // Facturación
   app("cfdi", "Facturas CFDI", "facturacion", "facturapi", "llave", ["iris"], "Leer tus facturas electrónicas, y timbrar o cancelar facturas (CFDI) por ti, siempre con tu aprobación."),
+  // Con un clic por su servidor MCP oficial (apps-un-clic.ts): todo lo que hagan ahí, con tu OK
+  ...APPS_UN_CLIC.map((a) => app(a.id, a.nombre, a.categoria, a.id, "oauth", [...a.agentes], a.puede)),
 ];
 
 export const APP_POR_ID = Object.fromEntries(CATALOGO.map((a) => [a.id, a])) as Record<IdApp, AppConectable>;
@@ -138,7 +141,8 @@ export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_cal
   "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square",
   "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
   "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "canva", "asana", "typeform", "simplybook",
-  "cfdi", "facturama", "alegra", "holded", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp", "zapier"];
+  "cfdi", "facturama", "alegra", "holded", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp", "zapier",
+  ...APPS_UN_CLIC.filter((a) => a.hace).map((a) => a.id)];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";
@@ -190,6 +194,7 @@ export const PROVEEDORES: readonly Proveedor[] = [
   "canva",
   "asana",
   "zapier",
+  ...APPS_UN_CLIC.map((a) => a.id),
 ];
 
 export const esProveedor = (v: unknown): v is Proveedor => typeof v === "string" && (PROVEEDORES as readonly string[]).includes(v);

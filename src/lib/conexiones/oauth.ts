@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import type { IdApp, Proveedor } from "@/lib/nucleo-tipos";
+import { APPS_UN_CLIC, type IdUnClic } from "./apps-un-clic";
 
 /**
  * Piezas comunes del OAuth propio (Google, Microsoft y Notion):
@@ -53,6 +54,7 @@ export const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   canva: "Canva",
   asana: "Asana",
   zapier: "Zapier",
+  ...(Object.fromEntries(APPS_UN_CLIC.map((a) => [a.id, a.nombre])) as Record<IdUnClic, string>),
 };
 
 /* ---------------- Aleatorios y PKCE ---------------- */

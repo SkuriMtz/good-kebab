@@ -20,6 +20,7 @@
  */
 
 import type { IdAgente } from "@/lib/agentes";
+import type { IdUnClic } from "@/lib/conexiones/apps-un-clic";
 
 /* ---------------- Perfil del negocio (tabla perfil_negocio) ---------------- */
 
@@ -132,7 +133,9 @@ export type Proveedor =
   // Con un clic, por su servidor MCP oficial (OAuth con registro dinámico o con su app)
   | "canva"
   | "asana"
-  | "zapier";
+  | "zapier"
+  // Las apps con un clic (conexiones/apps-un-clic.ts): su id es también su proveedor
+  | IdUnClic;
 
 export type IdApp =
   // Google (un cliente OAuth)
@@ -207,7 +210,9 @@ export type IdApp =
   | "google_forms"
   | "typeform"
   | "mailchimp"
-  | "facebook_resenas";
+  | "facebook_resenas"
+  // Con un clic (conexiones/apps-un-clic.ts)
+  | IdUnClic;
 
 export type CategoriaApp = "mensajes" | "correo" | "agenda" | "reservas" | "documentos" | "clientes" | "pagos" | "contabilidad" | "resenas" | "facturacion" | "automatizacion";
 

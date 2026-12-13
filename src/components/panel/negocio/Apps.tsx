@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Giro, Icono } from "@/components/base/Iconos";
 import { APP_POR_ID, CATALOGO } from "@/lib/conexiones/catalogo";
+import { APPS_UN_CLIC, type IdUnClic } from "@/lib/conexiones/apps-un-clic";
 import { LOGO_APP } from "@/lib/conexiones/logos";
 import { RUTAS, type AppConectable, type CategoriaApp, type EstadoAppPersona, type IdApp, type Proveedor } from "@/lib/nucleo-tipos";
 import { AvatarAgente, nombresDe } from "../Mensajes";
@@ -52,6 +53,7 @@ const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   kommo: "Kommo",
   typeform: "Typeform",
   mailchimp: "Mailchimp",
+  ...(Object.fromEntries(APPS_UN_CLIC.map((a) => [a.id, a.nombre])) as Record<IdUnClic, string>),
 };
 
 /** Lo que se ve en la insignia de cada estado. */

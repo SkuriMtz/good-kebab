@@ -1,4 +1,5 @@
 import type { IdApp } from "@/lib/nucleo-tipos";
+import { APPS_UN_CLIC } from "./apps-un-clic";
 
 /**
  * El logo de cada app conectable (en public/apps). Las marcas son de sus dueños y
@@ -70,4 +71,6 @@ export const LOGO_APP: Record<IdApp, string> = {
   zoho_books: "/apps/zoho-color.svg",
   zoho_crm: "/apps/zoho-color.svg",
   zoom: "/apps/zoom.svg",
+  // Con un clic (apps-un-clic.ts)
+  ...(Object.fromEntries(APPS_UN_CLIC.map((a) => [a.id, a.logo])) as Record<(typeof APPS_UN_CLIC)[number]["id"], string>),
 };
