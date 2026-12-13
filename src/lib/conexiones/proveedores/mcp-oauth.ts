@@ -16,8 +16,10 @@ import { listarMcp, usarMcp, type ServidorMcp } from "./mcp";
  *   los tokens van cifrados (la cookie del permiso y token_cifrado). Se pide el recurso exacto
  *   (RFC 8707) para que el token solo sirva en ese servidor.
  * - Leer ({prefijo}_consultar) solo usa herramientas que el servidor marca de solo lectura; lo que
- *   regresa es DATO de fuera. Hacer ({prefijo}_hacer) es «apps»: sigue «Qué hace solo» y lo que el
- *   dueño pide en el chat (con el revisor de intención si hay datos de fuera). Lo que contesta no le
+ *   regresa es DATO de fuera. Hacer ({prefijo}_hacer): solo las herramientas que AGREGAN algo de una
+ *   lista fija y exacta por app (crear una página o un diseño, comentar) son «apps» (siguen «Qué hace
+ *   solo» y lo que el dueño pide en el chat); cualquier otra (cambiar, mover, borrar, compartir…)
+ *   es «nuevo» y SIEMPRE espera tu aprobación. Nada se adivina por el nombre. Lo que contesta no le
  *   llega a la IA: solo los enlaces de la propia app (para que veas lo que se creó).
  */
 
@@ -39,6 +41,8 @@ type ConfigMcp = {
   variables?: [string, string];
   /** Los hosts de los enlaces que se te pueden mostrar al terminar (lo que se creó). */
   enlaces: RegExp;
+  /** Las herramientas que solo AGREGAN algo (nombre exacto): «apps». Las demás, «nuevo» (siempre con tu OK). */
+  agregan: readonly string[];
 };
 
 const CLIENTE_ID = /^[A-Za-z0-9._:~-]{1,300}$/;
@@ -166,13 +170,21 @@ function herramientasDe(c: ConfigMcp): Herramienta[] {
     }),
     herramienta({
       nombre: `${c.prefijo}_hacer`,
-      descripcion: `HACE algo en ${c.nombre} con una de sus herramientas (crear, actualizar…; ve ${c.prefijo}_herramientas para saber cuáles y qué datos piden). Sigue «Qué hace solo». Al terminar te digo si salió y te paso el enlace de lo que se creó.`,
+      descripcion: `HACE algo en ${c.nombre} con una de sus herramientas (ve ${c.prefijo}_herramientas para saber cuáles y qué datos piden). Crear y comentar siguen «Qué hace solo»; cambiar, mover, borrar o compartir siempre esperan la aprobación del dueño. Al terminar te digo si salió y te paso el enlace de lo que se creó.`,
       app: c.app,
       agentes: c.agentes,
       proveedor: c.nombre,
       esquema: esquema({ herramienta: { type: "string" }, argumentos: { type: "object", description: "Los datos que pide esa herramienta." } }, ["herramienta"]),
       hace: {
-        categoria: "apps",
+        // Por omisión, siempre con tu aprobación; solo lo que agrega (lista fija y exacta) sigue «Qué hace solo»
+        categoria: "nuevo",
+        categoriaDe: (a) => (c.agregan.includes(nombreHerramienta(a.herramienta)) ? "apps" : "nuevo"),
+        // Su texto pasa por el verificador de tus Reglas
+        textoQueSale: (a) =>
+          Object.values(argumentosDe(a.argumentos))
+            .filter((v): v is string => typeof v === "string")
+            .join("\n")
+            .slice(0, 4000),
         resumen: (a) => {
           const nombre = nombreHerramienta(a.herramienta);
           if (!nombre) throw new ErrorProveedor(`Dime qué herramienta usar (como sale en ${c.prefijo}_herramientas).`);
@@ -262,6 +274,7 @@ export const notionMcp = adaptadorMcp({
   token: "https://mcp.notion.com/token",
   registro: "https://mcp.notion.com/register",
   enlaces: /^(?:[a-z0-9-]+\.)?notion\.(?:so|site|com)$/,
+  agregan: ["notion-create-pages", "notion-create-comment"],
 });
 
 export const canvaMcp = adaptadorMcp({
@@ -277,6 +290,7 @@ export const canvaMcp = adaptadorMcp({
   registro: "https://mcp.canva.com/register",
   scopes: ["profile:read", "design:meta:read", "design:content:read", "design:content:write", "folder:read", "folder:write", "brandtemplate:meta:read", "brandtemplate:content:read", "brandtemplate:content:write", "comment:read", "comment:write", "asset:read", "asset:write", "brandkit:read"],
   enlaces: /^(?:www\.)?canva\.com$/,
+  agregan: ["generate-design", "create-design-from-candidate", "export-design", "comment-on-design"],
 });
 
 export const asanaMcp = adaptadorMcp({
@@ -292,4 +306,6 @@ export const asanaMcp = adaptadorMcp({
   revocar: "https://app.asana.com/-/oauth_revoke",
   variables: ["ASANA_CLIENT_ID", "ASANA_CLIENT_SECRET"],
   enlaces: /^app\.asana\.com$/,
+  // Sin lista confirmada de sus nombres: todo lo que hace en Asana espera tu aprobación
+  agregan: [],
 });

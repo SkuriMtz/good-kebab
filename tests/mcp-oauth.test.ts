@@ -60,7 +60,12 @@ describe("Notion y Canva con un clic (registro dinámico + PKCE)", () => {
       return json({ jsonrpc: "2.0", id: m.id ?? 0, result: {} }, 200, { "mcp-session-id": "s1" });
     }) as typeof fetch;
     const hacer = notionMcp.herramientas.find((h) => h.nombre === "notion_hacer")!;
-    expect(hacer.hace?.categoria).toBe("apps");
+    // Solo lo que agrega (lista exacta) sigue «Qué hace solo»; lo demás siempre espera tu OK
+    expect(hacer.hace?.categoriaDe?.({ herramienta: "notion-create-pages" })).toBe("apps");
+    expect(hacer.hace?.categoriaDe?.({ herramienta: "notion-update-page" })).toBe("nuevo");
+    expect(hacer.hace?.categoriaDe?.({ herramienta: "notion-create-pages-y-borra" })).toBe("nuevo");
+    expect(asanaMcp.herramientas.find((h) => h.nombre === "asana_hacer")!.hace?.categoriaDe?.({ herramienta: "create_task" })).toBe("nuevo");
+    expect(hacer.hace?.textoQueSale?.({ argumentos: { titulo: "Hola", n: 3 } })).toBe("Hola");
     const ctx = { token: async () => ({ access_token: "at", extra: { huella: "h" } }), senal: new AbortController().signal } as never;
     const res = await hacer.ejecutar({ herramienta: "notion-create-pages", argumentos: { titulo: "Hola" } }, ctx);
     expect(res).toBe("Listo: Notion hizo «notion-create-pages». Enlace: https://www.notion.so/Mi-pagina-abc123");
