@@ -29,7 +29,8 @@ const SERVIDORES: { nombre: string; host: RegExp; ruta?: RegExp }[] = [
   { nombre: "Stripe MCP", host: /^mcp\.stripe\.com$/ },
 ];
 
-export type ServidorMcp = { url: URL; llave: string; nombre: string };
+/** `cabeceras`: las fijas que pide el servidor además de la llave (Pipedream: proyecto, entorno, usuario y app). */
+export type ServidorMcp = { url: URL; llave: string; nombre: string; cabeceras?: Record<string, string> };
 
 /** La dirección del servidor, si es de uno de la lista (https, sin usuario ni puerto raro). */
 export function direccionMcp(v: unknown): URL | null {
@@ -67,6 +68,7 @@ type Rpc = { result?: Record<string, unknown>; error?: { message?: unknown } };
 async function rpc(s: ServidorMcp, metodo: string, params: Record<string, unknown>, o: { id?: number; sesion?: string; senal?: AbortSignal } = {}): Promise<{ r: Rpc | null; sesion?: string }> {
   const cabeceras: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": VERSION_MCP };
   if (s.llave) cabeceras.Authorization = `Bearer ${s.llave}`;
+  for (const [k, v] of Object.entries(s.cabeceras ?? {})) if (/^x-[a-z0-9-]{1,40}$/.test(k) && /^[\x21-\x7e]{1,300}$/.test(v)) cabeceras[k] = v;
   if (o.sesion) cabeceras["Mcp-Session-Id"] = o.sesion;
   let res: Response;
   try {
