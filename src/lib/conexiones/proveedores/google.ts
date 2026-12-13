@@ -5,6 +5,7 @@ import { ErrorOAuth, postarTokens, scopesDeTexto, venceEn } from "../oauth";
 import { textoDeBytes } from "../extraer";
 import { ACCIONES_GOOGLE } from "./google-acciones";
 import { ESCRIBE_GOOGLE } from "./google-escribe";
+import { dejarDeVigilar, formulariosVigilados, ID_FORM, vigilarFormulario } from "../formularios-vigilados";
 import { appsDeScopesGoogle, scopesParaConectar, SCOPE_DRIVE_FILE } from "../permisos-google";
 
 /**
@@ -377,6 +378,94 @@ const formsRespuestas: Herramienta = {
   },
 };
 
+/** Avisarte cuando alguien llene un formulario (o dejar de hacerlo): se guarda en formularios_vigilados. */
+const formsAvisar: Herramienta = {
+  nombre: "google_forms_avisar",
+  descripcion:
+    "Empieza (o deja) de AVISARLE al dueño cuando alguien llena uno de sus Google Forms: Atendel revisa las respuestas nuevas cada 10 minutos, te avisa, guarda a la persona como cliente y te deja un pendiente. Recibe el id o el link de edición (el que termina en /edit). Úsala cuando el dueño pida «avísame cuando alguien llene mi formulario».",
+  app: "google_forms",
+  agentes: ["victor"],
+  esquema: {
+    type: "object",
+    properties: {
+      formulario: { type: "string", description: "El id o el link de edición del formulario (docs.google.com/forms/d/<id>/edit)." },
+      avisar: { type: "boolean", description: "true = avisar (por omisión); false = dejar de avisar." },
+    },
+    required: ["formulario"],
+    additionalProperties: false,
+  },
+  async ejecutar(args, ctx) {
+    const id = idDeForm(argTexto(args, "formulario", { requerido: true, max: 400 }));
+    if (!ID_FORM.test(id)) throw new ErrorArgs('"formulario" no parece el id ni el link de edición de un Google Form (el link de responder, /forms/d/e/…, no sirve).');
+    if (!ctx.dueno) throw new ErrorArgs("No pude saber de qué cuenta es este formulario.");
+    if (args.avisar === false) {
+      if (!(await dejarDeVigilar(ctx.dueno, id))) throw new ErrorArgs("No pude quitar ese formulario. Intenta de nuevo.");
+      return "Listo: ya no te aviso de ese formulario.";
+    }
+    // Que de verdad sea un formulario que esta cuenta de Google puede leer
+    const p = { token: await tokenDe(ctx), senal: ctx.senal, proveedor: "google" as const };
+    const form = await pedirJson<{ info?: { title?: string; documentTitle?: string } }>(`https://forms.googleapis.com/v1/forms/${id}`, p);
+    const titulo = linea(form.info?.title ?? form.info?.documentTitle ?? "Formulario", 120);
+    const error = await vigilarFormulario(ctx.dueno, id, titulo);
+    if (error) throw new ErrorArgs(error);
+    return `Listo: te aviso cuando alguien llene «${titulo}» (lo reviso cada 10 minutos, con «Que trabajen por su cuenta» prendido). También guardo a la persona como cliente y te dejo un pendiente.`;
+  },
+};
+
+const NOMBRE_P = /\b(nombre|name)\b/i;
+const CORREO_P = /\b(correo|e-?mail|mail)\b/i;
+const TELEFONO_P = /\b(tel[eé]fono|celular|cel|whatsapp|m[oó]vil|phone)\b/i;
+const CORREO_V = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
+
+/** Las respuestas de los últimos 2 días de los formularios que vigila Atendel: cada una es un evento (te avisa una sola vez). */
+export async function eventosGoogleForms(t: Tokens, senal: AbortSignal, dueno?: string): Promise<EventoEntrante[]> {
+  if (!dueno) return [];
+  const p = { token: t.access_token, senal, proveedor: "google" as const };
+  const desde = new Date(Date.now() - 2 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const r: EventoEntrante[] = [];
+  for (const v of (await formulariosVigilados(dueno)).slice(0, 10)) {
+    const base = `https://forms.googleapis.com/v1/forms/${v.form_id}`;
+    let form: { info?: { title?: string }; items?: Pregunta[] } | null;
+    let resp: { responses?: (RespuestaForm & { responseId?: string })[] };
+    try {
+      [form, resp] = await Promise.all([
+        pedirJson<{ info?: { title?: string }; items?: Pregunta[] }>(base, p).catch(() => null),
+        pedirJson<{ responses?: (RespuestaForm & { responseId?: string })[] }>(`${base}/responses?filter=${encodeURIComponent(`timestamp > ${desde}`)}`, p),
+      ]);
+    } catch {
+      continue; // borrado o ya sin permiso: los demás siguen
+    }
+    const titulos = new Map<string, string>();
+    for (const it of form?.items ?? []) {
+      const q = it.questionItem?.question?.questionId;
+      if (q) titulos.set(q, linea(it.title, 80));
+    }
+    const titulo = linea(form?.info?.title ?? v.titulo ?? "Formulario", 120);
+    for (const x of (resp.responses ?? []).slice(0, 20)) {
+      if (!x.responseId || !/^[A-Za-z0-9_-]{1,200}$/.test(x.responseId)) continue;
+      const pares = Object.values(x.answers ?? {}).map((a) => ({
+        pregunta: titulos.get(a.questionId ?? "") ?? "",
+        valor: linea((a.textAnswers?.answers ?? []).map((y) => y.value).filter(Boolean).join(", "), 200),
+      }));
+      const de = (re: RegExp) => pares.find((y) => re.test(y.pregunta) && y.valor)?.valor ?? "";
+      const correo = x.respondentEmail && CORREO_V.test(x.respondentEmail) ? x.respondentEmail : pares.find((y) => CORREO_V.test(y.valor))?.valor || de(CORREO_P);
+      r.push({
+        id: `${v.form_id}:${x.responseId}`,
+        tipo: "formulario",
+        quien: de(NOMBRE_P),
+        correo: CORREO_V.test(correo) ? correo : "",
+        telefono: de(TELEFONO_P),
+        detalle: `${titulo}: ${pares.filter((y) => y.valor).map((y) => `${y.pregunta || "Pregunta"}: ${y.valor}`).join(" · ")}`.slice(0, 900),
+        cuando: "",
+        monto: null,
+        moneda: "",
+        ref: titulo,
+      });
+    }
+  }
+  return r;
+}
+
 type Persona = { names?: { displayName?: string }[]; emailAddresses?: { value?: string }[]; phoneNumbers?: { value?: string }[]; organizations?: { name?: string }[] };
 const PEOPLE = "https://people.googleapis.com/v1";
 const contactosBuscar: Herramienta = {
@@ -545,5 +634,5 @@ export const google: Adaptador = {
     const u = r?.ok ? ((await r.json().catch(() => ({}))) as { email?: unknown }) : {};
     return typeof u.email === "string" ? u.email : "Cuenta de Google";
   },
-  herramientas: [gmailBuscar, gmailLeer, verAgenda, driveBuscar, driveLeer, leerHoja, contactosBuscar, resenas, formsRespuestas, ...ACCIONES_GOOGLE, ...ESCRIBE_GOOGLE],
+  herramientas: [gmailBuscar, gmailLeer, verAgenda, driveBuscar, driveLeer, leerHoja, contactosBuscar, resenas, formsRespuestas, formsAvisar, ...ACCIONES_GOOGLE, ...ESCRIBE_GOOGLE],
 };

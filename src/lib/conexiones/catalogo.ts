@@ -81,7 +81,7 @@ export const CATALOGO: readonly AppConectable[] = [
   app("zoho_crm", "Zoho CRM", "clientes", "zoho", "oauth", ["victor"], "Buscar tus contactos y tratos en Zoho CRM, y crear contactos y tratos por ti."),
   app("pipedrive", "Pipedrive", "clientes", "pipedrive", "oauth", ["victor"], "Buscar tus personas y tratos en Pipedrive, y crear personas, tratos y actividades por ti."),
   app("kommo", "Kommo", "clientes", "kommo", "oauth", ["victor"], "Buscar tus leads y contactos en Kommo, y crear leads y tareas por ti."),
-  app("google_forms", "Google Forms", "clientes", "google", "oauth", ["victor"], "Leer las respuestas de tus formularios de Google y crear formularios nuevos por ti."),
+  app("google_forms", "Google Forms", "clientes", "google", "oauth", ["victor"], "Leer las respuestas de tus formularios de Google, avisarte cuando alguien llena uno y crear formularios nuevos por ti."),
   app("typeform", "Typeform", "clientes", "typeform", "oauth", ["victor"], "Ver tus formularios de Typeform, leer sus respuestas y crear formularios nuevos por ti."),
   app("mailchimp", "Mailchimp", "clientes", "mailchimp", "oauth", ["victor"], "Ver tus audiencias y campañas, agregar contactos y preparar o mandar campañas por ti (mandar, siempre con tu aprobación)."),
   app("facebook_resenas", "Reseñas de Facebook", "resenas", "meta", "oauth", ["victor"], "Leer las recomendaciones y reseñas de tu página de Facebook. Solo lectura.", { requiereAprobacion: META }),

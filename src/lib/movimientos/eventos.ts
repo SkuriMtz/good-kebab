@@ -25,7 +25,7 @@ import type {
   EventoEntrante,
   PlaticaEntrante,
 } from "../conexiones/proveedores/comun-ventas";
-import { eventosGoogleBusiness } from "../conexiones/proveedores/google";
+import { eventosGoogleBusiness, eventosGoogleForms } from "../conexiones/proveedores/google";
 import { eventosMercadolibre } from "../conexiones/proveedores/mercadolibre";
 import { platicasEntrantesMeta } from "../conexiones/proveedores/meta";
 import { eventosShopify } from "../conexiones/proveedores/shopify";
@@ -70,7 +70,8 @@ import { fechaAgendable, limpio, nombreLimpio } from "./leer";
  *  - Reservas (Calendly, Acuity, SimplyBook, Square): te avisa y guarda al cliente.
  *  - Pedidos (Shopify, Tiendanube, Mercado Libre): te avisa, a tu hoja de pedidos
  *    y guarda al cliente.
- *  - Respuestas de Typeform: guarda a la persona y te deja un pendiente.
+ *  - Respuestas de Typeform y de los Google Forms que vigila (los que le diste o
+ *    él creó; formularios_vigilados): guarda a la persona y te deja un pendiente.
  * Lo que viene de fuera son DATOS: la IA solo llena un esquema fijo (sin
  * herramientas) y el código decide qué hacer; si alguien intenta darle órdenes,
  * no se contesta solo ni se mueve nada. Cada cosa se revisa una sola vez.
@@ -120,7 +121,8 @@ function numerosAjenos(respuesta: string, datos: string): boolean {
 type Lector = {
   app: string;
   proveedor: Proveedor;
-  leer: (t: Tokens, s: AbortSignal) => Promise<EventoEntrante[]>;
+  /** El dueño, para los que leen lo que él eligió (los Google Forms que vigila Atendel). */
+  leer: (t: Tokens, s: AbortSignal, dueno: string) => Promise<EventoEntrante[]>;
   detallar?: (
     t: Tokens,
     e: EventoEntrante,
@@ -134,6 +136,7 @@ const LECTORES: Lector[] = [
     leer: eventosMercadolibre,
   },
   { app: "google_business", proveedor: "google", leer: eventosGoogleBusiness },
+  { app: "google_forms", proveedor: "google", leer: eventosGoogleForms },
   {
     app: "calendly",
     proveedor: "calendly",
@@ -934,7 +937,7 @@ async function eventosDe(
       let eventos: EventoEntrante[];
       try {
         token = await obtenerToken(admin, dueno, lector.proveedor);
-        eventos = await lector.leer(token, AbortSignal.timeout(20_000));
+        eventos = await lector.leer(token, AbortSignal.timeout(20_000), dueno);
       } catch {
         continue;
       }

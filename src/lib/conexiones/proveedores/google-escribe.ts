@@ -3,6 +3,7 @@ import { argCorreos, argTexto, ErrorArgs, linea, pedirJson } from "../http";
 import { argEncabezados, argFilas, argLista, argRango, cuantasCeldas, exigirNombre, muestraFilas, type Celda } from "../hojas";
 import { ErrorApi } from "../oauth";
 import { exigirEscritura, pedido, sinPermiso } from "./google-acciones";
+import { vigilarFormulario } from "../formularios-vigilados";
 
 /**
  * GOOGLE: lo que Atendel HACE en Sheets, Drive, Contactos, Forms y el Perfil
@@ -710,7 +711,9 @@ const formsCrear: Herramienta = {
         })),
       ];
       await pedirJson(`${FORMS}/${f.formId}:batchUpdate`, { ...p, metodo: "POST", cuerpo: { requests } });
-      return `Listo: creé el formulario «${linea(titulo, 120)}» con ${preguntas.length} preguntas.${f.responderUri ? ` Link para responder: ${f.responderUri}` : ""} Para editarlo: https://docs.google.com/forms/d/${f.formId}/edit`;
+      // Los que crea Atendel quedan vigilados: te avisa cuando alguien los llene
+      const vigilado = ctx.dueno ? !(await vigilarFormulario(ctx.dueno, f.formId, titulo).catch(() => "error")) : false;
+      return `Listo: creé el formulario «${linea(titulo, 120)}» con ${preguntas.length} preguntas.${f.responderUri ? ` Link para responder: ${f.responderUri}` : ""} Para editarlo: https://docs.google.com/forms/d/${f.formId}/edit${vigilado ? " Te aviso cuando alguien lo llene." : ""}`;
     } catch (e) {
       sinPermiso(e, "google_forms", "crear formularios");
     }
