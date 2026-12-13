@@ -566,13 +566,14 @@ type ResenaG = { name?: string; reviewer?: { displayName?: string }; comment?: s
 const responderResena: Herramienta = {
   nombre: "google_business_responder_resena",
   descripcion:
-    "CONTESTA una reseña de Google del negocio (la respuesta es pública). La reseña se busca por el nombre de quien la escribió entre las recientes; tiene que salir una sola. Si ya tiene respuesta, la reemplaza.",
+    "CONTESTA una reseña de Google del negocio (la respuesta es pública). Usa su «resena_id» (sale en google_business_resenas) para contestar justo esa; sin id, se busca por el nombre exacto de quien la escribió entre las recientes y tiene que salir una sola. Si ya tiene respuesta, la reemplaza.",
   app: "google_business",
   agentes: ["victor"],
   esquema: {
     type: "object",
     properties: {
       autor: { type: "string", description: "Nombre de quien escribió la reseña (como sale en Google)." },
+      resena_id: { type: "string", description: "El id de la reseña (de google_business_resenas). Con él se contesta justo esa." },
       negocio: { type: "string", description: "Parte del nombre del negocio, si tiene varios (opcional)." },
       texto: { type: "string", description: "La respuesta, lista para publicarse." },
     },
@@ -586,6 +587,8 @@ const responderResena: Herramienta = {
   },
   async ejecutar(args, ctx) {
     const autor = argTexto(args, "autor", { requerido: true, max: 120 }).toLowerCase();
+    const id = argTexto(args, "resena_id", { max: 200 });
+    if (id && !/^[A-Za-z0-9_-]{1,200}$/.test(id)) throw new ErrorArgs("Ese id de reseña no es válido. Búscalo con google_business_resenas.");
     const negocio = argTexto(args, "negocio", { max: 120 }).toLowerCase();
     const texto = argTexto(args, "texto", { requerido: true, max: 4000 });
     const p = await pedido(ctx);
@@ -593,13 +596,32 @@ const responderResena: Herramienta = {
     const cuenta = cuentas.accounts?.[0]?.name;
     if (!cuenta || !/^accounts\/\d+$/.test(cuenta)) throw new ErrorArgs("La cuenta de Google no tiene negocios en Perfil de Negocio.");
     const locs = await pedirJson<{ locations?: { name?: string; title?: string }[] }>(`https://mybusinessbusinessinformation.googleapis.com/v1/${cuenta}/locations?readMask=name,title&pageSize=10`, p);
+    const lugares = (locs.locations ?? []).filter((x) => /^locations\/\d+$/.test(x.name ?? "") && (!negocio || (x.title ?? "").toLowerCase().includes(negocio)));
     const encontradas: ResenaG[] = [];
-    for (const l of (locs.locations ?? []).filter((x) => /^locations\/\d+$/.test(x.name ?? "") && (!negocio || (x.title ?? "").toLowerCase().includes(negocio)))) {
-      const r = await pedirJson<{ reviews?: ResenaG[] }>(`https://mybusiness.googleapis.com/v4/${cuenta}/${l.name}/reviews?pageSize=50&orderBy=${encodeURIComponent("updateTime desc")}`, p);
-      encontradas.push(...(r.reviews ?? []).filter((x) => (x.reviewer?.displayName ?? "").toLowerCase().includes(autor)));
+    if (id) {
+      // Justo esa reseña (por su id), en el negocio donde esté
+      for (const l of lugares) {
+        try {
+          encontradas.push(await pedirJson<ResenaG>(`https://mybusiness.googleapis.com/v4/${cuenta}/${l.name}/reviews/${id}`, p));
+          break;
+        } catch (e) {
+          if (!(e instanceof ErrorApi && e.status === 404)) throw e;
+        }
+      }
+      if (!encontradas.length) throw new ErrorArgs("No encontré esa reseña en tus negocios de Google.");
+      // Que sea de quien dice el resumen que aprobaste (o que ves): si no, no se contesta
+      if (!(encontradas[0].reviewer?.displayName ?? "").toLowerCase().includes(autor)) throw new ErrorArgs(`Esa reseña no es de «${linea(autor, 60)}», es de «${linea(encontradas[0].reviewer?.displayName, 60)}».`);
+    } else {
+      for (const l of lugares) {
+        const r = await pedirJson<{ reviews?: ResenaG[] }>(`https://mybusiness.googleapis.com/v4/${cuenta}/${l.name}/reviews?pageSize=50&orderBy=${encodeURIComponent("updateTime desc")}`, p);
+        encontradas.push(...(r.reviews ?? []).filter((x) => (x.reviewer?.displayName ?? "").toLowerCase().includes(autor)));
+      }
+      // Si hay varias, cuenta solo la de nombre exacto
+      const exactas = encontradas.filter((x) => (x.reviewer?.displayName ?? "").trim().toLowerCase() === autor.trim());
+      if (encontradas.length > 1 && exactas.length === 1) encontradas.splice(0, encontradas.length, exactas[0]);
     }
     if (!encontradas.length) throw new ErrorArgs(`No encontré una reseña reciente de «${linea(autor, 60)}».`);
-    if (encontradas.length > 1) throw new ErrorArgs(`Encontré ${encontradas.length} reseñas de «${linea(autor, 60)}». Dime el negocio o el nombre completo.`);
+    if (encontradas.length > 1) throw new ErrorArgs(`Encontré ${encontradas.length} reseñas de «${linea(autor, 60)}». Usa su id (sale en google_business_resenas) para contestar justo esa.`);
     const nombre = encontradas[0].name ?? "";
     if (!/^accounts\/\d+\/locations\/\d+\/reviews\/[A-Za-z0-9_-]{1,200}$/.test(nombre)) throw new ErrorArgs("Google no regresó bien esa reseña.");
     await pedirJson(`https://mybusiness.googleapis.com/v4/${nombre}/reply`, { ...p, metodo: "PUT", cuerpo: { comment: texto } });

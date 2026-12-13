@@ -122,7 +122,10 @@ function argConceptos(args: Record<string, unknown>): Concepto[] {
   });
 }
 const totalDe = (cs: Concepto[]) => Math.round(cs.reduce((n, c) => n + c.cantidad * c.precio, 0) * 100) / 100;
-const listaConceptos = (cs: Concepto[], moneda: string) => cs.map((c) => `${c.cantidad} × ${linea(c.nombre, 60)} (${pesos(c.precio, moneda)})`).join(", ");
+/** Un monto en la moneda elegida o, si no se eligió, sin símbolo (va en la moneda de la cuenta de Holded): lo que apruebas es lo que se crea. */
+const monto = (n: number, moneda: string) => (moneda ? pesos(n, moneda) : new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n));
+const enMoneda = (moneda: string) => (moneda ? "" : " en la moneda de tu cuenta de Holded");
+const listaConceptos = (cs: Concepto[], moneda: string) => cs.map((c) => `${c.cantidad} × ${linea(c.nombre, 60)} (${monto(c.precio, moneda)})`).join(", ");
 const ESQUEMA_CONCEPTOS = {
   type: "array",
   maxItems: 10,
@@ -203,8 +206,8 @@ function documentoHolded(tipo: "presupuesto" | "factura") {
       categoria: tipo === "presupuesto" ? "apps" : "dinero",
       resumen(args) {
         const cs = argConceptos(args);
-        const moneda = args.moneda ? argMoneda(args) : "MXN";
-        return `Crear en Holded ${tipo === "presupuesto" ? "un presupuesto" : "una factura"} por ${pesos(totalDe(cs), moneda)} para ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)}: ${listaConceptos(cs, moneda)}`;
+        const moneda = args.moneda ? argMoneda(args) : "";
+        return `Crear en Holded ${tipo === "presupuesto" ? "un presupuesto" : "una factura"} por ${monto(totalDe(cs), moneda)}${enMoneda(moneda)} para ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)}: ${listaConceptos(cs, moneda)}`;
       },
     },
     async ejecutar(args, ctx) {
@@ -230,7 +233,7 @@ function documentoHolded(tipo: "presupuesto" | "factura") {
         },
         ctx.senal,
       );
-      return `Listo: creé en Holded ${tipo === "presupuesto" ? "el presupuesto" : "la factura"} por ${pesos(totalDe(cs), moneda || "MXN")}${moneda ? "" : " (en la moneda de tu cuenta)"} para ${c.nombre}, sin impuestos (agrégalos en Holded si aplican).${r.id ? ` (id ${linea(r.id, 40)})` : ""}`;
+      return `Listo: creé en Holded ${tipo === "presupuesto" ? "el presupuesto" : "la factura"} por ${monto(totalDe(cs), moneda)}${enMoneda(moneda)} para ${c.nombre}, sin impuestos (agrégalos en Holded si aplican).${r.id ? ` (id ${linea(r.id, 40)})` : ""}`;
     },
   });
 }

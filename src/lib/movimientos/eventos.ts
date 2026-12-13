@@ -1142,6 +1142,8 @@ async function eventosDe(
             herramientaPorNombre("google_business_responder_resena"),
             {
               autor: e.quien.slice(0, 120),
+              // Justo esa reseña (su id), no la primera que se llame igual
+              ...(/^[A-Za-z0-9_-]{1,200}$/.test(e.id) ? { resena_id: e.id } : {}),
               negocio: (negocio ?? "").slice(0, 120),
               texto: l.respuesta,
             },

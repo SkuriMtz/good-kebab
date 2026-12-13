@@ -446,7 +446,7 @@ export async function eventosGoogleBusiness(t: Tokens, senal: AbortSignal): Prom
 
 const resenas: Herramienta = {
   nombre: "google_business_resenas",
-  descripcion: "Lee las reseñas recientes de los negocios de la persona en Google (Perfil de Negocio), con estrellas, comentario y si ya tienen respuesta. Solo lectura.",
+  descripcion: "Lee las reseñas recientes de los negocios de la persona en Google (Perfil de Negocio), con estrellas, comentario, si ya tienen respuesta y su id (para contestar justo esa). Solo lectura.",
   app: "google_business",
   agentes: ["victor"],
   esquema: {
@@ -475,7 +475,7 @@ const resenas: Herramienta = {
           `${linea(l.title, 120)} · promedio ${r.averageRating ?? "?"} de 5 · ${r.totalReviewCount ?? 0} reseñas`,
           ...(r.reviews ?? []).map(
             (x) =>
-              `- ${ESTRELLAS[x.starRating ?? ""] ?? "?"}★ · ${fechaMx(x.createTime, true)} · ${linea(x.reviewer?.displayName, 80)}: ${linea(x.comment, 400) || "(sin comentario)"}${x.reviewReply?.comment ? " · Ya tiene respuesta." : " · Sin respuesta."}`,
+              `- ${ESTRELLAS[x.starRating ?? ""] ?? "?"}★ · ${fechaMx(x.createTime, true)} · ${linea(x.reviewer?.displayName, 80)}: ${linea(x.comment, 400) || "(sin comentario)"}${x.reviewReply?.comment ? " · Ya tiene respuesta." : " · Sin respuesta."}${x.reviewId && /^[A-Za-z0-9_-]{1,200}$/.test(x.reviewId) ? ` · id ${x.reviewId}` : ""}`,
           ),
         ].join("\n"),
       );
