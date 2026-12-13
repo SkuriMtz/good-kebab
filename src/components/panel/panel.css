@@ -3688,11 +3688,48 @@ a.pc-correo__accion:hover {
   font-weight: 500;
   line-height: 1.35;
 }
-.pc-appf__nombre > span:first-child {
+.pc-appf__nombre > :first-child {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* El nombre abre la ficha; su área cubre todo el renglón (el «+» y los botones quedan encima) */
+.pc-appf__abrir {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pc-appf__abrir::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.pc-appf__abrir:focus-visible {
+  outline: none;
+}
+.pc-appf__abrir:focus-visible::before {
+  outline: 2px solid var(--pc-foco);
+  outline-offset: -2px;
+}
+.pc-ficha__logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.pc-ficha__logo img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 .pc-appf__puede {
   display: -webkit-box;
@@ -3740,6 +3777,8 @@ a.pc-correo__accion:hover {
   color: var(--pc-error);
 }
 .pc-appf__accion {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-self: center;
 }

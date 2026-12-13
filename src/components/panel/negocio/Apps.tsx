@@ -5,6 +5,7 @@ import { Giro, Icono } from "@/components/base/Iconos";
 import { APP_POR_ID, CATALOGO } from "@/lib/conexiones/catalogo";
 import { APPS_UN_CLIC, type IdUnClic } from "@/lib/conexiones/apps-un-clic";
 import { LOGO_APP } from "@/lib/conexiones/logos";
+import { QUE_ES } from "@/lib/conexiones/que-es";
 import { RUTAS, type AppConectable, type CategoriaApp, type EstadoAppPersona, type IdApp, type Proveedor } from "@/lib/nucleo-tipos";
 import { AvatarAgente, nombresDe } from "../Mensajes";
 import { Desplegable, Enlace, Modal, Pildoras, Subtitulo, Vacio, claseBoton, retrasoEscalon } from "../Piezas";
@@ -128,7 +129,7 @@ const ERRORES_CONEXION: Record<string, string> = {
   guardar: "Se dio el permiso, pero no se pudo guardar la conexión. Vuelve a intentarlo.",
 };
 
-type TipoCuadro = "desconectar" | "configurar" | "demo" | "llave" | "dato" | "entrada";
+type TipoCuadro = "info" | "desconectar" | "configurar" | "demo" | "llave" | "dato" | "entrada";
 type Cuadro = { tipo: TipoCuadro; app: AppConectable } | null;
 
 /**
@@ -158,6 +159,18 @@ const DATO_CONECTAR: Partial<Record<Proveedor, { param: string; etiqueta: string
     },
   },
 };
+
+/** Las apps con un clic (su servidor oficial): en la ficha, que todo lo que hace espera tu OK. */
+const UN_CLIC = new Set<IdApp>(APPS_UN_CLIC.map((a) => a.id));
+
+/** Cómo se conecta, en una frase (la ficha de la app). */
+function comoSeConecta(app: AppConectable, estado: EstadoAppPersona): string {
+  if (estado.estado === "conectada") return estado.cuenta ? `Ya está conectada como ${estado.cuenta}.` : "Ya está conectada.";
+  if (!app.proveedor || estado.estado === "en_camino") return "Todavía no se puede: esta app no tiene una conexión pública. Toca «Avísame» y te avisamos cuando se pueda.";
+  if (app.autenticacion === "llave") return `Pegas la llave de tu cuenta de ${app.nombre} (te decimos dónde sacarla). Se guarda cifrada y nadie la vuelve a ver.`;
+  if (UN_CLIC.has(app.id)) return `Con un clic: tocas «Conectar», entras a tu cuenta de ${app.nombre} y das permiso. No hay que configurar nada.`;
+  return `Tocas «Conectar», entras con tu cuenta de ${NOMBRE_PROVEEDOR[app.proveedor]} y das permiso.`;
+}
 
 /** En "Todas" (sin buscar), cuántas apps se ven por categoría antes de "Ver las N". */
 const POR_CATEGORIA = 4;
@@ -303,6 +316,35 @@ export function AppsNegocio({
   let n = 0;
   // Desconectar quita la cuenta del proveedor: se dice qué otras apps se van con ella
   const cuadroApp = cuadro?.app;
+  // El botón principal de la ficha: lo mismo que el renglón, según cómo está la app
+  const accionFicha = (app: AppConectable): ReactNode => {
+    const estado = estadoDe(app.id).estado;
+    if (!app.proveedor || estado === "en_camino") return null;
+    if (estado === "conectada")
+      return (
+        <button type="button" className={claseBoton("borde")} onClick={() => setCuadro({ tipo: "desconectar", app })}>
+          Desconectar
+        </button>
+      );
+    if (estado === "sin_configurar")
+      return (
+        <button type="button" className={claseBoton("borde")} onClick={() => setCuadro({ tipo: "configurar", app })}>
+          Cómo configurarlo
+        </button>
+      );
+    const texto = estado === "error" ? "Vuelve a conectar" : "Conectar";
+    if (app.autenticacion === "llave" || fuente.demo || DATO_CONECTAR[app.proveedor])
+      return (
+        <button type="button" className={claseBoton("principal")} onClick={() => setCuadro({ tipo: app.autenticacion === "llave" ? "llave" : fuente.demo ? "demo" : "dato", app })}>
+          {texto}
+        </button>
+      );
+    return (
+      <a href={RUTAS.conectar(app.proveedor, app.id)} className={claseBoton("principal")}>
+        {texto}
+      </a>
+    );
+  };
   const otrasMismaCuenta = cuadroApp?.proveedor ? conectadas.filter((a) => a.proveedor === cuadroApp.proveedor && a.id !== cuadroApp.id) : [];
   const cuentaCuadro = cuadroApp ? estadoDe(cuadroApp.id).cuenta : undefined;
   const faltaCuadro = cuadroApp ? (estadoDe(cuadroApp.id).falta ?? []) : [];
@@ -473,6 +515,45 @@ export function AppsNegocio({
             : null}{" "}
           {fuente.demo ? "Es un ejemplo: aquí no se revoca nada." : "Puedes volver a conectarla cuando quieras."}
         </p>
+      </Modal>
+
+      {/* La ficha de la app: qué es, qué hace Atendel con ella, quién la usa y cómo se conecta */}
+      <Modal
+        abierto={cuadro?.tipo === "info"}
+        alCerrar={() => setCuadro(null)}
+        titulo={cuadroApp?.nombre ?? "App"}
+        descripcion={cuadroApp ? QUE_ES[cuadroApp.id] : undefined}
+        pie={
+          <>
+            <button type="button" className={claseBoton("fantasma")} onClick={() => setCuadro(null)}>
+              Cerrar
+            </button>
+            {cuadroApp ? accionFicha(cuadroApp) : null}
+          </>
+        }
+      >
+        {cuadroApp ? (
+          <div className="pc-guia">
+            <p className="pc-ficha__logo" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo (SVG o PNG de 64 px) */}
+              <img src={LOGO_APP[cuadroApp.id]} alt="" width={24} height={24} />
+            </p>
+            <p>
+              <strong>Qué hace Atendel con ella.</strong> {cuadroApp.puede.replace(/^Con un clic: ./, (c) => c.slice(-1).toLocaleUpperCase("es-MX"))}
+            </p>
+            <p className="pc-appf__meta">
+              {cuadroApp.agentes.map((a) => (
+                <AvatarAgente key={a} agente={a} tam={14} />
+              ))}
+              <span>La usa {nombresDe(cuadroApp.agentes)}</span>
+            </p>
+            <p>
+              <strong>Cómo se conecta.</strong> {comoSeConecta(cuadroApp, estadoDe(cuadroApp.id))}
+            </p>
+            {UN_CLIC.has(cuadroApp.id) ? <p className="pc-modal__nota">Lo que Atendel haga ahí (crear, cambiar o mandar algo) siempre espera tu aprobación.</p> : null}
+            {cuadroApp.requiereAprobacion && estadoDe(cuadroApp.id).estado !== "conectada" ? <p className="pc-modal__nota">{cuadroApp.requiereAprobacion}</p> : null}
+          </div>
+        ) : null}
       </Modal>
 
       {/* Falta configurar: qué poner en Vercel, en corto */}
@@ -1019,7 +1100,10 @@ function FilaApp({
       </span>
       <div className="pc-appf__textos">
         <h3 id={`${id}-nombre`} className="pc-appf__nombre">
-          <span>{app.nombre}</span>
+          {/* Tocar el renglón (no el «+») abre la ficha: qué es la app y qué hace Atendel con ella */}
+          <button type="button" className="pc-appf__abrir" onClick={() => alAbrir("info")} aria-haspopup="dialog" title={`Qué es ${app.nombre}`}>
+            {app.nombre}
+          </button>
           {estado.estado === "desconectada" || (lista && estado.estado === "conectada") ? null : (
             <span className={`pc-estado pc-estado--${insignia.tono}`}>{insignia.texto}</span>
           )}
