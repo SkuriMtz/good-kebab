@@ -71,3 +71,16 @@ describe("Notion y Canva con un clic (registro dinámico + PKCE)", () => {
     expect(res).toBe("Listo: Notion hizo «notion-create-pages». Enlace: https://www.notion.so/Mi-pagina-abc123");
   });
 });
+
+describe("Zapier con un clic", async () => {
+  const { zapierMcp } = await import("../src/lib/conexiones/proveedores/mcp-oauth");
+  it("se registra solo; sin recurso publicado no manda «resource»; todo lo que hace espera tu OK", async () => {
+    globalThis.fetch = (async () => json({ client_id: "zap_1" }, 201)) as typeof fetch;
+    const r = await zapierMcp.prepararAutorizacion!({ state: "s", redirectUri: "https://x/cb", codeChallenge: "c" });
+    const u = new URL(r.url);
+    expect(u.origin + u.pathname).toBe("https://mcp.zapier.com/oauth/authorize");
+    expect(u.searchParams.get("client_id")).toBe("zap_1");
+    expect(u.searchParams.has("resource")).toBe(false);
+    expect(zapierMcp.herramientas.find((h) => h.nombre === "zapier_hacer")!.hace?.categoriaDe?.({ herramienta: "gmail_send_email" })).toBe("nuevo");
+  });
+});

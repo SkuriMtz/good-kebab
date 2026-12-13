@@ -52,6 +52,7 @@ export const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   mailchimp: "Mailchimp",
   canva: "Canva",
   asana: "Asana",
+  zapier: "Zapier",
 };
 
 /* ---------------- Aleatorios y PKCE ---------------- */

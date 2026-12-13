@@ -14,7 +14,7 @@ import { meta } from "./proveedores/meta";
 import { microsoft } from "./proveedores/microsoft";
 // Notion, Canva y Asana con un clic por su servidor MCP oficial (proveedores/mcp-oauth.ts); el
 // adaptador viejo de Notion (proveedores/notion.ts, con su integración en Vercel) queda guardado
-import { asanaMcp as asana, canvaMcp as canva, notionMcp as notion } from "./proveedores/mcp-oauth";
+import { asanaMcp as asana, canvaMcp as canva, notionMcp as notion, zapierMcp as zapier } from "./proveedores/mcp-oauth";
 import { shopify } from "./proveedores/shopify";
 import { slack } from "./proveedores/slack";
 import { stripe } from "./proveedores/stripe";
@@ -114,6 +114,7 @@ export const ADAPTADORES: Record<Proveedor, Adaptador> = {
   mailchimp,
   canva,
   asana,
+  zapier,
 };
 
 export const adaptador = (p: Proveedor): Adaptador => ADAPTADORES[p];

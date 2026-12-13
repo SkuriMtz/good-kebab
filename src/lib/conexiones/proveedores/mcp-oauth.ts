@@ -7,7 +7,8 @@ import { ErrorProveedor, esquema, herramienta } from "./_comun-1";
 import { listarMcp, usarMcp, type ServidorMcp } from "./mcp";
 
 /**
- * APPS CON UN CLIC POR SU SERVIDOR MCP OFICIAL (Notion y Canva; Asana con su app).
+ * APPS CON UN CLIC POR SU SERVIDOR MCP OFICIAL (Notion, Canva y Zapier; Asana con su app). Con
+ * Zapier, una sola conexión trae las acciones que el dueño elija entre miles de apps.
  *
  * - Notion y Canva dejan que Atendel se registre solo (OAuth 2.1 con registro dinámico, RFC 7591)
  *   y con PKCE: la persona solo toca «Conectar» y da permiso; nada que configurar en Vercel.
@@ -31,7 +32,8 @@ type ConfigMcp = {
   prefijo: string;
   agentes: IdAgente[];
   servidor: string;
-  recurso: string;
+  /** El recurso exacto (RFC 8707), si el servidor lo publica. */
+  recurso?: string;
   autorizar: string;
   token: string;
   /** Registro dinámico; sin él, la app va con sus variables de Vercel. */
@@ -211,7 +213,7 @@ function herramientasDe(c: ConfigMcp): Herramienta[] {
 }
 
 export function adaptadorMcp(c: ConfigMcp): Adaptador {
-  const comunes = (cliente: { client_id: string; client_secret?: string }) => ({ ...conCliente(cliente), resource: c.recurso });
+  const comunes = (cliente: { client_id: string; client_secret?: string }) => ({ ...conCliente(cliente), ...(c.recurso ? { resource: c.recurso } : {}) });
   return {
     proveedor: c.proveedor,
     autenticacion: "oauth",
@@ -226,7 +228,7 @@ export function adaptadorMcp(c: ConfigMcp): Adaptador {
         state,
         code_challenge: codeChallenge,
         code_challenge_method: "S256",
-        resource: c.recurso,
+        ...(c.recurso ? { resource: c.recurso } : {}),
         ...(c.scopes?.length ? { scope: c.scopes.join(" ") } : {}),
       });
       return { url: `${c.autorizar}?${q}`, guardar: c.registro ? conCliente(cliente) : {} };
@@ -307,5 +309,21 @@ export const asanaMcp = adaptadorMcp({
   variables: ["ASANA_CLIENT_ID", "ASANA_CLIENT_SECRET"],
   enlaces: /^app\.asana\.com$/,
   // Sin lista confirmada de sus nombres: todo lo que hace en Asana espera tu aprobación
+  agregan: [],
+});
+
+/** Zapier: una conexión y Atendel usa las acciones que el dueño eligió en Zapier (miles de apps). Todo lo que hace, con su OK. */
+export const zapierMcp = adaptadorMcp({
+  proveedor: "zapier",
+  app: "zapier",
+  nombre: "Zapier",
+  prefijo: "zapier",
+  agentes: ["lola", "clara", "victor", "iris"],
+  servidor: "https://mcp.zapier.com/api/mcp/mcp",
+  autorizar: "https://mcp.zapier.com/oauth/authorize",
+  token: "https://mcp.zapier.com/api/v1/oauth/token",
+  registro: "https://mcp.zapier.com/api/v1/oauth/register",
+  enlaces: /^(?:[a-z0-9-]+\.)?zapier\.com$/,
+  // Las acciones las eligió el dueño entre miles de apps: no se puede saber qué hace cada una
   agregan: [],
 });

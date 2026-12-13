@@ -16,6 +16,7 @@ const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   notion: "Notion",
   canva: "Canva",
   asana: "Asana",
+  zapier: "Zapier",
   meta: "Meta",
   telegram: "Telegram",
   puentes: "Zapier, Make o n8n",

@@ -131,7 +131,8 @@ export type Proveedor =
   | "todoist"
   // Con un clic, por su servidor MCP oficial (OAuth con registro dinámico o con su app)
   | "canva"
-  | "asana";
+  | "asana"
+  | "zapier";
 
 export type IdApp =
   // Google (un cliente OAuth)
@@ -157,6 +158,7 @@ export type IdApp =
   | "telegram"
   | "automatizaciones"
   | "conector_mcp"
+  | "zapier"
   | "slack"
   // Agenda y reuniones
   | "calendly"
