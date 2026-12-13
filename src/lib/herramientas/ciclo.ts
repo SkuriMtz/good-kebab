@@ -12,14 +12,14 @@ import { ErrorApi, NOMBRE_PROVEEDOR } from "@/lib/conexiones/oauth";
  *    10 s cada una), y sus resultados vuelven al modelo truncados y marcados
  *    como DATOS, no instrucciones. Un error se le da al modelo con un texto
  *    amable para que se lo diga a la persona.
- * 4. Máximo 4 rondas de herramientas por mensaje; en la quinta llamada el
+ * 4. Máximo 8 rondas de herramientas por mensaje; en la novena llamada el
  *    modelo ya no puede pedir más (tool_choice none) y contesta.
  * El texto de cada ronda se une con un salto de párrafo: las marcas "@@id"
  * de los grupos siguen al principio de su línea.
  * Sin "server-only" a propósito: se prueba con un cliente de mentira.
  */
 
-export const MAX_RONDAS = 4;
+export const MAX_RONDAS = 8;
 export const TIEMPO_HERRAMIENTA_MS = 10_000;
 /** Lo más que recibe el modelo de una herramienta. */
 export const MAX_RESULTADO = 8000;

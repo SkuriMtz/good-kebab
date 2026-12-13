@@ -1,4 +1,6 @@
 import "server-only";
+import { ahoraEn } from "./ahora";
+import { modeloQueHace } from "./elegir-modelo";
 import Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { IDS_AGENTES } from "./agentes";
@@ -136,9 +138,10 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
   const { data: gastos } = await admin.from("trabajo_uso").select("costo").eq("owner_id", dueno).gte("creado_en", inicioSemana(aj.zonaHoraria));
   const gastado = (gastos ?? []).reduce((n, g) => n + (Number(g.costo) || 0), 0);
   // Al 80 % y al llegar al límite, te avisa (una vez por semana cada uno)
-  // Una que investiga en internet gasta más (modelo Avanzado y búsquedas): se aparta más
+  // Una que investiga en internet gasta más (modelo Avanzado y búsquedas): se aparta más; con Sonnet
+  // (planes con Avanzado), un poco más que con Rápido
   const conInternet = Boolean(t.internet);
-  const lleno = gastado + (conInternet ? 300_000 : 5_000) > cuenta.plan.trabajo.semana;
+  const lleno = gastado + (conInternet ? 300_000 : cuenta.plan.modelos.includes("avanzado") ? 20_000 : 5_000) > cuenta.plan.trabajo.semana;
   await avisarUsoTrabajo(admin, dueno, { gastado, limite: cuenta.plan.trabajo.semana, semana: inicioSemana(aj.zonaHoraria), lleno });
   if (lleno) return { hecho: false, motivo: "límite de la semana" };
 
@@ -219,17 +222,18 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
     },
   ];
   const gasto = new Gasto();
-  // Investigar en internet va con el modelo Avanzado (sus herramientas de internet son las completas) y con más tiempo
-  const modelo = conInternet ? MODELOS.avanzado : MODELOS.rapido;
+  // Investigar en internet va con el modelo Avanzado (sus herramientas de internet son las completas) y con más
+  // tiempo; lo demás, con el modelo que hace (Sonnet si el plan trae Avanzado)
+  const modelo = conInternet ? MODELOS.avanzado : modeloQueHace({ mensaje: t.instruccion, plan: cuenta.plan, uso: null });
   const pedir = (p: PeticionRonda) =>
     client.beta.messages.stream({ model: modelo.api, max_tokens: conInternet ? 16_000 : 4000, system, ...p, output_config: { effort: modelo.esfuerzo } });
   const control = new AbortController();
-  const reloj = setTimeout(() => control.abort(), conInternet ? 200_000 : 35_000);
+  const reloj = setTimeout(() => control.abort(), conInternet ? 200_000 : 60_000);
   let texto = "";
   try {
     await responderConHerramientas({
       pedir,
-      mensajes: [{ role: "user", content: [{ type: "text", text: `Ya toca: haz la tarea «${t.titulo}».`, cache_control: { type: "ephemeral" } }] }],
+      mensajes: [{ role: "user", content: [{ type: "text", text: `${ahoraEn(aj.zonaHoraria)}\n\nYa toca: haz la tarea «${t.titulo}».`, cache_control: { type: "ephemeral" } }] }],
       herramientas,
       alTexto: (d) => {
         texto += d;

@@ -110,6 +110,11 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 - Conexiones de apps: solo el servidor las escribe y lee `token_cifrado` (cliente de servicio en `src/lib/conexiones/tokens.ts`, migración 0033). Subidas a Storage con tipo exacto (lista permitida en los buckets, migración 0032).
 - Strix (prueba de seguridad con IA) corre a mano en GitHub Actions (`.github/workflows/strix.yml`), nunca contra la app real.
 
+## La IA de Atendel (13 dic, el dueño eligió «lista donde importa»)
+
+- Platicar y coordinar: Haiku 5.5 a esfuerzo medio. Hacer cosas en las apps (empleados del equipo, Rutinas, pedidos de hacer en el chat): Sonnet 5.5 (`MODELO_HACER`) en planes con Avanzado; lo pesado, Opus 5.5 (`src/lib/elegir-modelo.ts`). Plan gratis: Haiku.
+- Cada mensaje lleva la fecha y hora del negocio (`src/lib/ahora.ts`), el registro de acciones de la plática y, en el historial, lo que reportó el equipo. Hasta 8 rondas de herramientas; el encargo tiene su propio tope (90 s).
+
 ## Equipos (subagentes)
 
 **Cuidar el límite del dueño (17 nov, palabras del dueño: "intenta no gastarme tanto mi límite de 5 horas"):** por omisión trabaja directo, sin subagentes; nada de equipos en paralelo ni subagentes con Opus salvo que el dueño lo pida; pocas capturas y sin repetir verificaciones; mensajes cortos.

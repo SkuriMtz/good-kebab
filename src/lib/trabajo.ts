@@ -1,4 +1,5 @@
 import "server-only";
+import { ahoraEn } from "./ahora";
 import Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { IDS_AGENTES } from "./agentes";
@@ -190,6 +191,7 @@ async function revisarApps(
   dueno: string,
   negocio: string,
   gasto: Gasto,
+  zona: string,
 ): Promise<{ hallazgos: string; apps: string[] }> {
   const conexiones = await conexionesVigentes(admin, dueno);
   const apps = Array.from(
@@ -242,7 +244,7 @@ ${instruccionesHerramientas(IDS_AGENTES, herramientas, conexiones)}`,
           content: [
             {
               type: "text",
-              text: "Haz la revisión de hoy de todas mis apps conectadas.",
+              text: `${ahoraEn(zona)}\n\nHaz la revisión de hoy de todas mis apps conectadas.`,
               cache_control: { type: "ephemeral" },
             },
           ],
@@ -390,7 +392,7 @@ export async function trabajarPara(
 
   async function trabajarConDatos(): Promise<ResultadoTrabajo> {
     // Fase 1: las apps conectadas
-    const { hallazgos, apps } = await revisarApps(admin, dueno, negocio, gasto);
+    const { hallazgos, apps } = await revisarApps(admin, dueno, negocio, gasto, aj.zonaHoraria);
 
     // Solo si hay algo útil que hacer
     if (!hallazgos && !correos.length && !porAprobar && !conversaciones.length)

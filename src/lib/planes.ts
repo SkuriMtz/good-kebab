@@ -26,11 +26,23 @@ export type LimiteUso = { sesion: number; semana: number };
 
 /** Los modelos que se eligen en el chat. */
 export type IdModelo = "rapido" | "avanzado";
-export type ModeloApi = "claude-haiku-5-5" | "claude-opus-5-5";
-export const MODELOS: Record<IdModelo, { id: IdModelo; nombre: string; corto: string; detalle: string; aviso?: string; api: ModeloApi; esfuerzo: "low" | "medium" }> = {
-  rapido: { id: "rapido", nombre: "Rápido", corto: "Día a día", detalle: "Ayuda todos los días", api: "claude-haiku-5-5", esfuerzo: "low" },
+export type ModeloApi = "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-opus-5-5";
+/** Con qué modelo y cuánto piensa un turno. */
+export type ModeloTurno = { api: ModeloApi; esfuerzo: "low" | "medium" };
+// Rápido piensa a esfuerzo medio (no bajo): entiende mejor lo que le piden y pregunta lo que falta
+export const MODELOS: Record<IdModelo, { id: IdModelo; nombre: string; corto: string; detalle: string; aviso?: string } & ModeloTurno> = {
+  rapido: { id: "rapido", nombre: "Rápido", corto: "Día a día", detalle: "Ayuda todos los días", api: "claude-haiku-5-5", esfuerzo: "medium" },
   avanzado: { id: "avanzado", nombre: "Avanzado", corto: "Tareas pesadas", detalle: "Resuelve tareas pesadas", aviso: "Gasta más", api: "claude-opus-5-5", esfuerzo: "medium" },
 };
+/**
+ * Para HACER cosas en las apps (agendar, mandar, mover, cobrar…): Sonnet 5.5, mucho más capaz que
+ * Rápido y más ágil que Avanzado. Solo en los planes que traen Avanzado (src/lib/elegir-modelo.ts).
+ */
+export const MODELO_HACER: ModeloTurno = { api: "claude-sonnet-5-5", esfuerzo: "medium" };
+
+/** Sonnet y Opus tienen el respaldo del servidor (si declinan por un falso positivo, la API reintenta sola); Haiku no. */
+export const conRespaldo = (api: ModeloApi) => api !== "claude-haiku-5-5";
+
 export const esIdModelo = (v: unknown): v is IdModelo => v === "rapido" || v === "avanzado";
 
 export type Plan = {

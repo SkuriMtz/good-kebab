@@ -3,9 +3,9 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AGENTE_POR_ID, esIdAgente, type IdAgente } from "@/lib/agentes";
 import { ErrorArgs } from "@/lib/conexiones/http";
-import { elegirModelo } from "@/lib/elegir-modelo";
+import { modeloQueHace } from "@/lib/elegir-modelo";
 import type { EventoEquipo } from "@/lib/estado-chat";
-import { MODELOS, type Plan } from "@/lib/planes";
+import { conRespaldo, type Plan } from "@/lib/planes";
 import type { Gasto } from "@/lib/uso";
 import type { EstadoUso } from "@/lib/uso-estado";
 import { mensajeErrorIa, responderConHerramientas, type HerramientaChat, type PeticionRonda } from "./ciclo";
@@ -28,7 +28,7 @@ import { mensajeErrorIa, responderConHerramientas, type HerramientaChat, type Pe
  */
 
 /** Lo más que trabaja un empleado en un encargo (la ruta del chat vive 120 s). */
-export const TIEMPO_ENCARGO_MS = 60_000;
+export const TIEMPO_ENCARGO_MS = 90_000;
 const MAX_TAREA = 4000;
 const MAX_REPORTE = 4000;
 
@@ -48,6 +48,8 @@ export type OpcionesEquipo = {
   sistemaDe: (id: IdAgente, herramientas: HerramientaChat[]) => string;
   /** Fragmentos de los documentos del negocio para este mensaje ("" si no hay). */
   documentos?: string;
+  /** El día y la hora de ahora en la zona del negocio (para contar «mañana», «el jueves»…). */
+  ahora?: string;
   /** Cada evento de la tarjetita (va al stream si el cliente lo pidió). */
   avisar: (e: EventoEquipo) => void;
   /** En qué parte del texto de Atendel van las tarjetitas de este encargo. */
@@ -124,24 +126,25 @@ async function encargar(o: OpcionesEquipo, args: Record<string, unknown>, senal:
   let estado: "listo" | "error" = "listo";
   try {
     const herramientas = o.herramientasDe(agente);
-    const modelo = MODELOS[elegirModelo({ mensaje: tarea, plan: o.plan, uso: o.uso })];
+    // Hacer el trabajo: Sonnet (o Avanzado si es pesado; Rápido si el plan no trae más)
+    const modelo = modeloQueHace({ mensaje: tarea, plan: o.plan, uso: o.uso });
     const system = o.sistemaDe(agente, herramientas);
     const pedir = (p: PeticionRonda) =>
       o.client.beta.messages.stream({
-        max_tokens: 6000,
+        max_tokens: 16000,
         system: [{ type: "text" as const, cache_control: { type: "ephemeral" as const }, text: system }],
         ...p,
         model: modelo.api,
         output_config: { effort: modelo.esfuerzo },
-        // Solo Opus tiene el respaldo del servidor (si declina por un falso positivo, reintenta solo)
-        ...(modelo.api === "claude-opus-5-5" ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+        // Sonnet y Opus tienen el respaldo del servidor (si declinan por un falso positivo, reintentan solos)
+        ...(conRespaldo(modelo.api) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       });
     const { texto } = await responderConHerramientas({
       pedir,
       mensajes: [
         {
           role: "user" as const,
-          content: [...(o.documentos ? [{ type: "text" as const, text: o.documentos }] : []), { type: "text" as const, text: `Encargo de Atendel:\n${tarea}` }],
+          content: [...(o.documentos ? [{ type: "text" as const, text: o.documentos }] : []), { type: "text" as const, text: `${o.ahora ? `${o.ahora}\n\n` : ""}Encargo de Atendel:\n${tarea}` }],
         },
       ],
       herramientas,
