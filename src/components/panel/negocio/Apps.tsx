@@ -17,7 +17,6 @@ const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   canva: "Canva",
   asana: "Asana",
   zapier: "Zapier",
-  pipedream: "Más apps",
   meta: "Meta",
   telegram: "Telegram",
   puentes: "Zapier, Make o n8n",
@@ -127,7 +126,7 @@ const ERRORES_CONEXION: Record<string, string> = {
   guardar: "Se dio el permiso, pero no se pudo guardar la conexión. Vuelve a intentarlo.",
 };
 
-type TipoCuadro = "desconectar" | "configurar" | "demo" | "llave" | "dato" | "entrada" | "biblioteca";
+type TipoCuadro = "desconectar" | "configurar" | "demo" | "llave" | "dato" | "entrada";
 type Cuadro = { tipo: TipoCuadro; app: AppConectable } | null;
 
 /**
@@ -536,7 +535,6 @@ export function AppsNegocio({
 
       {/* Zapier, Make o n8n: la dirección secreta para que tus apps le avisen a Atendel */}
       <ModalEntrada abierto={cuadro?.tipo === "entrada"} alCerrar={() => setCuadro(null)} />
-      <ModalBiblioteca abierto={cuadro?.tipo === "biblioteca"} alCerrar={() => setCuadro(null)} />
 
       {/* /pruebalo: no hay permiso de verdad */}
       <Modal
@@ -776,233 +774,6 @@ function ModalEntrada({ abierto, alCerrar }: { abierto: boolean; alCerrar: () =>
   );
 }
 
-type AppBiblioteca = { slug: string; nombre: string; logo: string; descripcion: string };
-type CuentaBiblioteca = { id: string; slug: string; nombre: string; logo: string; sana: boolean };
-
-/** El logo de una app de la biblioteca (de Pipedream) o, si no trae, el ícono de «Más apps». */
-function LogoBiblioteca({ src }: { src: string }) {
-  return (
-    <span className="pc-appf__icono" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element -- logo chico de Pipedream (48 px) */}
-      <img src={src || LOGO_APP.mas_apps} alt="" width={18} height={18} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-    </span>
-  );
-}
-
-/**
- * «Más apps»: la biblioteca de más de 3,000 apps (Pipedream Connect). Buscas, tocas «Conectar»,
- * das el permiso de esa app en la página de Pipedream y regresas. Arriba, las que ya conectaste.
- */
-function ModalBiblioteca({ abierto, alCerrar }: { abierto: boolean; alCerrar: () => void }) {
-  const id = useId();
-  const [q, setQ] = useState("");
-  const [apps, setApps] = useState<AppBiblioteca[]>([]);
-  const [siguiente, setSiguiente] = useState<string | null>(null);
-  const [cuentas, setCuentas] = useState<CuentaBiblioteca[]>([]);
-  const [cargando, setCargando] = useState(false);
-  const [ocupada, setOcupada] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const pedido = useRef(0);
-
-  const leerCuentas = useCallback(async () => {
-    try {
-      const r = await fetch("/api/pipedream/cuentas", { cache: "no-store" });
-      const j = (await r.json().catch(() => null)) as { cuentas?: CuentaBiblioteca[]; error?: string } | null;
-      if (!r.ok) throw new Error(j?.error ?? "No se pudieron leer tus apps.");
-      setCuentas(j?.cuentas ?? []);
-    } catch (e) {
-      setError(mensajeDe(e, "No se pudieron leer tus apps."));
-    }
-  }, []);
-
-  const buscar = useCallback(async (texto: string, despues?: string) => {
-    const n = ++pedido.current;
-    setCargando(true);
-    setError(null);
-    try {
-      const qs = new URLSearchParams({ q: texto.trim(), ...(despues ? { despues } : {}) });
-      const r = await fetch(`/api/pipedream/apps?${qs}`, { cache: "no-store" });
-      const j = (await r.json().catch(() => null)) as { apps?: AppBiblioteca[]; siguiente?: string | null; error?: string } | null;
-      if (!r.ok) throw new Error(j?.error ?? "No se pudo buscar. Intenta de nuevo.");
-      if (n !== pedido.current) return;
-      setApps((antes) => (despues ? [...antes, ...(j?.apps ?? [])] : (j?.apps ?? [])));
-      setSiguiente(j?.siguiente ?? null);
-    } catch (e) {
-      if (n === pedido.current) setError(mensajeDe(e, "No se pudo buscar. Intenta de nuevo."));
-    } finally {
-      if (n === pedido.current) setCargando(false);
-    }
-  }, []);
-
-  // Al abrir: tus apps y las más populares; al escribir, busca (con una pausa corta)
-  useEffect(() => {
-    if (!abierto) return;
-    void leerCuentas();
-  }, [abierto, leerCuentas]);
-  useEffect(() => {
-    if (!abierto) return;
-    const t = window.setTimeout(() => void buscar(q), q ? 300 : 0);
-    return () => window.clearTimeout(t);
-  }, [abierto, q, buscar]);
-  useEffect(() => {
-    if (abierto) return;
-    setQ("");
-    setApps([]);
-    setSiguiente(null);
-    setError(null);
-  }, [abierto]);
-
-  async function conectar(slug: string) {
-    if (ocupada) return;
-    setOcupada(slug);
-    setError(null);
-    try {
-      const r = await fetch("/api/pipedream/conectar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app: slug }) });
-      const j = (await r.json().catch(() => null)) as { url?: string; error?: string } | null;
-      if (!r.ok || !j?.url || !j.url.startsWith("https://pipedream.com/")) throw new Error(j?.error ?? "No se pudo abrir el permiso. Intenta de nuevo.");
-      // El permiso de la app es en la página de Pipedream; al terminar regresa aquí
-      window.location.assign(j.url);
-    } catch (e) {
-      setError(mensajeDe(e, "No se pudo abrir el permiso. Intenta de nuevo."));
-      setOcupada(null);
-    }
-  }
-
-  async function quitar(c: CuentaBiblioteca) {
-    if (ocupada) return;
-    setOcupada(c.id);
-    setError(null);
-    try {
-      const r = await fetch(`/api/pipedream/cuentas?id=${encodeURIComponent(c.id)}`, { method: "DELETE" });
-      const j = (await r.json().catch(() => null)) as { error?: string } | null;
-      if (!r.ok) throw new Error(j?.error ?? `No se pudo quitar ${c.nombre}.`);
-      setCuentas((l) => l.filter((x) => x.id !== c.id));
-    } catch (e) {
-      setError(mensajeDe(e, `No se pudo quitar ${c.nombre}.`));
-    } finally {
-      setOcupada(null);
-    }
-  }
-
-  const conectadas = new Set(cuentas.map((c) => c.slug));
-
-  return (
-    <Modal
-      abierto={abierto}
-      alCerrar={alCerrar}
-      ancho="ancho"
-      titulo="Más apps"
-      descripcion="Busca entre más de 3,000 apps y conéctalas aquí mismo. Cada una te pide su permiso una vez; lo que Atendel haga en ellas espera tu OK."
-      pie={
-        <button type="button" className={claseBoton("fantasma")} onClick={alCerrar}>
-          Cerrar
-        </button>
-      }
-    >
-      <div className="pc-guia">
-        <span className="pc-apps__buscar">
-          <Icono nombre="buscar" tam={16} />
-          <input
-            id={`${id}-q`}
-            className="pc-campo__entrada"
-            type="search"
-            aria-label="Buscar una app"
-            placeholder="Busca una app: Facebook, Google Sheets, Calendly…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            maxLength={80}
-            autoComplete="off"
-          />
-        </span>
-
-        {cuentas.length ? (
-          <section aria-labelledby={`${id}-tuyas`}>
-            <Subtitulo id={`${id}-tuyas`}>Las que ya conectaste</Subtitulo>
-            <ul className="pc-apps pc-apps--lista">
-              {cuentas.map((c) => (
-                <li key={c.id} className="pc-appf">
-                  <LogoBiblioteca src={c.logo} />
-                  <div className="pc-appf__textos">
-                    <h3 className="pc-appf__nombre">
-                      <span>{c.nombre}</span>
-                      {c.sana ? null : <span className="pc-estado pc-estado--error">Falló</span>}
-                    </h3>
-                    <p className="pc-appf__puede">{c.sana ? "Conectada: tus agentes ya la pueden usar." : "La conexión dejó de funcionar: vuelve a conectarla."}</p>
-                  </div>
-                  <div className="pc-appf__accion">
-                    {c.sana ? (
-                      <button type="button" className={claseBoton("borde", true)} onClick={() => quitar(c)} disabled={Boolean(ocupada)} aria-busy={ocupada === c.id || undefined}>
-                        {ocupada === c.id ? <Giro /> : null}
-                        Quitar
-                      </button>
-                    ) : (
-                      <button type="button" className={claseBoton("principal", true)} onClick={() => conectar(c.slug)} disabled={Boolean(ocupada)}>
-                        Volver a conectar
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <section aria-labelledby={`${id}-todas`} aria-busy={cargando || undefined}>
-          <Subtitulo id={`${id}-todas`}>{q.trim() ? "Resultados" : "Las más usadas"}</Subtitulo>
-          {apps.length ? (
-            <ul className="pc-apps pc-apps--lista">
-              {apps.map((a) => (
-                <li key={a.slug} className="pc-appf">
-                  <LogoBiblioteca src={a.logo} />
-                  <div className="pc-appf__textos">
-                    <h3 className="pc-appf__nombre">
-                      <span>{a.nombre}</span>
-                    </h3>
-                    {a.descripcion ? (
-                      <p className="pc-appf__puede" title={a.descripcion}>
-                        {a.descripcion}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="pc-appf__accion">
-                    {conectadas.has(a.slug) ? (
-                      <span className="pc-estado pc-estado--exito">Conectada</span>
-                    ) : (
-                      <button type="button" className={claseBoton("borde", true)} onClick={() => conectar(a.slug)} disabled={Boolean(ocupada)} aria-busy={ocupada === a.slug || undefined} aria-label={`Conectar ${a.nombre}`}>
-                        {ocupada === a.slug ? <Giro /> : null}
-                        Conectar
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : cargando ? (
-            <p className="pc-modal__nota" role="status">
-              <Giro /> Buscando…
-            </p>
-          ) : (
-            <p className="pc-modal__nota">{q.trim() ? `No encontré «${q.trim()}». Prueba con otro nombre.` : "No hay apps para mostrar."}</p>
-          )}
-          {siguiente ? (
-            <button type="button" className={claseBoton("fantasma", true)} onClick={() => buscar(q, siguiente)} disabled={cargando}>
-              {cargando ? <Giro /> : null}
-              Ver más
-            </button>
-          ) : null}
-        </section>
-
-        {error ? (
-          <p className="pc-error pc-link__error" role="alert">
-            <Icono nombre="alerta" tam={14} />
-            {error}
-          </p>
-        ) : null}
-      </div>
-    </Modal>
-  );
-}
-
 function ModalLlave({ app, alCerrar, alGuardar }: { app?: AppConectable; alCerrar: () => void; alGuardar: (llave: string) => Promise<void> }) {
   const fuente = useFuenteNegocio();
   const id = useId();
@@ -1164,14 +935,6 @@ function FilaApp({
     if (!app.proveedor) return null;
     const clase = texto ? claseBoton("principal", true) : "pc-icono pc-appf__mas";
     const contenido = texto ? texto : <Icono nombre="mas" tam={16} />;
-    // «Más apps»: se abre la biblioteca (cada app se conecta ahí, con su permiso)
-    if (app.proveedor === "pipedream" && !demo) {
-      return (
-        <button type="button" className={clase} onClick={() => alAbrir("biblioteca")} aria-label={texto ? undefined : etiqueta("Abrir")} title={texto ? undefined : "Abrir la biblioteca"}>
-          {contenido}
-        </button>
-      );
-    }
     if (app.autenticacion === "llave" || demo || DATO_CONECTAR[app.proveedor]) {
       return (
         <button type="button" className={clase} onClick={() => alAbrir(app.autenticacion === "llave" ? "llave" : demo ? "demo" : "dato")} aria-label={texto ? undefined : etiqueta("Conectar")} title={texto ? undefined : "Conectar"}>
@@ -1195,12 +958,6 @@ function FilaApp({
           {app.id === "automatizaciones" ? (
             <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("entrada")} aria-describedby={`${id}-nombre`}>
               Dirección de entrada
-            </button>
-          ) : null}
-          {/* Más apps: la biblioteca para conectar otras o quitar alguna */}
-          {app.id === "mas_apps" ? (
-            <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("biblioteca")} aria-describedby={`${id}-nombre`}>
-              Abrir biblioteca
             </button>
           ) : null}
           <button type="button" className={claseBoton("borde", true)} onClick={() => alAbrir("desconectar")} aria-describedby={`${id}-nombre`}>
