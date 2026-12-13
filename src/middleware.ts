@@ -95,9 +95,17 @@ async function paginas(request: NextRequest, cabeceras: Headers) {
   // Si Supabase manda el código de inicio de sesión a la página principal
   // (pasa cuando la URL de retorno no está en su lista), lo pasamos al callback.
   if (pathname === "/") {
-    if (!searchParams.has("code")) return NextResponse.next({ request: { headers: cabeceras } });
+    if (searchParams.has("code")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/callback";
+      return NextResponse.redirect(url);
+    }
+    // Como GitHub: con tu sesión abierta, «/» es tu Atendel; sin sesión (la primera vez, quien no ha
+    // entrado y Google, que nunca trae cookies), el sitio. Con sesión, el sitio sigue en /conoce.
+    if (!conSesion(request)) return NextResponse.next({ request: { headers: cabeceras } });
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/callback";
+    url.pathname = "/panel";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 
@@ -115,6 +123,9 @@ async function paginas(request: NextRequest, cabeceras: Headers) {
   // Las demás páginas: solo la CSP, sin llamar a Supabase
   return NextResponse.next({ request: { headers: cabeceras } });
 }
+
+/** ¿Hay una sesión de Supabase en las cookies? Solo para decidir a dónde va «/»: el panel la verifica de verdad. */
+const conSesion = (request: NextRequest) => request.cookies.getAll().some((c) => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(c.name) && c.value.length > 20);
 
 /** El panel sigue en español aunque el sitio público esté en inglés. */
 function idiomaFijo(base: Headers) {

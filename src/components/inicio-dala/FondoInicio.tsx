@@ -21,7 +21,7 @@ export function FondoInicio() {
   // El inicio: en lugar del cerebro, el flujo de información (FlujoInfo) sobre polvo suelto; de
   // decisiones en adelante, las figuras de siempre
   const ruta = usePathname();
-  const inicio = ruta === "/";
+  const inicio = ruta === "/" || ruta === "/conoce";
   useEffect(() => {
     const html = document.documentElement;
     let tops: Partial<Record<EscenaInicio, number>> = {};

@@ -363,7 +363,7 @@ export function Barra({ inicio = false }: { inicio?: boolean }) {
           <nav className="menu-sitio__nav" aria-label={b.principal}>
             <ul className="menu-sitio__grandes">
               <li className="menu-sitio__entra" style={orden(1)}>
-                <Enlace href={inicio ? "#contenido" : "/"} className="menu-sitio__grande" actual={pathname === "/"} onClick={cerrar}>
+                <Enlace href={inicio ? "#contenido" : "/"} className="menu-sitio__grande" actual={pathname === "/" || pathname === "/conoce"} onClick={cerrar}>
                   {b.inicioMenu}
                 </Enlace>
               </li>

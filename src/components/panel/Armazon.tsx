@@ -592,7 +592,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
           {aviso ? <div className="pc-aviso-demo">{aviso}</div> : null}
           <div className="pc-menu__pie">
-            <MenuCuenta usuario={usuario} elementos={[{ id: "ajustes", etiqueta: "Ajustes", icono: "ajustes", alElegir: () => abrirAjustes(null) }, { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", alElegir: () => abrirAjustes("ayuda") }, ...cuenta]} />
+            <MenuCuenta usuario={usuario} elementos={[{ id: "ajustes", etiqueta: "Ajustes", icono: "ajustes", alElegir: () => abrirAjustes(null) }, { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", alElegir: () => abrirAjustes("ayuda") }, { id: "sitio", etiqueta: "Conoce Atendel", icono: "flecha-arriba-derecha", alElegir: () => routerAjustes.push("/conoce") }, ...cuenta]} />
             <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
               <Icono nombre="ajustes" tam={20} />
             </button>
