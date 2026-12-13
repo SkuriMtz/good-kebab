@@ -70,6 +70,8 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 
 20. (8 dic) **Ajustes:** probó 6 temas con pestañas adentro (Apariencia, Cuenta, Tu Atendel, Uso, Privacidad, Ayuda) y dijo «mejor el de hace rato». → Ajustes se queda como lista de temas en 4 bloques, sin pestañas dentro. Después pidió «nombres profesionales y los logos de un mismo tema»: Cuenta, Facturación, Uso · Apariencia, Personalización, Autonomía, Notificaciones · Integraciones, Equipo, Privacidad y seguridad · Ayuda, todos con íconos de línea de `Iconos.tsx` (nada de logos de colores en la lista).
 
+21. (13 dic) **Pidió preguntas con opciones en el chat (tarjeta con botones, como ChatGPT o Claude); al ver la muestra: «mejor lo de las opciones no… ya mucha complicación».** → Atendel pregunta en texto normal, una frase, solo lo que le falta. Nada de tarjetas de preguntas ni botones de opciones en el chat.
+
 ### Lo que se aprendió del historial (git log)
 - Hubo más de 10 rediseños (editorial "título de cine", "cuarto oscuro" nogal y crema, cuaderno de papel cálido, Dala negro/violeta/ámbar, escena 3D). Los que se rechazaron cambiaban el estilo pero no la composición: se sentían como la misma página con otra piel.
 - Efectos de adorno se quitaron por estorbar: fondo FlowField de la portada, el Dock, el menú lateral de ramas, nombres con TrueFocus. Están en `componentes-pendientes/`. → Un solo momento protagonista por pantalla.
