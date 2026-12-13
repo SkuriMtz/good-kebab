@@ -91,6 +91,49 @@ export function horaLocal(texto: string, zona: string): Date {
   return new Date(t);
 }
 
+/* ---------------- Citas que se repiten (Google Calendar y Outlook) ---------------- */
+
+export type CadaCuanto = "diario" | "semanal" | "cada_dos_semanas" | "mensual";
+/** Cada cuánto, hasta qué día (el instante del último y el día AAAA-MM-DD) o cuántas veces, y en palabras. */
+export type Repeticion = { cada: CadaCuanto; ultimo?: Date; hastaDia?: string; veces?: number; texto: string };
+
+/** Lo que el modelo manda para repetir una cita (las mismas tres llaves en Google y Outlook). */
+export const ESQUEMA_REPETIR = {
+  repetir: { type: "string", enum: ["diario", "semanal", "cada_dos_semanas", "mensual"], description: "Si se repite: «cada lunes» = semanal (el día sale de «inicio»)." },
+  hasta: { type: "string", description: "Con «repetir»: el último día, AAAA-MM-DD («hasta febrero» = el último día de febrero)." },
+  veces: { type: "integer", minimum: 2, maximum: 60, description: "Con «repetir», en lugar de «hasta»: cuántas veces." },
+} as const;
+
+const CADA = new Set<CadaCuanto>(["diario", "semanal", "cada_dos_semanas", "mensual"]);
+const MIN_MS = 60_000;
+
+/** Una cita que se repite: UNA sola en el calendario, con su regla. Como mucho un año o 60 veces. */
+export function leerRepeticion(args: Record<string, unknown>, inicio: Date, zona: string): Repeticion | null {
+  const r = argTexto(args, "repetir", { max: 20 });
+  if (!r) return null;
+  if (!CADA.has(r as CadaCuanto)) throw new ErrorArgs('"repetir" tiene que ser diario, semanal, cada_dos_semanas o mensual.');
+  const cada = r as CadaCuanto;
+  const dia = new Intl.DateTimeFormat("es-MX", { timeZone: zona, weekday: "long" }).format(inicio);
+  const frase = cada === "diario" ? "todos los días" : cada === "semanal" ? `cada ${dia}` : cada === "cada_dos_semanas" ? `cada dos semanas (${dia})` : "cada mes";
+  const hasta = argTexto(args, "hasta", { max: 10 });
+  if (hasta) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta)) throw new ErrorArgs('"hasta" va como AAAA-MM-DD (por ejemplo 2027-02-28).');
+    const ultimo = horaLocal(`${hasta}T23:59`, zona);
+    if (ultimo.getTime() <= inicio.getTime()) throw new ErrorArgs('"hasta" tiene que ser después del primer día.');
+    if (ultimo.getTime() - inicio.getTime() > 366 * 24 * 60 * MIN_MS) throw new ErrorArgs("Una cita se puede repetir como máximo un año.");
+    const fecha = new Intl.DateTimeFormat("es-MX", { timeZone: zona, day: "numeric", month: "short", year: "numeric" }).format(ultimo);
+    return { cada, ultimo, hastaDia: hasta, texto: `${frase}, hasta el ${fecha}` };
+  }
+  const veces = argNumero(args, "veces", { min: 2, max: 60, omision: 0 });
+  if (!veces) throw new ErrorArgs('Dime hasta cuándo se repite ("hasta", AAAA-MM-DD) o cuántas veces ("veces").');
+  return { cada, veces, texto: `${frase}, ${veces} veces` };
+}
+
+/** El día AAAA-MM-DD de un instante en la zona de la cuenta. */
+export function diaEnZona(d: Date, zona: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
 /** Un instante en palabras, en la zona de la cuenta ("vie 20 nov, 10:00"). */
 export function enZona(d: Date, zona: string, conDia = true): string {
   return new Intl.DateTimeFormat("es-MX", {

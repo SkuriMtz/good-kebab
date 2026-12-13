@@ -1,12 +1,14 @@
 import type { Adaptador } from "@/lib/nucleo-tipos";
 import { ErrorProveedor, argEntero, argTexto, consulta, esquema, herramienta, linea, pedirJson, unir } from "./_comun-1";
 import { argDia, dinero, fecha3, isoMx, llaveRechazada } from "./_comun-3";
+import { argTexto as txt } from "../http";
+import { argCorreo, argMonto, argMoneda, argTelefono, enviarJson, pesos } from "./_escribe";
 
 /**
  * HOLDED (por llave; API v2, holded.com/es/desarrolladores, nov 2026; la v1
  * con el encabezado "key" quedó obsoleta):
- * - La persona crea una clave en Holded → Ajustes → API (con permisos de
- *   solo lectura) y la pega.
+ * - La persona crea una clave en Holded → Ajustes → API (de lectura, o
+ *   también de escritura para que Atendel haga cosas) y la pega.
  * - "Authorization: Bearer <clave>". Base https://api.holded.com/api/v2.
  * - Valida con GET /account (permiso account:info.read); si la clave no
  *   tiene ese permiso, con GET /invoices?limit=1.
@@ -14,6 +16,12 @@ import { argDia, dinero, fecha3, isoMx, llaveRechazada } from "./_comun-3";
  *   GET /invoices (sales:invoices.read), /contacts y /contacts/search
  *   (contacts:contacts.read), /estimates, /sales-orders, /proformas,
  *   /sales-receipts y /waybills.
+ * - HACE (con permisos de escritura en la clave; siguen «Qué hace solo»):
+ *   POST /contacts (contacts:contacts.write) con su nota, POST /estimates
+ *   (sales:estimates.write) y POST /invoices (sales:invoices.write; dinero:
+ *   siempre espera el OK del dueño). El cliente se busca por su nombre exacto
+ *   (un solo resultado) y va por contact_id; los conceptos van en items
+ *   (name, units, price), sin impuestos (se agregan en Holded si aplican).
  * - No hay API para revocar la clave: se borra en Ajustes → API.
  */
 
@@ -26,7 +34,7 @@ function api<T>(clave: string, ruta: string, params: Record<string, string | num
     senal,
     interpretar: (estado) => {
       if (estado === 401) return "Holded ya no reconoce la clave. Vuelve a pegarla en Tu negocio › Apps.";
-      if (estado === 403) return "La clave de Holded no tiene permiso para ver esto. Dale permiso de lectura en Holded → Ajustes → API.";
+      if (estado === 403) return "La clave de Holded no tiene permiso para esto. Dale el permiso en Holded → Ajustes → API.";
       return undefined;
     },
   });
@@ -82,6 +90,151 @@ function lineaDocumento(d: Documento): string {
   )}`;
 }
 
+/* ---------------- Lo que HACE ---------------- */
+
+const SIN_PERMISO = "La clave de Holded no tiene permiso para hacer esto. En Holded → Ajustes → API dale permiso de escritura (contactos, presupuestos o facturas) o crea otra clave, y pégala de nuevo en Tu negocio › Apps.";
+
+function holdedHace<T>(clave: string, ruta: string, cuerpo: unknown, senal: AbortSignal) {
+  return enviarJson<T>(NOMBRE, `${API}${ruta}`, { autorizacion: `Bearer ${clave}`, cuerpo, senal, permiso: SIN_PERMISO });
+}
+
+/** El cliente por su nombre exacto: uno solo (si hay varios o ninguno, no se adivina). */
+async function contactoPorNombre(clave: string, nombre: string, senal: AbortSignal): Promise<{ id: string; nombre: string }> {
+  const r = await api<Pagina<Contacto>>(clave, "/contacts/search", { name: nombre, limit: 10 }, senal);
+  const exactos = (r.items ?? []).filter((c) => c.id && (c.name ?? "").trim().toLowerCase() === nombre.trim().toLowerCase());
+  if (exactos.length !== 1)
+    throw new ErrorProveedor(exactos.length ? `Hay ${exactos.length} contactos llamados «${linea(nombre, 60)}» en Holded: dime cuál (su correo o teléfono).` : `No encontré a «${linea(nombre, 60)}» en Holded. Escribe su nombre exacto, o guárdalo primero como contacto.`);
+  return { id: String(exactos[0].id), nombre: linea(exactos[0].name, 100) };
+}
+
+/** Los conceptos de un presupuesto o una factura (hasta 10): nombre, cantidad y precio por unidad. */
+type Concepto = { nombre: string; cantidad: number; precio: number };
+function argConceptos(args: Record<string, unknown>): Concepto[] {
+  const crudos = Array.isArray(args.conceptos) ? args.conceptos : [];
+  if (!crudos.length) throw new ErrorProveedor("Faltan los «conceptos»: qué se cobra, cuántos y a qué precio.");
+  if (crudos.length > 10) throw new ErrorProveedor("Como máximo 10 conceptos por documento.");
+  return crudos.map((c, i) => {
+    const o = (c && typeof c === "object" ? c : {}) as Record<string, unknown>;
+    const nombre = txt(o, "nombre", { requerido: true, max: 200 });
+    const cantidad = Number(o.cantidad ?? 1);
+    if (!Number.isFinite(cantidad) || cantidad <= 0 || cantidad > 10_000) throw new ErrorProveedor(`La cantidad del concepto ${i + 1} no es válida.`);
+    return { nombre, cantidad: Math.round(cantidad * 100) / 100, precio: argMonto(o, "precio") };
+  });
+}
+const totalDe = (cs: Concepto[]) => Math.round(cs.reduce((n, c) => n + c.cantidad * c.precio, 0) * 100) / 100;
+const listaConceptos = (cs: Concepto[], moneda: string) => cs.map((c) => `${c.cantidad} × ${linea(c.nombre, 60)} (${pesos(c.precio, moneda)})`).join(", ");
+const ESQUEMA_CONCEPTOS = {
+  type: "array",
+  maxItems: 10,
+  items: {
+    type: "object",
+    properties: { nombre: { type: "string" }, cantidad: { type: "number", description: "Por omisión 1." }, precio: { type: "number", description: "Precio por unidad, sin impuestos." } },
+    required: ["nombre", "precio"],
+    additionalProperties: false,
+  },
+} as const;
+const hoyMx = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
+const holdedContacto = herramienta({
+  nombre: "holded_crear_contacto",
+  descripcion: "GUARDA un contacto nuevo en Holded (cliente o prospecto): nombre, correo, teléfono, RFC o NIF y una nota opcional.",
+  app: "holded",
+  agentes: ["iris", "victor"],
+  proveedor: NOMBRE,
+  esquema: esquema(
+    {
+      nombre: { type: "string" },
+      tipo: { type: "string", enum: ["cliente", "prospecto"], description: "Por omisión cliente." },
+      correo: { type: "string" },
+      telefono: { type: "string" },
+      rfc: { type: "string", description: "RFC o NIF (opcional)." },
+      nota: { type: "string", description: "Una nota para el contacto (opcional)." },
+    },
+    ["nombre"],
+  ),
+  hace: { categoria: "apps", resumen: (args) => `Guardar a «${linea(txt(args, "nombre", { requerido: true, max: 120 }), 60)}» como ${args.tipo === "prospecto" ? "prospecto" : "cliente"} en Holded` },
+  async ejecutar(args, ctx) {
+    const nombre = txt(args, "nombre", { requerido: true, max: 120 });
+    const correo = argCorreo(args);
+    const telefono = argTelefono(args);
+    const rfc = txt(args, "rfc", { max: 20 }).toUpperCase();
+    if (rfc && !/^[A-Z0-9Ñ&-]{8,20}$/.test(rfc)) throw new ErrorProveedor("Ese RFC o NIF no tiene la forma correcta.");
+    const nota = txt(args, "nota", { max: 1000 });
+    const t = await ctx.token();
+    await holdedHace(
+      t.access_token,
+      "/contacts",
+      {
+        name: nombre,
+        type: args.tipo === "prospecto" ? "lead" : "client",
+        ...(correo ? { email: correo } : {}),
+        ...(telefono ? { mobile: telefono } : {}),
+        ...(rfc ? { vat_number: rfc } : {}),
+        ...(nota ? { notes: [{ name: "Nota de Atendel", description: nota }] } : {}),
+      },
+      ctx.senal,
+    );
+    return `Listo: guardé a «${linea(nombre, 120)}» en Holded.`;
+  },
+});
+
+function documentoHolded(tipo: "presupuesto" | "factura") {
+  const ruta = tipo === "presupuesto" ? "/estimates" : "/invoices";
+  return herramienta({
+    nombre: tipo === "presupuesto" ? "holded_crear_presupuesto" : "holded_crear_factura",
+    descripcion:
+      tipo === "presupuesto"
+        ? "CREA un presupuesto en Holded para un contacto que ya existe (por su nombre exacto), con sus conceptos (nombre, cantidad y precio). No lo manda: queda en Holded para revisarlo y enviarlo."
+        : "CREA una factura de venta en Holded para un contacto que ya existe (por su nombre exacto), con sus conceptos. Es dinero: siempre espera el OK del dueño. No la manda: queda en Holded.",
+    app: "holded",
+    agentes: ["iris", "victor"],
+    proveedor: NOMBRE,
+    esquema: esquema(
+      {
+        cliente: { type: "string", description: "Nombre exacto del contacto en Holded." },
+        conceptos: ESQUEMA_CONCEPTOS,
+        moneda: { type: "string", description: "MXN, EUR, USD… (por omisión, la de tu cuenta de Holded)." },
+        dias_para_pagar: { type: "integer", minimum: 0, maximum: 90 },
+        nota: { type: "string", description: "Una nota para el documento (opcional)." },
+      },
+      ["cliente", "conceptos"],
+    ),
+    hace: {
+      categoria: tipo === "presupuesto" ? "apps" : "dinero",
+      resumen(args) {
+        const cs = argConceptos(args);
+        const moneda = args.moneda ? argMoneda(args) : "MXN";
+        return `Crear en Holded ${tipo === "presupuesto" ? "un presupuesto" : "una factura"} por ${pesos(totalDe(cs), moneda)} para ${linea(txt(args, "cliente", { requerido: true, max: 120 }), 60)}: ${listaConceptos(cs, moneda)}`;
+      },
+    },
+    async ejecutar(args, ctx) {
+      const cliente = txt(args, "cliente", { requerido: true, max: 120 });
+      const cs = argConceptos(args);
+      const moneda = args.moneda ? argMoneda(args) : "";
+      const dias = Number.isInteger(Number(args.dias_para_pagar)) ? Math.min(90, Math.max(0, Number(args.dias_para_pagar))) : 0;
+      const nota = txt(args, "nota", { max: 1000 });
+      const t = await ctx.token();
+      const c = await contactoPorNombre(t.access_token, cliente, ctx.senal);
+      const hoy = hoyMx();
+      const vence = new Date(Date.parse(`${hoy}T12:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10);
+      const r = await holdedHace<{ id?: string }>(
+        t.access_token,
+        ruta,
+        {
+          contact_id: c.id,
+          date: hoy,
+          due_date: vence,
+          ...(moneda ? { currency: moneda } : {}),
+          ...(nota ? { notes: nota } : {}),
+          items: cs.map((x) => ({ name: x.nombre, type: "service", units: x.cantidad, price: x.precio.toFixed(2) })),
+        },
+        ctx.senal,
+      );
+      return `Listo: creé en Holded ${tipo === "presupuesto" ? "el presupuesto" : "la factura"} por ${pesos(totalDe(cs), moneda || "MXN")}${moneda ? "" : " (en la moneda de tu cuenta)"} para ${c.nombre}, sin impuestos (agrégalos en Holded si aplican).${r.id ? ` (id ${linea(r.id, 40)})` : ""}`;
+    },
+  });
+}
+
 function filtrosFecha(args: Record<string, unknown>) {
   const desde = argDia(args, "desde");
   const hasta = argDia(args, "hasta");
@@ -119,6 +272,9 @@ export const adaptador: Adaptador = {
   },
 
   herramientas: [
+    holdedContacto,
+    documentoHolded("presupuesto"),
+    documentoHolded("factura"),
     herramienta({
       nombre: "holded_facturas",
       descripcion:

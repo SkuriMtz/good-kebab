@@ -1,5 +1,5 @@
 import type { ContextoHerramienta, Herramienta, IdApp } from "@/lib/nucleo-tipos";
-import { argCorreos, argNumero, argTexto, enZona, ErrorArgs, ErrorPermiso, horaLocal, linea, pedirJson } from "../http";
+import { argCorreos, argNumero, argTexto, enZona, ErrorArgs, ErrorPermiso, ESQUEMA_REPETIR, horaLocal, leerRepeticion, linea, pedirJson, type CadaCuanto } from "../http";
 import { ErrorApi, scopesDeTexto } from "../oauth";
 import { enlaceDarPermiso, puedeEscribir } from "../permisos-google";
 
@@ -63,33 +63,14 @@ type EventoG = {
 type Repetir = { regla: string; texto: string };
 type Cita = { titulo: string; inicio: Date; fin: Date; descripcion: string; lugar: string; invitados: string[]; aunqueChoque: boolean; repetir: Repetir | null };
 
-const FRECUENCIAS: Record<string, string> = { diario: "DAILY", semanal: "WEEKLY", cada_dos_semanas: "WEEKLY;INTERVAL=2", mensual: "MONTHLY" };
+const FRECUENCIAS: Record<CadaCuanto, string> = { diario: "DAILY", semanal: "WEEKLY", cada_dos_semanas: "WEEKLY;INTERVAL=2", mensual: "MONTHLY" };
 
-/** Una cita que se repite (cada lunes hasta febrero…): UNA sola en Google Calendar, con su regla. Como mucho un año o 60 veces. */
+/** La regla de Google Calendar (RRULE) para una cita que se repite. */
 function leerRepetir(args: Record<string, unknown>, inicio: Date, zona: string): Repetir | null {
-  const r = argTexto(args, "repetir", { max: 20 });
+  const r = leerRepeticion(args, inicio, zona);
   if (!r) return null;
-  const freq = FRECUENCIAS[r];
-  if (!freq) throw new ErrorArgs('"repetir" tiene que ser diario, semanal, cada_dos_semanas o mensual.');
-  const hasta = argTexto(args, "hasta", { max: 10 });
-  let fin: string;
-  let cuanto: string;
-  if (hasta) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta)) throw new ErrorArgs('"hasta" va como AAAA-MM-DD (por ejemplo 2027-02-28).');
-    const ultimo = horaLocal(`${hasta}T23:59`, zona);
-    if (ultimo.getTime() <= inicio.getTime()) throw new ErrorArgs('"hasta" tiene que ser después del primer día.');
-    if (ultimo.getTime() - inicio.getTime() > 366 * 24 * 60 * MIN) throw new ErrorArgs("Una cita se puede repetir como máximo un año.");
-    fin = `;UNTIL=${ultimo.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`;
-    cuanto = `hasta el ${new Intl.DateTimeFormat("es-MX", { timeZone: zona, day: "numeric", month: "short", year: "numeric" }).format(ultimo)}`;
-  } else {
-    const veces = argNumero(args, "veces", { min: 2, max: 60, omision: 0 });
-    if (!veces) throw new ErrorArgs('Dime hasta cuándo se repite ("hasta", AAAA-MM-DD) o cuántas veces ("veces").');
-    fin = `;COUNT=${veces}`;
-    cuanto = `${veces} veces`;
-  }
-  const dia = new Intl.DateTimeFormat("es-MX", { timeZone: zona, weekday: "long" }).format(inicio);
-  const cada = r === "diario" ? "todos los días" : r === "semanal" ? `cada ${dia}` : r === "cada_dos_semanas" ? `cada dos semanas (${dia})` : "cada mes";
-  return { regla: `RRULE:FREQ=${freq}${fin}`, texto: `${cada}, ${cuanto}` };
+  const fin = r.ultimo ? `;UNTIL=${r.ultimo.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}` : `;COUNT=${r.veces}`;
+  return { regla: `RRULE:FREQ=${FRECUENCIAS[r.cada]}${fin}`, texto: r.texto };
 }
 
 /** ¿Con esos argumentos la cita manda invitaciones? Si no se entienden, se toma como que sí (lo más seguro). */
@@ -193,9 +174,7 @@ const crearCita: Herramienta = {
       lugar: { type: "string" },
       invitados: { type: "array", items: { type: "string" }, description: "Correos a invitar (Google les manda la invitación)." },
       aunque_choque: { type: "boolean", description: "true solo si el dueño quiere crearla aunque choque con otra." },
-      repetir: { type: "string", enum: ["diario", "semanal", "cada_dos_semanas", "mensual"], description: "Si se repite: «cada lunes» = semanal (el día sale de «inicio»)." },
-      hasta: { type: "string", description: "Con «repetir»: el último día, AAAA-MM-DD («hasta febrero» = el último día de febrero)." },
-      veces: { type: "integer", minimum: 2, maximum: 60, description: "Con «repetir», en lugar de «hasta»: cuántas veces." },
+      ...ESQUEMA_REPETIR,
     },
     required: ["titulo", "inicio"],
     additionalProperties: false,

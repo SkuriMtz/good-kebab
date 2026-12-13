@@ -102,7 +102,7 @@ const PASOS_LLAVE: Partial<Record<Proveedor, string[]>> = {
   openpay: ["En tu panel de Openpay, entra a Configuración → Llaves de API.", "Pégalas aquí así: MerchantID:llave privada (sk_…)."],
   facturama: ["Usa el usuario y la contraseña de tu cuenta de API de Facturama (no la de tu correo).", "Pégalos aquí así: usuario:contraseña. Atendel solo lee tus facturas: no timbra ni cancela."],
   alegra: ["En Alegra, entra a Configuración → Integraciones → API y copia tu token.", "Pégalo aquí junto con tu correo, así: correo:token."],
-  holded: ["En Holded, entra a Configuración → Desarrolladores y crea una clave de API.", "Cópiala y pégala aquí."],
+  holded: ["En Holded, entra a Ajustes → API y crea una clave. Para que Atendel también guarde contactos y cree presupuestos y facturas, dale permiso de escritura.", "Cópiala y pégala aquí."],
 };
 
 

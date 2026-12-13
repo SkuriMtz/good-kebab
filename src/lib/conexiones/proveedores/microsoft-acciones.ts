@@ -1,5 +1,5 @@
 import type { ContextoHerramienta, Herramienta } from "@/lib/nucleo-tipos";
-import { argCorreos, argNumero, argTexto, enZona, ErrorArgs, ErrorPermiso, horaLocal, linea, pedirJson } from "../http";
+import { argCorreos, argNumero, argTexto, diaEnZona, enZona, ErrorArgs, ErrorPermiso, ESQUEMA_REPETIR, horaLocal, leerRepeticion, linea, pedirJson, type Repeticion } from "../http";
 import { ErrorApi } from "../oauth";
 
 /**
@@ -62,7 +62,57 @@ async function ocupado(ctx: ContextoHerramienta, desde: Date, hasta: Date, ignor
 const choque = (lista: { inicio: Date; fin: Date }[], zona: string) =>
   `a esa hora ya hay ${lista.length === 1 ? "otro evento" : `${lista.length} eventos`} (${lista.map((x) => horas(x.inicio, x.fin, zona)).join(", ")})`;
 
-type Cita = { titulo: string; inicio: Date; fin: Date; descripcion: string; lugar: string; invitados: string[]; aunqueChoque: boolean };
+type Cita = { titulo: string; inicio: Date; fin: Date; descripcion: string; lugar: string; invitados: string[]; aunqueChoque: boolean; repetir: Repeticion | null };
+
+const DIAS_GRAPH = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/** Las zonas de México (y algunas más) con su nombre de Windows, que es el que Graph entiende seguro. */
+const ZONA_WINDOWS: Record<string, string> = {
+  "America/Mexico_City": "Central Standard Time (Mexico)",
+  "America/Monterrey": "Central Standard Time (Mexico)",
+  "America/Merida": "Central Standard Time (Mexico)",
+  "America/Bahia_Banderas": "Central Standard Time (Mexico)",
+  "America/Chihuahua": "Central Standard Time (Mexico)",
+  "America/Matamoros": "Central Standard Time",
+  "America/Cancun": "Eastern Standard Time (Mexico)",
+  "America/Mazatlan": "Mountain Standard Time (Mexico)",
+  "America/Hermosillo": "US Mountain Standard Time",
+  "America/Tijuana": "Pacific Standard Time (Mexico)",
+  "America/Bogota": "SA Pacific Standard Time",
+  "America/Chicago": "Central Standard Time",
+  "America/New_York": "Eastern Standard Time",
+  "America/Los_Angeles": "Pacific Standard Time",
+  "Europe/Madrid": "Romance Standard Time",
+};
+
+/** La hora local (AAAA-MM-DDTHH:MM:SS) de un instante en la zona. */
+const horaEnZona = (d: Date, zona: string) => `${diaEnZona(d, zona)}T${new Intl.DateTimeFormat("en-GB", { timeZone: zona, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(d)}`;
+
+/**
+ * Inicio y fin de una cita que se repite: en la hora local con su zona (así sigue a la misma hora y el
+ * mismo día de la semana); si la zona no tiene nombre de Windows, todo en UTC (el día también sale en UTC).
+ */
+function horarioRepetido(c: Cita, zona: string) {
+  const win = ZONA_WINDOWS[zona];
+  return win
+    ? { zonaDias: zona, start: { dateTime: horaEnZona(c.inicio, zona), timeZone: win }, end: { dateTime: horaEnZona(c.fin, zona), timeZone: win } }
+    : { zonaDias: "UTC", start: utc(c.inicio), end: utc(c.fin) };
+}
+
+/** La repetición como la pide Graph: patrón (cada cuánto) y rango (desde el primer día, hasta un día o tantas veces). */
+function recurrencia(r: Repeticion, inicio: Date, zona: string) {
+  const primerDia = diaEnZona(inicio, zona);
+  const diaSemana = DIAS_GRAPH[new Date(`${primerDia}T12:00:00Z`).getUTCDay()];
+  const patron =
+    r.cada === "diario"
+      ? { type: "daily", interval: 1 }
+      : r.cada === "mensual"
+        ? { type: "absoluteMonthly", interval: 1, dayOfMonth: Number(primerDia.slice(8, 10)) }
+        : { type: "weekly", interval: r.cada === "cada_dos_semanas" ? 2 : 1, daysOfWeek: [diaSemana], firstDayOfWeek: "sunday" };
+  const ultimoDia = r.ultimo ? diaEnZona(r.ultimo, zona) : "";
+  const rango = ultimoDia ? { type: "endDate", startDate: primerDia, endDate: ultimoDia } : { type: "numbered", startDate: primerDia, numberOfOccurrences: r.veces };
+  return { pattern: patron, range: rango };
+}
 
 /** ¿Con esos argumentos la cita manda invitaciones? Si no se entienden, se toma como que sí (lo más seguro). */
 function conInvitados(args: Record<string, unknown>): boolean {
@@ -89,6 +139,7 @@ function leerCita(args: Record<string, unknown>, zona: string): Cita {
     lugar: argTexto(args, "lugar", { max: 200 }),
     invitados: argCorreos(args, "invitados"),
     aunqueChoque: args.aunque_choque === true,
+    repetir: leerRepeticion(args, inicio, zona),
   };
 }
 
@@ -132,7 +183,7 @@ const ESQUEMA_CUAL = {
 const crearCita: Herramienta = {
   nombre: "outlook_calendar_crear_evento",
   descripcion:
-    "CREA una cita o evento en el calendario de Outlook del dueño. Revisa sola que no choque (si choca, no la crea y dice a qué horas está ocupado; para crearla de todos modos, vuelve a llamarla con aunque_choque: true). No hace falta ver la agenda antes. Hora local, AAAA-MM-DDTHH:MM.",
+    "CREA una cita o evento en el calendario de Outlook del dueño. Revisa sola que no choque (si choca, no la crea y dice a qué horas está ocupado; para crearla de todos modos, vuelve a llamarla con aunque_choque: true). No hace falta ver la agenda antes. Hora local, AAAA-MM-DDTHH:MM. Si se repite («cada lunes hasta febrero»), es UNA sola llamada con «repetir» y «hasta» (inicio = el primer día): nunca crees una por una.",
   app: "outlook_calendar",
   agentes: ["lola"],
   esquema: {
@@ -146,6 +197,7 @@ const crearCita: Herramienta = {
       lugar: { type: "string" },
       invitados: { type: "array", items: { type: "string" }, description: "Correos a invitar (Outlook les manda la invitación)." },
       aunque_choque: { type: "boolean" },
+      ...ESQUEMA_REPETIR,
     },
     required: ["titulo", "inicio"],
     additionalProperties: false,
@@ -158,7 +210,7 @@ const crearCita: Herramienta = {
     textoQueSale: (args) => (conInvitados(args) ? [args.titulo, args.descripcion, args.lugar].filter((x) => typeof x === "string").join("\n") : ""),
     resumen(args, zona) {
       const c = leerCita(args, zona);
-      return `Crear «${linea(c.titulo, 80)}» el ${horas(c.inicio, c.fin, zona)} en tu calendario de Outlook${c.invitados.length ? ` e invitar a ${c.invitados.join(", ")}` : ""}`;
+      return `Crear «${linea(c.titulo, 80)}» el ${horas(c.inicio, c.fin, zona)}${c.repetir ? ` y que se repita ${c.repetir.texto}` : ""} en tu calendario de Outlook${c.invitados.length ? ` e invitar a ${c.invitados.join(", ")}` : ""}`;
     },
   },
   async ejecutar(args, ctx) {
@@ -176,14 +228,18 @@ const crearCita: Herramienta = {
           subject: c.titulo,
           ...(c.descripcion ? { body: { contentType: "Text", content: c.descripcion } } : {}),
           ...(c.lugar ? { location: { displayName: c.lugar } } : {}),
-          start: utc(c.inicio),
-          end: utc(c.fin),
+          ...(c.repetir
+            ? (() => {
+                const h = horarioRepetido(c, zona);
+                return { start: h.start, end: h.end, recurrence: recurrencia(c.repetir, c.inicio, h.zonaDias) };
+              })()
+            : { start: utc(c.inicio), end: utc(c.fin) }),
           ...(c.invitados.length ? { attendees: c.invitados.map((address) => ({ emailAddress: { address }, type: "required" })) } : {}),
         },
       });
       // El id completo (sin cortar): con él Atendel reconoce la cita si la mueves o la borras en Outlook
       const id = typeof ev.id === "string" && /^[A-Za-z0-9_=+/!.-]{5,200}$/.test(ev.id) ? ev.id : "";
-      return `Listo: quedó «${linea(c.titulo, 120)}» el ${horas(c.inicio, c.fin, zona)} en el calendario de Outlook${c.invitados.length ? `, con invitación a ${c.invitados.join(", ")}` : ""}.${id ? ` (id ${id})` : ""}`;
+      return `Listo: quedó «${linea(c.titulo, 120)}» el ${horas(c.inicio, c.fin, zona)}${c.repetir ? ` y se repite ${c.repetir.texto}` : ""} en el calendario de Outlook${c.invitados.length ? `, con invitación a ${c.invitados.join(", ")}` : ""}.${id ? ` (id ${id})` : ""}`;
     } catch (e) {
       if (e instanceof ErrorArgs) throw e;
       sinPermiso(e, "outlook_calendar", "crear citas en tu calendario");

@@ -112,7 +112,7 @@ export const CATALOGO: readonly AppConectable[] = [
   // v3 · Contabilidad y facturas (G)
   app("facturama", "Facturama", "contabilidad", "facturama", "llave", ["iris", "victor"], "Ver tus facturas (CFDI) y timbrar facturas nuevas por ti, siempre con tu aprobación."),
   app("alegra", "Alegra", "contabilidad", "alegra", "llave", ["iris", "victor"], "Ver tus facturas, cobros y contactos de Alegra, y crear clientes o facturas (sin timbrar) por ti."),
-  app("holded", "Holded", "contabilidad", "holded", "llave", ["iris", "victor"], "Ver tus facturas, presupuestos, pedidos y contactos de Holded. Solo lectura."),
+  app("holded", "Holded", "contabilidad", "holded", "llave", ["iris", "victor"], "Ver tus facturas, presupuestos, pedidos y contactos de Holded, guardar contactos nuevos y crear presupuestos y facturas (las facturas, con tu OK)."),
   app("quickbooks", "QuickBooks", "contabilidad", "quickbooks", "oauth", ["iris", "victor"], "Ver tus facturas, pagos y clientes de QuickBooks, y crear facturas por ti.", {
     requiereAprobacion: INTUIT,
   }),
@@ -135,7 +135,7 @@ export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_cal
   "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square",
   "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
   "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "typeform", "simplybook",
-  "cfdi", "facturama", "alegra", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp"];
+  "cfdi", "facturama", "alegra", "holded", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
 export type EstadoPublico = "lee" | "hace" | "pronto";

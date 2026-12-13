@@ -43,3 +43,29 @@ describe("cita que se repite (cada lunes hasta febrero): una sola, rápida", () 
     expect(() => crear.hace!.resumen({ titulo: "X", inicio: `${lunes}T11:00`, repetir: "cada rato", hasta: enDias(20) }, zona)).toThrow(/repetir/);
   });
 });
+
+describe("Outlook: cita que se repite", async () => {
+  const { ACCIONES_MICROSOFT } = await import("../src/lib/conexiones/proveedores/microsoft-acciones");
+  const crearMs = ACCIONES_MICROSOFT.find((h) => h.nombre === "outlook_calendar_crear_evento")!;
+  it("manda UNA cita con su patrón semanal, en la hora local y su zona", async () => {
+    const pedidos: Record<string, unknown>[] = [];
+    const fetchOriginal = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      if (init?.method === "POST") pedidos.push(JSON.parse(String(init.body)));
+      return new Response(JSON.stringify(init?.method === "POST" ? { id: "AAMkAGI2" } : { value: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as typeof fetch;
+    try {
+      const ctx = { token: async () => ({ access_token: "t" }), zona, senal: new AbortController().signal } as never;
+      // A las 19:00 de un lunes en México ya es martes en UTC: el día tiene que salir de la hora local
+      const res = await crearMs.ejecutar({ titulo: "Sesión — Ana", inicio: `${lunes}T19:00`, duracion_min: 60, repetir: "semanal", hasta: enDias(70) }, ctx);
+      expect(res).toMatch(/se repite cada lunes/);
+    } finally {
+      globalThis.fetch = fetchOriginal;
+    }
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0]).toMatchObject({
+      start: { dateTime: `${lunes}T19:00:00`, timeZone: "Central Standard Time (Mexico)" },
+      recurrence: { pattern: { type: "weekly", interval: 1, daysOfWeek: ["monday"] }, range: { type: "endDate", startDate: lunes, endDate: enDias(70) } },
+    });
+  });
+});
