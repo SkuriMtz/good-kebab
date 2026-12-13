@@ -35,6 +35,8 @@ export type HerramientaChat = {
   estado: string;
   /** true: HACE algo (crear, mover, mandar…) y ya trae la regla de «Qué hace solo»; lo que regresa no son datos de fuera. */
   hace?: boolean;
+  /** Su propio tope de tiempo (encargarle algo a un empleado tarda más que leer una app). */
+  tiempoMs?: number;
   ejecutar(args: Record<string, unknown>, senal: AbortSignal): Promise<string>;
 };
 
@@ -120,7 +122,7 @@ async function correr(h: HerramientaChat, args: Record<string, unknown>, senal: 
       e.name = "TimeoutError";
       control.abort(e);
       rechazar(e);
-    }, TIEMPO_HERRAMIENTA_MS);
+    }, h.tiempoMs ?? TIEMPO_HERRAMIENTA_MS);
   });
   try {
     return await Promise.race([h.ejecutar(args, control.signal), tope]);

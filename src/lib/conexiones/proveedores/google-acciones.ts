@@ -60,7 +60,37 @@ type EventoG = {
   end?: { dateTime?: string; date?: string };
 };
 
-type Cita = { titulo: string; inicio: Date; fin: Date; descripcion: string; lugar: string; invitados: string[]; aunqueChoque: boolean };
+type Repetir = { regla: string; texto: string };
+type Cita = { titulo: string; inicio: Date; fin: Date; descripcion: string; lugar: string; invitados: string[]; aunqueChoque: boolean; repetir: Repetir | null };
+
+const FRECUENCIAS: Record<string, string> = { diario: "DAILY", semanal: "WEEKLY", cada_dos_semanas: "WEEKLY;INTERVAL=2", mensual: "MONTHLY" };
+
+/** Una cita que se repite (cada lunes hasta febrero…): UNA sola en Google Calendar, con su regla. Como mucho un año o 60 veces. */
+function leerRepetir(args: Record<string, unknown>, inicio: Date, zona: string): Repetir | null {
+  const r = argTexto(args, "repetir", { max: 20 });
+  if (!r) return null;
+  const freq = FRECUENCIAS[r];
+  if (!freq) throw new ErrorArgs('"repetir" tiene que ser diario, semanal, cada_dos_semanas o mensual.');
+  const hasta = argTexto(args, "hasta", { max: 10 });
+  let fin: string;
+  let cuanto: string;
+  if (hasta) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(hasta)) throw new ErrorArgs('"hasta" va como AAAA-MM-DD (por ejemplo 2027-02-28).');
+    const ultimo = horaLocal(`${hasta}T23:59`, zona);
+    if (ultimo.getTime() <= inicio.getTime()) throw new ErrorArgs('"hasta" tiene que ser después del primer día.');
+    if (ultimo.getTime() - inicio.getTime() > 366 * 24 * 60 * MIN) throw new ErrorArgs("Una cita se puede repetir como máximo un año.");
+    fin = `;UNTIL=${ultimo.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`;
+    cuanto = `hasta el ${new Intl.DateTimeFormat("es-MX", { timeZone: zona, day: "numeric", month: "short", year: "numeric" }).format(ultimo)}`;
+  } else {
+    const veces = argNumero(args, "veces", { min: 2, max: 60, omision: 0 });
+    if (!veces) throw new ErrorArgs('Dime hasta cuándo se repite ("hasta", AAAA-MM-DD) o cuántas veces ("veces").');
+    fin = `;COUNT=${veces}`;
+    cuanto = `${veces} veces`;
+  }
+  const dia = new Intl.DateTimeFormat("es-MX", { timeZone: zona, weekday: "long" }).format(inicio);
+  const cada = r === "diario" ? "todos los días" : r === "semanal" ? `cada ${dia}` : r === "cada_dos_semanas" ? `cada dos semanas (${dia})` : "cada mes";
+  return { regla: `RRULE:FREQ=${freq}${fin}`, texto: `${cada}, ${cuanto}` };
+}
 
 /** ¿Con esos argumentos la cita manda invitaciones? Si no se entienden, se toma como que sí (lo más seguro). */
 function conInvitados(args: Record<string, unknown>): boolean {
@@ -87,6 +117,7 @@ function leerCita(args: Record<string, unknown>, zona: string): Cita {
     lugar: argTexto(args, "lugar", { max: 200 }),
     invitados: argCorreos(args, "invitados"),
     aunqueChoque: args.aunque_choque === true,
+    repetir: leerRepetir(args, inicio, zona),
   };
 }
 
@@ -148,7 +179,7 @@ const ESQUEMA_CUAL = {
 const crearCita: Herramienta = {
   nombre: "google_calendar_crear_evento",
   descripcion:
-    "CREA una cita o evento en el Google Calendar del dueño. Revisa sola que no choque con otro evento (si choca, no la crea y dice a qué horas está ocupado; para crearla de todos modos, vuelve a llamarla con aunque_choque: true). No hace falta ver la agenda antes. Hora local del negocio, AAAA-MM-DDTHH:MM.",
+    "CREA una cita o evento en el Google Calendar del dueño. Revisa sola que no choque con otro evento (si choca, no la crea y dice a qué horas está ocupado; para crearla de todos modos, vuelve a llamarla con aunque_choque: true). No hace falta ver la agenda antes. Hora local del negocio, AAAA-MM-DDTHH:MM. Si se repite («cada lunes hasta febrero»), es UNA sola llamada con «repetir» y «hasta» (inicio = el primer día): nunca crees una por una.",
   app: "google_calendar",
   agentes: ["lola"],
   esquema: {
@@ -162,6 +193,9 @@ const crearCita: Herramienta = {
       lugar: { type: "string" },
       invitados: { type: "array", items: { type: "string" }, description: "Correos a invitar (Google les manda la invitación)." },
       aunque_choque: { type: "boolean", description: "true solo si el dueño quiere crearla aunque choque con otra." },
+      repetir: { type: "string", enum: ["diario", "semanal", "cada_dos_semanas", "mensual"], description: "Si se repite: «cada lunes» = semanal (el día sale de «inicio»)." },
+      hasta: { type: "string", description: "Con «repetir»: el último día, AAAA-MM-DD («hasta febrero» = el último día de febrero)." },
+      veces: { type: "integer", minimum: 2, maximum: 60, description: "Con «repetir», en lugar de «hasta»: cuántas veces." },
     },
     required: ["titulo", "inicio"],
     additionalProperties: false,
@@ -174,7 +208,7 @@ const crearCita: Herramienta = {
     textoQueSale: (args) => (conInvitados(args) ? [args.titulo, args.descripcion, args.lugar].filter((x) => typeof x === "string").join("\n") : ""),
     resumen(args, zona) {
       const c = leerCita(args, zona);
-      return `Crear «${linea(c.titulo, 80)}» el ${horas(c.inicio, c.fin, zona)} en tu Google Calendar${c.invitados.length ? ` e invitar a ${c.invitados.join(", ")}` : ""}`;
+      return `Crear «${linea(c.titulo, 80)}» el ${horas(c.inicio, c.fin, zona)}${c.repetir ? ` y que se repita ${c.repetir.texto}` : ""} en tu Google Calendar${c.invitados.length ? ` e invitar a ${c.invitados.join(", ")}` : ""}`;
     },
   },
   async ejecutar(args, ctx) {
@@ -193,12 +227,14 @@ const crearCita: Herramienta = {
           summary: c.titulo,
           ...(c.descripcion ? { description: c.descripcion } : {}),
           ...(c.lugar ? { location: c.lugar } : {}),
-          start: { dateTime: c.inicio.toISOString() },
-          end: { dateTime: c.fin.toISOString() },
+          // Una que se repite necesita su zona horaria (para que siga a las 11 aunque cambie el horario)
+          start: { dateTime: c.inicio.toISOString(), ...(c.repetir ? { timeZone: zona } : {}) },
+          end: { dateTime: c.fin.toISOString(), ...(c.repetir ? { timeZone: zona } : {}) },
+          ...(c.repetir ? { recurrence: [c.repetir.regla] } : {}),
           ...(c.invitados.length ? { attendees: c.invitados.map((email) => ({ email })) } : {}),
         },
       });
-      return `Listo: quedó «${linea(c.titulo, 120)}» el ${horas(c.inicio, c.fin, zona)} en el Google Calendar${c.invitados.length ? `, con invitación a ${c.invitados.join(", ")}` : ""}.${ev.id ? ` (id ${linea(ev.id, 80)})` : ""}`;
+      return `Listo: quedó «${linea(c.titulo, 120)}» el ${horas(c.inicio, c.fin, zona)}${c.repetir ? ` y se repite ${c.repetir.texto}` : ""} en el Google Calendar${c.invitados.length ? `, con invitación a ${c.invitados.join(", ")}` : ""}.${ev.id ? ` (id ${linea(ev.id, 80)})` : ""}`;
     } catch (e) {
       if (e instanceof ErrorArgs) throw e;
       sinPermiso(e, "google_calendar", "crear citas en tu calendario");

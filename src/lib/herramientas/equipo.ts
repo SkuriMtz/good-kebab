@@ -93,6 +93,8 @@ export function herramientaEncargar(o: OpcionesEquipo): HerramientaChat {
     fuente: "el reporte de tu equipo",
     // Sin línea de estado general: cada empleado tiene su tarjetita
     estado: "",
+    // El empleado tiene su propio tope (TIEMPO_ENCARGO_MS): el de 10 s de las apps lo cortaba a medias
+    tiempoMs: TIEMPO_ENCARGO_MS + 5_000,
     ejecutar: (args, senal) => encargar(o, args, senal),
   };
 }
