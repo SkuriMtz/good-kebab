@@ -150,7 +150,7 @@ async function listarCon(s: ServidorMcp, sesion: string | undefined, senal?: Abo
 }
 
 /** Usa una herramienta (en la misma sesión en que se revisó que existe); regresa su texto (recortado) y si falló. */
-async function usarMcp(s: ServidorMcp, nombre: string, argumentos: Record<string, unknown>, o: { soloLectura: boolean; senal?: AbortSignal }): Promise<{ texto: string; fallo: boolean }> {
+export async function usarMcp(s: ServidorMcp, nombre: string, argumentos: Record<string, unknown>, o: { soloLectura: boolean; senal?: AbortSignal }): Promise<{ texto: string; fallo: boolean }> {
   const sesion = await abrir(s, o.senal);
   const h = (await listarCon(s, sesion, o.senal)).find((x) => x.name === nombre);
   if (!h) throw new ErrorProveedor(`${s.nombre} no tiene la herramienta «${nombre.slice(0, 100)}». Revisa la lista con mcp_herramientas.`);

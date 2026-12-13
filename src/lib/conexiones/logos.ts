@@ -41,6 +41,8 @@ export const LOGO_APP: Record<IdApp, string> = {
   mercado_pago: "/apps/mercadopago.svg",
   messenger: "/apps/messenger.svg",
   notion: "/apps/notion.svg",
+  canva: "/apps/canva.png",
+  asana: "/apps/asana.svg",
   microsoft_todo: "/apps/microsofttodo.png",
   onedrive: "/apps/onedrive.png",
   openpay: "/apps/openpay.png",

@@ -50,6 +50,8 @@ export const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   kommo: "Kommo",
   typeform: "Typeform",
   mailchimp: "Mailchimp",
+  canva: "Canva",
+  asana: "Asana",
 };
 
 /* ---------------- Aleatorios y PKCE ---------------- */
@@ -162,6 +164,8 @@ export type EstadoOAuth = {
   exp: number;
   /** A dónde regresar: sin esto, a Tu negocio → Apps; "chat", al chat (y a la conversación `c`, si había una abierta). */
   volver?: Volver;
+  /** Lo que el adaptador guardó al preparar (prepararAutorizacion): solo viaja en la cookie cifrada. */
+  guardado?: Record<string, string>;
 };
 
 /** Regresar al chat después del permiso (se conectó desde «Conectar una app» del chat). */
@@ -183,7 +187,15 @@ export function leerEstadoOAuth(texto: string, ahora = Date.now()): EstadoOAuth 
     if (typeof e.redirectUri !== "string" || typeof e.verifier !== "string" || typeof e.exp !== "number") return null;
     if (!Array.isArray(e.apps) || !e.q || typeof e.q !== "object") return null;
     if (e.exp < ahora) return null;
-    return { ...(e as EstadoOAuth), volver: leerVolver(e.volver) };
+    // Lo guardado: solo textos cortos (lo puso el servidor de Atendel; la cookie va cifrada)
+    let guardado: Record<string, string> | undefined;
+    if (e.guardado !== undefined) {
+      if (!e.guardado || typeof e.guardado !== "object" || Array.isArray(e.guardado)) return null;
+      const pares = Object.entries(e.guardado);
+      if (pares.length > 10 || pares.some(([k, v]) => typeof v !== "string" || k.length > 40 || v.length > 2000)) return null;
+      guardado = Object.fromEntries(pares) as Record<string, string>;
+    }
+    return { ...(e as EstadoOAuth), volver: leerVolver(e.volver), guardado };
   } catch {
     return null;
   }

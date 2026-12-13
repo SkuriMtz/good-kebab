@@ -128,7 +128,10 @@ export type Proveedor =
   | "kommo"
   | "typeform"
   | "mailchimp"
-  | "todoist";
+  | "todoist"
+  // Con un clic, por su servidor MCP oficial (OAuth con registro dinámico o con su app)
+  | "canva"
+  | "asana";
 
 export type IdApp =
   // Google (un cliente OAuth)
@@ -160,6 +163,8 @@ export type IdApp =
   | "zoom"
   // Documentos, datos y trabajo
   | "notion"
+  | "canva"
+  | "asana"
   | "dropbox"
   | "airtable"
   | "trello"
@@ -271,7 +276,12 @@ export type Adaptador = {
   requiereAprobacion?: string;
   // OAuth
   urlAutorizacion?(p: { state: string; redirectUri: string; apps: IdApp[]; codeChallenge?: string; query?: Record<string, string> }): string;
-  intercambiar?(p: { code: string; redirectUri: string; codeVerifier?: string; query?: Record<string, string> }): Promise<Tokens>;
+  /**
+   * OAuth que se arma con la red (por ejemplo, registrar a Atendel en el servidor MCP): regresa la
+   * dirección y lo que el callback necesita (va cifrado en la cookie, nunca en la URL).
+   */
+  prepararAutorizacion?(p: { state: string; redirectUri: string; codeChallenge: string }): Promise<{ url: string; guardar: Record<string, string> }>;
+  intercambiar?(p: { code: string; redirectUri: string; codeVerifier?: string; query?: Record<string, string>; guardado?: Record<string, string> }): Promise<Tokens>;
   renovar?(t: Tokens): Promise<Tokens>;
   revocar?(t: Tokens): Promise<void>;
   // Llave (Telegram bot token, Stripe restricted key, Facturapi, Trello, Airtable PAT…)

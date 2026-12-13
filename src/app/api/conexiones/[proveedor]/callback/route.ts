@@ -54,7 +54,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ prove
   const query: Record<string, string> = Object.fromEntries(Array.from(qs.entries()).filter(([k]) => k !== "code"));
   let tokens;
   try {
-    tokens = await a.intercambiar({ code, redirectUri: estado.redirectUri, codeVerifier: estado.verifier, query: { ...estado.q, ...query } });
+    tokens = await a.intercambiar({ code, redirectUri: estado.redirectUri, codeVerifier: estado.verifier, query: { ...estado.q, ...query }, guardado: estado.guardado });
   } catch {
     return volverAApps(request, p, { error: "intercambio", app }, estado?.volver);
   }

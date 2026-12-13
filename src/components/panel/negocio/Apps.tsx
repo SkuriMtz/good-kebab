@@ -14,6 +14,8 @@ const NOMBRE_PROVEEDOR: Record<Proveedor, string> = {
   google: "Google",
   microsoft: "Microsoft",
   notion: "Notion",
+  canva: "Canva",
+  asana: "Asana",
   meta: "Meta",
   telegram: "Telegram",
   puentes: "Zapier, Make o n8n",
@@ -71,7 +73,7 @@ const PASOS_CONFIGURAR: Partial<Record<Proveedor, string[]>> = {
     "En Azure, en «Registros de aplicaciones», registra una app para cuentas de cualquier organización y personales.",
     "Pega la dirección de regreso de abajo como «Web», agrega los permisos de la guía y crea un secreto de cliente.",
   ],
-  notion: ["En Notion, en «Mis integraciones», crea una integración pública con permiso de solo leer contenido.", "Pega la dirección de regreso de abajo."],
+  asana: ["En Asana (app.asana.com/0/my-apps), crea una app y pídele acceso a su servidor MCP.", "Pega la dirección de regreso de abajo y copia su Client ID y Client Secret a Vercel (ASANA_CLIENT_ID y ASANA_CLIENT_SECRET)."],
   meta: ["En Meta for Developers, crea una app de negocio y agrega los productos que vas a usar.", "Pega la dirección de regreso de abajo. Para usarla con cualquier cuenta, Meta revisa la app."],
 };
 const PASOS_CONFIGURAR_OTRO = (p: Proveedor) => [`En el portal para desarrolladores de ${NOMBRE_PROVEEDOR[p]}, registra una app de Atendel con los permisos de la guía.`, "Pega la dirección de regreso de abajo."];

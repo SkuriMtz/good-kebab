@@ -12,7 +12,9 @@ import { mercadolibre } from "./proveedores/mercadolibre";
 import { mercadopago } from "./proveedores/mercadopago";
 import { meta } from "./proveedores/meta";
 import { microsoft } from "./proveedores/microsoft";
-import { notion } from "./proveedores/notion";
+// Notion, Canva y Asana con un clic por su servidor MCP oficial (proveedores/mcp-oauth.ts); el
+// adaptador viejo de Notion (proveedores/notion.ts, con su integración en Vercel) queda guardado
+import { asanaMcp as asana, canvaMcp as canva, notionMcp as notion } from "./proveedores/mcp-oauth";
 import { shopify } from "./proveedores/shopify";
 import { slack } from "./proveedores/slack";
 import { stripe } from "./proveedores/stripe";
@@ -110,12 +112,14 @@ export const ADAPTADORES: Record<Proveedor, Adaptador> = {
   kommo,
   typeform,
   mailchimp,
+  canva,
+  asana,
 };
 
 export const adaptador = (p: Proveedor): Adaptador => ADAPTADORES[p];
 
 /** ¿Su archivo todavía no está unido? (un adaptador real trae con qué conectarse; su tarjeta sale "En camino"). */
-export const esPendiente = (p: Proveedor) => !ADAPTADORES[p].urlAutorizacion && !ADAPTADORES[p].validarLlave;
+export const esPendiente = (p: Proveedor) => !ADAPTADORES[p].urlAutorizacion && !ADAPTADORES[p].prepararAutorizacion && !ADAPTADORES[p].validarLlave;
 
 type Entorno = Record<string, string | undefined>;
 const tiene = (env: Entorno, nombre: string) => Boolean(env[nombre]?.trim());

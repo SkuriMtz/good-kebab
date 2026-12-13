@@ -36,7 +36,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ prove
   const volver = leerVolver(request.nextUrl.searchParams);
   if (!esIdApp(app) || APP_POR_ID[app].proveedor !== p || APP_POR_ID[app].fase !== 1) return errorJson("Esa app no se conecta con este proveedor.", 400);
   const a = adaptador(p);
-  if (a.autenticacion !== "oauth" || !a.urlAutorizacion || !a.intercambiar) return errorJson("Esta app se conecta pegando tu llave en la tarjeta.", 400);
+  if (a.autenticacion !== "oauth" || (!a.urlAutorizacion && !a.prepararAutorizacion) || !a.intercambiar) return errorJson("Esta app se conecta pegando tu llave en la tarjeta.", 400);
 
   const origen = origenPermitido(request.nextUrl.origin);
   if (!origen) return errorJson("Este dominio no está permitido para conectar apps.", 400);
@@ -60,13 +60,20 @@ export async function GET(request: NextRequest, props: { params: Promise<{ prove
   // Google: al conectar, el permiso de hacer cosas va desde el principio (sin el paso extra de «Dar permiso» después)
   else if (p === "google") q.escribir = apps.filter((x) => tieneEscritura(x)).join(",");
   let url: string;
+  let guardado: Record<string, string> | undefined;
   try {
-    url = a.urlAutorizacion({ state, redirectUri, apps, codeChallenge: challenge, query: q });
-  } catch {
-    return volverAApps(request, p, { error: "configuracion", app }, volver);
+    if (a.prepararAutorizacion) {
+      // Con la red (registrar a Atendel en el servidor MCP): lo que el callback necesita va en la cookie cifrada
+      const prep = await a.prepararAutorizacion({ state, redirectUri, codeChallenge: challenge });
+      url = prep.url;
+      guardado = prep.guardar;
+    } else url = a.urlAutorizacion!({ state, redirectUri, apps, codeChallenge: challenge, query: q });
+  } catch (e) {
+    console.error("Conectar: no se pudo preparar el permiso:", p, e instanceof Error ? e.message : "error");
+    return volverAApps(request, p, { error: a.prepararAutorizacion ? "intercambio" : "configuracion", app }, volver);
   }
 
-  const estado: EstadoOAuth = { state, app, apps, q, verifier, redirectUri, uid: user.id, exp: Date.now() + VIDA_COOKIE_S * 1000, ...(volver ? { volver } : {}) };
+  const estado: EstadoOAuth = { state, app, apps, q, verifier, redirectUri, uid: user.id, exp: Date.now() + VIDA_COOKIE_S * 1000, ...(volver ? { volver } : {}), ...(guardado ? { guardado } : {}) };
   const res = NextResponse.redirect(url, { headers: { "Cache-Control": "no-store" } });
   res.cookies.set(nombreCookie(p), cifrarJson(estado, `oauth:${p}`), {
     httpOnly: true,

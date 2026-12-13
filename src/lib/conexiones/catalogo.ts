@@ -70,7 +70,9 @@ export const CATALOGO: readonly AppConectable[] = [
   app("calendly", "Calendly", "agenda", "calendly", "oauth", ["lola"], "Ver las citas que agendan en Calendly, cancelarlas y crear links de un solo uso para agendar."),
   app("zoom", "Zoom", "agenda", "zoom", "oauth", ["lola"], "Ver tus próximas reuniones de Zoom y crear reuniones por ti."),
   // Documentos, datos y trabajo
-  app("notion", "Notion", "documentos", "notion", "oauth", ["iris"], "Buscar y leer las páginas de Notion que compartas con Atendel, y crear páginas o agregarles texto."),
+  app("notion", "Notion", "documentos", "notion", "oauth", ["iris"], "Con un clic: buscar y leer tus páginas de Notion, y crear o actualizar páginas por ti."),
+  app("canva", "Canva", "documentos", "canva", "oauth", ["iris"], "Con un clic: buscar tus diseños de Canva, crear diseños nuevos y exportarlos por ti."),
+  app("asana", "Asana", "documentos", "asana", "oauth", ["iris"], "Ver tus proyectos y tareas de Asana, y crear o actualizar tareas por ti."),
   app("dropbox", "Dropbox", "documentos", "dropbox", "oauth", ["iris"], "Buscar y leer tus archivos de Dropbox, y crear carpetas y archivos, moverlos o borrarlos por ti."),
   app("airtable", "Airtable", "documentos", "airtable", "llave", ["iris"], "Leer tus bases y tablas de Airtable, y agregar registros por ti."),
   app("trello", "Trello", "documentos", "trello", "llave", ["iris"], "Ver tus tableros y tarjetas de Trello, y crear tarjetas por ti."),
@@ -134,7 +136,7 @@ export const APPS_QUE_HACEN: readonly IdApp[] = ["gmail", "outlook", "google_cal
   "onedrive", "excel", "outlook_contacts",
   "stripe", "mercado_pago", "paypal", "conekta", "openpay", "square",
   "hubspot", "zoho_crm", "pipedrive", "kommo", "mailchimp", "shopify", "tienda_nube", "mercado_libre",
-  "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "typeform", "simplybook",
+  "slack", "telegram", "zoom", "dropbox", "calendly", "acuity", "notion", "canva", "asana", "typeform", "simplybook",
   "cfdi", "facturama", "alegra", "holded", "quickbooks", "zoho_books", "messenger", "instagram", "whatsapp_business", "automatizaciones", "conector_mcp"];
 
 /** Lo que el sitio dice de cada app: la lee, la lee y hace cosas, o todavía no (falta el permiso del proveedor o no tiene conexión pública). */
@@ -183,6 +185,9 @@ export const PROVEEDORES: readonly Proveedor[] = [
   "quickbooks",
   // Tareas
   "todoist",
+  // Con un clic (servidor MCP oficial)
+  "canva",
+  "asana",
 ];
 
 export const esProveedor = (v: unknown): v is Proveedor => typeof v === "string" && (PROVEEDORES as readonly string[]).includes(v);
