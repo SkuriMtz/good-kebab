@@ -117,8 +117,8 @@ async function paginas(request: NextRequest, cabeceras: Headers) {
     return NextResponse.redirect(url, 308);
   }
 
-  // Solo el panel y /entrar usan la sesión de Supabase
-  if (pathname.startsWith("/panel") || pathname === "/entrar") return sesion(request, cabeceras);
+  // Solo el panel, /entrar y /completar usan la sesión de Supabase
+  if (pathname.startsWith("/panel") || pathname === "/entrar" || pathname === "/completar") return sesion(request, cabeceras);
 
   // Las demás páginas: solo la CSP, sin llamar a Supabase
   return NextResponse.next({ request: { headers: cabeceras } });
@@ -221,6 +221,7 @@ async function sesion(request: NextRequest, base: Headers) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/panel") && !user) return redirigir("/entrar");
   if (pathname === "/entrar" && user) return redirigir("/panel/chat");
+  if (pathname === "/completar" && !user) return redirigir("/entrar");
 
   return response;
 }

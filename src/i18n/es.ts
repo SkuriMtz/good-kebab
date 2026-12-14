@@ -528,6 +528,11 @@ export const es = {
     negocio: "Nombre del negocio",
     tipo: "Tipo de negocio",
     tipoVacio: "Elige uno",
+    /** Completar los datos que faltan (entró con Google sin crear cuenta antes). */
+    completarTitulo: "Un último paso",
+    completarTexto: "Antes de entrar, dinos tu teléfono y qué tipo de negocio tienes.",
+    completarBoton: "Entrar a Atendel",
+    completarSalir: "Usar otra cuenta",
     telefono: "Teléfono o WhatsApp",
     aceptoAntes: "Soy mayor de 18 años y acepto los ",
     terminos: "Términos",

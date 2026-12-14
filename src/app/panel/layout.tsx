@@ -8,6 +8,7 @@ import { leerUso } from "@/lib/uso";
 import { cargarCuenta } from "@/lib/cuenta";
 import { cargarPendientes, opcionesPendientes } from "@/lib/pendientes";
 import { createClient } from "@/lib/supabase/server";
+import { datosFaltantes } from "@/lib/datos-faltantes";
 import type { ChatMenu } from "@/components/panel/Armazon";
 import { TEMA_AVISOS } from "@/lib/avisos";
 import { gmailConectado } from "@/lib/conexiones/tokens";
@@ -30,6 +31,8 @@ export default async function PanelLayout({ children }: { children: ReactNode })
 
   // El middleware ya redirige a /entrar sin sesión; esto es una segunda barrera
   if (!user) redirect("/entrar");
+  // Entró con Google sin crear cuenta: antes del panel, lo obligatorio (teléfono, tipo y Términos)
+  if (await datosFaltantes(supabase, user.id)) redirect("/completar");
 
   // Gmail conectado de verdad (Tu negocio → Apps): entrar con Google no da permiso de Gmail
   const conGmail = await gmailConectado(supabase, user.id);

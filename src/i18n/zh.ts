@@ -780,6 +780,11 @@ export const zh: Diccionario = {
     negocio: "生意名称",
     tipo: "生意类型",
     tipoVacio: "请选择",
+    /** Completar los datos que faltan (entró con Google sin crear cuenta antes). */
+    completarTitulo: "最后一步",
+    completarTexto: "进入之前，请告诉我们你的电话号码和业务类型。",
+    completarBoton: "进入 Atendel",
+    completarSalir: "使用其他账号",
     telefono: "电话或 WhatsApp",
     aceptoAntes: "我已年满 18 岁，并接受",
     terminos: "使用条款",

@@ -784,6 +784,11 @@ export const de: Diccionario = {
     negocio: "Name des Geschäfts",
     tipo: "Art des Geschäfts",
     tipoVacio: "Wähle eine aus",
+    /** Completar los datos que faltan (entró con Google sin crear cuenta antes). */
+    completarTitulo: "Ein letzter Schritt",
+    completarTexto: "Bevor es losgeht: Nenn uns deine Telefonnummer und die Art deines Geschäfts.",
+    completarBoton: "Zu Atendel",
+    completarSalir: "Anderes Konto verwenden",
     telefono: "Telefon oder WhatsApp",
     aceptoAntes: "Ich bin 18 oder älter und akzeptiere die ",
     terminos: "Nutzungsbedingungen",

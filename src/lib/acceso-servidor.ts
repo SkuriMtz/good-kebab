@@ -285,7 +285,7 @@ export function leerAceptaGoogle(cookie: string, ahora = Date.now()): { version:
 }
 
 /** Términos y Aviso de privacidad, en esa versión. Si ya estaban, no se duplican. */
-async function registrarConsentimientos(admin: SupabaseClient, ownerId: string, version: string, aceptadoEn: string, ipHash: string | null): Promise<boolean> {
+export async function registrarConsentimientos(admin: SupabaseClient, ownerId: string, version: string, aceptadoEn: string, ipHash: string | null): Promise<boolean> {
   const filas = (["terminos", "privacidad"] as const).map((documento) => ({ owner_id: ownerId, documento, version, aceptado_en: aceptadoEn, ip_hash: ipHash }));
   const { error } = await admin.from("consentimientos").upsert(filas, { onConflict: "owner_id,documento,version", ignoreDuplicates: true });
   if (error) log("registrar consentimientos", error);

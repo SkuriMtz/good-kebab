@@ -784,6 +784,11 @@ export const en: Diccionario = {
     negocio: "Business name",
     tipo: "Business type",
     tipoVacio: "Choose one",
+    /** Completar los datos que faltan (entró con Google sin crear cuenta antes). */
+    completarTitulo: "One last step",
+    completarTexto: "Before you go in, tell us your phone number and what kind of business you have.",
+    completarBoton: "Go to Atendel",
+    completarSalir: "Use another account",
     telefono: "Phone or WhatsApp",
     aceptoAntes: "I am 18 or older and I accept the ",
     terminos: "Terms",
