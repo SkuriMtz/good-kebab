@@ -129,6 +129,32 @@ async function leerOutlook(token: string, desde: Date, hasta: Date, senal: Abort
   return { eventos, hasta: completo ? hasta.getTime() : Math.max(desde.getTime(), ...eventos.map((e) => new Date(e.inicio).getTime())) };
 }
 
+/**
+ * Lo OCUPADO de tu agenda entre dos momentos (Google Calendar y/o el calendario de Outlook),
+ * para buscar horarios libres. Solo si se pudo leer COMPLETA cada agenda conectada; si no
+ * (o no hay agenda), null: así nunca se ofrece un horario que en realidad está tomado.
+ */
+export async function ocupadoEntre(admin: SupabaseClient, dueno: string, zona: string, desde: Date, hasta: Date): Promise<{ inicio: number; fin: number }[] | null> {
+  const conexiones = await conexionesVigentes(admin, dueno);
+  const apps = new Set(conexiones.filter((c) => c.estado === "activa").flatMap((c) => c.apps));
+  const proveedores: Proveedor[] = [...(apps.has("google_calendar") ? (["google"] as const) : []), ...(apps.has("outlook_calendar") ? (["microsoft"] as const) : [])];
+  if (!proveedores.length) return null;
+  const senal = AbortSignal.timeout(15_000);
+  const ocupado: { inicio: number; fin: number }[] = [];
+  for (const p of proveedores) {
+    try {
+      const token = (await obtenerToken(admin, dueno, p)).access_token;
+      const r = p === "google" ? await leerGoogle(token, zona, desde, hasta, senal) : await leerOutlook(token, desde, hasta, senal);
+      if (r.hasta < hasta.getTime()) return null;
+      for (const e of r.eventos) if (e.ocupa) ocupado.push({ inicio: Date.parse(e.inicio), fin: Date.parse(e.fin) });
+    } catch (e) {
+      if (e instanceof FallaAgenda && e.status >= 500) await contarFallaApp(dueno, p === "google" ? "google_calendar" : "outlook_calendar");
+      return null;
+    }
+  }
+  return ocupado;
+}
+
 /** Una cita que ya no salió en la lista: ¿se canceló o se movió fuera de los 14 días? */
 async function buscarUna(f: Foto, token: string, zona: string, senal: AbortSignal): Promise<Evento | "cancelada"> {
   if (f.proveedor === "google") {

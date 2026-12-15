@@ -7,6 +7,7 @@ import { clienteServicio } from "@/lib/supabase/servicio";
 import { apartarTarea, ejecutarTarea, tareasQueTocan } from "@/lib/tareas";
 import { FALLA_DE_IA, reintentable, trabajarPara } from "@/lib/trabajo";
 import { vigilarAgenda } from "@/lib/vigilar-agenda";
+import { llenarHuecos } from "@/lib/movimientos/huecos";
 import { recordarCitas } from "@/lib/movimientos/recordar";
 import { revisarPagos } from "@/lib/movimientos/pagos";
 import { revisarEventos } from "@/lib/movimientos/eventos";
@@ -115,7 +116,12 @@ export async function POST(req: NextRequest) {
       console.error("Recordar citas falló:", e instanceof Error ? e.message : e);
       return { enviados: 0, fuera: 0 };
     });
-    return NextResponse.json({ cuentas, avisos, recordatorios }, { headers: { "Cache-Control": "no-store" } });
+    // Cada tarde, los horarios libres de mañana: te propone a quién ofrecérselos (src/lib/movimientos/huecos.ts)
+    const huecos = await llenarHuecos(admin, duenos, Math.max(5_000, 80_000 - (Date.now() - empezo))).catch((e) => {
+      console.error("Llenar huecos falló:", e instanceof Error ? e.message : e);
+      return 0;
+    });
+    return NextResponse.json({ cuentas, avisos, recordatorios, huecos }, { headers: { "Cache-Control": "no-store" } });
   }
   // Primero las tareas que ya tocan (tienen hora); se apartan antes, para no correrlas dos veces
   const tareas: { id: string; hecho: boolean; motivo: string }[] = [];

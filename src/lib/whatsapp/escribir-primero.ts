@@ -24,7 +24,7 @@ import { BOTON_BAJA, NUMERO, crearPlantilla, estadoPlantilla, mandarPlantilla, t
  * - El aviso no lleva enlaces y la reseña solo enlaces de Google o Facebook.
  */
 
-export const TIPOS_ESCRIBIR = ["resena", "regreso", "aviso"] as const;
+export const TIPOS_ESCRIBIR = ["resena", "regreso", "aviso", "huecos"] as const;
 export type TipoEscribir = (typeof TIPOS_ESCRIBIR)[number];
 
 /** Las plantillas (Meta no deja que el texto empiece o termine con una variable). */
@@ -53,9 +53,18 @@ export const PLANTILLAS_CLIENTES: Record<TipoEscribir, DefPlantilla> = {
     maximos: [30, 60, 300],
     baja: true,
   },
+  // Llenar huecos (src/lib/movimientos/huecos.ts): un espacio que se liberó
+  huecos: {
+    nombre: "atendel_espacio_libre",
+    categoria: "MARKETING",
+    cuerpo: "Hola {{1}}, en {{2}} tenemos espacio {{3}}. ¿Te gustaría apartarlo? Contéstanos por aquí y te lo guardamos.",
+    ejemplo: ["Ana", "Clínica Sonrisa", "mañana jueves a las 10:00 o a las 17:00"],
+    maximos: [30, 60, 120],
+    baja: true,
+  },
 };
 
-const NOMBRE_TIPO: Record<TipoEscribir, string> = { resena: "pedirle su reseña", regreso: "invitarlo a regresar", aviso: "mandarle un aviso" };
+const NOMBRE_TIPO: Record<TipoEscribir, string> = { resena: "pedirle su reseña", regreso: "invitarlo a regresar", aviso: "mandarle un aviso", huecos: "ofrecerle un horario libre" };
 const MAX_POR_ENVIO = 100;
 const ENVIOS_POR_DIA = 5;
 const DIAS_ENTRE_MENSAJES = 7;
@@ -107,7 +116,7 @@ type Args = { tipo: TipoEscribir; telefonos: string[]; todos: boolean; mensaje: 
 /** Los argumentos revisados (lanza ErrorArgs con lo que falta, en español). */
 export function leerArgs(a: Record<string, unknown>): Args {
   const tipo = TIPOS_ESCRIBIR.find((t) => t === a.tipo);
-  if (!tipo) throw new ErrorArgs("Dime qué le mando: «resena» (pedirle su reseña), «regreso» (invitarlo a regresar) o «aviso».");
+  if (!tipo) throw new ErrorArgs("Dime qué le mando: «resena» (pedirle su reseña), «regreso» (invitarlo a regresar), «aviso» o «huecos» (ofrecerle un horario libre).");
   const todos = a.todos === true;
   const telefonos = [...new Set((Array.isArray(a.telefonos) ? a.telefonos : []).slice(0, 500).map((t) => String(t).replace(/\D/g, "")))].filter((t) => NUMERO.test(t));
   if (!todos && !telefonos.length) throw new ErrorArgs("Dime a quién: sus números (como salen en whatsapp_clientes) o todos: true.");
@@ -117,6 +126,14 @@ export function leerArgs(a: Record<string, unknown>): Args {
     if (mensaje.length < 5 || mensaje.length > 300) throw new ErrorArgs("El aviso tiene que tener entre 5 y 300 caracteres.");
     if (tieneEnlace(mensaje) || ENLACE_SUELTO.test(mensaje)) throw new ErrorArgs("El aviso no puede llevar enlaces.");
   }
+  if (tipo === "huecos") {
+    mensaje = typeof a.mensaje === "string" ? a.mensaje.replace(/\s+/g, " ").trim() : "";
+    if (mensaje.length < 5 || mensaje.length > 120) throw new ErrorArgs("Dime cuándo es el horario libre (por ejemplo «mañana jueves a las 10:00 o a las 17:00»), hasta 120 caracteres.");
+    if (tieneEnlace(mensaje) || ENLACE_SUELTO.test(mensaje)) throw new ErrorArgs("El horario no puede llevar enlaces.");
+    // La propuesta de la tarde trae hasta cuándo sirve: si se aprueba cuando ese horario ya empezó, no sale
+    const vence = typeof a.vence === "string" ? Date.parse(a.vence) : Number.NaN;
+    if (Number.isFinite(vence) && Date.now() >= vence) throw new ErrorArgs("No mandé nada: esos horarios ya empezaron. En la tarde te propongo los de mañana.");
+  }
   let enlace = "";
   if (tipo === "resena") {
     enlace = enlaceResena(a.enlace) ?? "";
@@ -125,7 +142,7 @@ export function leerArgs(a: Record<string, unknown>): Args {
   return { tipo, telefonos, todos, mensaje, enlace };
 }
 
-const variables = (x: Args, nombre: string, negocio: string) => [nombre || "de nuevo", negocio, ...(x.tipo === "resena" ? [x.enlace] : x.tipo === "aviso" ? [x.mensaje] : [])];
+const variables = (x: Args, nombre: string, negocio: string) => [nombre || "de nuevo", negocio, ...(x.tipo === "resena" ? [x.enlace] : x.tipo === "aviso" || x.tipo === "huecos" ? [x.mensaje] : [])];
 
 /** Las personas que le han escrito al negocio por WhatsApp: el último nombre que usaron y cuándo. */
 async function quienesHanEscrito(admin: SupabaseClient, dueno: string): Promise<Map<string, { nombre: string; ultimo: string }>> {
@@ -164,7 +181,7 @@ export async function quienesNoAgendaron(admin: SupabaseClient, dueno: string, d
   return r;
 }
 
-async function conBaja(admin: SupabaseClient, dueno: string): Promise<Set<string>> {
+export async function conBaja(admin: SupabaseClient, dueno: string): Promise<Set<string>> {
   const { data } = await admin.from("bajas_whatsapp").select("telefono").eq("owner_id", dueno).limit(10_000);
   return new Set((data ?? []).map((f) => String(f.telefono)));
 }
@@ -229,7 +246,7 @@ export const whatsappClientes: Herramienta = {
 export const whatsappEscribirAClientes: Herramienta = {
   nombre: "whatsapp_escribir_a_clientes",
   descripcion:
-    "LE ESCRIBE PRIMERO por WhatsApp a clientes que ya le escribieron al negocio, con una plantilla aprobada por Meta: «resena» (pedirle su reseña; necesita el enlace de reseñas de Google o Facebook), «regreso» (invitarlo a agendar otra vez) o «aviso» (un aviso o promoción del dueño, sin enlaces, hasta 300 caracteres). A quienes pidieron no recibir mensajes nunca les llega, y a nadie más de uno de estos cada 7 días. Elige los números con whatsapp_clientes o usa todos: true. La primera vez Atendel le pide a Meta aprobar la plantilla (de minutos a un día).",
+    "LE ESCRIBE PRIMERO por WhatsApp a clientes que ya le escribieron al negocio, con una plantilla aprobada por Meta: «resena» (pedirle su reseña; necesita el enlace de reseñas de Google o Facebook), «regreso» (invitarlo a agendar otra vez) «aviso» (un aviso o promoción del dueño, sin enlaces, hasta 300 caracteres) o «huecos» (ofrecerle un horario libre; mensaje = cuándo, por ejemplo «mañana jueves a las 10:00 o a las 17:00», hasta 120 caracteres). A quienes pidieron no recibir mensajes nunca les llega, y a nadie más de uno de estos cada 7 días. Elige los números con whatsapp_clientes o usa todos: true. La primera vez Atendel le pide a Meta aprobar la plantilla (de minutos a un día).",
   app: "whatsapp_business",
   agentes: ["lola", "victor"],
   esquema: {
@@ -238,16 +255,16 @@ export const whatsappEscribirAClientes: Herramienta = {
       tipo: { type: "string", enum: [...TIPOS_ESCRIBIR] },
       telefonos: { type: "array", items: { type: "string" }, maxItems: 500, description: "Números de los clientes (como salen en whatsapp_clientes)." },
       todos: { type: "boolean", description: "true para todos los clientes que te han escrito (hasta 100 por envío)." },
-      mensaje: { type: "string", description: "Solo para «aviso»: el aviso, sin enlaces (5 a 300 caracteres)." },
+      mensaje: { type: "string", description: "Para «aviso»: el aviso, sin enlaces (5 a 300 caracteres). Para «huecos»: cuándo es el horario libre (hasta 120)." },
       enlace: { type: "string", description: "Solo para «resena»: el enlace de tus reseñas de Google o Facebook." },
     },
     required: ["tipo"],
   },
   hace: {
     categoria: "seguimiento",
-    // A varios clientes, o un aviso o promoción: siempre con tu aprobación
-    categoriaDe: (a) => (a.todos === true || (Array.isArray(a.telefonos) && a.telefonos.length > 1) || a.tipo === "aviso" ? "masivos" : "seguimiento"),
-    textoQueSale: (a) => (a.tipo === "aviso" && typeof a.mensaje === "string" ? a.mensaje : ""),
+    // A varios clientes, un aviso o promoción, u ofrecer horarios libres: siempre con tu aprobación
+    categoriaDe: (a) => (a.todos === true || (Array.isArray(a.telefonos) && a.telefonos.length > 1) || a.tipo === "aviso" || a.tipo === "huecos" ? "masivos" : "seguimiento"),
+    textoQueSale: (a) => ((a.tipo === "aviso" || a.tipo === "huecos") && typeof a.mensaje === "string" ? a.mensaje : ""),
     resumen: (a) => {
       const x = leerArgs(a);
       const quienes = x.todos ? "todos tus clientes de WhatsApp (hasta 100)" : x.telefonos.length === 1 ? `+${x.telefonos[0]}` : `${x.telefonos.length} clientes`;

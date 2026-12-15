@@ -1865,6 +1865,9 @@ export function VentanaAjustes({
           <Fila titulo="A qué hora" texto="En la zona horaria de tu cuenta." hija>
             <Campo tipo="time" etiqueta="Hora del resumen del día" valor={av.horaResumen} alCambiar={(v) => cambiarAviso("horaResumen", v)} ancho="chico" deshabilitado={!av.resumen} />
           </Fila>
+          <Fila titulo="Llenar huecos de mañana" texto="Cada tarde veo qué horarios de mañana siguen libres en tu calendario y te propongo a quién ofrecérselos por WhatsApp. Nada sale sin tu aprobación.">
+            <Interruptor etiqueta="Llenar huecos de mañana" activo={av.huecos} alCambiar={(v) => cambiarAviso("huecos", v)} />
+          </Fila>
         </Grupo>
       </>
     );
