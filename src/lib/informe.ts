@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { limpiarAjustes } from "./ajustes";
 import { citar, citarLineas } from "./avisos";
 import { conexionesSemana, cosechaMes } from "./cosecha";
+import { quienesNoAgendaron } from "./whatsapp/escribir-primero";
 import { NOMBRE_PROVEEDOR } from "./conexiones/oauth";
 import { cargarCuenta } from "./cuenta";
 import type { Proveedor } from "./nucleo-tipos";
@@ -35,6 +36,8 @@ type Numeros = {
   descartadas: number;
   esperanOk: number;
   citas: number;
+  /** Clientes que confirmaron su cita con el botón del recordatorio. */
+  confirmadas: number;
   /** Lo que hizo solo entre tus apps por lo que pidieron tus clientes (src/lib/movimientos). */
   linksPago: number;
   clientesNuevos: number;
@@ -45,6 +48,8 @@ type Numeros = {
   oficina: number;
   appsConProblema: string[];
   usoTrabajo: number | null;
+  /** Solo en el informe de la semana: escribieron por WhatsApp y no agendaron. */
+  sinAgendar?: number;
 };
 
 const HERRAMIENTAS_CORREO = ["gmail_enviar_correo", "outlook_enviar_correo"];
@@ -55,7 +60,7 @@ const PENDIENTES = /tareas_crear|todo_crear|crear_tarea/;
 
 async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zona: string): Promise<Numeros> {
   const cuenta = await cargarCuenta(admin, dueno);
-  const [entrantes, lolaSola, esperanResp, correos, acciones, esperanOk, trabajos, conexiones, gastos] = await Promise.all([
+  const [entrantes, lolaSola, esperanResp, correos, acciones, esperanOk, trabajos, conexiones, gastos, confirmadas] = await Promise.all([
     admin.from("whatsapp_mensajes").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("direccion", "entrante").gte("creado_en", desde),
     admin.from("whatsapp_mensajes").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("direccion", "saliente").eq("autor", "lola").gte("creado_en", desde),
     admin.from("whatsapp_mensajes").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("direccion", "entrante").in("estado", ["esperando_ok", "sin_respuesta"]),
@@ -65,6 +70,7 @@ async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zo
     admin.from("trabajos").select("titulo").eq("owner_id", dueno).gte("creado_en", desde).limit(500),
     admin.from("conexiones").select("proveedor, estado").eq("owner_id", dueno),
     admin.from("trabajo_uso").select("costo").eq("owner_id", dueno).gte("creado_en", inicioSemana(zona)),
+    admin.from("citas_whatsapp").select("id", { count: "exact", head: true }).eq("owner_id", dueno).gte("confirmada_en", desde),
   ]);
   const lista = (acciones.data ?? []) as { herramienta: string; estado: string; origen: string; creado_en: string; resuelto_en: string | null; resumen: string | null }[];
   // Lo que se hizo solo se guarda ya resuelto; lo que aprobaste, horas o minutos después
@@ -83,6 +89,7 @@ async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zo
     descartadas: lista.filter((a) => a.estado === "descartada").length,
     esperanOk: esperanOk.count ?? 0,
     citas: hechas.filter((a) => CITAS.test(a.herramienta)).length,
+    confirmadas: confirmadas.count ?? 0,
     linksPago: hechas.filter((a) => LINKS.test(a.herramienta)).length,
     clientesNuevos: hechas.filter((a) => a.origen === "whatsapp" && CLIENTES.test(a.herramienta)).length,
     pendientes: hechas.filter((a) => a.origen !== "chat" && PENDIENTES.test(a.herramienta)).length,
@@ -99,7 +106,7 @@ async function numerosDe(admin: SupabaseClient, dueno: string, desde: string, zo
 }
 
 const vacio = (n: Numeros) =>
-  !n.mensajes && !n.correos && !n.hechasSolo && !n.aprobadas && !n.descartadas && !n.citas && !n.linksPago && !n.clientesNuevos && !n.pendientes && !n.tareas && !n.oficina && !n.esperanOk && !n.esperanRespuesta;
+  !n.mensajes && !n.correos && !n.hechasSolo && !n.aprobadas && !n.descartadas && !n.citas && !n.confirmadas && !n.linksPago && !n.clientesNuevos && !n.pendientes && !n.tareas && !n.oficina && !n.esperanOk && !n.esperanRespuesta;
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 /** Los renglones del informe (solo lo que tuvo algo). */
@@ -114,7 +121,15 @@ function renglones(n: Numeros): string[] {
     r.push(
       `- **Lo que hice:** ${plural(n.hechasSolo, "cosa", "cosas")} por mi cuenta y ${plural(n.aprobadas, "que aprobaste", "que aprobaste")}${n.descartadas ? `; descartaste ${n.descartadas}` : ""}.${n.esperanOk ? ` ${plural(n.esperanOk, "espera", "esperan")} tu aprobación.` : ""}`,
     );
-  if (n.citas) r.push(`- **Citas:** ${plural(n.citas, "creada, movida o cancelada", "creadas, movidas o canceladas")}.`);
+  if (n.citas || n.confirmadas)
+    r.push(
+      `- **Citas:** ${[
+        n.citas ? plural(n.citas, "creada, movida o cancelada", "creadas, movidas o canceladas") : "",
+        n.confirmadas ? `${plural(n.confirmadas, "cliente confirmó", "clientes confirmaron")} con un toque` : "",
+      ]
+        .filter(Boolean)
+        .join("; ")}.`,
+    );
   if (n.linksPago || n.clientesNuevos || n.pendientes)
     r.push(
       `- **Entre tus apps:** ${[
@@ -125,6 +140,8 @@ function renglones(n: Numeros): string[] {
         .filter(Boolean)
         .join(", ")}.`,
     );
+  if (n.sinAgendar)
+    r.push(`- **Escribieron y no agendaron:** ${plural(n.sinAgendar, "persona", "personas")} por WhatsApp. Pregúntame «¿quién escribió y no agendó?» y te digo quiénes.`);
   if (n.tareas || n.oficina) r.push(`- **Tu Bandeja:** ${plural(n.tareas, "rutina terminada", "rutinas terminadas")} y ${plural(n.oficina, "cosa nueva", "cosas nuevas")} de la revisión del día.`);
   if (n.appsConProblema.length) r.push(`- **Apps con problema:** ${n.appsConProblema.join(", ")}. Vuelve a conectarlas en [Tu negocio → Apps](/panel?vista=negocio&tab=apps).`);
   if (n.usoTrabajo != null && n.usoTrabajo > 0) r.push(`- **Trabajo por mi cuenta:** llevo ${n.usoTrabajo} % de lo de esta semana.`);
@@ -136,6 +153,7 @@ function corto(n: Numeros, inicio: string): string {
   const partes = [
     n.mensajes ? plural(n.mensajes, "mensaje de clientes", "mensajes de clientes") : "",
     n.citas ? plural(n.citas, "cita en tu agenda", "citas en tu agenda") : "",
+    n.confirmadas ? plural(n.confirmadas, "cita confirmada", "citas confirmadas") : "",
     n.linksPago ? plural(n.linksPago, "link de pago", "links de pago") : "",
     n.clientesNuevos ? plural(n.clientesNuevos, "cliente nuevo", "clientes nuevos") : "",
     n.hechasSolo + n.aprobadas ? plural(n.hechasSolo + n.aprobadas, "cosa hecha", "cosas hechas") : "",
@@ -216,6 +234,7 @@ async function informeSemana(admin: SupabaseClient, dueno: string): Promise<bool
     await marcarSinNada(admin, dueno, "informe_semana", clave);
     return false;
   }
+  if (n.mensajes) n.sinAgendar = (await quienesNoAgendaron(admin, dueno, 7).catch(() => new Map())).size;
   const { negocio } = await cargarCuenta(admin, dueno);
   const consejos = await recomendaciones(admin, dueno, n, negocio, aj.zonaHoraria);
   // Patrones de la semana y, el primer lunes del mes, las Reglas que te propone (la cosecha)

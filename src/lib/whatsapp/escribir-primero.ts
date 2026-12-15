@@ -145,6 +145,25 @@ async function quienesHanEscrito(admin: SupabaseClient, dueno: string): Promise<
   return r;
 }
 
+/**
+ * VENTAS PERDIDAS: quienes escribieron por WhatsApp en esos días y no tienen
+ * cita (ni una próxima, ni una agendada en el último mes), para darles
+ * seguimiento. Sin IA: solo los mensajes y las citas que agendó Aura.
+ */
+export async function quienesNoAgendaron(admin: SupabaseClient, dueno: string, dias = 7): Promise<Map<string, { nombre: string; ultimo: string }>> {
+  const ahora = Date.now();
+  const [todos, recientes, proximas] = await Promise.all([
+    quienesHanEscrito(admin, dueno),
+    admin.from("citas_whatsapp").select("telefono").eq("owner_id", dueno).gte("creado_en", new Date(ahora - 30 * 86_400_000).toISOString()).limit(10_000),
+    admin.from("citas_whatsapp").select("telefono").eq("owner_id", dueno).eq("estado", "activa").gte("inicio", new Date(ahora).toISOString()).limit(10_000),
+  ]);
+  const conCita = new Set([...(recientes.data ?? []), ...(proximas.data ?? [])].map((f) => String(f.telefono)));
+  const desde = ahora - dias * 86_400_000;
+  const r = new Map<string, { nombre: string; ultimo: string }>();
+  for (const [t, c] of todos) if (new Date(c.ultimo).getTime() >= desde && !conCita.has(t)) r.set(t, c);
+  return r;
+}
+
 async function conBaja(admin: SupabaseClient, dueno: string): Promise<Set<string>> {
   const { data } = await admin.from("bajas_whatsapp").select("telefono").eq("owner_id", dueno).limit(10_000);
   return new Set((data ?? []).map((f) => String(f.telefono)));
@@ -170,21 +189,28 @@ const limpio = (s: string, max: number) => s.replace(/[\r\n\t]+/g, " ").replace(
 export const whatsappClientes: Herramienta = {
   nombre: "whatsapp_clientes",
   descripcion:
-    "Lista a los clientes que le han escrito al negocio por WhatsApp (nombre como lo pusieron en su WhatsApp, número, cuándo escribieron por última vez y si pidieron no recibir mensajes). Sirve para elegir a quién escribirle con whatsapp_escribir_a_clientes. Solo lectura.",
+    "Lista a los clientes que le han escrito al negocio por WhatsApp (nombre como lo pusieron en su WhatsApp, número, cuándo escribieron por última vez y si pidieron no recibir mensajes). Con sin_cita: true, solo quienes escribieron en los últimos días y NO agendaron (ventas perdidas, para darles seguimiento). Sirve para elegir a quién escribirle con whatsapp_escribir_a_clientes. Solo lectura.",
   app: "whatsapp_business",
   agentes: ["lola", "victor"],
   esquema: {
     type: "object",
     properties: {
       buscar: { type: "string", description: "Parte del nombre o del número (opcional)." },
+      sin_cita: { type: "boolean", description: "Solo quienes escribieron en los últimos días y no tienen cita (ni próxima ni agendada en el último mes)." },
+      dias: { type: "integer", minimum: 1, maximum: 60, description: "Con sin_cita: cuántos días atrás. Por defecto 7." },
       limite: { type: "integer", minimum: 1, maximum: 100, description: "Cuántos. Por defecto 30." },
     },
   },
   async ejecutar(args, ctx) {
     const admin = clienteServicio();
     if (!admin || !ctx.dueno) return "No pude leer tus clientes de WhatsApp en este momento.";
-    const [todos, bajas] = await Promise.all([quienesHanEscrito(admin, ctx.dueno), conBaja(admin, ctx.dueno)]);
-    if (!todos.size) return "Todavía nadie le ha escrito al negocio por WhatsApp (o tu WhatsApp aún no está conectado).";
+    const sinCita = args.sin_cita === true;
+    const dias = Math.min(60, Math.max(1, Number(args.dias) || 7));
+    const [todos, bajas] = await Promise.all([sinCita ? quienesNoAgendaron(admin, ctx.dueno, dias) : quienesHanEscrito(admin, ctx.dueno), conBaja(admin, ctx.dueno)]);
+    if (!todos.size)
+      return sinCita
+        ? `Nadie se quedó sin cita: todos los que escribieron en los últimos ${dias} días ya tienen una (o nadie escribió).`
+        : "Todavía nadie le ha escrito al negocio por WhatsApp (o tu WhatsApp aún no está conectado).";
     const q = typeof args.buscar === "string" ? args.buscar.trim().toLowerCase().slice(0, 40) : "";
     const qNum = q.replace(/\D/g, "");
     const limite = Math.min(100, Math.max(1, Number(args.limite) || 30));
@@ -194,7 +220,8 @@ export const whatsappClientes: Herramienta = {
       .slice(0, limite)
       .map(([t, c]) => `- ${limpio(c.nombre, 40) || "(sin nombre)"} · ${t} · escribió el ${fecha.format(new Date(c.ultimo))}${bajas.has(t) ? " · pidió no recibir mensajes" : ""}`);
     if (!filas.length) return `No encontré clientes con «${limpio(q, 40)}».`;
-    return [`Clientes que te han escrito por WhatsApp (${filas.length} de ${todos.size}):`, ...filas].join("\n");
+    const titulo = sinCita ? `Escribieron en los últimos ${dias} días y no agendaron (${filas.length} de ${todos.size}):` : `Clientes que te han escrito por WhatsApp (${filas.length} de ${todos.size}):`;
+    return [titulo, ...filas].join("\n");
   },
 };
 
