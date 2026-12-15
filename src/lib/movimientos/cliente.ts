@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { obtenerToken } from "../conexiones/tokens";
-import { crearPlantillaRecordatorio, estadoPlantillaRecordatorio, mandarRecordatorioPlantilla, mandarTexto, NUMERO, textoRecordatorio } from "../whatsapp/cloud";
+import { crearPlantillaRecordatorio, estadoPlantillaRecordatorio, mandarBotones, mandarRecordatorioPlantilla, mandarTexto, NUMERO, textoRecordatorio } from "../whatsapp/cloud";
 
 /**
  * LE ESCRIBE AL CLIENTE por el WhatsApp del negocio (la confirmación de su cita,
@@ -30,7 +30,12 @@ export async function dentroDeVentana(admin: SupabaseClient, dueno: string, tele
   return Boolean(data?.creado_en) && ahora - new Date(String(data!.creado_en)).getTime() < VENTANA_MS;
 }
 
-export async function mandarAlCliente(admin: SupabaseClient, dueno: string, c: { telefono: string; nombre?: string | null; texto: string }): Promise<EnvioCliente> {
+/** `botones`: para contestar de un toque (los recordatorios: «Confirmo» o «Cambiar cita»). */
+export async function mandarAlCliente(
+  admin: SupabaseClient,
+  dueno: string,
+  c: { telefono: string; nombre?: string | null; texto: string; botones?: { id: string; titulo: string }[] },
+): Promise<EnvioCliente> {
   if (!NUMERO.test(c.telefono)) return { ok: false, error: "El número del cliente no es válido." };
   const texto = c.texto.trim().slice(0, 1500);
   if (!texto) return { ok: false, error: "El mensaje está vacío." };
@@ -44,7 +49,9 @@ export async function mandarAlCliente(admin: SupabaseClient, dueno: string, c: {
   } catch {
     return { ok: false, error: "No pude usar tu conexión con Meta (vuelve a conectarla)." };
   }
-  const envio = await mandarTexto({ token, phoneNumberId: String(numero.phone_number_id), a: c.telefono, texto });
+  const envio = c.botones?.length
+    ? await mandarBotones({ token, phoneNumberId: String(numero.phone_number_id), a: c.telefono, texto, botones: c.botones })
+    : await mandarTexto({ token, phoneNumberId: String(numero.phone_number_id), a: c.telefono, texto });
   if (!envio.ok) return { ok: false, error: envio.error };
   const { error } = await admin
     .from("whatsapp_mensajes")

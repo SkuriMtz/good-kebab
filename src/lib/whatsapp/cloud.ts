@@ -34,8 +34,11 @@ export function firmaValida(cuerpo: Buffer, firma: string | null): boolean {
   return dada.length === esperada.length && timingSafeEqual(dada, esperada);
 }
 
-/** `audioId`: si fue una nota de voz, su id en Meta (se pasa a texto antes de contestar). */
-export type Entrante = { waId: string; de: string; nombre: string | null; texto: string; en: number; audioId?: string };
+/**
+ * `audioId`: si fue una nota de voz, su id en Meta (se pasa a texto antes de contestar).
+ * `boton`: si tocó «Confirmo» o «Cambiar cita» en un recordatorio (y de qué cita, si el botón lo trae).
+ */
+export type Entrante = { waId: string; de: string; nombre: string | null; texto: string; en: number; audioId?: string; boton?: string };
 /** Cómo le fue a algo que se mandó: a quién (para), y si falló, por qué (error y su código de Meta). */
 export type EstadoSalida = { waId: string; estado: string; error: string | null; para: string | null; codigo: number | null };
 export type AvisoMeta = { phoneNumberId: string; mensajes: Entrante[]; estados: EstadoSalida[] };
@@ -85,6 +88,30 @@ function textoDe(m: Record<string, unknown>): string {
   }
 }
 
+/* ---------------- Recordatorios de un toque ---------------- */
+
+/** Los botones de los recordatorios de citas (el texto que ve el cliente). */
+export const BOTON_CONFIRMAR = "Confirmo";
+export const BOTON_CAMBIAR = "Cambiar cita";
+const ID_BOTON = /^cita_(confirmar|cambiar):[0-9a-f-]{36}$/;
+
+/**
+ * Qué botón de cita tocó: del mensaje con botones (trae el id de la cita) o de la plantilla (solo
+ * el texto del botón). Cualquier otra cosa: nada (nunca se confía en texto libre como botón).
+ */
+function botonDe(m: Record<string, unknown>): string {
+  const tipo = txt(m.type, 40);
+  if (tipo === "interactive") {
+    const id = txt(obj(obj(m.interactive).button_reply).id, 80);
+    return ID_BOTON.test(id) ? id : "";
+  }
+  if (tipo === "button") {
+    const t = txt(obj(m.button).payload, 60) || txt(obj(m.button).text, 60);
+    return t === BOTON_CONFIRMAR ? "cita_confirmar" : t === BOTON_CAMBIAR ? "cita_cambiar" : "";
+  }
+  return "";
+}
+
 /** Los mensajes y estados de un aviso de Meta (sin confiar en su forma). */
 export function leerAviso(payload: unknown): AvisoMeta[] {
   const p = obj(payload);
@@ -113,7 +140,8 @@ export function leerAviso(payload: unknown): AvisoMeta[] {
         if (!NUMERO.test(de) || !waId || !texto) continue;
         const en = Number(x.timestamp) * 1000;
         const audioId = txt(x.type, 40) === "audio" ? txt(obj(x.audio).id, 40) : "";
-        mensajes.push({ waId, de, nombre: nombres.get(de) ?? null, texto, en: Number.isFinite(en) && en > 0 ? en : Date.now(), ...(ID_META.test(audioId) ? { audioId } : {}) });
+        const boton = botonDe(x);
+        mensajes.push({ waId, de, nombre: nombres.get(de) ?? null, texto, en: Number.isFinite(en) && en > 0 ? en : Date.now(), ...(ID_META.test(audioId) ? { audioId } : {}), ...(boton ? { boton } : {}) });
       }
       const estados: EstadoSalida[] = [];
       for (const s of lista(v.statuses).slice(0, 100)) {
@@ -170,6 +198,41 @@ export async function bajarAudio(o: { token: string; audioId: string }): Promise
     return { audio: new Blob([bytes], { type: tipo }), tipo };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Un texto con botones de respuesta (hasta 3), dentro de las 24 horas: el cliente contesta de un
+ * toque. El id de cada botón regresa en el webhook (botonDe) y nunca lleva datos del cliente.
+ */
+export async function mandarBotones(o: { token: string; phoneNumberId: string; a: string; texto: string; botones: { id: string; titulo: string }[] }): Promise<ResultadoEnvio> {
+  if (!ID_META.test(o.phoneNumberId) || !NUMERO.test(o.a)) return { ok: false, error: "El número no es válido." };
+  const texto = o.texto.trim().slice(0, 1024);
+  const botones = o.botones.filter((b) => ID_BOTON.test(b.id) && b.titulo.trim()).slice(0, 3);
+  if (!texto || !botones.length) return { ok: false, error: "El mensaje está vacío." };
+  try {
+    const r = await fetch(`${GRAPH}/${o.phoneNumberId}/messages?appsecret_proof=${prueba(o.token)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${o.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: o.a,
+        type: "interactive",
+        interactive: { type: "button", body: { text: texto }, action: { buttons: botones.map((b) => ({ type: "reply", reply: { id: b.id, title: b.titulo.trim().slice(0, 20) } })) } },
+      }),
+      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+    });
+    const j = obj(await r.json().catch(() => null));
+    if (r.ok) {
+      const waId = txt(obj(lista(j.messages)[0]).id, 200);
+      return waId ? { ok: true, waId } : { ok: false, error: "WhatsApp no confirmó el envío." };
+    }
+    const codigo = Number(obj(j.error).code);
+    return { ok: false, error: `WhatsApp no mandó el mensaje (error ${Number.isFinite(codigo) ? codigo : r.status}).` };
+  } catch {
+    return { ok: false, error: "WhatsApp no respondió. Intenta de nuevo en un momento." };
   }
 }
 
@@ -279,7 +342,7 @@ export type EstadoPlantilla = "aprobada" | "en_revision" | "rechazada" | "no_exi
  * para Meta, el texto con {{1}}, {{2}}… y un ejemplo (Meta lo pide para revisarla). Las de
  * promoción llevan el botón «Ya no quiero mensajes» (quien lo toca ya no recibe más).
  */
-export type DefPlantilla = { nombre: string; categoria: "UTILITY" | "MARKETING"; cuerpo: string; ejemplo: string[]; maximos: number[]; baja?: boolean };
+export type DefPlantilla = { nombre: string; categoria: "UTILITY" | "MARKETING"; cuerpo: string; ejemplo: string[]; maximos: number[]; baja?: boolean; botones?: string[] };
 
 /** El botón de baja de las plantillas de promoción (lo que llega cuando lo tocan). */
 export const BOTON_BAJA = "Ya no quiero mensajes";
@@ -290,6 +353,8 @@ export const DEF_RECORDATORIO: DefPlantilla = {
   cuerpo: CUERPO_RECORDATORIO,
   ejemplo: ["Ana", "limpieza dental", "jueves, 10 de diciembre", "11:00"],
   maximos: [60, 60, 60, 60],
+  // Confirmar de un toque (o pedir el cambio)
+  botones: [BOTON_CONFIRMAR, BOTON_CAMBIAR],
 };
 
 /** ¿Cómo va esa plantilla en la cuenta de WhatsApp Business del negocio? */
@@ -313,7 +378,8 @@ export async function estadoPlantilla(token: string, wabaId: string, nombre: str
 export async function crearPlantilla(token: string, wabaId: string, def: DefPlantilla): Promise<boolean> {
   if (!ID_META.test(wabaId) || !secreto()) return false;
   const componentes: Record<string, unknown>[] = [{ type: "BODY", text: def.cuerpo, example: { body_text: [def.ejemplo] } }];
-  if (def.baja) componentes.push({ type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: BOTON_BAJA }] });
+  const botones = [...(def.botones ?? []), ...(def.baja ? [BOTON_BAJA] : [])];
+  if (botones.length) componentes.push({ type: "BUTTONS", buttons: botones.slice(0, 3).map((text) => ({ type: "QUICK_REPLY", text })) });
   try {
     const r = await fetch(`${GRAPH}/${wabaId}/message_templates?appsecret_proof=${prueba(token)}`, {
       method: "POST",

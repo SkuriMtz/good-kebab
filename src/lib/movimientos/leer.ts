@@ -276,8 +276,11 @@ export const textos = {
   citaMovida: (dia: string, hora: string) => `Listo: cambié tu cita al ${diaLargo(dia)} a las ${hora}. Te esperamos.`,
   citaCancelada: (dia: string, hora: string) => `Listo: cancelé tu cita del ${diaLargo(dia)} a las ${hora}. Cuando quieras, agendamos otra.`,
   linkDePago: (concepto: string, monto: string) => `Aquí está tu link para pagar ${monto} de ${concepto}: {link}`,
+  recordatorioHoy: (nombre: string, servicio: string, hora: string) =>
+    `Hola${nombre ? ` ${nombre}` : ""}, te esperamos hoy a las ${hora}${servicio && servicio !== "Cita" ? ` para tu ${servicio}` : ""}. ¿Nos confirmas? Si no vas a poder llegar, avísanos por aquí.`,
+  citaConfirmada: (nombre: string, dia: string, hora: string) => `¡Gracias${nombre ? `, ${nombre}` : ""}! Quedó confirmada tu cita del ${diaLargo(dia)} a las ${hora}. Te esperamos.`,
   recordatorio: (nombre: string, servicio: string, dia: string, hora: string) =>
-    `Hola${nombre ? ` ${nombre}` : ""}, te recordamos tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} mañana ${diaLargo(dia)} a las ${hora}. Si necesitas cambiarla, contéstanos por aquí.`,
+    `Hola${nombre ? ` ${nombre}` : ""}, te recordamos tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} mañana ${diaLargo(dia)} a las ${hora}. ¿Nos confirmas? Si necesitas cambiarla, contéstanos por aquí.`,
 };
 
 /** El link que regresó la app de pagos («…: https://…»): solo https y sin espacios. */

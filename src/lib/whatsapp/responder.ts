@@ -16,6 +16,7 @@ import { moverseTrasWhatsapp } from "../movimientos/motor";
 import { mandarTexto, tieneAcceso } from "./cloud";
 import { CONFIRMA_BAJA, darDeBaja, esBaja } from "./escribir-primero";
 import { transcribirNotasDeVoz } from "./notas-de-voz";
+import { textos as textosCita } from "../movimientos/leer";
 
 /**
  * LOLA CONTESTA TU WHATSAPP (la llama la base de datos al llegar un
@@ -73,7 +74,7 @@ const CAMPOS: [string, string][] = [
 
 const corta = (t: unknown, max: number) => (typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
-type Fila = { id: string; owner_id: string; telefono: string; nombre: string | null; texto: string; creado_en: string };
+type Fila = { id: string; owner_id: string; telefono: string; nombre: string | null; texto: string; creado_en: string; boton: string | null };
 export type ResultadoWhatsapp = { estado: string; motivo?: string };
 
 /**
@@ -92,7 +93,7 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     .eq("id", id)
     .eq("direccion", "entrante")
     .eq("estado", "recibido")
-    .select("id, owner_id, telefono, nombre, texto, creado_en")
+    .select("id, owner_id, telefono, nombre, texto, creado_en, boton")
     .maybeSingle();
   if (!data) return { estado: "nada" };
   const m = data as Fila;
@@ -232,6 +233,31 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     .gte("creado_en", new Date(Date.now() - 3_600_000).toISOString());
   if ((recientes ?? 0) >= TOPE_POR_HORA) return sinResponder("este número ya recibió muchas respuestas mías en la última hora.");
   if (!process.env.ANTHROPIC_API_KEY) return sinResponder("falta la llave de la IA en Vercel.");
+  // 3a. Tocó «Confirmo» en un recordatorio: se confirma su cita y se le agradece, sin IA
+  if (m.boton?.startsWith("cita_confirmar")) {
+    const citaId = m.boton.split(":")[1] ?? "";
+    let q = admin
+      .from("citas_whatsapp")
+      .select("id, dia, hora")
+      .eq("owner_id", dueno)
+      .eq("telefono", m.telefono)
+      .eq("estado", "activa")
+      .gte("inicio", new Date().toISOString());
+    if (citaId) q = q.eq("id", citaId);
+    const { data: cita } = await q.order("inicio", { ascending: true }).limit(1).maybeSingle();
+    if (cita) {
+      await admin.from("citas_whatsapp").update({ confirmada_en: new Date().toISOString() }).eq("id", cita.id).eq("owner_id", dueno);
+      const gracias = textosCita.citaConfirmada(String(m.nombre ?? "").split(" ")[0] ?? "", String(cita.dia), String(cita.hora));
+      const envio = await mandarTexto({ token, phoneNumberId, a: String(m.telefono), texto: gracias });
+      if (envio.ok)
+        await admin
+          .from("whatsapp_mensajes")
+          .insert({ owner_id: dueno, telefono: m.telefono, nombre: m.nombre ?? null, direccion: "saliente", texto: gracias, wa_id: envio.waId, estado: "enviado", autor: "lola" });
+      await marcar(envio.ok ? "respondido" : "sin_respuesta", { motivo: "Confirmó su cita con el botón del recordatorio." });
+      return { estado: envio.ok ? "respondido" : "sin_respuesta", motivo: "confirmo" };
+    }
+  }
+
   // 3b. Sus notas de voz, a texto (si mandó audios): así Aura entiende qué pidió
   const costoVoz = await transcribirNotasDeVoz(admin, { dueno, telefono: m.telefono, token });
   if (costoVoz > 0) await admin.from("trabajo_uso").insert({ owner_id: dueno, costo: Math.min(costoVoz, 5_000_000), entrada: 0, salida: 0, modelo: "elevenlabs-escuchar" });

@@ -6,6 +6,7 @@ import { cargarCerebro } from "../cerebro";
 import type { Herramienta } from "../nucleo-tipos";
 import { notificar } from "../notificar";
 import { mandarAlCliente, recordarConPlantilla } from "./cliente";
+import { BOTON_CAMBIAR, BOTON_CONFIRMAR } from "../whatsapp/cloud";
 import { diaLargo, textos } from "./leer";
 
 /**
@@ -46,6 +47,22 @@ export function tocaRecordar(dia: string, zona: string, ahora = new Date()): boo
   const hoy = partesLocal(zona, ahora);
   const manana = partesLocal(zona, new Date(ahora.getTime() + 86_400_000)).dia;
   return dia === manana && hoy.hora >= DESDE_HORA && hoy.hora < HASTA_HORA;
+}
+
+/** Los botones de un recordatorio: confirmar o pedir el cambio, de un toque (con el id de su cita). */
+export const botonesDe = (citaId: string) =>
+  /^[0-9a-f-]{36}$/.test(citaId)
+    ? [
+        { id: `cita_confirmar:${citaId}`, titulo: BOTON_CONFIRMAR },
+        { id: `cita_cambiar:${citaId}`, titulo: BOTON_CAMBIAR },
+      ]
+    : undefined;
+
+/** ¿Toca el recordatorio del mismo día? Entre 1 y 4 horas antes, y nunca antes de las 8 ni después de las 21 de tu zona. */
+export function tocaRecordarHoy(inicio: Date, zona: string, ahora = new Date()): boolean {
+  const falta = inicio.getTime() - ahora.getTime();
+  const hora = partesLocal(zona, ahora).hora;
+  return falta >= 3_600_000 && falta <= 4 * 3_600_000 && hora >= 8 && hora < 21;
 }
 
 export async function recordarCitas(admin: SupabaseClient, tiempo = 15_000): Promise<{ enviados: number; fuera: number }> {
@@ -96,7 +113,7 @@ export async function recordarCitas(admin: SupabaseClient, tiempo = 15_000): Pro
       await marcar("omitido");
       continue;
     }
-    let envio = await mandarAlCliente(admin, dueno, { telefono: String(c.telefono), nombre: c.nombre ? String(c.nombre) : null, texto });
+    let envio = await mandarAlCliente(admin, dueno, { telefono: String(c.telefono), nombre: c.nombre ? String(c.nombre) : null, texto, botones: botonesDe(String(c.id)) });
     // Pasaron las 24 horas de WhatsApp: con la plantilla de recordatorio del negocio (si Meta ya la aprobó)
     if (!envio.ok && envio.fueraDeVentana) {
       const p = await recordarConPlantilla(admin, dueno, {
@@ -121,6 +138,80 @@ export async function recordarCitas(admin: SupabaseClient, tiempo = 15_000): Pro
         chat: `No le pude recordar a ${quien} su cita del ${cuando} por WhatsApp: ${envio.error} Recuérdasela tú.`,
         corto: `Recuérdale tú a ${quien} su cita de mañana (${c.hora}).`,
       }).catch(() => undefined);
+    }
+  }
+  // El del mismo día, unas horas antes (con lo que quede de tiempo)
+  const hoy = await recordarCitasDeHoy(admin, Math.max(0, tiempo - (Date.now() - empezo)));
+  return { enviados: enviados + hoy.enviados, fuera: fuera + hoy.fuera };
+}
+
+/**
+ * EL RECORDATORIO DEL MISMO DÍA: unas horas antes de la cita (entre 1 y 4), con los botones para
+ * confirmar o pedir el cambio. Las mismas reglas que el del día antes (Autonomía, Reglas, 24 horas
+ * de WhatsApp o la plantilla). No sale si la cita se agendó hace menos de 6 horas.
+ */
+async function recordarCitasDeHoy(admin: SupabaseClient, tiempo: number): Promise<{ enviados: number; fuera: number }> {
+  const empezo = Date.now();
+  const ahora = new Date();
+  if (tiempo < 2_000) return { enviados: 0, fuera: 0 };
+  const { data } = await admin
+    .from("citas_whatsapp")
+    .select("id, owner_id, telefono, nombre, servicio, app, dia, hora, inicio")
+    .eq("estado", "activa")
+    .is("recordatorio_horas", null)
+    .not("evento_id", "is", null)
+    .gte("inicio", new Date(ahora.getTime() + 3_600_000).toISOString())
+    .lte("inicio", new Date(ahora.getTime() + 4 * 3_600_000).toISOString())
+    .lt("creado_en", new Date(ahora.getTime() - 6 * 3_600_000).toISOString())
+    .order("inicio", { ascending: true })
+    .limit(100);
+  const ajustes = new Map<string, AjustesCuenta>();
+  let enviados = 0;
+  let fuera = 0;
+  for (const c of data ?? []) {
+    if (Date.now() - empezo > tiempo) break;
+    const dueno = String(c.owner_id);
+    if (!ajustes.has(dueno)) {
+      const { data: fila } = await admin.from("ajustes_cuenta").select("datos").eq("owner_id", dueno).maybeSingle();
+      ajustes.set(dueno, limpiarAjustes(fila?.datos));
+    }
+    const aj = ajustes.get(dueno)!;
+    if (!tocaRecordarHoy(new Date(String(c.inicio)), aj.zonaHoraria, ahora)) continue;
+    const { data: apartada } = await admin.from("citas_whatsapp").update({ recordatorio_horas: "apartado" }).eq("id", c.id).eq("owner_id", dueno).is("recordatorio_horas", null).select("id");
+    if (!apartada?.length) continue;
+    const marcar = (r: "enviado" | "fuera_de_ventana" | "fallo" | "omitido") => admin.from("citas_whatsapp").update({ recordatorio_horas: r }).eq("id", c.id).eq("owner_id", dueno);
+    const nombre = String(c.nombre ?? "").split(" ")[0] ?? "";
+    const servicio = String(c.servicio ?? "");
+    const texto = textos.recordatorioHoy(nombre, servicio, String(c.hora));
+    const h = recordatorio(c.app === "outlook_calendar" ? "outlook_calendar" : "google_calendar", texto, servicio === "Cita" ? "" : servicio);
+    const o: OpcionesAcciones = { autonomia: aj.autonomia, origen: "trabajo", externo: () => false, zona: aj.zonaHoraria, receta: true, callado: true, reglas: [] };
+    if (aj.trabajoAutonomo !== "activa") {
+      await marcar("omitido");
+      continue;
+    }
+    o.reglas = (await cargarCerebro(admin, dueno).catch(() => ({ reglas: [] }))).reglas;
+    if (await porQueEspera(h, {}, o)) {
+      await marcar("omitido");
+      continue;
+    }
+    let envio = await mandarAlCliente(admin, dueno, { telefono: String(c.telefono), nombre: c.nombre ? String(c.nombre) : null, texto, botones: botonesDe(String(c.id)) });
+    if (!envio.ok && envio.fueraDeVentana) {
+      const p = await recordarConPlantilla(admin, dueno, {
+        telefono: String(c.telefono),
+        nombre: c.nombre ? String(c.nombre) : null,
+        variables: [nombre || "👋", servicio && servicio !== "Cita" ? servicio : "tu servicio", `hoy, ${diaLargo(String(c.dia))}`, String(c.hora)],
+      });
+      envio = p.ok ? p : { ok: false, fueraDeVentana: true, error: p.error };
+    }
+    const quien = String(c.nombre ?? "") || `+${c.telefono}`;
+    if (envio.ok) {
+      enviados++;
+      await marcar("enviado");
+      await registrarHecha(dueno, h, {}, `Recordarle a ${quien} su cita de hoy a las ${c.hora} por WhatsApp`, "Listo: se lo recordé por WhatsApp.", o);
+    } else {
+      if (envio.fueraDeVentana) fuera++;
+      // Ya hubo recordatorio del día antes: este, si no sale, no hace falta avisarte
+      await marcar(envio.fueraDeVentana ? "fuera_de_ventana" : "fallo");
     }
   }
   return { enviados, fuera };
