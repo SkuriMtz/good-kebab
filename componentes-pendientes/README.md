@@ -19,6 +19,7 @@ No se borró nada. Esta carpeta **no forma parte del sitio**: no se carga ni se 
 | `portada-anterior/` | La portada anterior completa (círculos del logo que aparecen y la miniatura del chat) | Inicio | `src/app/page.tsx` |
 | `dock/` | El Dock (se había quitado en una versión anterior; versión antigua, puede necesitar ajustes) | Barra de navegación | `src/components/` |
 | `carrusel-del-equipo/` | El carrusel del equipo estilo Dala (CarruselEquipo) y sus estilos `.equipo` | Ninguna (ya no la montaba ninguna página; se guardó al integrar el Paso 7) | `src/components/agentes/` y su CSS a `src/estilos/agentes.css` |
+| `sin-usar-dic/` | 33 piezas que ya no montaba ninguna página (15 dic): secciones de portadas anteriores (Portada, Qué es, Cómo funciona, Precios, Para quién, Preguntas, Seguridad, Cierre, chat en marco con enlace a la demo), la barra vieja (Nav, Encabezado), el Tablero del panel, piezas viejas del panel (Envíos, Por aprobar, Franja, Selector, Nuevo grupo, Tarjeta de cifra) y de agentes (Vitrina, Marcas) | Ninguna | cada archivo regresa a la misma ruta que tiene dentro de la carpeta (`src/...`) |
 | `estilos-anteriores/` | La hoja de estilos anterior completa: ahí está el CSS de todos estos efectos | Todo el sitio | se copia lo necesario a `src/app/globals.css` |
 
 ## Cómo regresar uno
