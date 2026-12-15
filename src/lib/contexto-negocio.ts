@@ -22,6 +22,7 @@ export const ETIQUETAS_PERFIL: Record<CampoPerfil, string> = {
   ubicacion: "Ubicación",
   formas_de_pago: "Formas de pago",
   politicas: "Políticas (cancelaciones, retrasos, etc.)",
+  indicaciones: "Indicaciones por servicio (antes o después)",
   tono: "Tono con los clientes",
   preguntas_frecuentes: "Preguntas frecuentes",
   algo_mas: "Algo más",

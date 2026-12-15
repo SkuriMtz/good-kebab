@@ -246,6 +246,7 @@ const CAMPOS: [string, string][] = [
   ["ubicacion", "Ubicación"],
   ["formas_de_pago", "Formas de pago"],
   ["politicas", "Políticas"],
+  ["indicaciones", "Indicaciones por servicio"],
   ["tono", "Tono"],
   ["preguntas_frecuentes", "Preguntas frecuentes"],
 ];

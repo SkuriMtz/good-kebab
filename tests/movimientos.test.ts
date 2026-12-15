@@ -152,3 +152,34 @@ describe("el recordatorio con plantilla (después de 24 horas)", () => {
     );
   });
 });
+
+describe("indicaciones por servicio al agendar", () => {
+  const PERFIL = [
+    "- Limpieza facial: ven sin maquillaje",
+    "Peeling químico: no te expongas al sol 48 horas después. Más info en https://ejemplo.com/peeling",
+    "Todas: llega 10 minutos antes",
+    "Notas sueltas sin dos puntos",
+  ].join("\n");
+
+  it("la del servicio que más se parece, con punto y sin enlaces", async () => {
+    const { indicacionPara } = await import("@/lib/movimientos/leer");
+    expect(indicacionPara("limpieza facial profunda", PERFIL)).toBe("ven sin maquillaje.");
+    expect(indicacionPara("Peeling", PERFIL)).toBe("no te expongas al sol 48 horas después. Más info en.");
+  });
+
+  it("si no hay una clara, la de «Todas»; si tampoco, nada", async () => {
+    const { indicacionPara } = await import("@/lib/movimientos/leer");
+    expect(indicacionPara("Masaje", PERFIL)).toBe("llega 10 minutos antes.");
+    expect(indicacionPara("Cita", PERFIL)).toBe("llega 10 minutos antes.");
+    expect(indicacionPara("Limpieza", "Limpieza facial: sin maquillaje\nLimpieza dental: sin comer")).toBe("");
+    expect(indicacionPara("Masaje", "Limpieza facial: sin maquillaje")).toBe("");
+    expect(indicacionPara("Masaje", "")).toBe("");
+  });
+
+  it("va en la confirmación de la cita", async () => {
+    const { textos } = await import("@/lib/movimientos/leer");
+    expect(textos.citaLista("Ana", "Limpieza", "2026-12-10", "11:00", "ven sin maquillaje.")).toBe(
+      "Listo, Ana: quedó tu cita de Limpieza el jueves, 10 de diciembre a las 11:00. Toma en cuenta: ven sin maquillaje. Si necesitas cambiarla o cancelarla, escríbenos por aquí.",
+    );
+  });
+});

@@ -31,7 +31,8 @@ const QUE_VA: Record<CampoDeChat, string> = {
   horarios: "los días y las horas en que atiende, y cuándo cierra.",
   ubicacion: "la dirección o la zona y cómo llegar, si el negocio lo dice.",
   formas_de_pago: "lo que acepta (efectivo, tarjeta, transferencia…) y si pide anticipo.",
-  politicas: "cancelaciones, retrasos, reembolsos y lo que pide antes de la cita.",
+  politicas: "cancelaciones, retrasos y reembolsos.",
+  indicaciones: "lo que el negocio le pide al cliente antes o después de cada servicio, una por renglón: «Servicio: indicación» (por ejemplo «Limpieza facial: ven sin maquillaje»).",
   tono: "cómo les escribe el negocio a sus clientes, de 3 a 6 renglones que empiecen con «- »: de tú o de usted, cómo saluda y se despide, si usa emojis, qué tan largos son sus mensajes y frases que repite.",
   preguntas_frecuentes: "lo que más preguntan los clientes, cada una con la respuesta que les da el negocio, una por renglón («¿Pregunta? Respuesta.»).",
 };

@@ -20,7 +20,7 @@ import { hashIp, pasarLimite } from "../seguridad";
 import { mandarAlCliente, pedirPlantillaSiFalta } from "./cliente";
 import { dentroDeHorario } from "./horario";
 import { conWhatsapp, YA_APARTADA, type CitaArgs } from "./herramientas";
-import { diaLargo, textos, type Intencion } from "./leer";
+import { diaLargo, indicacionPara, textos, type Intencion } from "./leer";
 
 /**
  * EL MOTOR DE LOS MOVIMIENTOS: después de que Aura contesta un WhatsApp, hace
@@ -50,6 +50,8 @@ export type ContextoMovimiento = {
   sospechoso: boolean;
   /** Tu horario (perfil y Reglas): con él, una IA aparte revisa que la cita caiga en horario. */
   horario: string;
+  /** Tus indicaciones por servicio (perfil): la del servicio va en la confirmación de la cita. */
+  indicaciones?: string;
 };
 
 const TIEMPO_MS = 15_000;
@@ -222,7 +224,7 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       },
       telefono: c.telefono,
       nombre: persona,
-      mensaje: textos.citaLista(persona.split(" ")[0] ?? "", i.servicio, i.dia, i.hora),
+      mensaje: textos.citaLista(persona.split(" ")[0] ?? "", i.servicio, i.dia, i.hora, indicacionPara(i.servicio, c.indicaciones ?? "")),
       revisar: i.servicio === "Cita" ? "" : i.servicio,
       cita,
     };

@@ -31,6 +31,7 @@ export const CAMPOS_PERFIL = [
   "ubicacion",
   "formas_de_pago",
   "politicas",
+  "indicaciones",
   "tono",
   "preguntas_frecuentes",
   "algo_mas",

@@ -67,6 +67,7 @@ const CAMPOS: [string, string][] = [
   ["ubicacion", "Ubicación"],
   ["formas_de_pago", "Formas de pago"],
   ["politicas", "Políticas"],
+  ["indicaciones", "Indicaciones por servicio"],
   ["tono", "Tono"],
   ["preguntas_frecuentes", "Preguntas frecuentes"],
   ["algo_mas", "Algo más"],
@@ -348,6 +349,8 @@ ${perfilTexto}
       sospechoso: mover.sospechoso,
       // Solo datos tuyos (perfil y Reglas), nunca lo que escribió el cliente
       horario: [corta(datosPerfil?.horarios, 1500), ...cerebro.reglas.map((x) => x.texto)].filter(Boolean).join("\n").slice(0, 3000),
+      // Tus indicaciones por servicio, con sus renglones (cada uno es «Servicio: indicación»)
+      indicaciones: typeof datosPerfil?.indicaciones === "string" ? datosPerfil.indicaciones.slice(0, 2000) : "",
     }).catch((e) => console.error("WhatsApp: movimientos", e instanceof Error ? e.message : e));
   }
   return resultado;

@@ -38,6 +38,11 @@ export const INFO_CAMPO: Record<CampoPerfil, { etiqueta: string; ayuda: string; 
     ayuda: "Cancelaciones, retrasos, reembolsos y lo que tus clientes deben saber.",
     ejemplo: "Ej.: Puedes cancelar sin costo hasta 24 horas antes. Con más de 15 minutos de retraso, se cambia la hora.",
   },
+  indicaciones: {
+    etiqueta: "Indicaciones por servicio",
+    ayuda: "Lo que tu cliente debe saber antes o después de cada servicio, uno por línea. Aura se lo manda al agendar.",
+    ejemplo: "Ej.: Limpieza facial: ven sin maquillaje.\nPeeling: no te expongas al sol 48 horas después.\nTodas: llega 10 minutos antes.",
+  },
   tono: {
     etiqueta: "Cómo le hablas a tus clientes",
     ayuda: "El tono de tu equipo: de tú o de usted, formal o cercano.",

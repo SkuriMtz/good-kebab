@@ -269,9 +269,55 @@ export function diaLargo(dia: string): string {
   return new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(`${dia}T12:00:00Z`));
 }
 
+/** Una indicación del perfil lista para el mensaje: un renglón, sin enlaces ni marcas, corta y con punto final. */
+function limpiarIndicacion(t: string): string {
+  const s = t
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "")
+    .replace(/[<>`*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
+  return s && !/[.!?…]$/.test(s) ? `${s}.` : s;
+}
+
+/** Cómo marca el dueño una indicación para todas las citas («Todas: llega 10 minutos antes»). */
+const PARA_TODAS = new Set(["todas", "todos", "general", "siempre", "todas las citas", "todos los servicios", "cualquier servicio", "cualquier cita"]);
+
+/**
+ * La indicación de tu perfil para ESE servicio («Limpieza facial: ven sin maquillaje»), para mandarla al
+ * agendar. Gana el renglón cuyo servicio más se parece (como con los precios); si empatan dos con textos
+ * distintos, o ninguno se parece, la de «Todas: …» si la hay. Es texto TUYO (el perfil): sin enlaces,
+ * un renglón y corto. "" si no hay.
+ */
+export function indicacionPara(servicio: string, indicaciones: string): string {
+  const palabras = palabrasDe(servicio);
+  let mejor = 0;
+  let elegidas = new Set<string>();
+  let general = "";
+  for (const renglon of indicaciones.slice(0, 2000).split("\n")) {
+    const m = /^\s*[-•*]?\s*([^:\n]{2,80}):\s*(.{3,400})$/.exec(renglon.slice(0, 500));
+    if (!m) continue;
+    const texto = limpiarIndicacion(m[2]);
+    if (!texto) continue;
+    if (PARA_TODAS.has(sinAcentos(m[1]).replace(/\s+/g, " ").trim())) {
+      general ||= texto;
+      continue;
+    }
+    const suyas = new Set(palabrasDe(m[1]));
+    const puntos = palabras.filter((w) => suyas.has(w)).length;
+    if (!puntos || puntos < mejor) continue;
+    if (puntos > mejor) {
+      mejor = puntos;
+      elegidas = new Set();
+    }
+    elegidas.add(texto);
+  }
+  return elegidas.size === 1 ? [...elegidas][0] : general;
+}
+
 export const textos = {
-  citaLista: (nombre: string, servicio: string, dia: string, hora: string) =>
-    `Listo${nombre ? `, ${nombre}` : ""}: quedó tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} el ${diaLargo(dia)} a las ${hora}. Si necesitas cambiarla o cancelarla, escríbenos por aquí.`,
+  citaLista: (nombre: string, servicio: string, dia: string, hora: string, indicacion = "") =>
+    `Listo${nombre ? `, ${nombre}` : ""}: quedó tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} el ${diaLargo(dia)} a las ${hora}.${indicacion ? ` Toma en cuenta: ${indicacion}` : ""} Si necesitas cambiarla o cancelarla, escríbenos por aquí.`,
   citaOcupada: (dia: string, hora: string) => `El ${diaLargo(dia)} a las ${hora} ya está ocupado. ¿Te acomoda otro día u hora?`,
   citaMovida: (dia: string, hora: string) => `Listo: cambié tu cita al ${diaLargo(dia)} a las ${hora}. Te esperamos.`,
   citaCancelada: (dia: string, hora: string) => `Listo: cancelé tu cita del ${diaLargo(dia)} a las ${hora}. Cuando quieras, agendamos otra.`,
