@@ -18,7 +18,7 @@ export const PRUEBALO = { href: "/pruebalo", label: "Pruébalo" };
 export const PASOS = [
   ["Entras con tu correo", "Sin contraseña y sin instalar nada. Desde el celular, la tablet o la computadora."],
   ["Conectas lo que ya usas", "Tu correo, tu agenda, tu WhatsApp y tus apps, con tu propia cuenta."],
-  ["Lo resuelve y te avisa", "Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo, como un socio. Te avisa por WhatsApp de lo importante, trabaja aunque no estés y, de entrada, lo de dinero te lo pregunta antes."],
+  ["Lo resuelve y te avisa", "Como buen asistente, Atendel ve lo que pasa en tu negocio y lo resuelve con su equipo. Te avisa por WhatsApp de lo importante, trabaja aunque no estés y, de entrada, lo de dinero te lo pregunta antes."],
 ];
 
 export const GARANTIAS = [

@@ -1,7 +1,7 @@
 /**
  * Preguntas frecuentes de lo legal (privacidad, seguridad y condiciones): traducción al chino simplificado (vale la versión en español).
  */
-export const TEXTO = `# 关于隐私、安全和条款的常见问题
+export const TEXTO = `# 关于隐私、安全和条款的问题
 ## ATENDEL
 
 **最后更新：2026年11月17日**

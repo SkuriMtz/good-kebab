@@ -66,7 +66,7 @@ const ES: Textos = {
     seguridad: ["Seguridad", "Cómo cuidamos tu cuenta"],
   },
   pie: {
-    lema: "Tu equipo de IA para clínicas, consultorios y estéticas: atiende tu WhatsApp, tu correo y tus clientes aunque no estés.",
+    lema: "El asistente de tu negocio, para clínicas, consultorios y estéticas: atiende tu WhatsApp, tu correo y tus clientes aunque no estés.",
     legal: "Legal",
     privacidad: "Aviso de privacidad",
     terminos: "Términos",
@@ -90,8 +90,8 @@ const ES: Textos = {
             id: "cuenta",
             titulo: "Crea tu cuenta",
             corto: "Con tu correo, en un minuto",
-            intro: "Entras con tu correo: te llega un enlace y listo, sin contraseña.",
-            pasos: ["En Precios, toca «Empieza gratis» en Atendel Free y escribe tu correo.", "Abre el enlace que te llega.", "Llegas a tu panel con Aura, Altair, Rigel y Mira listos."],
+            intro: "Entras con tu correo y un código de 6 dígitos que te llega; sin contraseña.",
+            pasos: ["Toca «Entrar» y luego «Crea una», o «Empieza gratis» en Precios.", "Escribe tu correo y unos datos de tu negocio; te llega un código de 6 dígitos.", "Escríbelo y llegas a tu panel con Aura, Altair, Rigel y Mira listos."],
           },
           {
             id: "negocio",
@@ -116,8 +116,8 @@ const ES: Textos = {
           {
             id: "chat",
             titulo: "Pídele algo",
-            corto: "Escríbele como a un socio",
-            intro: "Escríbele a Atendel como le escribirías a un socio: él reparte el trabajo a su equipo.",
+            corto: "Escríbele como a tu asistente",
+            intro: "Escríbele a Atendel como le escribirías a tu asistente: él reparte el trabajo a su equipo.",
             pasos: ["Toca «Nuevo chat» y escribe lo que necesitas.", "Por ejemplo: «Confirma las citas de mañana» o «¿Qué correos importan hoy?».", "Te contesta ahí mismo y te deja listo lo que haga falta."],
           },
           {
@@ -193,7 +193,7 @@ const EN: Textos = {
     seguridad: ["Security", "How we protect your account"],
   },
   pie: {
-    lema: "Your AI team for clinics, practices and beauty salons: it handles your WhatsApp, your email and your clients, even when you're away.",
+    lema: "The assistant for your business, for clinics, practices and beauty salons: it handles your WhatsApp, your email and your clients, even when you're away.",
     legal: "Legal",
     privacidad: "Privacy notice",
     terminos: "Terms",
@@ -217,8 +217,8 @@ const EN: Textos = {
             id: "cuenta",
             titulo: "Create your account",
             corto: "With your email, in a minute",
-            intro: "You sign in with your email: we send you a link, no password.",
-            pasos: ["In Pricing, tap “Start for free” on Atendel Free and type your email.", "Open the link we send you.", "You land in your panel with Aura, Altair, Rigel and Mira ready."],
+            intro: "You sign in with your email and a 6-digit code we send you; no password.",
+            pasos: ["Tap “Sign in” and then “Create one”, or “Start for free” in Pricing.", "Type your email and a few details about your business; we send you a 6-digit code.", "Type it in and you land in your panel with Aura, Altair, Rigel and Mira ready."],
           },
           {
             id: "negocio",
@@ -243,8 +243,8 @@ const EN: Textos = {
           {
             id: "chat",
             titulo: "Ask for something",
-            corto: "Write to it like a partner",
-            intro: "Write to Atendel like you'd write to a partner: it splits the work among its team.",
+            corto: "Write to it like your assistant",
+            intro: "Write to Atendel like you'd write to your assistant: it splits the work among its team.",
             pasos: ["Tap “New chat” and type what you need.", "For example: “Confirm tomorrow's appointments” or “Which emails matter today?”.", "It answers right there and gets ready whatever is needed."],
           },
           {
@@ -321,7 +321,7 @@ const DE: Textos = {
     seguridad: ["Sicherheit", "Wie wir dein Konto schützen"],
   },
   pie: {
-    lema: "Dein KI-Team für Kliniken, Praxen und Kosmetikstudios: Es kümmert sich um dein WhatsApp, deine E-Mails und deine Kunden, auch wenn du nicht da bist.",
+    lema: "Der Assistent für dein Geschäft, für Kliniken, Praxen und Kosmetikstudios: Es kümmert sich um dein WhatsApp, deine E-Mails und deine Kunden, auch wenn du nicht da bist.",
     legal: "Rechtliches",
     privacidad: "Datenschutzhinweis",
     terminos: "Nutzungsbedingungen",
@@ -345,8 +345,8 @@ const DE: Textos = {
             id: "cuenta",
             titulo: "Konto erstellen",
             corto: "Mit deiner E-Mail, in einer Minute",
-            intro: "Du meldest dich mit deiner E-Mail an: Wir schicken dir einen Link, ohne Passwort.",
-            pasos: ["Tippe unter Preise bei Atendel Free auf „Kostenlos starten“ und gib deine E-Mail ein.", "Öffne den Link, den wir dir schicken.", "Du landest in deinem Panel, Aura, Altair, Rigel und Mira sind bereit."],
+            intro: "Du meldest dich mit deiner E-Mail und einem 6-stelligen Code an, den wir dir schicken; ohne Passwort.",
+            pasos: ["Tippe auf „Anmelden“ und dann auf „Konto erstellen“ oder unter Preise auf „Kostenlos starten“.", "Gib deine E-Mail und ein paar Angaben zu deinem Geschäft ein; wir schicken dir einen 6-stelligen Code.", "Gib ihn ein und du landest in deinem Bereich mit Aura, Altair, Rigel und Mira."],
           },
           {
             id: "negocio",
@@ -371,8 +371,8 @@ const DE: Textos = {
           {
             id: "chat",
             titulo: "Bitte um etwas",
-            corto: "Schreib ihm wie einem Partner",
-            intro: "Schreib Atendel wie einem Geschäftspartner: Es verteilt die Arbeit in seinem Team.",
+            corto: "Schreib ihm wie deinem Assistenten",
+            intro: "Schreib Atendel wie deinem Assistenten: Es verteilt die Arbeit in seinem Team.",
             pasos: ["Tippe auf „Neuer Chat“ und schreib, was du brauchst.", "Zum Beispiel: „Bestätige die Termine von morgen“ oder „Welche E-Mails sind heute wichtig?“.", "Es antwortet direkt dort und bereitet vor, was nötig ist."],
           },
           {
@@ -448,7 +448,7 @@ const FR: Textos = {
     seguridad: ["Sécurité", "Comment nous protégeons votre compte"],
   },
   pie: {
-    lema: "Votre équipe d'IA pour cliniques, cabinets et instituts de beauté : elle s'occupe de votre WhatsApp, de vos e-mails et de vos clients, même en votre absence.",
+    lema: "L'assistant de votre activité, pour cliniques, cabinets et instituts de beauté : elle s'occupe de votre WhatsApp, de vos e-mails et de vos clients, même en votre absence.",
     legal: "Mentions légales",
     privacidad: "Avis de confidentialité",
     terminos: "Conditions",
@@ -472,8 +472,8 @@ const FR: Textos = {
             id: "cuenta",
             titulo: "Créez votre compte",
             corto: "Avec votre e-mail, en une minute",
-            intro: "Vous vous connectez avec votre e-mail : on vous envoie un lien, sans mot de passe.",
-            pasos: ["Dans Tarifs, touchez « Commencer gratuitement » sur Atendel Free et saisissez votre e-mail.", "Ouvrez le lien que nous vous envoyons.", "Vous arrivez dans votre panneau avec Aura, Altair, Rigel et Mira prêts."],
+            intro: "Vous vous connectez avec votre e-mail et un code à 6 chiffres que nous vous envoyons ; sans mot de passe.",
+            pasos: ["Touchez « Se connecter » puis « Créer un compte », ou « Commencer gratuitement » dans Tarifs.", "Saisissez votre e-mail et quelques informations sur votre activité ; nous vous envoyons un code à 6 chiffres.", "Saisissez-le et vous arrivez dans votre espace avec Aura, Altair, Rigel et Mira prêts."],
           },
           {
             id: "negocio",
@@ -498,8 +498,8 @@ const FR: Textos = {
           {
             id: "chat",
             titulo: "Demandez quelque chose",
-            corto: "Écrivez-lui comme à un associé",
-            intro: "Écrivez à Atendel comme à un associé : il répartit le travail dans son équipe.",
+            corto: "Écrivez-lui comme à votre assistant",
+            intro: "Écrivez à Atendel comme à votre assistant : il répartit le travail dans son équipe.",
             pasos: ["Touchez « Nouveau chat » et écrivez ce dont vous avez besoin.", "Par exemple : « Confirme les rendez-vous de demain » ou « Quels e-mails sont importants aujourd'hui ? ».", "Il répond sur place et prépare ce qu'il faut."],
           },
           {
@@ -575,7 +575,7 @@ const IT: Textos = {
     seguridad: ["Sicurezza", "Come proteggiamo il tuo account"],
   },
   pie: {
-    lema: "Il tuo team di IA per cliniche, studi e centri estetici: si occupa del tuo WhatsApp, della tua email e dei tuoi clienti, anche quando non ci sei.",
+    lema: "L'assistente della tua attività, per cliniche, studi e centri estetici: si occupa del tuo WhatsApp, della tua email e dei tuoi clienti, anche quando non ci sei.",
     legal: "Note legali",
     privacidad: "Informativa sulla privacy",
     terminos: "Termini",
@@ -599,8 +599,8 @@ const IT: Textos = {
             id: "cuenta",
             titulo: "Crea il tuo account",
             corto: "Con la tua email, in un minuto",
-            intro: "Accedi con la tua email: ti mandiamo un link, senza password.",
-            pasos: ["In Prezzi, tocca «Inizia gratis» su Atendel Free e scrivi la tua email.", "Apri il link che ti mandiamo.", "Arrivi nel tuo pannello con Aura, Altair, Rigel e Mira pronti."],
+            intro: "Accedi con la tua email e un codice di 6 cifre che ti mandiamo; senza password.",
+            pasos: ["Tocca «Accedi» e poi «Creane uno», oppure «Inizia gratis» in Prezzi.", "Scrivi la tua email e qualche dato della tua attività; ti mandiamo un codice di 6 cifre.", "Scrivilo e arrivi nel tuo pannello con Aura, Altair, Rigel e Mira pronti."],
           },
           {
             id: "negocio",
@@ -625,8 +625,8 @@ const IT: Textos = {
           {
             id: "chat",
             titulo: "Chiedi qualcosa",
-            corto: "Scrivigli come a un socio",
-            intro: "Scrivi ad Atendel come a un socio: divide il lavoro con il suo team.",
+            corto: "Scrivigli come al tuo assistente",
+            intro: "Scrivi ad Atendel come al tuo assistente: divide il lavoro con il suo team.",
             pasos: ["Tocca «Nuova chat» e scrivi ciò che ti serve.", "Per esempio: «Conferma gli appuntamenti di domani» o «Quali email contano oggi?».", "Risponde lì stesso e prepara quello che serve."],
           },
           {
@@ -702,7 +702,7 @@ const PT: Textos = {
     seguridad: ["Segurança", "Como protegemos sua conta"],
   },
   pie: {
-    lema: "Sua equipe de IA para clínicas, consultórios e estéticas: cuida do seu WhatsApp, do seu e-mail e dos seus clientes, mesmo quando você não está.",
+    lema: "O assistente do seu negócio, para clínicas, consultórios e estéticas: cuida do seu WhatsApp, do seu e-mail e dos seus clientes, mesmo quando você não está.",
     legal: "Legal",
     privacidad: "Aviso de privacidade",
     terminos: "Termos",
@@ -726,8 +726,8 @@ const PT: Textos = {
             id: "cuenta",
             titulo: "Crie sua conta",
             corto: "Com seu e-mail, em um minuto",
-            intro: "Você entra com seu e-mail: enviamos um link, sem senha.",
-            pasos: ["Em Preços, toque em “Comece grátis” no Atendel Free e digite seu e-mail.", "Abra o link que enviamos.", "Você chega ao seu painel com Aura, Altair, Rigel e Mira prontos."],
+            intro: "Você entra com seu e-mail e um código de 6 dígitos que enviamos; sem senha.",
+            pasos: ["Toque em “Entrar” e depois em “Criar uma”, ou em “Comece grátis” em Preços.", "Digite seu e-mail e alguns dados do seu negócio; enviamos um código de 6 dígitos.", "Digite o código e você chega ao seu painel com Aura, Altair, Rigel e Mira prontos."],
           },
           {
             id: "negocio",
@@ -752,8 +752,8 @@ const PT: Textos = {
           {
             id: "chat",
             titulo: "Peça algo",
-            corto: "Escreva como a um sócio",
-            intro: "Escreva ao Atendel como escreveria a um sócio: ele divide o trabalho com a equipe.",
+            corto: "Escreva como ao seu assistente",
+            intro: "Escreva ao Atendel como escreveria ao seu assistente: ele divide o trabalho com a equipe.",
             pasos: ["Toque em “Novo chat” e escreva o que precisa.", "Por exemplo: “Confirme os horários de amanhã” ou “Quais e-mails importam hoje?”.", "Ele responde ali mesmo e deixa pronto o que for preciso."],
           },
           {
@@ -829,7 +829,7 @@ const ZH: Textos = {
     seguridad: ["安全", "我们如何保护你的账户"],
   },
   pie: {
-    lema: "为诊所、工作室和美容院打造的 AI 团队：即使你不在，也会处理你的 WhatsApp、邮件和客户。",
+    lema: "为诊所、工作室和美容院打造的生意助手：即使你不在，也会处理你的 WhatsApp、邮件和客户。",
     legal: "法律信息",
     privacidad: "隐私声明",
     terminos: "条款",
@@ -853,8 +853,8 @@ const ZH: Textos = {
             id: "cuenta",
             titulo: "创建账户",
             corto: "用邮箱，一分钟搞定",
-            intro: "用邮箱登录：我们会发给你一个链接，无需密码。",
-            pasos: ["在“价格”里，点 Atendel Free 的“免费开始”，输入你的邮箱。", "打开我们发给你的链接。", "进入你的面板，Aura、Altair、Rigel 和 Mira 已经准备好。"],
+            intro: "用邮箱和我们发给你的 6 位数验证码登录，无需密码。",
+            pasos: ["点“登录”，再点“创建账号”；或在“价格”里点“免费开始”。", "输入你的邮箱和一些生意信息，我们会发给你一个 6 位数验证码。", "输入验证码，就会进入你的面板，Aura、Altair、Rigel 和 Mira 已经准备好。"],
           },
           {
             id: "negocio",
@@ -879,8 +879,8 @@ const ZH: Textos = {
           {
             id: "chat",
             titulo: "提出需求",
-            corto: "像对合伙人一样写给它",
-            intro: "像给合伙人写信一样告诉 Atendel：它会把工作分给团队。",
+            corto: "像对助手一样写给它",
+            intro: "像给助手写信一样告诉 Atendel：它会把工作分给团队。",
             pasos: ["点“新聊天”，写下你需要的。", "例如：“确认明天的预约”或“今天哪些邮件重要？”。", "它当场回答，并把需要的准备好。"],
           },
           {

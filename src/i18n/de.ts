@@ -72,9 +72,9 @@ export const de: Diccionario = {
   idioma: "de",
   meta: {
     locale: "de_DE",
-    tituloInicio: "Atendel — Dein KI-Partner für dein Geschäft",
+    tituloInicio: "Atendel — Der Assistent für dein Geschäft",
     descripcionInicio:
-      "Atendel sieht, was in deinem Geschäft passiert, und erledigt es mit seinem Team: Aura übernimmt dein WhatsApp, deine Nachrichten und Termine, Altair deine E-Mails, Rigel deine Kunden und Mira das Büro. Es arbeitet auch, wenn du nicht da bist, und sagt dir per WhatsApp, was es erledigt hat.",
+      "Atendel ist der Assistent für dein Geschäft: Es beantwortet dein WhatsApp, vereinbart deine Termine, kümmert sich um deine E-Mails, bleibt an deinen Kunden dran und erledigt den Papierkram mit seinem Team: Aura, Altair, Rigel und Mira. Es arbeitet, auch wenn du nicht da bist, und sagt dir, was wichtig ist.",
     agentes: ["Agenten", "Atendel und sein Team: Aura, Altair, Rigel und Mira. Was jeder von ihnen macht und wie sie zusammenarbeiten."],
     precios: ["Preise", "Atendel Free ist kostenlos und enthält das ganze Team zum Ausprobieren. One und Max sind für deinen Alltag; Max mit der 5-fachen Nutzung von One."],
     preguntas: [
@@ -158,7 +158,7 @@ export const de: Diccionario = {
     pruebalo: "Ausprobieren",
     tusDatos: "Deine Daten",
     miPanel: "Mein Dashboard",
-    lema: "Atendel, dein KI-Partner: Mit Aura, Altair, Rigel und Mira kümmert es sich um dein Geschäft, auch wenn du nicht da bist.",
+    lema: "Atendel, der Assistent für dein Geschäft: Mit Aura, Altair, Rigel und Mira kümmert es sich um dein Geschäft, auch wenn du nicht da bist.",
     sello: "Mit deiner E-Mail anmelden · ohne Passwort",
     franja: "Hilfe und Daten",
     privacidad: "Datenschutz",
@@ -169,10 +169,10 @@ export const de: Diccionario = {
 
   inicio: {
     portada: {
-      etiqueta: "Dein KI-Partner",
-      titulo: "Kein Kunde ohne Antwort.",
+      etiqueta: "Der Assistent für dein Geschäft",
+      titulo: "Der Assistent für dein\u00a0Geschäft.",
       texto:
-        "Atendel sieht, was in deinem Geschäft passiert, und erledigt es wie ein Geschäftspartner mit seinem Team; was wichtig ist, sagt es dir auf WhatsApp: Aura übernimmt dein WhatsApp und deine Termine, Altair deine E-Mails, Rigel deine Kunden und Mira das Büro. Es arbeitet auch, wenn du nicht da bist, und alles, was mit Geld zu tun hat, wartet standardmäßig auf dein OK.",
+        "Atendel ist der Assistent für dein Geschäft: Es sieht, was passiert, und erledigt es mit seinem Team. Aura kümmert sich um dein WhatsApp und deine Termine, Altair um deine E-Mails, Rigel um deine Kunden und Mira ums Büro. Es arbeitet, auch wenn du nicht da bist, sagt dir per WhatsApp, was wichtig ist, und alles mit Geld wartet zunächst auf deine Freigabe.",
     },
     decisiones: {
       titulo: "Es arbeitet auch, wenn du nicht da bist",
@@ -189,7 +189,7 @@ export const de: Diccionario = {
     foco: {
       titulo: "Ein Chat, ein ganzes Team",
       textos: [
-        "Atendel ist dein KI-Partner: Es sieht, was in deinem Geschäft passiert, erledigt es und sagt dir, was wichtig ist. Dahinter arbeiten vier Agenten für dein Geschäft.",
+        "Atendel ist der Assistent für dein Geschäft: Es sieht, was passiert, erledigt es und sagt dir, was wichtig ist. Dahinter arbeiten vier Agenten für dein Geschäft.",
         "Es entscheidet, wer zuständig ist: antworten, Termine eintragen, einen Termin verschieben, deine E-Mails ordnen oder ein Dokument vorbereiten. Es erledigt das in deinen eigenen Apps und sagt dir einmal, was es getan hat.",
         "Es lernt dein Geschäft mit deinen Regeln, deinen Abläufen und seinem Gedächtnis. Du entscheidest, was es allein macht und was es dich vorher fragt; bei Geld fragt es standardmäßig nach.",
       ],
@@ -217,7 +217,7 @@ export const de: Diccionario = {
       cuandoTitulo: "Wann es startet",
       cuandoTexto: "Free ist jetzt offen. One und Max öffnen nach und nach: Trag dich in die Warteliste ein und wir sagen dir Bescheid, wenn dein Platz frei wird.",
     },
-    cierre: { linea1: "Dein Geschäft hat schon jemanden, der antwortet.", linea2: "Lass Atendel das übernehmen." },
+    cierre: { linea1: "Dein Geschäft hat schon einen Assistenten.", linea2: "Lass Atendel das übernehmen." },
   },
 
   carrusel: {
@@ -897,10 +897,10 @@ export const de: Diccionario = {
         tipo: "Verbundene Konten und Datenschutz",
       },
       preguntas: {
-        nombre: "Häufige Fragen",
+        nombre: "Fragen zum Datenschutz",
         resumen: "Kurze Antworten zu Datenschutz, Sicherheit und Bedingungen.",
         etiqueta: "Rechtliches · Fragen",
-        titulo: "Häufige Fragen",
+        titulo: "Fragen zum Datenschutz",
         tipo: "Datenschutz, Sicherheit und Bedingungen",
       },
       terminos: {

@@ -72,9 +72,9 @@ export const pt: Diccionario = {
   idioma: "pt",
   meta: {
     locale: "pt_BR",
-    tituloInicio: "Atendel — Seu sócio de IA para atender o seu negócio",
+    tituloInicio: "Atendel — O assistente do seu negócio",
     descripcionInicio:
-      "O Atendel vê o que acontece no seu negócio e resolve com a equipe: Aura cuida do seu WhatsApp, das suas mensagens e dos seus agendamentos, Altair do seu e-mail, Rigel dos seus clientes e Mira do escritório. Funciona mesmo quando você não está e te conta pelo WhatsApp o que fez.",
+      "O Atendel é o assistente do seu negócio: responde seu WhatsApp, agenda seus horários, cuida do seu e-mail, acompanha seus clientes e faz a papelada com a equipe: Aura, Altair, Rigel e Mira. Trabalha mesmo quando você não está e te avisa do que importa.",
     agentes: ["Agentes", "O Atendel e sua equipe: Aura, Altair, Rigel e Mira. O que cada um faz e como trabalham juntos."],
     precios: ["Preços", "O Atendel Free é grátis e traz a equipe inteira para você testar. One e Max são para o seu dia a dia; o Max, com 5 vezes o uso do One."],
     preguntas: [
@@ -158,7 +158,7 @@ export const pt: Diccionario = {
     pruebalo: "Experimente",
     tusDatos: "Seus dados",
     miPanel: "Meu painel",
-    lema: "Atendel, seu sócio de IA: com Aura, Altair, Rigel e Mira ele atende o seu negócio mesmo quando você não está.",
+    lema: "Atendel, o assistente do seu negócio: com Aura, Altair, Rigel e Mira ele atende o seu negócio mesmo quando você não está.",
     sello: "Entre com seu e-mail · sem senha",
     franja: "Ajuda e dados",
     privacidad: "Privacidade",
@@ -169,10 +169,10 @@ export const pt: Diccionario = {
 
   inicio: {
     portada: {
-      etiqueta: "Seu sócio de IA",
-      titulo: "Nenhum cliente sem resposta.",
+      etiqueta: "O assistente do seu negócio",
+      titulo: "O assistente do seu\u00a0negócio.",
       texto:
-        "O Atendel vê o que acontece no seu negócio e resolve como um sócio, com a equipe; o que importa, ele te avisa pelo WhatsApp: Aura cuida do seu WhatsApp e dos agendamentos, Altair do seu e-mail, Rigel dos seus clientes e Mira do escritório. Funciona mesmo quando você não está, e o que envolve dinheiro, por padrão, espera o seu OK.",
+        "O Atendel é o assistente do seu negócio: vê o que acontece e resolve com a equipe. Aura cuida do seu WhatsApp e dos seus horários, Altair do seu e-mail, Rigel dos seus clientes e Mira do escritório. Trabalha mesmo quando você não está, te avisa do que importa pelo WhatsApp e o que envolve dinheiro, de início, espera a sua aprovação.",
     },
     decisiones: {
       titulo: "Funciona mesmo quando você não está",
@@ -189,7 +189,7 @@ export const pt: Diccionario = {
     foco: {
       titulo: "Um só chat, uma equipe inteira",
       textos: [
-        "O Atendel é seu sócio de inteligência artificial: vê o que acontece no seu negócio, resolve e te avisa do que importa. Por trás, quatro agentes trabalham para o seu negócio.",
+        "O Atendel é o assistente do seu negócio: vê o que acontece, resolve e te avisa do que importa. Por trás, quatro agentes trabalham para o seu negócio.",
         "Ele decide de quem é a tarefa: responder, agendar, mudar um horário, organizar seu e-mail ou preparar um documento. Faz isso nos seus próprios apps e te conta uma só vez o que fez.",
         "Ele aprende o seu negócio com suas Regras, seus Processos e a Memória dele. Você decide o que ele faz sozinho e o que pergunta antes; o que envolve dinheiro, por padrão, ele pergunta.",
       ],
@@ -217,7 +217,7 @@ export const pt: Diccionario = {
       cuandoTitulo: "Quando for lançado",
       cuandoTexto: "O Free já está aberto. One e Max abrem por etapas: entre na lista de espera e avisaremos quando sua vaga abrir.",
     },
-    cierre: { linea1: "Seu negócio já tem quem responda.", linea2: "Deixe com o Atendel." },
+    cierre: { linea1: "Seu negócio já tem assistente.", linea2: "Deixe o Atendel atender." },
   },
 
   carrusel: {
@@ -897,10 +897,10 @@ export const pt: Diccionario = {
         tipo: "Contas conectadas e privacidade",
       },
       preguntas: {
-        nombre: "Perguntas frequentes",
+        nombre: "Perguntas sobre privacidade",
         resumen: "Respostas curtas sobre privacidade, segurança e termos.",
         etiqueta: "Legal · Perguntas",
-        titulo: "Perguntas Frequentes",
+        titulo: "Perguntas sobre privacidade",
         tipo: "Privacidade, segurança e termos",
       },
       terminos: {

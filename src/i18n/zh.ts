@@ -68,9 +68,9 @@ export const zh: Diccionario = {
   idioma: "zh",
   meta: {
     locale: "zh_CN",
-    tituloInicio: "Atendel — 帮你服务客人的 AI 伙伴",
+    tituloInicio: "Atendel — 你的生意助手",
     descripcionInicio:
-      "Atendel 会看到你生意里发生的事，并和团队一起处理好：Aura 负责你的 WhatsApp、私信和预约，Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在的时候它也在工作，并通过 WhatsApp 告诉你它做了什么。",
+      "Atendel 是你的生意助手：回复你的 WhatsApp、安排预约、处理邮件、跟进客户，并和团队 Aura、Altair、Rigel、Mira 一起处理文书工作。你不在时它也在工作，重要的事会告诉你。",
     agentes: ["智能体", "Atendel 和它的团队：Aura、Altair、Rigel 和 Mira。每个人做什么，以及他们如何协作。"],
     precios: ["价格", "Atendel Free 免费，包含整个团队，可以先试用。One 和 Max 适合日常使用；Max 的用量是 One 的 5 倍。"],
     preguntas: [
@@ -90,7 +90,7 @@ export const zh: Diccionario = {
     crear: ["创建账户", "用你的邮箱创建 Atendel 账户。你将从 Free 套餐开始。"],
     noEncontrada: [
       "找不到页面",
-      "Atendel 上没有这个地址。请返回首页，或前往智能体、价格或常见问题。",
+      "Atendel 上没有这个地址。请返回首页，或前往智能体、价格或问答。",
     ],
     agente: (nombre: string, area: string, lema: string) => [`${nombre} · ${area}`, `${nombre}，Atendel 的${area}智能体。${lema}`],
   },
@@ -104,7 +104,7 @@ export const zh: Diccionario = {
     agentes: "智能体",
     precios: "价格",
     cuando: "上线时间",
-    preguntas: "常见问题",
+    preguntas: "问答",
     pruebalo: "试一试",
     paraQuien: "适合谁",
     entrar: "登录",
@@ -144,7 +144,7 @@ export const zh: Diccionario = {
     aria: "页脚",
     agentes: "智能体",
     precios: "价格",
-    preguntas: "常见问题",
+    preguntas: "问答",
     contacto: "联系我们",
     entrar: "登录",
     producto: "产品",
@@ -154,7 +154,7 @@ export const zh: Diccionario = {
     pruebalo: "试一试",
     tusDatos: "你的数据",
     miPanel: "我的面板",
-    lema: "Atendel，你的 AI 伙伴：有 Aura、Altair、Rigel 和 Mira，你不在的时候也能照顾好你的生意。",
+    lema: "Atendel，你的生意助手：有 Aura、Altair、Rigel 和 Mira，你不在的时候也能照顾好你的生意。",
     sello: "用邮箱登录 · 无需密码",
     franja: "帮助与数据",
     privacidad: "隐私",
@@ -165,10 +165,10 @@ export const zh: Diccionario = {
 
   inicio: {
     portada: {
-      etiqueta: "你的 AI 伙伴",
-      titulo: "不让任何一位客人没有回音。",
+      etiqueta: "你的生意助手",
+      titulo: "你的生意助手。",
       texto:
-        "Atendel 像合伙人一样，看到你生意里发生的事就和团队一起处理好；重要的事会通过 WhatsApp 告诉你：Aura 负责你的 WhatsApp 和预约，Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在的时候它也在工作；涉及钱的事，默认要等你同意。",
+        "Atendel 是你的生意助手：它看到发生的事，就和团队一起处理好。Aura 负责你的 WhatsApp 和预约，Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在时它也在工作，重要的事会通过 WhatsApp 告诉你；涉及钱的事，默认都会先等你批准。",
     },
     decisiones: {
       titulo: "你不在，它也在工作",
@@ -185,7 +185,7 @@ export const zh: Diccionario = {
     foco: {
       titulo: "一个聊天窗口，一整个团队",
       textos: [
-        "Atendel 是你的人工智能合伙人：它看到你生意里发生的事就去处理，并把重要的事告诉你。在它身后，有四位智能体为你的生意工作。",
+        "Atendel 是你的生意助手：它看到发生的事就去处理，并把重要的事告诉你。在它身后，有四位智能体为你的生意工作。",
         "它会判断该由谁来做：回复、预约、改约、整理邮件或准备文件。它在你自己的应用里完成，并只告诉你一次它做了什么。",
         "它通过你的规则、流程和它的记忆来了解你的生意。你决定哪些事它可以自己做、哪些要先问你；涉及钱的事，默认先问你。",
       ],
@@ -213,7 +213,7 @@ export const zh: Diccionario = {
       cuandoTitulo: "上线时间",
       cuandoTexto: "Free 现已开放。One 和 Max 正在分阶段开放：加入等候名单，你的名额开放时我们会通知你。",
     },
-    cierre: { linea1: "你的生意已经有人来回复了。", linea2: "交给 Atendel 吧。" },
+    cierre: { linea1: "你的生意已经有助手了。", linea2: "交给 Atendel 吧。" },
   },
 
   carrusel: {
@@ -893,10 +893,10 @@ export const zh: Diccionario = {
         tipo: "已连接账户与隐私",
       },
       preguntas: {
-        nombre: "常见问题",
+        nombre: "关于隐私的问题",
         resumen: "关于隐私、安全和条款的简短回答。",
         etiqueta: "法律 · 问题",
-        titulo: "常见问题",
+        titulo: "关于隐私的问题",
         tipo: "隐私、安全和条款",
       },
       terminos: {

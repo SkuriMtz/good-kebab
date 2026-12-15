@@ -68,9 +68,9 @@ export const it: Diccionario = {
   idioma: "it",
   meta: {
     locale: "it_IT",
-    tituloInicio: "Atendel — Il tuo socio di intelligenza artificiale per servire la tua attività",
+    tituloInicio: "Atendel — L'assistente della tua attività",
     descripcionInicio:
-      "Atendel vede cosa succede nella tua attività e lo risolve con il suo team: Aura gestisce il tuo WhatsApp, i messaggi e gli appuntamenti, Altair la tua email, Rigel i tuoi clienti e Mira l'ufficio. Lavora anche quando non ci sei e ti dice su WhatsApp cosa ha fatto.",
+      "Atendel è l'assistente della tua attività: risponde al tuo WhatsApp, fissa i tuoi appuntamenti, gestisce la tua email, segue i tuoi clienti e sbriga le pratiche con il suo team: Aura, Altair, Rigel e Mira. Lavora anche quando non ci sei e ti avvisa di ciò che conta.",
     agentes: ["Agenti", "Atendel e il suo team: Aura, Altair, Rigel e Mira. Cosa fa ciascuno e come lavorano insieme."],
     precios: ["Prezzi", "Atendel Free è gratuito e include tutto il team per provarlo. One e Max sono per il tuo lavoro di ogni giorno; Max, con 5 volte l'uso di One."],
     preguntas: [
@@ -154,7 +154,7 @@ export const it: Diccionario = {
     pruebalo: "Provalo",
     tusDatos: "I tuoi dati",
     miPanel: "Il mio pannello",
-    lema: "Atendel, il tuo socio di intelligenza artificiale: con Aura, Altair, Rigel e Mira serve la tua attività anche quando non ci sei.",
+    lema: "Atendel, l'assistente della tua attività: con Aura, Altair, Rigel e Mira serve la tua attività anche quando non ci sei.",
     sello: "Accedi con la tua email · senza password",
     franja: "Aiuto e dati",
     privacidad: "Privacy",
@@ -165,10 +165,10 @@ export const it: Diccionario = {
 
   inicio: {
     portada: {
-      etiqueta: "Il tuo socio di intelligenza artificiale",
-      titulo: "Nessun cliente senza risposta.",
+      etiqueta: "L'assistente della tua attività",
+      titulo: "L'assistente della tua\u00a0attività.",
       texto:
-        "Atendel vede cosa succede nella tua attività e lo risolve come un socio, con il suo team; le cose importanti te le dice su WhatsApp: Aura gestisce il tuo WhatsApp e gli appuntamenti, Altair la tua email, Rigel i tuoi clienti e Mira l'ufficio. Lavora anche quando non ci sei, e ciò che riguarda i soldi, di default, aspetta il tuo OK.",
+        "Atendel è l'assistente della tua attività: vede cosa succede e lo risolve con il suo team. Aura gestisce il tuo WhatsApp e i tuoi appuntamenti, Altair la tua email, Rigel i tuoi clienti e Mira l'ufficio. Lavora anche quando non ci sei, ti avvisa su WhatsApp di ciò che conta e, all'inizio, tutto ciò che riguarda il denaro aspetta la tua approvazione.",
     },
     decisiones: {
       titulo: "Lavora anche quando non ci sei",
@@ -185,7 +185,7 @@ export const it: Diccionario = {
     foco: {
       titulo: "Una chat, un intero team",
       textos: [
-        "Atendel è il tuo socio di intelligenza artificiale: vede cosa succede nella tua attività, lo risolve e ti avvisa di ciò che conta. Dietro lavorano quattro agenti per la tua attività.",
+        "Atendel è l'assistente della tua attività: vede cosa succede, lo risolve e ti avvisa di ciò che conta. Dietro di lui lavorano quattro agenti per la tua attività.",
         "Decide lui a chi tocca: rispondere, fissare o spostare un appuntamento, ordinare la tua email o preparare un documento. Lo fa nelle tue app e ti dice una volta sola cosa ha fatto.",
         "Impara la tua attività con le tue Regole, i tuoi Processi e la sua Memoria. Tu decidi cosa fa da solo e cosa ti chiede prima; per i soldi chiede di default.",
       ],
@@ -213,7 +213,7 @@ export const it: Diccionario = {
       cuandoTitulo: "Quando esce",
       cuandoTexto: "Free è aperto adesso. One e Max si aprono per fasi: iscriviti alla lista d'attesa e ti avviseremo quando si aprirà il tuo posto.",
     },
-    cierre: { linea1: "La tua attività ha già qualcuno che risponde.", linea2: "Lascia fare ad Atendel." },
+    cierre: { linea1: "La tua attività ha già un assistente.", linea2: "Lascia fare ad Atendel." },
   },
 
   carrusel: {
@@ -893,10 +893,10 @@ export const it: Diccionario = {
         tipo: "Account collegati e privacy",
       },
       preguntas: {
-        nombre: "Domande frequenti",
+        nombre: "Domande sulla privacy",
         resumen: "Risposte brevi su privacy, sicurezza e termini.",
         etiqueta: "Legale · Domande",
-        titulo: "Domande frequenti",
+        titulo: "Domande sulla privacy",
         tipo: "Privacy, sicurezza e termini",
       },
       terminos: {

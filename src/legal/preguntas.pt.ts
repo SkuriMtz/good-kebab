@@ -1,7 +1,7 @@
 /**
  * Preguntas frecuentes de lo legal: traducción al portugués (vale la versión en español).
  */
-export const TEXTO = `# Perguntas frequentes sobre privacidade, segurança e condições
+export const TEXTO = `# Perguntas sobre privacidade, segurança e condições
 ## ATENDEL
 
 **Última atualização: 17 de novembro de 2026**

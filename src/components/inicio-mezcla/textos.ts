@@ -29,7 +29,7 @@ type Contenido = {
 };
 
 const ES: Contenido = {
-  decisionesTitulo: "Tu negocio necesita más que un asistente.",
+  decisionesTitulo: "Que ningún cliente se\u00a0quede sin respuesta.",
   decisionesTexto: "Atendel atiende por ti en todas tus apps: contesta WhatsApp, mensajes, correos, preguntas y reseñas; agenda citas, guarda clientes, anota pagos y pedidos, y te avisa de lo importante por WhatsApp. Todo en un solo equipo.",
   caosTextos: ["Así es tu día hoy: mensajes, correos, citas y pendientes por todos lados.", "Respondes tarde, se pasa una cita y un cliente ya no regresa.", "Y el papeleo se acumula para la noche."],
   focoTextos: ["Tú lo pides, Atendel se encarga.", "Cada agente se encarga de un área. Aura:\u00a0WhatsApp, mensajes y agenda. Altair:\u00a0correo. Rigel:\u00a0clientes. Mira:\u00a0documentos, reportes y pagos.", "Tiene memoria y cumple a la hora que le digas."],
@@ -85,7 +85,7 @@ const ES: Contenido = {
 };
 
 const EN: Contenido = {
-  decisionesTitulo: "Your business needs more than an assistant.",
+  decisionesTitulo: "No client left without an answer.",
   decisionesTexto: "Atendel works for you across all your apps: it answers WhatsApp, messages, email, questions and reviews; books appointments, saves clients, logs payments and orders, and tells you what matters on WhatsApp. All in one team.",
   caosTextos: ["This is your day today: messages, emails, appointments and to-dos everywhere.", "You reply late, an appointment slips and a client doesn't come back.", "And the paperwork piles up for the evening."],
   focoTextos: ["You ask, Atendel takes care of it.", "Each agent handles one area. Aura:\u00a0WhatsApp, messages and calendar. Altair:\u00a0email. Rigel:\u00a0clients. Mira:\u00a0documents, reports and payments.", "It has memory and gets things done when you say."],
@@ -141,7 +141,7 @@ const EN: Contenido = {
 };
 
 const PT: Contenido = {
-  decisionesTitulo: "Seu negócio precisa de mais que um assistente.",
+  decisionesTitulo: "Nenhum cliente sem resposta.",
   decisionesTexto: "O Atendel atende por você em todos os seus apps: responde WhatsApp, mensagens, e-mails, perguntas e avaliações; agenda horários, salva clientes, anota pagamentos e pedidos e avisa o que importa pelo WhatsApp. Tudo em uma só equipe.",
   caosTextos: ["Assim é o seu dia hoje: mensagens, e-mails, horários e pendências por todo lado.", "Você responde tarde, um horário escapa e um cliente não volta.", "E a papelada se acumula para a noite."],
   focoTextos: ["Você pede, o Atendel resolve.", "Cada agente cuida de uma área. Aura:\u00a0WhatsApp, mensagens e agenda. Altair:\u00a0e-mail. Rigel:\u00a0clientes. Mira:\u00a0documentos, relatórios e pagamentos.", "Tem memória e cumpre na hora que você disser."],
@@ -197,7 +197,7 @@ const PT: Contenido = {
 };
 
 const FR: Contenido = {
-  decisionesTitulo: "Votre activité a besoin de plus qu'un assistant.",
+  decisionesTitulo: "Aucun client sans réponse.",
   decisionesTexto: "Atendel s'occupe de tout dans toutes vos applis\u00a0: il répond sur WhatsApp, aux messages, aux e-mails, aux questions et aux avis\u00a0; il prend les rendez-vous, enregistre les clients, note les paiements et les commandes, et vous prévient de l'essentiel sur WhatsApp. Tout dans une seule équipe.",
   caosTextos: ["Voici votre journée aujourd'hui : messages, e-mails, rendez-vous et tâches de tous les côtés.", "Vous répondez tard, un rendez-vous vous échappe et un client ne revient pas.", "Et la paperasse s'accumule pour le soir."],
   focoTextos: ["Vous demandez, Atendel s'en occupe.", "Chaque agent s'occupe d'un domaine. Aura\u00a0:\u00a0WhatsApp, messages et agenda. Altair\u00a0:\u00a0e-mails. Rigel\u00a0:\u00a0clients. Mira\u00a0:\u00a0documents, rapports et paiements.", "Il a de la mémoire et respecte l'heure que vous lui donnez."],
@@ -253,7 +253,7 @@ const FR: Contenido = {
 };
 
 const DE: Contenido = {
-  decisionesTitulo: "Dein Geschäft braucht mehr als einen Assistenten.",
+  decisionesTitulo: "Kein Kunde ohne Antwort.",
   decisionesTexto: "Atendel arbeitet in all deinen Apps für dich: beantwortet WhatsApp, Nachrichten, E-Mails, Fragen und Bewertungen, bucht Termine, speichert Kunden, trägt Zahlungen und Bestellungen ein und meldet dir das Wichtige per WhatsApp. Alles in einem Team.",
   caosTextos: ["So sieht dein Tag heute aus: Nachrichten, E-Mails, Termine und Aufgaben überall.", "Du antwortest spät, ein Termin geht unter und ein Kunde kommt nicht wieder.", "Und der Papierkram stapelt sich bis zum Abend."],
   focoTextos: ["Du fragst, Atendel kümmert sich.", "Jeder Agent kümmert sich um einen Bereich. Aura:\u00a0WhatsApp, Nachrichten und Kalender. Altair:\u00a0E-Mails. Rigel:\u00a0Kunden. Mira:\u00a0Dokumente, Berichte und Zahlungen.", "Es hat ein Gedächtnis und liefert pünktlich, wann du willst."],
@@ -309,7 +309,7 @@ const DE: Contenido = {
 };
 
 const IT: Contenido = {
-  decisionesTitulo: "La tua attività ha bisogno di più di un assistente.",
+  decisionesTitulo: "Nessun cliente senza risposta.",
   decisionesTexto: "Atendel lavora per te in tutte le tue app: risponde su WhatsApp, ai messaggi, alle email, alle domande e alle recensioni; fissa gli appuntamenti, salva i clienti, annota pagamenti e ordini e ti avvisa delle cose importanti su WhatsApp. Tutto in un solo team.",
   caosTextos: ["Ecco la tua giornata oggi: messaggi, email, appuntamenti e cose da fare ovunque.", "Rispondi tardi, salta un appuntamento e un cliente non torna più.", "E le scartoffie si accumulano per la sera."],
   focoTextos: ["Tu chiedi, Atendel se ne occupa.", "Ogni agente si occupa di un'area. Aura:\u00a0WhatsApp, messaggi e agenda. Altair:\u00a0email. Rigel:\u00a0clienti. Mira:\u00a0documenti, report e pagamenti.", "Ha memoria e rispetta l'orario che gli dai."],
@@ -365,7 +365,7 @@ const IT: Contenido = {
 };
 
 const ZH: Contenido = {
-  decisionesTitulo: "你的生意需要的不只是一个助手。",
+  decisionesTitulo: "不让任何一位客人没有回音。",
   decisionesTexto: "Atendel 在你所有的应用里替你做事：回复 WhatsApp、私信、邮件、提问和评价；预约、保存客户、记录收款和订单，并通过 WhatsApp 提醒你重要的事。全部交给一个团队。",
   caosTextos: ["这就是你今天的一天：消息、邮件、预约和待办事项到处都是。", "回复晚了，错过一个预约，一位客人就不再回来。", "文书工作还要堆到晚上处理。"],
   focoTextos: ["你开口，Atendel 来办。", "每个智能体负责一块。Aura：WhatsApp、私信和日程。Altair：邮件。Rigel：客户。Mira：文档、报告和付款。", "它有记忆，按你说的时间准时完成。"],

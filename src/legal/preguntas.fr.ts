@@ -1,7 +1,7 @@
 /**
  * Preguntas frecuentes de lo legal (privacidad, seguridad y condiciones): traducción al francés (vale la versión en español).
  */
-export const TEXTO = `# Questions fréquentes sur la confidentialité, la sécurité et les conditions
+export const TEXTO = `# Questions sur la confidentialité, la sécurité et les conditions
 ## ATENDEL
 
 **Dernière mise à jour : 17 novembre 2026**

@@ -3,7 +3,7 @@
  * Respuestas cortas, sacadas de los documentos y de lo que hace la app.
  * Todavía no se publica: va en el Centro legal (pendiente).
  */
-export const PREGUNTAS_LEGALES = `# Preguntas frecuentes sobre privacidad, seguridad y condiciones
+export const PREGUNTAS_LEGALES = `# Preguntas sobre privacidad, seguridad y condiciones
 ## ATENDEL
 
 **Última actualización: 17 de noviembre de 2026**

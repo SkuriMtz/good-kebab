@@ -68,13 +68,13 @@ export const fr: Diccionario = {
   idioma: "fr",
   meta: {
     locale: "fr_FR",
-    tituloInicio: "Atendel — Votre partenaire IA pour s'occuper de votre activité",
+    tituloInicio: "Atendel — L'assistant de votre activité",
     descripcionInicio:
-      "Atendel voit ce qui se passe dans votre commerce et s'en occupe avec son équipe : Aura gère votre WhatsApp, vos messages et vos rendez-vous, Altair vos e-mails, Rigel vos clients et Mira le bureau. Il travaille même quand vous n'êtes pas là et vous dit sur WhatsApp ce qu'il a fait.",
+      "Atendel est l'assistant de votre activité : il répond à votre WhatsApp, prend vos rendez-vous, gère vos e-mails, suit vos clients et fait la paperasse avec son équipe : Aura, Altair, Rigel et Mira. Il travaille même quand vous n'êtes pas là et vous prévient de l'essentiel.",
     agentes: ["Agents", "Atendel et son équipe : Aura, Altair, Rigel et Mira. Ce que fait chacun et comment ils travaillent ensemble."],
     precios: ["Tarifs", "Atendel Free est gratuit et inclut toute l'équipe pour l'essayer. One et Max sont pour votre quotidien ; Max, avec 5 fois l'utilisation de One."],
     preguntas: [
-      "Questions fréquentes",
+      "Questions que vous pourriez avoir",
       "Comment commencer, ce que comprend chaque formule, comment les agents travaillent avec vos clients et comment nous protégeons vos données.",
     ],
     paraQuien: [
@@ -154,7 +154,7 @@ export const fr: Diccionario = {
     pruebalo: "Essayer",
     tusDatos: "Vos données",
     miPanel: "Mon tableau de bord",
-    lema: "Atendel, votre partenaire IA : avec Aura, Altair, Rigel et Mira, il s'occupe de votre activité même quand vous n'êtes pas là.",
+    lema: "Atendel, l'assistant de votre activité : avec Aura, Altair, Rigel et Mira, il s'occupe de votre activité même quand vous n'êtes pas là.",
     sello: "Connexion avec votre e-mail · sans mot de passe",
     franja: "Aide et données",
     privacidad: "Confidentialité",
@@ -165,10 +165,10 @@ export const fr: Diccionario = {
 
   inicio: {
     portada: {
-      etiqueta: "Votre partenaire IA",
-      titulo: "Aucun client sans réponse.",
+      etiqueta: "L'assistant de votre activité",
+      titulo: "L'assistant de votre\u00a0activité.",
       texto:
-        "Atendel voit ce qui se passe dans votre commerce et s'en occupe comme un associé, avec son équipe ; l'important, il vous le signale sur WhatsApp : Aura s'occupe de votre WhatsApp et de vos rendez-vous, Altair de vos e-mails, Rigel de vos clients et Mira du bureau. Il travaille même quand vous n'êtes pas là, et ce qui touche à l'argent attend votre accord par défaut.",
+        "Atendel est l'assistant de votre activité : il voit ce qui se passe et s'en occupe avec son équipe. Aura gère votre WhatsApp et vos rendez-vous, Altair vos e-mails, Rigel vos clients et Mira le bureau. Il travaille même quand vous n'êtes pas là, vous prévient de l'essentiel sur WhatsApp et, par défaut, tout ce qui touche à l'argent attend votre accord.",
     },
     decisiones: {
       titulo: "Il travaille même quand vous n'êtes pas là",
@@ -185,7 +185,7 @@ export const fr: Diccionario = {
     foco: {
       titulo: "Un seul chat, toute une équipe",
       textos: [
-        "Atendel est votre associé d'intelligence artificielle : il voit ce qui se passe dans votre commerce, s'en occupe et vous signale l'important. Derrière lui, quatre agents travaillent pour votre commerce.",
+        "Atendel est l'assistant de votre activité : il voit ce qui se passe, s'en occupe et vous prévient de l'essentiel. Derrière lui, quatre agents travaillent pour votre activité.",
         "Il décide à qui revient la tâche : répondre, prendre un rendez-vous, déplacer un rendez-vous, trier vos e-mails ou préparer un document. Il le fait dans vos propres applis et vous dit une seule fois ce qu'il a fait.",
         "Il apprend votre commerce grâce à vos Règles, vos Processus et sa Mémoire. Vous décidez ce qu'il fait seul et ce qu'il vous demande avant ; pour l'argent, il demande par défaut.",
       ],
@@ -213,7 +213,7 @@ export const fr: Diccionario = {
       cuandoTitulo: "Quand ça ouvre",
       cuandoTexto: "Free est ouvert dès maintenant. One et Max ouvrent par étapes : rejoignez la liste d'attente et nous vous prévenons quand votre place s'ouvre.",
     },
-    cierre: { linea1: "Votre activité a déjà quelqu'un pour répondre.", linea2: "Laissez Atendel s'en occuper." },
+    cierre: { linea1: "Votre activité a déjà son assistant.", linea2: "Laissez Atendel s'en occuper." },
   },
 
   carrusel: {
@@ -596,7 +596,7 @@ export const fr: Diccionario = {
 
   preguntas: {
     etiqueta: "Aide",
-    titulo: "Questions fréquentes",
+    titulo: "Questions que vous pourriez avoir",
     texto: "Ce que vous pouvez vous demander avant de vous lancer avec votre activité.",
     temas: "Thèmes",
     cuidamos: "Comment nous protégeons vos données",
@@ -717,7 +717,7 @@ export const fr: Diccionario = {
     atajosAria: "La réponse est peut-être déjà ici",
     atajosEtiqueta: "Peut-être déjà ici",
     atajos: [
-      { href: "/preguntas", titulo: "Questions fréquentes", texto: "Comment commencer et ce que fait chaque agent" },
+      { href: "/preguntas", titulo: "Questions que vous pourriez avoir", texto: "Comment commencer et ce que fait chaque agent" },
       { href: "/precios", titulo: "Tarifs", texto: "Ce que comprennent Free, One et Max" },
       { href: "/preguntas#seguridad", titulo: "Vos données", texto: "Comment nous protégeons les informations de votre activité" },
     ],
@@ -837,7 +837,7 @@ export const fr: Diccionario = {
     atajos: [
       { href: "/agentes", titulo: "Agents", texto: "Aura, Altair, Rigel et Mira : ce que fait chacun" },
       { href: "/precios", titulo: "Tarifs", texto: "Ce que comprennent Free, One et Max" },
-      { href: "/preguntas", titulo: "Questions fréquentes", texto: "Comment commencer et comment nous protégeons vos données" },
+      { href: "/preguntas", titulo: "Questions que vous pourriez avoir", texto: "Comment commencer et comment nous protégeons vos données" },
       { href: "/como-se-usa", titulo: "Mode d'emploi", texto: "Étape par étape, avec une vidéo" },
     ],
   },
@@ -893,10 +893,10 @@ export const fr: Diccionario = {
         tipo: "Comptes connectés et confidentialité",
       },
       preguntas: {
-        nombre: "Questions fréquentes",
+        nombre: "Questions sur la confidentialité",
         resumen: "Des réponses courtes sur la confidentialité, la sécurité et les conditions.",
         etiqueta: "Juridique · Questions",
-        titulo: "Questions fréquentes",
+        titulo: "Questions sur la confidentialité",
         tipo: "Confidentialité, sécurité et conditions",
       },
       terminos: {

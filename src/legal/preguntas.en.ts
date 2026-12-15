@@ -1,7 +1,7 @@
 /**
  * Preguntas frecuentes de lo legal: traducción al inglés (vale la versión en español).
  */
-export const TEXTO = `# Frequently Asked Questions about Privacy, Security and Terms
+export const TEXTO = `# Questions about Privacy, Security and Terms
 ## ATENDEL
 
 **Last updated: November 17, 2026**

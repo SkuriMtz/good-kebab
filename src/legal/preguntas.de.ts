@@ -1,7 +1,7 @@
 /**
  * Preguntas frecuentes de lo legal (privacidad, seguridad y condiciones): traducción al alemán (vale la versión en español).
  */
-export const TEXTO = `# Häufige Fragen zu Datenschutz, Sicherheit und Bedingungen
+export const TEXTO = `# Fragen zu Datenschutz, Sicherheit und Bedingungen
 ## ATENDEL
 
 **Zuletzt aktualisiert: 17. November 2026**

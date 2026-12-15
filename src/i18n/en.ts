@@ -72,9 +72,9 @@ export const en: Diccionario = {
   idioma: "en",
   meta: {
     locale: "en_US",
-    tituloInicio: "Atendel — Your AI partner for serving your business",
+    tituloInicio: "Atendel — The assistant for your business",
     descripcionInicio:
-      "Atendel sees what's happening in your business and sorts it out with its team: Aura handles your WhatsApp, messages and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away and tells you on WhatsApp what it did.",
+      "Atendel is the assistant for your business: it answers your WhatsApp, books your appointments, handles your email, follows up with your clients and does the paperwork with its team: Aura, Altair, Rigel and Mira. It works even when you're away and tells you what matters.",
     agentes: ["Agents", "Atendel and its team: Aura, Altair, Rigel and Mira. What each one does and how they work together."],
     precios: ["Pricing", "Atendel Free is free and comes with the whole team to try it out. One and Max are for your day to day; Max, with 5 times the usage of One."],
     preguntas: [
@@ -158,7 +158,7 @@ export const en: Diccionario = {
     pruebalo: "Try it",
     tusDatos: "Your data",
     miPanel: "My dashboard",
-    lema: "Atendel, your AI partner: with Aura, Altair, Rigel and Mira it serves your business even when you're away.",
+    lema: "Atendel, the assistant for your business: with Aura, Altair, Rigel and Mira it serves your business even when you're away.",
     sello: "Sign in with your email · no password",
     franja: "Help and data",
     privacidad: "Privacy",
@@ -169,10 +169,10 @@ export const en: Diccionario = {
 
   inicio: {
     portada: {
-      etiqueta: "Your AI partner",
-      titulo: "No client left without an answer.",
+      etiqueta: "The assistant for your business",
+      titulo: "The assistant for your\u00a0business.",
       texto:
-        "Atendel sees what's happening in your business and sorts it out like a partner, with its team; it tells you what matters on WhatsApp: Aura takes your WhatsApp and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away, and anything involving money waits for your OK by default.",
+        "Atendel is the assistant for your business: it sees what's happening and sorts it out with its team. Aura handles your WhatsApp and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away, tells you what matters on WhatsApp, and anything involving money waits for your approval by default.",
     },
     decisiones: {
       titulo: "It works even when you're away",
@@ -189,7 +189,7 @@ export const en: Diccionario = {
     foco: {
       titulo: "One chat, a whole team",
       textos: [
-        "Atendel is your AI partner: it sees what's happening in your business, sorts it out and tells you what matters. Behind it, four agents work for your business.",
+        "Atendel is the assistant for your business: it sees what's happening, sorts it out and tells you what matters. Behind it, four agents work for your business.",
         "It decides whose job it is: replying, booking, moving an appointment, sorting your email or preparing a document. It does it in your own apps and tells you once what it did.",
         "It learns your business through your Rules, your Processes and its Memory. You decide what it does on its own and what it asks you first; anything involving money, it asks by default.",
       ],
@@ -217,7 +217,7 @@ export const en: Diccionario = {
       cuandoTitulo: "When it launches",
       cuandoTexto: "Free is open now. One and Max are opening in stages: join the waitlist and we'll let you know when your spot opens.",
     },
-    cierre: { linea1: "Your business already has someone to answer.", linea2: "Let Atendel handle it." },
+    cierre: { linea1: "Your business already has an assistant.", linea2: "Let Atendel take care of it." },
   },
 
   carrusel: {
@@ -897,10 +897,10 @@ export const en: Diccionario = {
         tipo: "Connected accounts and privacy",
       },
       preguntas: {
-        nombre: "Frequently asked questions",
+        nombre: "Questions about privacy",
         resumen: "Short answers about privacy, security and terms.",
         etiqueta: "Legal · Questions",
-        titulo: "Frequently Asked Questions",
+        titulo: "Questions about privacy",
         tipo: "Privacy, security and terms",
       },
       terminos: {
