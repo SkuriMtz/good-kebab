@@ -6,6 +6,7 @@ import { CAMPOS_PERFIL, MAX_CAMPO_PERFIL, type CampoPerfil, type PerfilNegocio }
 import { TIPOS_NEGOCIO, esTipoNegocio } from "@/lib/tipos-negocio";
 import { Modal, Odometro, Tarjeta, Vacio, claseBoton, retrasoEscalon } from "../Piezas";
 import { mensajeDe, perfilCompleto, useFuenteNegocio, type CambiosPerfil } from "./fuente";
+import { LlenarConChats } from "./LlenarConChats";
 import { INFO_CAMPO, camposLlenos, porcentajePerfil } from "./textos";
 
 /** Los textos del perfil y el tipo de negocio ("" = sin elegir). */
@@ -127,6 +128,9 @@ export function PerfilNegocioVista() {
   const [errores, setErrores] = useState<Partial<Record<CampoForm, string>>>({});
   const [recuperado, setRecuperado] = useState(false);
   const [intento, setIntento] = useState(0);
+  // «Listo en 5 minutos»: los temas que se llenaron con sus chats (sin guardar todavía)
+  const [chatsAbierto, setChatsAbierto] = useState(false);
+  const [deChats, setDeChats] = useState<ReadonlySet<CampoPerfil>>(new Set());
   const formRef = useRef<HTMLFormElement>(null);
 
   // Leer el perfil (y lo que quedó sin guardar en esta pestaña)
@@ -193,6 +197,7 @@ export function PerfilNegocioVista() {
       setValores(valoresDe(p));
       escribirBorrador(fuente.base, null);
       setRecuperado(false);
+      setDeChats(new Set());
       setGuardadoN((n) => n + 1);
       return true;
     } catch (e) {
@@ -226,7 +231,27 @@ export function PerfilNegocioVista() {
     setErrores({});
     setErrorGuardar(null);
     setRecuperado(false);
+    setDeChats(new Set());
     escribirBorrador(fuente.base, null);
+  };
+
+  /** Lo que propuso con sus chats: solo en los temas vacíos (lo que ya escribió no se toca). Regresa cuántos llenó. */
+  const llenarDeChats = (campos: Partial<Record<CampoPerfil, string>>): number => {
+    if (!valores) return 0;
+    const nuevos = { ...valores };
+    const llenados = CAMPOS_PERFIL.filter((c) => {
+      const v = campos[c]?.trim();
+      if (!v || nuevos[c].trim()) return false;
+      nuevos[c] = v.slice(0, MAX_CAMPO_PERFIL);
+      return true;
+    });
+    if (!llenados.length) return 0;
+    setValores(nuevos);
+    escribirBorrador(fuente.base, nuevos);
+    setDeChats(new Set(llenados));
+    setErrores({});
+    setErrorGuardar(null);
+    return llenados.length;
   };
 
   if (cargaError) {
@@ -273,7 +298,20 @@ export function PerfilNegocioVista() {
             ? "Tu equipo ya sabe lo esencial. Actualízalo cuando algo cambie."
             : `${llenos} de ${CAMPOS_PERFIL.length} temas. Aura, Altair, Rigel y Mira usan lo que guardes aquí al contestar.`}
         </p>
+        {!fuente.demo && llenos < CAMPOS_PERFIL.length ? (
+          <button type="button" className={`${claseBoton("borde", true)} pc-medidor__accion`} onClick={() => setChatsAbierto(true)}>
+            <Icono nombre="mensaje" tam={16} />
+            Llenar con mis chats de WhatsApp
+          </button>
+        ) : null}
       </Tarjeta>
+
+      {deChats.size ? (
+        <p className="pc-nota pc-perfil__recuperado" role="status">
+          <Icono nombre="check" tam={16} />
+          {deChats.size === 1 ? "Llené 1 tema con tus chats." : `Llené ${deChats.size} temas con tus chats.`} Revísalos y toca Guardar.
+        </p>
+      ) : null}
 
       {recuperado ? (
         <p className="pc-nota pc-perfil__recuperado" role="status">
@@ -348,6 +386,7 @@ export function PerfilNegocioVista() {
                 <p id={`${campoId}-ayuda`} className="pc-perfil__ayuda">
                   {info.ayuda}
                 </p>
+                {deChats.has(c) ? <p className="pc-perfil__ayuda">Lo saqué de tus chats: revísalo.</p> : null}
               </div>
               <div className="pc-perfil__entrada">
                 <CampoQueCrece
@@ -448,6 +487,8 @@ export function PerfilNegocioVista() {
       >
         <p className="pc-modal__nota">Si sales, lo que escribiste se pierde.</p>
       </Modal>
+
+      <LlenarConChats abierto={chatsAbierto} alCerrar={() => setChatsAbierto(false)} fuente={fuente} alProponer={llenarDeChats} />
     </>
   );
 }

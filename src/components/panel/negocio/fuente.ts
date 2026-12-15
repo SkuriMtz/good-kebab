@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import {
   CAMPOS_PERFIL,
   MAX_BYTES_DOCUMENTO,
+  MAX_CAMPO_PERFIL,
   RUTAS,
   type CampoPerfil,
   type Documento,
@@ -33,6 +34,8 @@ export type FuenteNegocio = {
   base: "/panel" | "/pruebalo";
   leerPerfil(): Promise<PerfilNegocio>;
   guardarPerfil(cambios: CambiosPerfil): Promise<PerfilNegocio>;
+  /** «Listo en 5 minutos»: de chats de WhatsApp ya preparados, lo que propone para el perfil (no guarda nada). */
+  aprenderDeChats(chats: string): Promise<Partial<Record<CampoPerfil, string>>>;
   listarDocumentos(): Promise<Documento[]>;
   subirArchivo(archivo: File): Promise<Documento>;
   agregarLink(url: string): Promise<Documento>;
@@ -172,6 +175,15 @@ export const fuenteReal: FuenteNegocio = {
   async guardarPerfil(cambios) {
     const d = await respuesta<PerfilNegocio | { perfil?: PerfilNegocio }>(await fetch(RUTAS.perfil, { method: "PUT", headers: JSON_H, body: JSON.stringify(cambios) }));
     return perfilCompleto(d && "perfil" in d ? d.perfil : (d as PerfilNegocio));
+  },
+  async aprenderDeChats(chats) {
+    const d = await respuesta<{ campos?: Partial<Record<CampoPerfil, unknown>> }>(await fetch(RUTAS.aprenderChat, { method: "POST", headers: JSON_H, body: JSON.stringify({ chats }) }));
+    const campos: Partial<Record<CampoPerfil, string>> = {};
+    for (const c of CAMPOS_PERFIL) {
+      const v = d?.campos?.[c];
+      if (typeof v === "string" && v.trim()) campos[c] = v.trim().slice(0, MAX_CAMPO_PERFIL);
+    }
+    return campos;
   },
   async listarDocumentos() {
     return lista<Documento>(await respuesta(await fetch(RUTAS.documentos, { cache: "no-store" })), "documentos");

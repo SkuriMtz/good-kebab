@@ -3,7 +3,7 @@
 import type { CampoPerfil, Documento, EstadoAppPersona, IdApp, PerfilNegocio } from "@/lib/nucleo-tipos";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { DEMO_USUARIA } from "@/lib/demo-dashboard";
-import { avisarDocumentos, extensionDe, normalizarLink, perfilCompleto, type FuenteNegocio } from "./fuente";
+import { ErrorNegocio, avisarDocumentos, extensionDe, normalizarLink, perfilCompleto, type FuenteNegocio } from "./fuente";
 
 /* =====================================================================
    "Tu negocio" en /pruebalo: el ejemplo de Estudio Luna. Vive en la
@@ -138,6 +138,10 @@ export const fuenteDemo: FuenteNegocio = {
   async guardarPerfil(cambios) {
     await pausa(520);
     return escribir((e) => ({ ...e, perfil: { ...e.perfil, ...cambios, actualizado_en: new Date().toISOString() } })).perfil;
+  },
+  async aprenderDeChats() {
+    await pausa(300);
+    throw new ErrorNegocio("En el ejemplo no se leen chats: pruébalo en tu cuenta.");
   },
   async listarDocumentos() {
     await pausa(120);

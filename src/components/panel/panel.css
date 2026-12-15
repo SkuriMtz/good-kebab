@@ -3223,6 +3223,9 @@ a.pc-correo__accion:hover {
   font-size: 13px;
   line-height: 1.5;
 }
+.pc-medidor__accion {
+  margin-top: 12px;
+}
 
 /* El perfil: un tema por fila (etiqueta y ayuda a la izquierda, como Ajustes) */
 .pc-perfil {

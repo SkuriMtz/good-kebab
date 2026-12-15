@@ -341,6 +341,7 @@ export type EstadoAppPersona = {
 export const RUTAS = {
   // Núcleo (C)
   perfil: "/api/negocio/perfil", // GET → PerfilNegocio · PUT (Partial<Record<CampoPerfil,string>>) → PerfilNegocio
+  aprenderChat: "/api/negocio/aprender-chat", // POST {chats} (ya preparados) → {campos}: la propuesta, no guarda nada
   documentos: "/api/documentos", // GET → Documento[] · POST multipart (archivo) o JSON {url} → Documento
   documento: (id: string) => `/api/documentos/${id}`, // DELETE
   // Integraciones (D)
