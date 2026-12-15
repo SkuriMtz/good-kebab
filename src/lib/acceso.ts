@@ -94,6 +94,7 @@ export const MENSAJES_ACCESO = {
   codigoFormato: "El código son 6 números.",
   codigoInvalido: "El código no es correcto o ya venció.",
   limiteCodigo: "Pediste varios códigos en poco tiempo. Espera un rato e intenta de nuevo.",
+  topeCorreos: "Ahorita no pudimos mandarte el código. Intenta en unos minutos o entra con Google.",
   limiteIntentos: "Hiciste varios intentos seguidos. Espera unos minutos y pide un código nuevo.",
   servicio: "Ahora no pudimos continuar. Intenta de nuevo en unos minutos.",
 } as const;
@@ -336,7 +337,7 @@ export type AvisoAcceso = { tipo: "sin_cuenta" | "rechazo" | "servicio" | "tope_
 
 export type ResultadoCodigo =
   | { status: 200; cuerpo: { ok: true }; aviso: AvisoAcceso | null }
-  | { status: 429 | 503; cuerpo: { error: string }; aviso: AvisoAcceso };
+  | { status: 429 | 503; cuerpo: { error: string; motivo?: "correo" }; aviso: AvisoAcceso };
 
 /**
  * El tope de correos de TODO el proyecto («email rate limit exceeded»): no
@@ -371,7 +372,8 @@ export async function pedirCodigo(auth: AuthParaPedir, p: { correo: string; modo
     return { status: 503, cuerpo: { error: MENSAJES_ACCESO.servicio }, aviso: avisoDe("servicio", null) };
   }
   if (!error) return exito(null);
-  if (esTopeDeCorreos(error)) return { status: 429, cuerpo: { error: MENSAJES_ACCESO.limiteCodigo }, aviso: avisoDe("tope_correos", error) };
+  // «motivo: correo»: el navegador ofrece entrar con Google (con Google no se manda ningún correo)
+  if (esTopeDeCorreos(error)) return { status: 429, cuerpo: { error: MENSAJES_ACCESO.topeCorreos, motivo: "correo" }, aviso: avisoDe("tope_correos", error) };
   if (clasificarErrorAuth(error) === "servicio") return { status: 503, cuerpo: { error: MENSAJES_ACCESO.servicio }, aviso: avisoDe("servicio", error) };
   return exito(avisoDe(CODIGOS_SIN_CUENTA.has(error.code ?? "") ? "sin_cuenta" : "rechazo", error));
 }

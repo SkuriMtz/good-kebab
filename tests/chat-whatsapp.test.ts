@@ -14,7 +14,7 @@ import {
 } from "@/lib/chat-whatsapp";
 
 /** Un .zip mínimo (como el que arma el iPhone al exportar un chat). */
-function zip(archivos: { nombre: string; texto: string; comprimir: boolean }[]): Uint8Array {
+function zip(archivos: { nombre: string; texto: string; comprimir: boolean }[]): Uint8Array<ArrayBuffer> {
   const partes: Buffer[] = [];
   const centrales: Buffer[] = [];
   let offset = 0;
@@ -49,7 +49,10 @@ function zip(archivos: { nombre: string; texto: string; comprimir: boolean }[]):
   fin.writeUInt16LE(archivos.length, 10);
   fin.writeUInt32LE(directorio.length, 12);
   fin.writeUInt32LE(offset, 16);
-  return new Uint8Array(Buffer.concat([...partes, directorio, fin]));
+  const todo = Buffer.concat([...partes, directorio, fin]);
+  const salida = new Uint8Array(todo.length);
+  salida.set(todo);
+  return salida;
 }
 
 // Android en español: «a. m.» con espacios angostos (U+202F), como lo exporta WhatsApp

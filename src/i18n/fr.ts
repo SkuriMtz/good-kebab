@@ -812,6 +812,7 @@ export const fr: Diccionario = {
       verificacion: "Terminez la vérification de sécurité.",
       noSeEnvio: "Nous n'avons pas pu envoyer le code. Réessayez dans un instant.",
       muchos: "Trop de tentatives. Attendez quelques minutes et réessayez.",
+      sinCorreo: "Nous n'avons pas pu envoyer votre code pour l'instant. Réessayez dans quelques minutes ou continuez avec Google.",
       servicio: "Le service n'est pas disponible pour le moment. Réessayez dans un instant.",
       sinConexion: "Pas de connexion. Vérifiez votre Internet et réessayez.",
       codigoIncompleto: "Saisissez les 6 chiffres du code.",

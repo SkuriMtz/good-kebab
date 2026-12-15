@@ -812,6 +812,7 @@ export const zh: Diccionario = {
       verificacion: "请完成安全验证。",
       noSeEnvio: "我们没能发送验证码。请稍后再试。",
       muchos: "尝试次数过多。请等几分钟再试。",
+      sinCorreo: "暂时无法发送验证码。请几分钟后再试，或使用 Google 登录。",
       servicio: "服务暂时不可用。请稍后再试。",
       sinConexion: "没有网络连接。请检查网络后再试。",
       codigoIncompleto: "请输入验证码的全部 6 位数字。",

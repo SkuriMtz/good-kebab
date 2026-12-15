@@ -182,7 +182,8 @@ export function FormularioAcceso({
 
   function mensajeDeEstado(r: Respuesta) {
     if (r.estado === 0) return E.sinConexion;
-    if (r.estado === 429) return E.muchos;
+    // Se acabaron los correos de todo Atendel (no es por esta persona): que entre con Google
+    if (r.estado === 429) return r.datos.motivo === "correo" ? E.sinCorreo : E.muchos;
     if (r.estado === 503) return E.servicio;
     return E.noSeEnvio;
   }

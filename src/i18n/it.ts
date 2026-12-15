@@ -812,6 +812,7 @@ export const it: Diccionario = {
       verificacion: "Completa il controllo di sicurezza.",
       noSeEnvio: "Non siamo riusciti a inviare il codice. Riprova tra un momento.",
       muchos: "Troppi tentativi. Aspetta qualche minuto e riprova.",
+      sinCorreo: "Non siamo riusciti a inviarti il codice. Riprova tra qualche minuto o accedi con Google.",
       servicio: "Il servizio non è disponibile in questo momento. Riprova tra un momento.",
       sinConexion: "Nessuna connessione. Controlla internet e riprova.",
       codigoIncompleto: "Inserisci tutte e 6 le cifre del codice.",

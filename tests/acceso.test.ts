@@ -253,7 +253,7 @@ describe("pedirCodigo (enumeración de cuentas)", () => {
     for (const modo of ["entrar", "crear"] as const) {
       const r = await pedirCodigo(tope, { ...p, modo });
       expect(r.status).toBe(429);
-      expect(r.cuerpo).toEqual({ error: MENSAJES_ACCESO.limiteCodigo });
+      expect(r.cuerpo).toEqual({ error: MENSAJES_ACCESO.topeCorreos, motivo: "correo" });
     }
     // El de «espera unos segundos» es por cuenta: se sigue contestando como éxito
     const porCuenta: AuthParaPedir = { signInWithOtp: async () => ({ error: { status: 429, code: "over_email_send_rate_limit", message: "For security purposes, you can only request this after 4 seconds." } }) };

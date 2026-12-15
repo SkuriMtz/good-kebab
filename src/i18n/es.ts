@@ -560,6 +560,7 @@ export const es = {
       verificacion: "Completa la verificación de seguridad.",
       noSeEnvio: "No se pudo enviar el código. Intenta de nuevo en un momento.",
       muchos: "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
+      sinCorreo: "Ahorita no pudimos mandarte el código. Intenta en unos minutos o entra con Google.",
       servicio: "El servicio no está disponible por ahora. Intenta de nuevo en un momento.",
       sinConexion: "No hay conexión. Revisa tu internet e intenta de nuevo.",
       codigoIncompleto: "Escribe los 6 dígitos del código.",

@@ -816,6 +816,7 @@ export const en: Diccionario = {
       verificacion: "Complete the security check.",
       noSeEnvio: "We couldn't send the code. Please try again in a moment.",
       muchos: "Too many attempts. Wait a few minutes and try again.",
+      sinCorreo: "We couldn't send your code right now. Try again in a few minutes or continue with Google.",
       servicio: "The service isn't available right now. Please try again in a moment.",
       sinConexion: "No connection. Check your internet and try again.",
       codigoIncompleto: "Enter all 6 digits of the code.",
