@@ -47,6 +47,10 @@ Migración 0054 aplicada.
 |---|---|---|
 | **El correo con el código para entrar está limitado.** Supabase manda los correos con su servicio gratis, que solo deja unos pocos por hora (ya pasó una vez: `over_email_send_rate_limit`). Si llegan varias personas a crear cuenta, se quedan sin código. | **Urgente antes de abrir a clientes** | Te toca: poner un servicio de correo propio en Supabase (gratis). Ver «Lo que te toca», punto 1. |
 | **Crear cuenta no tiene la protección contra robots.** El código ya la trae (Cloudflare Turnstile), pero faltan sus dos llaves en Vercel. | Media | Te toca: ver punto 3. |
+| **La Agenda del panel siempre decía «Todavía no hay citas»**, aunque Aura ya guardaba las citas que agenda por WhatsApp. Y tenía un enlace a la demo, que ya llevaba al inicio. | Alta | **Arreglado:** ahora muestra tus citas reales (ver sección 9). |
+| **«Cómo va» decía «Se llena cuando conectes WhatsApp»** aunque ya hubiera mensajes y citas de WhatsApp. | Alta | **Arreglado:** ya cuenta clientes de WhatsApp, lo que contestó Aura y las citas que agendó. |
+| **Cuando se acaban los correos con código, la persona veía «Demasiados intentos»** (confunde: no fue culpa suya). | Media | **Arreglado:** ahora dice «Ahorita no pudimos mandarte el código. Intenta en unos minutos o entra con Google», en los 7 idiomas. El arreglo de fondo es el punto 1 de «Lo que te toca». |
+| Recorrí las 20 pantallas del panel en computadora y en celular (40 en total): ninguna con errores ni con cosas que se salen de la pantalla. | Ninguna | Nada. |
 | **Tienes 3 proyectos en Vercel con el mismo código** (good-kebab, good-kebab-wbw8 y good-kebab-ttwd). Cada cambio se construye 3 veces y confunde cuál es el bueno. | Baja | Lo revisamos juntos y apagamos los que sobran. |
 | Seguridad de la base de datos (revisor de Supabase): todo bien. Las 22 tablas «sin reglas» son a propósito (solo las usa el servidor) y las 3 funciones que marcó solo dejan a cada quien sumar a su propio uso. | Ninguna | Nada. |
 | Recorrí las 25 páginas públicas en español: ninguna da error, ningún enlace roto, la consola limpia. | Ninguna | Nada. |
@@ -73,7 +77,7 @@ Acuity, SimplyBook, Telegram).
 | Recordatorios con confirmación de un toque | **Hecho esta noche** (día antes + mismo día, con botones) |
 | Recuperar pacientes que no han vuelto | **A medias**: «Escríbeles primero» con la plantilla de regreso, con tu aprobación. Falta que Atendel detecte solo quién ya debe volver según su tratamiento. |
 | Pasar a una persona (queja, pregunta médica, pide hablar con alguien) | **Ya**: nunca contesta solo; te avisa y te toca a ti |
-| Resumen diario para el dueño | **Ya en el panel** (Revisión diaria); por WhatsApp cuando esté el número de Atendel |
+| Resumen diario para el dueño | **Ya** (a las 20:00 en «Avisos de Atendel»: mensajes, citas, lo que hizo y lo que espera). **Esta noche** le sumé quién confirmó su cita con un toque. |
 | Cobrar anticipos al agendar | **A medias**: manda link de pago si el cliente quiere pagar (con tu precio). Falta pedir el anticipo solo al agendar. |
 | Lista de espera / llenar huecos | **Falta** |
 | Encuesta después de la cita y reseña | **A medias**: pide reseña (plantilla, con tu aprobación). Falta la encuesta antes. |
@@ -81,9 +85,9 @@ Acuity, SimplyBook, Telegram).
 | Instrucciones antes y después del tratamiento | **A medias**: las contesta si están en tus Reglas o tu Perfil. Falta mandarlas solas al agendar. |
 | Promociones solo a quien quiere | **Ya** (avisos con tu aprobación y baja automática con «Ya no quiero mensajes») |
 | Varias sucursales y doctores | **Falta** |
-| Reporte de ventas perdidas | **A medias**: Rigel puede buscar a quien preguntó y no agendó si se lo pides; falta el reporte solo |
-| Listo en 5 minutos (aprender de tu historial de WhatsApp) | **Falta**: lo propongo como lo siguiente (ver abajo) |
-| Cobrar por resultado | **Decisión tuya.** El dato ya existe: cada cita que Atendel agenda por WhatsApp queda registrada, así que se puede contar. |
+| Reporte de ventas perdidas | **Hecho esta noche**: pregúntale «¿quién escribió y no agendó?» y te da la lista; el informe del lunes dice cuántos fueron. Luego le pides «escríbeles para invitarlos a agendar» (con tu aprobación). |
+| Listo en 5 minutos (aprender de tu historial de WhatsApp) | **Hecho esta noche** (ver sección 9) |
+| Cobrar por resultado | **Decisión tuya.** Ya se cuenta: «Cómo va» muestra las citas que agendó Aura en el periodo, y la Agenda las lista una por una. |
 
 ## 7. Lo que te toca (en orden)
 
@@ -96,8 +100,20 @@ Acuity, SimplyBook, Telegram).
 
 ## 8. Lo que propongo hacer después
 
-1. **«Listo en 5 minutos»:** subes el chat exportado de tu WhatsApp (en WhatsApp: Más → Exportar chat) y Atendel saca tus servicios, precios, preguntas frecuentes y tu forma de hablar, y te los propone para tu Perfil y tus Reglas (tú los apruebas).
-2. **Llenar huecos solo:** cada tarde ve los huecos de mañana y les escribe (con tu aprobación) a la lista de espera o a quien ya debe volver.
-3. **Instrucciones antes y después:** por servicio («ven en ayunas»), que salgan solas al agendar y después de la cita.
-4. **Anticipo al agendar:** opción en Ajustes para que, al agendar ciertos servicios, mande el link de pago del anticipo.
-5. **Encuesta de 1 a 5 después de la cita:** si contesta 4 o 5, le pide la reseña en Google; si contesta menos, te avisa a ti.
+1. **Llenar huecos solo:** cada tarde ve los huecos de mañana y les escribe (con tu aprobación) a la lista de espera o a quien ya debe volver.
+2. **Instrucciones antes y después:** por servicio («ven en ayunas»), que salgan solas al agendar y después de la cita.
+3. **Anticipo al agendar:** opción en Ajustes para que, al agendar ciertos servicios, mande el link de pago del anticipo.
+4. **Encuesta de 1 a 5 después de la cita:** si contesta 4 o 5, le pide la reseña en Google; si contesta menos, te avisa a ti.
+5. **Varias sucursales y doctores:** que Aura sepa quién atiende qué y en qué sucursal hay espacio.
+6. **Simplificar «Tu negocio»:** hoy hay tres lugares para enseñarle cosas a Atendel (Perfil, Reglas y Memoria). Para alguien nuevo puede confundir; te propongo juntarlos o explicarlos mejor, pero solo si te late (te enseño una muestra antes).
+
+## 9. Lo que hice en la segunda parte de la noche
+
+- **«Listo en 5 minutos»** (Tu negocio → Perfil → «Llenar con mis chats de WhatsApp»): subes de 3 a 5 chats exportados de WhatsApp (en el chat: ⋮ → Más → Exportar chat → Sin archivos; también el .zip del iPhone), eliges quién eres tú y Atendel llena los temas vacíos de tu Perfil: servicios y precios, horarios, dónde estás, formas de pago, políticas, cómo le hablas a tus clientes y lo que más te preguntan. **Nada se guarda solo:** queda marcado «Lo saqué de tus chats: revísalo» y tú tocas Guardar. Antes de leerlos se quitan teléfonos, correos y enlaces, los nombres se cambian por «Negocio» y «Cliente», el chat no se guarda, y una regla fija borra cualquier precio que tú no hayas escrito (para que un cliente no pueda meter un precio falso). Hasta 5 veces al día.
+- **La Agenda del panel ya muestra tus citas reales:** la semana con cuántas citas tiene cada día, el día con filtros (por confirmar, confirmadas, canceladas), si ya le llegó el recordatorio, y al tocar una cita, Atendel te ayuda a escribirle. Con el mismo diseño que ya conocías del ejemplo.
+- **«Cómo va» ya cuenta WhatsApp:** clientes que escribieron (cada uno por su número), lo que contestó Aura y las citas que agendó. Esto sirve para «cobrar por resultado».
+- **Ventas perdidas:** «¿quién escribió y no agendó?» en el chat, y el número en el informe del lunes.
+- **Resumen de la noche:** ahora dice cuántos clientes confirmaron su cita con un toque.
+- **Entrar:** aviso claro cuando se acaban los correos con código (y que entren con Google).
+- **Primeros pasos:** «Completa tu negocio» ahora dice que lo puedes llenar con tus chats de WhatsApp.
+- Pruebas automáticas nuevas para todo esto (ahora son 431 y pasan todas), revisión de seguridad propia (todo lo que lee citas lo hace solo para tu cuenta) y revisión de las 40 pantallas del panel.

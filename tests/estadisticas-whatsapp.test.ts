@@ -69,3 +69,10 @@ describe("la Agenda: cada cita como se ve", async () => {
     expect(hoyEn("Europe/Madrid", t)).toBe("2025-12-11");
   });
 });
+
+describe("la Agenda no truena con una zona rara", async () => {
+  const { hoyEn } = await import("@/lib/agenda");
+  it("usa la del centro de México", () => {
+    expect(hoyEn("Marte/Olimpo", new Date("2025-12-11T03:00:00Z"))).toBe("2025-12-10");
+  });
+});

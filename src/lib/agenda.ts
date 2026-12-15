@@ -47,8 +47,15 @@ type Fila = {
   recordatorio_horas: string | null;
 };
 
-/** El día de hoy en la zona del negocio («AAAA-MM-DD»). */
-export const hoyEn = (zona: string, ahora = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora);
+/** El día de hoy en la zona del negocio («AAAA-MM-DD»); con una zona que no existe, la del centro de México. */
+export function hoyEn(zona: string, ahora = new Date()): string {
+  const dia = (z: string) => new Intl.DateTimeFormat("en-CA", { timeZone: z, year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora);
+  try {
+    return dia(zona);
+  } catch {
+    return dia("America/Mexico_City");
+  }
+}
 const lunesDe = (d: string) => sumarDias(d, -((new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7));
 
 export function citaAgenda(f: Fila): CitaAgenda {
