@@ -79,10 +79,10 @@ Acuity, SimplyBook, Telegram).
 | Pasar a una persona (queja, pregunta médica, pide hablar con alguien) | **Ya**: nunca contesta solo; te avisa y te toca a ti |
 | Resumen diario para el dueño | **Ya** (a las 20:00 en «Avisos de Atendel»: mensajes, citas, lo que hizo y lo que espera). **Esta noche** le sumé quién confirmó su cita con un toque. |
 | Cobrar anticipos al agendar | **A medias**: manda link de pago si el cliente quiere pagar (con tu precio). Falta pedir el anticipo solo al agendar. |
-| Lista de espera / llenar huecos | **Falta** |
+| Lista de espera / llenar huecos | **Hecho (15 dic, mediodía):** cada tarde te propone ofrecer los horarios libres de mañana (ver sección 10) |
 | Encuesta después de la cita y reseña | **A medias**: pide reseña (plantilla, con tu aprobación). Falta la encuesta antes. |
 | Notas de voz | **Hecho esta noche** |
-| Instrucciones antes y después del tratamiento | **A medias**: las contesta si están en tus Reglas o tu Perfil. Falta mandarlas solas al agendar. |
+| Instrucciones antes y después del tratamiento | **Hecho:** tema nuevo «Indicaciones por servicio» en tu Perfil; Aura manda la que toca al confirmar la cita |
 | Promociones solo a quien quiere | **Ya** (avisos con tu aprobación y baja automática con «Ya no quiero mensajes») |
 | Varias sucursales y doctores | **Falta** |
 | Reporte de ventas perdidas | **Hecho esta noche**: pregúntale «¿quién escribió y no agendó?» y te da la lista; el informe del lunes dice cuántos fueron. Luego le pides «escríbeles para invitarlos a agendar» (con tu aprobación). |
@@ -100,8 +100,8 @@ Acuity, SimplyBook, Telegram).
 
 ## 8. Lo que propongo hacer después
 
-1. **Llenar huecos solo:** cada tarde ve los huecos de mañana y les escribe (con tu aprobación) a la lista de espera o a quien ya debe volver.
-2. **Instrucciones antes y después:** por servicio («ven en ayunas»), que salgan solas al agendar y después de la cita.
+1. ~~Llenar huecos solo~~ (hecho, sección 10). cada tarde ve los huecos de mañana y les escribe (con tu aprobación) a la lista de espera o a quien ya debe volver.
+2. ~~Instrucciones antes y después~~ (hecho, sección 10). por servicio («ven en ayunas»), que salgan solas al agendar y después de la cita.
 3. **Anticipo al agendar:** opción en Ajustes para que, al agendar ciertos servicios, mande el link de pago del anticipo.
 4. **Encuesta de 1 a 5 después de la cita:** si contesta 4 o 5, le pide la reseña en Google; si contesta menos, te avisa a ti.
 5. **Varias sucursales y doctores:** que Aura sepa quién atiende qué y en qué sucursal hay espacio.
@@ -117,3 +117,14 @@ Acuity, SimplyBook, Telegram).
 - **Entrar:** aviso claro cuando se acaban los correos con código (y que entren con Google).
 - **Primeros pasos:** «Completa tu negocio» ahora dice que lo puedes llenar con tus chats de WhatsApp.
 - Pruebas automáticas nuevas para todo esto (ahora son 431 y pasan todas), revisión de seguridad propia (todo lo que lee citas lo hace solo para tu cuenta) y revisión de las 40 pantallas del panel.
+
+## 10. Lo que hice en la mañana (15 dic)
+
+- **Indicaciones por servicio:** en Tu negocio → Perfil hay un tema nuevo. Escribes una por renglón («Limpieza facial: ven sin maquillaje», «Todas: llega 10 minutos antes») y Aura manda la que toca en la confirmación de la cita por WhatsApp. También las usa para contestar, y «Llenar con mis chats» te las propone.
+- **Llenar huecos solo:** cada tarde (entre 4 y 7) Atendel revisa tu horario y tu calendario. Si mañana tienes horarios libres, te deja en la Bandeja: «Mañana tienes libre a las 10:00, 13:00 y 18:00. ¿Se los ofrezco a 8 clientes?». Esos 8 son quienes escribieron y no agendaron, y quienes vinieron hace 1 a 6 meses y no han vuelto. Si apruebas, les llega por WhatsApp: «Hola Ana, en Estudio Luna tenemos espacio mañana jueves a las 10:00, 13:00 o 18:00. ¿Te gustaría apartarlo? Contéstanos por aquí y te lo guardamos.» Lo que contesten, Aura lo agenda como siempre.
+  - Necesita WhatsApp y tu Google Calendar u Outlook conectados, y tu horario escrito en el Perfil.
+  - Nunca sale sin tu aprobación. Si apruebas cuando ese horario ya empezó, no sale.
+  - Se apaga en Ajustes → Notificaciones → «Llenar huecos de mañana».
+  - La primera vez, Meta tiene que aprobar el mensaje (de minutos a un día). Atendel se lo pide desde que te hace la primera propuesta.
+- **Limpieza:** 33 piezas que ya nadie usaba se guardaron en `componentes-pendientes/sin-usar-dic/`. No se borró nada.
+- Pruebas: 438 y todas pasan.
