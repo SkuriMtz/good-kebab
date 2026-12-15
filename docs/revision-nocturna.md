@@ -30,3 +30,13 @@ decía «El asistente de tu negocio».
 proveedor de voz que ya usa el modo plática) y contesta a lo que dijo. El audio no se guarda; en tu
 Bandeja ves «[Nota de voz] …» con lo que dijo. Topes: 3 por respuesta, 60 por hora, audios de hasta 8 MB.
 Se avisa en Proveedores (los 7 idiomas). Migración 0053 aplicada.
+
+### Recordatorios de un toque y recordatorio del mismo día
+**Antes:** Atendel mandaba un recordatorio el día anterior, como texto, y el cliente tenía que escribir.
+**Ahora:**
+- El recordatorio del día antes trae dos botones: **«Confirmo»** y **«Cambiar cita»**.
+- Si toca «Confirmo», la cita queda **confirmada** y Aura le contesta «¡Gracias! Quedó confirmada tu cita…» al momento, sin gastar IA.
+- Si toca «Cambiar cita», Aura le pregunta el nuevo horario y la mueve, como cualquier cambio.
+- **Nuevo: un segundo recordatorio el mismo día**, entre 1 y 4 horas antes de la cita (solo de 8:00 a 21:00), también con los botones.
+- Sigue tus reglas de siempre: «Autonomía», tus Reglas y la ventana de 24 horas de WhatsApp (fuera de ella, con la plantilla de recordatorio, que ahora también trae los botones).
+Migración 0054 aplicada.

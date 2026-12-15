@@ -38,3 +38,34 @@ describe("notas de voz de WhatsApp", () => {
     expect(await bajarAudio({ token: "t", audioId: "no-es-id" })).toBeNull();
   });
 });
+
+describe("recordatorios de un toque", async () => {
+  const { tocaRecordarHoy, botonesDe } = await import("../src/lib/movimientos/recordar");
+  it("los botones llevan el id de la cita y solo con un id válido", () => {
+    const id = "123e4567-e89b-12d3-a456-426614174000";
+    expect(botonesDe(id)).toEqual([
+      { id: `cita_confirmar:${id}`, titulo: "Confirmo" },
+      { id: `cita_cambiar:${id}`, titulo: "Cambiar cita" },
+    ]);
+    expect(botonesDe("x; borra")).toBeUndefined();
+  });
+  it("lee el botón que tocó (del mensaje con botones o de la plantilla), nunca de texto libre", () => {
+    const id = "123e4567-e89b-12d3-a456-426614174000";
+    const [a] = leerAviso(aviso({ from: "5215512345678", id: "wamid.3", timestamp: "1797000000", type: "interactive", interactive: { type: "button_reply", button_reply: { id: `cita_confirmar:${id}`, title: "Confirmo" } } }));
+    expect(a.mensajes[0]).toMatchObject({ texto: "Confirmo", boton: `cita_confirmar:${id}` });
+    const [b] = leerAviso(aviso({ from: "5215512345678", id: "wamid.4", timestamp: "1797000000", type: "button", button: { text: "Cambiar cita", payload: "Cambiar cita" } }));
+    expect(b.mensajes[0].boton).toBe("cita_cambiar");
+    const [c] = leerAviso(aviso({ from: "5215512345678", id: "wamid.5", timestamp: "1797000000", type: "text", text: { body: "Confirmo" } }));
+    expect(c.mensajes[0].boton).toBeUndefined();
+    const [d] = leerAviso(aviso({ from: "5215512345678", id: "wamid.6", timestamp: "1797000000", type: "interactive", interactive: { type: "button_reply", button_reply: { id: "cita_confirmar:'; drop", title: "Confirmo" } } }));
+    expect(d.mensajes[0].boton).toBeUndefined();
+  });
+  it("el del mismo día: entre 1 y 4 horas antes, y solo de 8 a 21 en tu zona", () => {
+    const zona = "America/Mexico_City";
+    const ahora = new Date("2026-12-15T16:00:00Z"); // 10:00 en CDMX
+    expect(tocaRecordarHoy(new Date("2026-12-15T18:00:00Z"), zona, ahora)).toBe(true);
+    expect(tocaRecordarHoy(new Date("2026-12-15T16:30:00Z"), zona, ahora)).toBe(false);
+    expect(tocaRecordarHoy(new Date("2026-12-15T21:00:00Z"), zona, ahora)).toBe(false);
+    expect(tocaRecordarHoy(new Date("2026-12-15T13:00:00Z"), zona, new Date("2026-12-15T11:00:00Z"))).toBe(false);
+  });
+});
