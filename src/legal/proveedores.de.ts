@@ -214,12 +214,13 @@ Cloudflare Turnstile überprüft, dass es sich bei der Person, die ein Konto ers
 
 **Funktion innerhalb von Atendel:**
 
-ElevenLabs wandelt das, was der Nutzer im Gesprächsmodus sagt, in Text um und wandelt die Antworten von Atendel in Sprache um, nur wenn der Nutzer den Gesprächsmodus öffnet. Atendel speichert das Audio nicht; das Gespräch bleibt schriftlich im Chat.
+ElevenLabs wandelt das, was der Nutzer im Gesprächsmodus sagt, in Text um und wandelt die Antworten von Atendel in Sprache um, nur wenn der Nutzer den Gesprächsmodus öffnet. Atendel speichert das Audio nicht; das Gespräch bleibt schriftlich im Chat. Außerdem wandelt es die Sprachnachrichten, die die Kunden des Nutzers per WhatsApp schicken, in Text um, damit Atendel versteht, was sie möchten; auch dieses Audio wird nicht gespeichert, nur sein Text im Gespräch.
 
 **Kategorien von Informationen, die verarbeitet werden können:**
 
 - Sprachaufnahmen des Nutzers während des Gesprächsmodus.
 - Der Text der Antworten, die laut gesprochen werden.
+- Sprachnachrichten, die die Kunden des Nutzers per WhatsApp schicken.
 
 **Ort der Verarbeitung:** Gemäß der Infrastruktur des Anbieters; Atendel bestätigt die für den vertraglich vereinbarten Dienst geltende Region.
 

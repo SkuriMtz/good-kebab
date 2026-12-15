@@ -214,12 +214,13 @@ Cloudflare Turnstile verifies that the person creating an account or signing in 
 
 **Role within Atendel:**
 
-ElevenLabs turns what the user says in talk mode into text and turns Atendel's answers into speech, only when the user opens talk mode. Atendel does not store the audio; the conversation stays written in the chat.
+ElevenLabs turns what the user says in talk mode into text and turns Atendel's answers into speech, only when the user opens talk mode. Atendel does not store the audio; the conversation stays written in the chat. It also turns into text the voice notes that the user's clients send on WhatsApp, so Atendel understands what they ask; that audio is not stored either, only its text in the conversation.
 
 **Categories of information that may be processed:**
 
 - The user's voice recordings during talk mode.
 - The text of the answers that are spoken aloud.
+- Voice notes that the user's clients send on WhatsApp.
 
 **Processing location:** According to the provider's infrastructure; Atendel will confirm the region applicable to the contracted service.
 

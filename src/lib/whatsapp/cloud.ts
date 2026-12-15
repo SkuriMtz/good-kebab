@@ -34,7 +34,8 @@ export function firmaValida(cuerpo: Buffer, firma: string | null): boolean {
   return dada.length === esperada.length && timingSafeEqual(dada, esperada);
 }
 
-export type Entrante = { waId: string; de: string; nombre: string | null; texto: string; en: number };
+/** `audioId`: si fue una nota de voz, su id en Meta (se pasa a texto antes de contestar). */
+export type Entrante = { waId: string; de: string; nombre: string | null; texto: string; en: number; audioId?: string };
 /** Cómo le fue a algo que se mandó: a quién (para), y si falló, por qué (error y su código de Meta). */
 export type EstadoSalida = { waId: string; estado: string; error: string | null; para: string | null; codigo: number | null };
 export type AvisoMeta = { phoneNumberId: string; mensajes: Entrante[]; estados: EstadoSalida[] };
@@ -111,7 +112,8 @@ export function leerAviso(payload: unknown): AvisoMeta[] {
         const texto = textoDe(x);
         if (!NUMERO.test(de) || !waId || !texto) continue;
         const en = Number(x.timestamp) * 1000;
-        mensajes.push({ waId, de, nombre: nombres.get(de) ?? null, texto, en: Number.isFinite(en) && en > 0 ? en : Date.now() });
+        const audioId = txt(x.type, 40) === "audio" ? txt(obj(x.audio).id, 40) : "";
+        mensajes.push({ waId, de, nombre: nombres.get(de) ?? null, texto, en: Number.isFinite(en) && en > 0 ? en : Date.now(), ...(ID_META.test(audioId) ? { audioId } : {}) });
       }
       const estados: EstadoSalida[] = [];
       for (const s of lista(v.statuses).slice(0, 100)) {
@@ -129,6 +131,46 @@ export function leerAviso(payload: unknown): AvisoMeta[] {
     }
   }
   return avisos;
+}
+
+/** Hasta 8 MB (unos minutos de nota de voz): lo más largo no se baja ni se transcribe. */
+const MAX_AUDIO = 8 * 1024 * 1024;
+/** Solo de los servidores de Meta (la dirección la da Meta; aun así, se revisa): sin SSRF. */
+const HOST_MEDIA = /^(?:[a-z0-9-]+\.)*(?:fbsbx\.com|facebook\.com|whatsapp\.net|fbcdn\.net)$/;
+
+/**
+ * Baja una nota de voz del cliente (dos pasos de Meta: su dirección y luego el archivo, los dos
+ * con el token del negocio). null si no se pudo o es muy grande. El audio no se guarda.
+ */
+export async function bajarAudio(o: { token: string; audioId: string }): Promise<{ audio: Blob; tipo: string } | null> {
+  if (!ID_META.test(o.audioId)) return null;
+  try {
+    const r = await fetch(`${GRAPH}/${o.audioId}?appsecret_proof=${prueba(o.token)}`, {
+      headers: { Authorization: `Bearer ${o.token}` },
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) return null;
+    const d = obj(await r.json().catch(() => ({})));
+    const url = txt(d.url, 2000);
+    const tipo = txt(d.mime_type, 80).split(";")[0] || "audio/ogg";
+    if (Number(d.file_size) > MAX_AUDIO || !/^audio\//.test(tipo)) return null;
+    let u: URL;
+    try {
+      u = new URL(url);
+    } catch {
+      return null;
+    }
+    if (u.protocol !== "https:" || !HOST_MEDIA.test(u.hostname.toLowerCase())) return null;
+    const a = await fetch(u, { headers: { Authorization: `Bearer ${o.token}` }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15_000) });
+    if (!a.ok) return null;
+    const bytes = await a.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength > MAX_AUDIO) return null;
+    return { audio: new Blob([bytes], { type: tipo }), tipo };
+  } catch {
+    return null;
+  }
 }
 
 export type ResultadoEnvio = { ok: true; waId: string } | { ok: false; error: string; vencida?: boolean };

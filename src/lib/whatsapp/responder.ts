@@ -15,6 +15,7 @@ import { ESQUEMA_MOVIMIENTOS, INSTRUCCIONES_MOVIMIENTOS, leerIntenciones, type I
 import { moverseTrasWhatsapp } from "../movimientos/motor";
 import { mandarTexto, tieneAcceso } from "./cloud";
 import { CONFIRMA_BAJA, darDeBaja, esBaja } from "./escribir-primero";
+import { transcribirNotasDeVoz } from "./notas-de-voz";
 
 /**
  * LOLA CONTESTA TU WHATSAPP (la llama la base de datos al llegar un
@@ -231,6 +232,9 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
     .gte("creado_en", new Date(Date.now() - 3_600_000).toISOString());
   if ((recientes ?? 0) >= TOPE_POR_HORA) return sinResponder("este número ya recibió muchas respuestas mías en la última hora.");
   if (!process.env.ANTHROPIC_API_KEY) return sinResponder("falta la llave de la IA en Vercel.");
+  // 3b. Sus notas de voz, a texto (si mandó audios): así Aura entiende qué pidió
+  const costoVoz = await transcribirNotasDeVoz(admin, { dueno, telefono: m.telefono, token });
+  if (costoVoz > 0) await admin.from("trabajo_uso").insert({ owner_id: dueno, costo: Math.min(costoVoz, 5_000_000), entrada: 0, salida: 0, modelo: "elevenlabs-escuchar" });
   // 4. Lo que sabe del negocio y la plática con este cliente (la última semana)
   const [cerebro, { data: perfil }, { data: historial }] = await Promise.all([
     cargarCerebro(admin, dueno),

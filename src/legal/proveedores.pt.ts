@@ -214,12 +214,13 @@ O Cloudflare Turnstile verifica que quem cria uma conta ou faz login é uma pess
 
 **Função dentro da Atendel:**
 
-A ElevenLabs transforma em texto o que o usuário diz no modo conversa e transforma em voz as respostas da Atendel, somente quando o usuário abre o modo conversa. A Atendel não guarda o áudio; a conversa fica escrita no chat.
+A ElevenLabs transforma em texto o que o usuário diz no modo conversa e transforma em voz as respostas da Atendel, somente quando o usuário abre o modo conversa. A Atendel não guarda o áudio; a conversa fica escrita no chat. Também transforma em texto as mensagens de voz que os clientes do usuário enviam pelo WhatsApp, para que a Atendel entenda o que pedem; esse áudio também não é guardado, só o seu texto na conversa.
 
 **Categorias de informação que podem ser processadas:**
 
 - Gravações de voz do usuário durante o modo conversa.
 - O texto das respostas que são ditas em voz alta.
+- Mensagens de voz que os clientes do usuário enviam pelo WhatsApp.
 
 **Local do tratamento:** Conforme a infraestrutura do fornecedor; a Atendel confirmará a região aplicável ao serviço contratado.
 
