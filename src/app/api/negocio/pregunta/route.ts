@@ -6,6 +6,7 @@ import { cargarNegocio } from "@/lib/estadisticas-negocio";
 import { ESQUEMA, INSTRUCCIONES, MAX_PREGUNTA, datosParaIA, esIdGrafica, type RespuestaGrafica } from "@/lib/pregunta-grafica";
 import { resumirNegocio } from "@/lib/resumen-negocio";
 import { createClient } from "@/lib/supabase/server";
+import { clienteServicio } from "@/lib/supabase/servicio";
 import { Gasto, leerUso, registrarUso } from "@/lib/uso";
 import { mensajeLimite } from "@/lib/uso-estado";
 import { MODELOS } from "@/lib/planes";
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
 
   let datos;
   try {
-    datos = resumirNegocio(await cargarNegocio(supabase, user.id, periodo, cuenta));
+    datos = resumirNegocio(await cargarNegocio(supabase, user.id, periodo, cuenta, new Date(), clienteServicio()));
   } catch {
     return error("No se pudieron leer tus números.", 500);
   }

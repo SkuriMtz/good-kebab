@@ -11,6 +11,7 @@ import {
   partirRemitente,
   rangos,
   sumarDias,
+  telefonoLegible,
   ZONA,
   type Dia,
   type FilaConversacion,
@@ -25,11 +26,13 @@ import {
    - calcularNegocio(): función pura. /panel y /pruebalo pasan sus filas
      por el mismo camino (las de ejemplo están en
      src/components/dashboard/estadisticas-negocio/ejemplo.ts).
-   - cargarNegocio(): lee SOLO tablas que ya existen (resumenes_correo,
-     mensajes, conversaciones y negocios). RLS ya deja ver a cada quien
-     solo lo suyo; además se filtra por owner_id o por sus negocios.
-   - Lo que todavía no se guarda (WhatsApp y citas) llega como null y la
-     vista muestra "—" con "Se llena cuando conectes WhatsApp con Aura".
+   - cargarNegocio(): lee resumenes_correo, mensajes, conversaciones y
+     negocios, y los mensajes de WhatsApp (RLS: cada quien solo lo suyo;
+     además se filtra por owner_id o por sus negocios). Las citas que Aura
+     agendó por WhatsApp (citas_whatsapp, solo del servidor) se leen con el
+     cliente de servicio que pasa quien llama, filtradas por owner_id.
+   - Sin WhatsApp conectado (ni mensajes), WhatsApp y citas llegan como null
+     y la vista muestra "—" con "Se llena cuando conectes WhatsApp".
      Nada se inventa.
    Este archivo no importa nada que sea solo del servidor: los tipos, las
    cuentas y los enlaces también los usa la vista.
@@ -103,10 +106,12 @@ export type DatosNegocio = {
 /** Un resumen de Altair. `tema` (opcional) es cómo se llama lo que pide, si se sabe. */
 export type FilaCorreo = FilaResumen & { tema?: string | null };
 
-/** Un mensaje de WhatsApp (todavía no se guarda: solo lo trae el ejemplo). */
+/** Un mensaje de WhatsApp (de whatsapp_mensajes, o del ejemplo). */
 export type FilaWhatsapp = {
   conversacion: string;
   cliente: string;
+  /** Quién es, sin importar el nombre (el teléfono). Sin esto, se junta por nombre (el ejemplo). */
+  clave?: string;
   creado_en: string;
   de: "cliente" | "equipo";
   agente: IdAgente;
@@ -114,7 +119,7 @@ export type FilaWhatsapp = {
   tema?: string;
 };
 
-/** Una cita (todavía no se guarda: solo la trae el ejemplo). `creado_en` es cuándo se agendó. */
+/** Una cita (de citas_whatsapp, o del ejemplo). `creado_en` es cuándo se agendó. */
 export type FilaCita = { cliente: string; dia: Dia; creado_en: string; estado: "agendada" | "cancelada" | "reagendada" };
 
 export type EntradaNegocio = {
@@ -292,11 +297,11 @@ export function calcularNegocio(e: EntradaNegocio): DatosNegocio {
     }
   }
 
-  // WhatsApp (solo el ejemplo, por ahora)
+  // WhatsApp
   const chatsWhatsapp = new Set<string>();
   for (const w of e.whatsapp ?? []) {
     const [dia, hora] = enZona(w.creado_en);
-    if (w.de === "cliente") deCliente(claveWhatsapp(w.cliente), w.cliente, "whatsapp", w.agente, dia);
+    if (w.de === "cliente") deCliente(w.clave ? `wa:${w.clave}` : claveWhatsapp(w.cliente), w.cliente, "whatsapp", w.agente, dia);
     if (enAnterior.has(dia) && w.de === "equipo") respuestasAntes += 1;
     if (w.de === "equipo") sumar(sRespuestas, dia);
     if (!enActual.has(dia)) continue;
@@ -309,7 +314,7 @@ export function calcularNegocio(e: EntradaNegocio): DatosNegocio {
     } else if (w.tema) anotarTema(w.tema, w.tema, w.agente);
   }
 
-  // Citas (solo el ejemplo, por ahora)
+  // Citas (las que agendó Aura por WhatsApp)
   let citas: DatosNegocio["citas"] = { agendadas: { valor: null, antes: null }, canceladas: null, reagendadas: null };
   let semana: DatosNegocio["semana"] = null;
   if (e.citas) {
@@ -469,8 +474,10 @@ type CuentaNegocio = Pick<Cuenta, "negocio">;
 /**
  * Carga lo del negocio para ese periodo. `cuenta` es lo que da cargarCuenta()
  * (se puede pasar la promesa sin esperarla: todo se lee al mismo tiempo).
- * Solo lee: resumenes_correo (por los negocios de la persona), mensajes y
- * conversaciones (por owner_id). WhatsApp y citas todavía no se guardan.
+ * Solo lee: resumenes_correo (por los negocios de la persona), mensajes,
+ * conversaciones y mensajes de WhatsApp (por owner_id). Las citas de
+ * WhatsApp, solo si quien llama (el servidor) pasa `admin`, el cliente de
+ * servicio: esa tabla no la lee la sesión; se filtra por owner_id.
  */
 export async function cargarNegocio(
   supabase: SupabaseClient,
@@ -478,6 +485,7 @@ export async function cargarNegocio(
   periodo: Periodo,
   cuenta: CuentaNegocio | Promise<CuentaNegocio>,
   ahora: Date = new Date(),
+  admin: SupabaseClient | null = null,
 ): Promise<DatosNegocio> {
   const hoy = diaLocal(ahora);
   const { anterior } = rangos(periodo, hoy);
@@ -533,7 +541,41 @@ export async function cargarNegocio(
     return { recientes, antes };
   })();
 
-  const [mensajes, conversaciones, correos, c] = await Promise.all([leerMensajes, leerConversaciones, leerCorreos, cuenta]);
+  // WhatsApp (Aura): lo que escribieron los clientes y lo que salió de verdad
+  const leerWhatsapp = leerPaginas<FilaWa>((a, b) =>
+    supabase
+      .from("whatsapp_mensajes")
+      .select("telefono, nombre, direccion, estado, creado_en")
+      .eq("owner_id", userId)
+      .gte("creado_en", desde)
+      .order("creado_en", { ascending: false })
+      .range(a, b),
+  );
+  const conNumero = (async () => {
+    const { count, error } = await supabase.from("whatsapp_numeros").select("phone_number_id", { count: "exact", head: true }).eq("owner_id", userId);
+    return !error && (count ?? 0) > 0;
+  })();
+  // Las citas: las agendadas desde el periodo anterior y las de esta semana (aunque se hayan agendado antes)
+  const leerCitas = (async (): Promise<FilaCitaWa[] | null> => {
+    if (!admin) return null;
+    const lunes = lunesDe(hoy);
+    const columnas = "id, telefono, nombre, dia, estado, creado_en";
+    const [recientes, semana] = await Promise.all([
+      admin.from("citas_whatsapp").select(columnas).eq("owner_id", userId).gte("creado_en", desde).order("creado_en", { ascending: false }).limit(POR_PAGINA),
+      admin.from("citas_whatsapp").select(columnas).eq("owner_id", userId).gte("dia", lunes).lte("dia", sumarDias(lunes, 6)).limit(POR_PAGINA),
+    ]);
+    if (recientes.error || semana.error) {
+      const e = recientes.error ?? semana.error;
+      console.error("estadísticas del negocio: no se pudieron leer las citas", e?.code, e?.message);
+      return null;
+    }
+    const porId = new Map<string, FilaCitaWa>();
+    for (const f of [...(recientes.data ?? []), ...(semana.data ?? [])] as FilaCitaWa[]) porId.set(f.id, f);
+    return [...porId.values()];
+  })();
+
+  const [mensajes, conversaciones, correos, c, wa, numero, citasWa] = await Promise.all([leerMensajes, leerConversaciones, leerCorreos, cuenta, leerWhatsapp, conNumero, leerCitas]);
+  const conWhatsapp = numero || wa.filas.length > 0;
 
   return calcularNegocio({
     negocio: c.negocio,
@@ -543,6 +585,43 @@ export async function cargarNegocio(
     remitentesAntes: correos.antes.filas.map((r) => r.remitente),
     mensajes: mensajes.filas,
     conversaciones: conversaciones.filas.filter((x) => esIdAgente(x.agente)),
-    recortado: mensajes.recortado || correos.recientes.recortado || correos.antes.recortado,
+    whatsapp: conWhatsapp ? filasWhatsapp(wa.filas) : undefined,
+    citas: conWhatsapp && citasWa ? citasWa.map(filaCita) : undefined,
+    recortado: mensajes.recortado || correos.recientes.recortado || correos.antes.recortado || wa.recortado,
   });
 }
+
+type FilaWa = { telefono: string; nombre: string | null; direccion: "entrante" | "saliente"; estado: string; creado_en: string };
+type FilaCitaWa = { id: string; telefono: string; nombre: string | null; dia: string; estado: "activa" | "cancelada"; creado_en: string };
+
+/** Cómo se llama un cliente de WhatsApp: su nombre de perfil, o su número. */
+const nombreWhatsapp = (telefono: string, nombre: string | null | undefined) => nombre?.trim().slice(0, 80) || telefonoLegible(telefono);
+
+/**
+ * Los mensajes de WhatsApp como los cuenta calcularNegocio: cada cliente por
+ * su teléfono (con el último nombre que se le conoce); del equipo, solo lo
+ * que de verdad salió. Todos los atiende Aura.
+ */
+export function filasWhatsapp(filas: readonly FilaWa[]): FilaWhatsapp[] {
+  const nombres = new Map<string, string>();
+  // Vienen de lo más nuevo a lo más viejo: el primer nombre que aparece es el último que usó
+  for (const f of filas) if (f.nombre?.trim() && !nombres.has(f.telefono)) nombres.set(f.telefono, f.nombre);
+  return filas
+    .filter((f) => f.direccion === "entrante" || f.estado === "enviado")
+    .map((f) => ({
+      conversacion: f.telefono,
+      clave: f.telefono,
+      cliente: nombreWhatsapp(f.telefono, nombres.get(f.telefono)),
+      creado_en: f.creado_en,
+      de: f.direccion === "entrante" ? ("cliente" as const) : ("equipo" as const),
+      agente: "lola" as const,
+    }));
+}
+
+/** Una cita de citas_whatsapp como la cuenta calcularNegocio (mover una cita cambia la misma fila). */
+export const filaCita = (f: FilaCitaWa): FilaCita => ({
+  cliente: nombreWhatsapp(f.telefono, f.nombre),
+  dia: f.dia,
+  creado_en: f.creado_en,
+  estado: f.estado === "cancelada" ? "cancelada" : "agendada",
+});

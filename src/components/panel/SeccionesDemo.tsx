@@ -10,6 +10,7 @@ import { AREAS, AREA_DE_AGENTE, type IdArea } from "./pedidos";
 import { Enlace, Modal, Odometro, Pildoras, Tarjeta, TituloSeccion, Vacio, claseBoton, retrasoEscalon } from "./Piezas";
 import { EncabezadoBandeja, ListaAprobar, type ItemAprobar } from "./Bandeja";
 import { ListaCitas, ListaCorreos, Seccion, Tablero, TarjetaAgente, type ColumnaTablero, type FilaCitaDatos, type ItemTablero } from "./Secciones";
+import { cuantas, enFecha, formatoDiaCorto, formatoDiaLargo, formatoMes, formatoSemanaDia, lunesDe, mayuscula, sinPunto } from "./agenda-formato";
 
 /* =====================================================================
    Las secciones de /pruebalo, con los DATOS DE EJEMPLO de
@@ -233,9 +234,6 @@ export function citasEjemplo(ahora: number): CitaDemo[] {
   return lista;
 }
 
-const formatoDiaLargo = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-const formatoDiaCorto = new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-const enFecha = (dia: string) => new Date(`${dia}T12:00:00Z`);
 
 const ESTADOS_CITA = [
   { id: "todas", etiqueta: "Todas" },
@@ -252,14 +250,7 @@ const ESTADO_FILA: Record<CitaDemo["estado"], { texto: string; tono: FilaCitaDat
 
 /** Los horarios que se pueden apartar en "Nueva cita": de 9:00 a 18:30, cada media hora. */
 const HORAS_CITA = Array.from({ length: 20 }, (_, i) => `${9 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"}`);
-const formatoMes = new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric", timeZone: "UTC" });
-const formatoSemanaDia = new Intl.DateTimeFormat("es-MX", { weekday: "short", timeZone: "UTC" });
 const formatoMesCorto = new Intl.DateTimeFormat("es-MX", { month: "short", timeZone: "UTC" });
-const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-const sinPunto = (t: string) => t.replace(".", "");
-/** El lunes de la semana de ese día. */
-const lunesDe = (d: string) => sumarDias(d, -((enFecha(d).getUTCDay() + 6) % 7));
-const cuantas = (n: number) => (n === 1 ? "1 cita" : `${n} citas`);
 
 /**
  * Citas: arriba la semana (cada día con cuántas citas tiene; se pica para

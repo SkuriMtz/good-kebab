@@ -11,6 +11,7 @@ import { cargarNegocio } from "./estadisticas-negocio";
 import { cargarHoy } from "./hoy";
 import { negociosDe } from "./pendientes";
 import { armarTablero, destacadasDe, type DatosTablero, type Destacada, type EntradaTablero, type Renglon } from "./tablero";
+import { clienteServicio } from "./supabase/servicio";
 import { leerUso } from "./uso";
 
 /*
@@ -42,7 +43,7 @@ export async function cargarTablero(supabase: SupabaseClient, userId: string, o:
 
   const [hoy, negocio, wa, numero, correos, conexiones, uso] = await Promise.all([
     cargarHoy(supabase, userId, o.cuenta, o.conGmail, ahora),
-    cargarNegocio(supabase, userId, "7d", o.cuenta).catch(() => null),
+    cargarNegocio(supabase, userId, "7d", o.cuenta, new Date(ahora), clienteServicio()).catch(() => null),
     supabase.from("whatsapp_mensajes").select("telefono, nombre, texto, estado, creado_en").eq("owner_id", userId).eq("direccion", "entrante").gte("creado_en", desde).order("creado_en", { ascending: false }).limit(1000),
     supabase.from("whatsapp_numeros").select("phone_number_id").eq("owner_id", userId).limit(1).maybeSingle(),
     supabase.from("resumenes_correo").select("id, remitente, asunto, creado_en").in("negocio_id", ids).order("creado_en", { ascending: false }).limit(3),

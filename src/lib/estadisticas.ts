@@ -711,3 +711,9 @@ export async function cargarEstadisticas(
     recortado: mensajes.recortado || resumenes.recortado,
   });
 }
+
+/** Un número de WhatsApp para leerlo: «+52 55 1234 5678» en México (sin el «1» viejo de los celulares); los demás, «+» y sus dígitos. */
+export function telefonoLegible(digitos: string): string {
+  const mx = /^52(?:1)?(\d{2})(\d{4})(\d{4})$/.exec(digitos);
+  return mx ? `+52 ${mx[1]} ${mx[2]} ${mx[3]}` : `+${digitos}`;
+}

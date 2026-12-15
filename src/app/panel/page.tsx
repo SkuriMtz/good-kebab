@@ -29,6 +29,8 @@ import { inicioDia, periodoDe, sumarDias } from "@/lib/estadisticas";
 import { cargarNegocio } from "@/lib/estadisticas-negocio";
 import { cargarPendientes, correosFiltrados, negociosDe, opcionesPendientes } from "@/lib/pendientes";
 import { createClient } from "@/lib/supabase/server";
+import { clienteServicio } from "@/lib/supabase/servicio";
+import { cargarAgenda } from "@/lib/agenda";
 import { whatsappListo } from "@/lib/envios/whatsapp";
 import { Chat, type Conversacion } from "./chat/Chat";
 import { Panel } from "./Panel";
@@ -36,7 +38,7 @@ import { gmailConectado } from "@/lib/conexiones/tokens";
 
 export const metadata: Metadata = { title: "Panel" };
 
-type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string; periodo?: string; c?: string; agente?: string; pide?: string; fuera?: string; area?: string; hora?: string; dia?: string; tab?: string; conectada?: string; error?: string; app?: string; avisos?: string };
+type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string; periodo?: string; c?: string; agente?: string; pide?: string; fuera?: string; area?: string; hora?: string; dia?: string; tab?: string; conectada?: string; error?: string; app?: string; avisos?: string; estado?: string };
 
 /**
  * /panel: el panel nuevo con los datos reales de la cuenta. Solo lee (RLS
@@ -48,7 +50,7 @@ type Parametros = { vista?: string; tipo?: string; de?: string; accion?: string;
  *   - Para aprobar (&tipo=correos|pasos, &de=remitente, &accion=…): lo que requiere tu aprobación.
  *   - &tab=revisar: la revisión del día, archivos e informes (antes, la Oficina).
  *   - &tab=hecho (o ?vista=hecho): lo que el equipo ya terminó.
- * - ?vista=citas (&de=cliente, &dia=AAAA-MM-DD): la agenda de Aura (vacía hasta conectar WhatsApp).
+ * - ?vista=citas (&de=cliente, &dia=AAAA-MM-DD, &estado=por_confirmar|confirmada|cancelada): la agenda de Aura (las citas que agendó por WhatsApp).
  * - ?vista=negocio (&tab=como-va|perfil|reglas|memoria|apps; al regresar del permiso &conectada=app o &error=código&app=app): Tu negocio.
  *   En Cómo va, &periodo=hoy|semana|mes (también 7d y 30d de las direcciones viejas).
  * - ?vista=actividad (&hora=10 o &dia=AAAA-MM-DD, &agente=lola…, &app=whatsapp|correo|chat): lo que pasó (se llega desde Cómo va).
@@ -227,7 +229,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     if (tab === "como-va") {
       const ids = await negociosDe(supabase, user.id);
       const [datosNegocio, convs, resumenes] = await Promise.all([
-        cargarNegocio(supabase, user.id, periodo, Promise.resolve(cuenta)),
+        cargarNegocio(supabase, user.id, periodo, Promise.resolve(cuenta), new Date(), clienteServicio()),
         supabase.from("conversaciones").select("id, agente, titulo, actualizado_en").eq("owner_id", user.id).order("actualizado_en", { ascending: false }).limit(6),
         supabase.from("resumenes_correo").select("id, remitente, asunto, accion_sugerida, creado_en").in("negocio_id", ids).order("creado_en", { ascending: false }).limit(6),
       ]);
@@ -256,7 +258,17 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     return <TuEquipo fichas={fichas} ahora={ahora} escritorios={escritoriosDe("/panel")} hrefPedir={(t) => `/panel?vista=chat&pide=${encodeURIComponent(t)}`} />;
   }
 
-  if (searchParams.vista === "citas") return <CitasReal conLola={cuenta.activos.includes("lola")} de={texto(searchParams.de)} dia={texto(searchParams.dia, 10)} />;
+  if (searchParams.vista === "citas") {
+    // Las citas que agendó Aura por WhatsApp (tabla del servidor: se lee por tu owner_id) en la zona de tu negocio
+    const admin = clienteServicio();
+    const de = texto(searchParams.de);
+    const [{ data: filaAjustes }, { count: numeros }] = await Promise.all([
+      supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
+      supabase.from("whatsapp_numeros").select("phone_number_id", { count: "exact", head: true }).eq("owner_id", user.id),
+    ]);
+    const datos = admin ? await cargarAgenda(admin, user.id, { zona: limpiarAjustes(filaAjustes?.datos).zonaHoraria, dia: texto(searchParams.dia, 10), de }) : null;
+    return <CitasReal conLola={cuenta.activos.includes("lola")} conWhatsapp={(numeros ?? 0) > 0} datos={datos} de={de} estado={texto(searchParams.estado, 20)} />;
+  }
 
   if (searchParams.vista === "pendientes") {
     // Los pendientes se cuentan igual que en el menú (src/lib/pendientes.ts); en su vista se listan más
