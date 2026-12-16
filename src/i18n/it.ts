@@ -166,7 +166,7 @@ export const it: Diccionario = {
   inicio: {
     portada: {
       etiqueta: "L'assistente della tua attività",
-      titulo: "L'assistente della tua\u00a0attività.",
+      titulo: "L'assistente di cui ogni attività ha\u00a0bisogno.",
       texto:
         "Atendel è l'assistente della tua attività: vede cosa succede e lo risolve con il suo team. Aura gestisce il tuo WhatsApp e i tuoi appuntamenti, Altair la tua email, Rigel i tuoi clienti e Mira l'ufficio. Lavora anche quando non ci sei, ti avvisa su WhatsApp di ciò che conta e, all'inizio, tutto ciò che riguarda il denaro aspetta la tua approvazione.",
     },

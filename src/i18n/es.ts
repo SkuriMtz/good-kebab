@@ -142,7 +142,7 @@ export const es = {
   inicio: {
     portada: {
       etiqueta: "El asistente de tu negocio",
-      titulo: "El asistente de tu\u00a0negocio.", // «tu negocio» siempre juntos
+      titulo: "El asistente que todo negocio\u00a0necesita.", // «negocio necesita» siempre juntos
       texto:
         "Atendel es el asistente de tu negocio: ve lo que pasa y lo resuelve con su equipo. Aura atiende tu WhatsApp y tus citas, Altair tu correo, Rigel a tus clientes y Mira la oficina. Trabaja aunque no estés, te avisa de lo importante por WhatsApp y lo de dinero, de entrada, espera tu aprobación.",
     },

@@ -166,7 +166,7 @@ export const zh: Diccionario = {
   inicio: {
     portada: {
       etiqueta: "你的生意助手",
-      titulo: "你的生意助手。",
+      titulo: "每个生意都需要的助手。",
       texto:
         "Atendel 是你的生意助手：它看到发生的事，就和团队一起处理好。Aura 负责你的 WhatsApp 和预约，Altair 负责邮件，Rigel 负责客户，Mira 负责办公室的事。你不在时它也在工作，重要的事会通过 WhatsApp 告诉你；涉及钱的事，默认都会先等你批准。",
     },

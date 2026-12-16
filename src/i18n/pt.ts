@@ -170,7 +170,7 @@ export const pt: Diccionario = {
   inicio: {
     portada: {
       etiqueta: "O assistente do seu negócio",
-      titulo: "O assistente do seu\u00a0negócio.",
+      titulo: "O assistente que todo negócio\u00a0precisa.",
       texto:
         "O Atendel é o assistente do seu negócio: vê o que acontece e resolve com a equipe. Aura cuida do seu WhatsApp e dos seus horários, Altair do seu e-mail, Rigel dos seus clientes e Mira do escritório. Trabalha mesmo quando você não está, te avisa do que importa pelo WhatsApp e o que envolve dinheiro, de início, espera a sua aprovação.",
     },

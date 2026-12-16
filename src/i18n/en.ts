@@ -170,7 +170,7 @@ export const en: Diccionario = {
   inicio: {
     portada: {
       etiqueta: "The assistant for your business",
-      titulo: "The assistant for your\u00a0business.",
+      titulo: "The assistant every business\u00a0needs.",
       texto:
         "Atendel is the assistant for your business: it sees what's happening and sorts it out with its team. Aura handles your WhatsApp and appointments, Altair your email, Rigel your clients and Mira the office. It works even when you're away, tells you what matters on WhatsApp, and anything involving money waits for your approval by default.",
     },

@@ -170,7 +170,7 @@ export const de: Diccionario = {
   inicio: {
     portada: {
       etiqueta: "Der Assistent für dein Geschäft",
-      titulo: "Der Assistent für dein\u00a0Geschäft.",
+      titulo: "Der Assistent, den jedes Geschäft\u00a0braucht.",
       texto:
         "Atendel ist der Assistent für dein Geschäft: Es sieht, was passiert, und erledigt es mit seinem Team. Aura kümmert sich um dein WhatsApp und deine Termine, Altair um deine E-Mails, Rigel um deine Kunden und Mira ums Büro. Es arbeitet, auch wenn du nicht da bist, sagt dir per WhatsApp, was wichtig ist, und alles mit Geld wartet zunächst auf deine Freigabe.",
     },
