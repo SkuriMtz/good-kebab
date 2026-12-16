@@ -139,3 +139,31 @@ Le pedí a OpenUltron solo las ideas de su IA (no su voz). Lo que se agregó a A
 - **Aprende de tus correcciones:** cuando cambias lo que Aura iba a contestar por WhatsApp (por ejemplo, el precio), saca la Regla que enseña tu cambio. La deja en Tu negocio → Reglas «Por aprobar» y te avisa. No cuenta hasta que la apruebes con un toque. Solo acepta Reglas que salgan de lo que TÚ escribiste: si el número o el tema venía de lo que propuso Aura o de un cliente, no la propone.
 - **Tapa secretos:** si un correo, un chat o una app trae contraseñas, códigos de acceso, llaves o números de tarjeta, Atendel los ve como «[oculto]».
 - Pruebas: 455 y todas pasan.
+
+## 12. Capas y una IA entrenada (noche del 16 dic)
+
+- **Lo de antes manda (capa 1):** todo lo que Atendel ya hacía quedó igual. Sigue leyendo tus correos, tu WhatsApp y tus apps, mandando mensajes, haciendo tus hojas y moviéndose entre apps. La frase «solo lee lo que tú le escribes» era solo de la memoria nueva, no de todo Atendel.
+- **Lo nuevo solo suma (capa 2):** va en un bloque aparte, después de lo de siempre. Si algo choca, gana lo de siempre.
+- **Regresé a como estaba** lo que lo nuevo había cambiado:
+  - Atendel vuelve a ver tus correos completos. Antes tapaba códigos y contraseñas, y por eso no te podía decir un código que te llegó.
+  - El freno de vueltas ya solo corta un ciclo sin fin.
+  - Lo que Atendel aprende solo vive aparte («Lo aprendió solo» en Memoria) y nunca borra tu memoria.
+- **Revisa y razona:**
+  - «¿Qué falta por hacer?» y «¿Qué hago hoy?» los contesta revisando tu cuenta de verdad.
+  - «¿Están bien estos números?», «¿Cuadra?», «¿Quién me debe?», «Revisa esta cotización» y «¿Cuál proveedor me conviene?»: consigue los datos y hace las cuentas con una calculadora exacta (nunca de cabeza). Te dice qué está bien, qué no, el número correcto y de dónde salió.
+- **20 situaciones de un buen asistente**, como en Claude Duet:
+  - Compromisos («le dije a Laura que hoy le mando…» → te deja el borrador y te lo recuerda).
+  - Seguimiento a proveedores.
+  - Antes de una cita.
+  - Cuando estás saturada.
+  - Lista de pendientes (cada uno queda en algún lado).
+  - Primer borrador de una idea.
+  - Resumen de un cliente.
+  - Cliente molesto.
+  - El siguiente paso.
+  - Guardar como Regla lo que se repite.
+  - Nada sale sin tu OK.
+- **Entrenamiento:** 24 situaciones de una clínica de ejemplo, con 69 puntos de «pasa / no pasa».
+  - Con lo de antes solo: 52 de 69.
+  - Con lo nuevo: 67 de 69. Arreglé las 2 fallas y pasó todo, sin romper nada de lo de siempre.
+  - Todo quedó en la carpeta `evals/` para repetirlo con la IA de verdad.

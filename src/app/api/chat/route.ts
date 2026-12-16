@@ -29,6 +29,7 @@ import {
   type PeticionRonda,
 } from "@/lib/herramientas/ciclo";
 import { herramientaEncargar } from "@/lib/herramientas/equipo";
+import { herramientaCalcular } from "@/lib/herramientas/calcular";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { ahoraEn } from "@/lib/ahora";
 import {
@@ -406,6 +407,8 @@ export async function POST(request: NextRequest) {
     herramientaGuardarRegla(supabase, user.id, turno),
     // Programar algo para después o que se repita (Tareas)
     herramientaProgramar(supabase, user.id, ajustesCuenta.zonaHoraria, turno),
+    // Capa 2: cuentas exactas (nunca de cabeza) para revisar números
+    herramientaCalcular(),
   ];
   const conApps =
     instruccionesHerramientas(participantes, deApps, conexiones) +
@@ -421,6 +424,8 @@ export async function POST(request: NextRequest) {
     ...accionesDelChat({ supabase, userId: user.id, participantes: [id], conversacionId: idConversacion, negocio: cuenta.negocio }).filter((h) =>
       h.nombre === "crear_presentacion" ? id === "iris" : h.nombre === "proponer_envio_whatsapp" ? id === "lola" : true,
     ),
+    // Capa 2: cada empleado también hace sus cuentas exactas
+    herramientaCalcular(),
   ];
   /** Las instrucciones de un empleado, con lo de sus herramientas (las que van en caché, igual que las de Atendel). */
   const sistemaDe = (id: IdAgente, suyas: HerramientaChat[]) =>

@@ -19,3 +19,6 @@ next-env.d.ts
 
 # caché de Python (scripts de las skills)
 __pycache__/
+
+# Salida de las pruebas de situaciones (evals)
+/evals/salida/

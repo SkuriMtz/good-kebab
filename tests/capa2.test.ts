@@ -9,6 +9,9 @@ describe("capa 2: lo nuevo solo suma y la capa 1 manda", () => {
     expect(b).toMatch(/La capa 1 MANDA/);
     expect(b).toMatch(/no quita nada de lo que ya haces \(leer sus correos, su WhatsApp y sus apps, mandar mensajes/);
     expect(b).not.toMatch(/aprendido_solo/);
+    // Las situaciones de un buen asistente: revisar con datos reales y cuentas exactas
+    expect(b).toMatch(/¿Qué falta por hacer\?/);
+    expect(b).toMatch(/Haz TODAS las cuentas con calcular, nunca de cabeza/);
   });
 
   it("lo aprendido solo va como DATO, por debajo de Reglas, perfil y Memoria, y sin etiquetas coladas", () => {
