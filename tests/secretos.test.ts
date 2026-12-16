@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OCULTO, taparEnDato, taparSecretos } from "@/lib/secretos";
+import { OCULTO, taparSecretos } from "@/lib/secretos";
 
 describe("tapar secretos antes de la IA", () => {
   it("códigos de verificación, en español y en inglés", () => {
@@ -35,14 +35,5 @@ describe("tapar secretos antes de la IA", () => {
       "La contraseña se cambia en Ajustes",
     ];
     for (const t of normales) expect(taparSecretos(t)).toBe(t);
-  });
-
-  it("en todos los textos de un dato", () => {
-    expect(taparEnDato({ de: "Banco", asunto: "Tu NIP: 1234", lista: ["Tu código de seguridad es 998877"], n: 5 })).toEqual({
-      de: "Banco",
-      asunto: `Tu NIP: ${OCULTO}`,
-      lista: [`Tu código de seguridad es ${OCULTO}`],
-      n: 5,
-    });
   });
 });

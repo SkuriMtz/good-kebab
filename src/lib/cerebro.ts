@@ -35,7 +35,8 @@ export async function cargarCerebro(supabase: SupabaseClient, userId: string): P
     // Las que requieren tu aprobación (por_aprobar, migración 0036) todavía no cuentan
     supabase.from("reglas").select("id, tipo, texto").eq("owner_id", userId).eq("por_aprobar", false).order("creado_en").limit(300),
     supabase.from("procesos").select("id, titulo, cuando, pasos, activo").eq("owner_id", userId).eq("activo", true).order("creado_en").limit(100),
-    supabase.from("memoria").select("id, texto, fuente, creado_en").eq("owner_id", userId).order("creado_en", { ascending: false }).limit(80),
+    // Lo que Atendel aprende solo es de la capa 2 (src/lib/capa2.ts): aquí solo la memoria de siempre
+    supabase.from("memoria").select("id, texto, fuente, creado_en").eq("owner_id", userId).neq("fuente", "aprendido").order("creado_en", { ascending: false }).limit(80),
   ]);
   return {
     reglas: (r.data ?? []).filter((x) => TIPOS.has(String(x.tipo))).map((x) => ({ id: String(x.id), tipo: x.tipo as TipoRegla, texto: limpio(x.texto, 500) })),

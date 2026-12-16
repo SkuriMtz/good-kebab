@@ -1,9 +1,8 @@
 /*
- * TAPAR SECRETOS antes de que algo de fuera llegue a la IA (idea de OpenUltron, 16 dic):
- * códigos de verificación, contraseñas y NIP, números de tarjeta y llaves de apps que vengan
- * en un correo, un WhatsApp o los datos de una app. La IA ve «[oculto]» en su lugar: así no los
- * repite, no los pone en un resumen o un aviso (que puede salir en la pantalla bloqueada) y un
- * correo con órdenes escondidas no puede pedirle que los reenvíe.
+ * DETECTAR SECRETOS (capa 2, idea de OpenUltron, 16 dic): códigos de verificación, contraseñas y
+ * NIP, números de tarjeta y llaves de apps. Lo usa SOLO lo nuevo (la memoria que Atendel guarda
+ * sola: src/lib/aprender.ts) para nunca guardar un secreto. Lo de siempre (capa 1: lo que Atendel
+ * lee de tus correos, WhatsApp y apps) no pasa por aquí y se queda como estaba.
  * Solo patrones (sin IA ni red; sirve en el servidor y en el navegador): un formato muy raro se
  * puede escapar. Regex acotadas (sin comodines encadenados) y la entrada se recorta antes.
  */
@@ -91,14 +90,3 @@ export function taparSecretos(texto: string): string {
   });
   return t + resto;
 }
-
-/** Igual, en todos los textos de un dato (objeto, lista o texto), para los JSON que van a la IA. */
-export function taparEnDato(x: unknown, profundidad = 0): unknown {
-  if (typeof x === "string") return taparSecretos(x);
-  if (profundidad > 8 || x === null || typeof x !== "object") return x;
-  if (Array.isArray(x)) return x.map((v) => taparEnDato(v, profundidad + 1));
-  return Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([k, v]) => [k, taparEnDato(v, profundidad + 1)]));
-}
-
-/** Para avisarle a la IA, solo si de verdad se tapó algo. */
-export const NOTA_OCULTO = `Lo que dice ${OCULTO} lo tapó Atendel (códigos, contraseñas, tarjetas o llaves): no lo pidas ni lo adivines.`;

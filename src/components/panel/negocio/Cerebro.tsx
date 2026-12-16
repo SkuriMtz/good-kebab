@@ -21,7 +21,7 @@ import { PlantillasGiro } from "./PlantillasGiro";
 type TipoRegla = "precio" | "politica" | "dato" | "nunca";
 type Regla = { id: string; tipo: TipoRegla; texto: string; por_aprobar?: boolean };
 type Proceso = { id: string; titulo: string; cuando: string; pasos: string; activo: boolean };
-type Recuerdo = { id: string; texto: string; fuente: "dueño" | "chat" | "trabajo"; creado_en: string };
+type Recuerdo = { id: string; texto: string; fuente: "dueño" | "chat" | "trabajo" | "aprendido"; creado_en: string };
 
 const TIPOS: { id: TipoRegla; nombre: string; ejemplo: string }[] = [
   { id: "precio", nombre: "Precio", ejemplo: "Ej.: Sesión de 1 hora: $900 MXN" },
@@ -320,7 +320,7 @@ export function MemoriaNegocio() {
               <span className="pc-cerebro__texto">
                 {m.texto}
                 <span className="pc-cerebro__origen">
-                  {m.fuente === "chat" ? "Lo aprendió en el chat" : m.fuente === "trabajo" ? "Lo aprendió trabajando" : "Lo agregaste tú"} · {formatoDia.format(new Date(m.creado_en))}
+                  {m.fuente === "chat" ? "Lo aprendió en el chat" : m.fuente === "trabajo" ? "Lo aprendió trabajando" : m.fuente === "aprendido" ? "Lo aprendió solo" : "Lo agregaste tú"} · {formatoDia.format(new Date(m.creado_en))}
                 </span>
               </span>
               <span className="pc-cerebro__acciones">

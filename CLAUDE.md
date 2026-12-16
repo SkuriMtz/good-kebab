@@ -117,6 +117,13 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 - Platicar y coordinar: Haiku 5.5 a esfuerzo medio. Hacer cosas en las apps (empleados del equipo, Rutinas, pedidos de hacer en el chat): Sonnet 5.5 (`MODELO_HACER`) en planes con Avanzado; lo pesado, Opus 5.5 (`src/lib/elegir-modelo.ts`). Plan gratis: Haiku.
 - Cada mensaje lleva la fecha y hora del negocio (`src/lib/ahora.ts`), el registro de acciones de la plática y, en el historial, lo que reportó el equipo. Hasta 8 rondas de herramientas; el encargo tiene su propio tope (90 s).
 
+## Capas de la IA (16 dic, palabras del dueño: «lo que ya estaba antes de OpenUltron ponlo como primera capa… si algo se contradice, la primera tiene más valor; TODO LO QUE YA ESTABA DE ANTES NO LO TOQUES»)
+
+- **Capa 1** = todo lo que Atendel hacía antes de las ideas de OpenUltron/JARVIS: sus instrucciones, Reglas, Perfil, Procesos, Memoria, «Qué hace solo», aprobaciones y herramientas (leer correos, WhatsApp y apps, mandar mensajes, Sheets, moverse entre apps…). **No se toca y manda.**
+- **Capa 2** = lo nuevo (`src/lib/capa2.ts`, `src/lib/aprender.ts`, el freno de vueltas de `src/lib/herramientas/ciclo.ts`): solo suma. Va en su propio bloque de instrucciones, DESPUÉS del de la capa 1 (que queda igual, letra por letra), y dice que si algo choca manda la capa 1.
+- La capa 1 no lee nada de la capa 2: la memoria que Atendel aprende solo tiene fuente «aprendido» (migración 0056), tope propio (150) y nunca le quita lugar a la memoria de siempre.
+- Lo nuevo entra por la capa 2. Si algo nuevo necesita cambiar la capa 1, primero se le pregunta al dueño.
+
 ## Equipos (subagentes)
 
 **Cuidar el límite del dueño (17 nov, palabras del dueño: "intenta no gastarme tanto mi límite de 5 horas"):** por omisión trabaja directo, sin subagentes; nada de equipos en paralelo ni subagentes con Opus salvo que el dueño lo pida; pocas capturas y sin repetir verificaciones; mensajes cortos.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { huellaLlamada, responderConHerramientas, type HerramientaChat, type PeticionRonda } from "@/lib/herramientas/ciclo";
+import { huellaLlamada, MAX_IGUALES, responderConHerramientas, type HerramientaChat, type PeticionRonda } from "@/lib/herramientas/ciclo";
 
 /** Un modelo de mentira: cada ronda regresa lo que diga el guion. */
 function modelo(guion: { stop: string; usos?: { id: string; name: string; input: Record<string, unknown> }[] }[], vistos: PeticionRonda[]) {
@@ -19,87 +19,56 @@ function modelo(guion: { stop: string; usos?: { id: string; name: string; input:
   };
 }
 
-describe("sin vueltas: la misma llamada no se repite en un mensaje", () => {
+const ronda = (id: string, name: string, input: Record<string, unknown>) => ({ stop: "tool_use", usos: [{ id, name, input }] });
+
+describe("freno de vueltas (capa 2): solo corta un ciclo sin fin", () => {
   it("la huella no depende del orden de los datos", () => {
     expect(huellaLlamada("x", { a: 1, b: { c: 2, d: 3 } })).toBe(huellaLlamada("x", { b: { d: 3, c: 2 }, a: 1 }));
     expect(huellaLlamada("x", { a: 1 })).not.toBe(huellaLlamada("x", { a: 2 }));
   });
 
-  it("una consulta repetida usa lo que ya tiene y una acción nunca se hace dos veces", async () => {
-    let lecturas = 0;
+  it("lo de siempre no cambia: lo mismo se puede pedir hasta 3 veces (una acción repetida o un reintento sí se hacen)", async () => {
     let acciones = 0;
-    const leer: HerramientaChat = { nombre: "leer_agenda", descripcion: "", esquema: {}, fuente: "Agenda", estado: "", ejecutar: async () => `cita ${++lecturas}` };
-    const agendar: HerramientaChat = { nombre: "agendar", descripcion: "", esquema: {}, fuente: "Agenda", estado: "", hace: true, ejecutar: async () => `agendada ${++acciones}` };
-    const vistos: PeticionRonda[] = [];
-    await responderConHerramientas({
-      pedir: modelo(
-        [
-          // Ronda 1: lee y agenda; además pide la misma lectura dos veces a la vez
-          { stop: "tool_use", usos: [{ id: "1", name: "leer_agenda", input: { dia: "lunes" } }, { id: "2", name: "leer_agenda", input: { dia: "lunes" } }, { id: "3", name: "agendar", input: { hora: "10:00", dia: "lunes" } }] },
-          // Ronda 2: otra vez lo mismo (con los datos en otro orden)
-          { stop: "tool_use", usos: [{ id: "4", name: "agendar", input: { dia: "lunes", hora: "10:00" } }, { id: "5", name: "leer_agenda", input: { dia: "martes" } }] },
-          { stop: "end_turn" },
-        ],
-        vistos,
-      ),
-      mensajes: [{ role: "user", content: "agenda a Ana el lunes a las 10" }],
-      herramientas: [leer, agendar],
-      alTexto: () => {},
-      alEstado: () => {},
-      senal: new AbortController().signal,
-    });
-    expect(lecturas).toBe(2); // lunes una vez y martes
-    expect(acciones).toBe(1);
-    const resultados = vistos[2].messages.flatMap((m) => (Array.isArray(m.content) ? m.content : [])).filter((b) => (b as { type: string }).type === "tool_result") as { content: string }[];
-    expect(resultados.map((r) => r.content).join("\n")).toMatch(/ya va en esta ronda/);
-    expect(resultados.map((r) => r.content).join("\n")).toMatch(/YA se hizo en este mismo mensaje/);
-  });
-
-  it("una acción que falló no se reintenta igual; una consulta que falló sí", async () => {
-    let lecturas = 0;
-    let acciones = 0;
-    const leer: HerramientaChat = {
-      nombre: "leer_agenda",
+    let intentos = 0;
+    const mandar: HerramientaChat = { nombre: "mandar", descripcion: "", esquema: {}, fuente: "WhatsApp", estado: "", hace: true, ejecutar: async () => `mandado ${++acciones}` };
+    const agendar: HerramientaChat = {
+      nombre: "agendar",
       descripcion: "",
       esquema: {},
       fuente: "Agenda",
       estado: "",
-      ejecutar: async () => {
-        if (++lecturas === 1) throw new Error("se cayó la red");
-        return "cita";
-      },
-    };
-    const mandar: HerramientaChat = {
-      nombre: "mandar",
-      descripcion: "",
-      esquema: {},
-      fuente: "Correo",
-      estado: "",
       hace: true,
       ejecutar: async () => {
-        acciones++;
-        throw new Error("no salió");
+        if (++intentos === 1) throw new Error("se cayó la red");
+        return "agendada";
       },
     };
-    const vistos: PeticionRonda[] = [];
     await responderConHerramientas({
-      pedir: modelo(
-        [
-          { stop: "tool_use", usos: [{ id: "1", name: "leer_agenda", input: { dia: "lunes" } }, { id: "2", name: "mandar", input: { a: "ana" } }] },
-          { stop: "tool_use", usos: [{ id: "3", name: "leer_agenda", input: { dia: "lunes" } }, { id: "4", name: "mandar", input: { a: "ana" } }] },
-          { stop: "end_turn" },
-        ],
-        vistos,
-      ),
-      mensajes: [{ role: "user", content: "manda el correo a Ana" }],
-      herramientas: [leer, mandar],
+      pedir: modelo([ronda("1", "mandar", { a: "ana" }), ronda("2", "mandar", { a: "ana" }), ronda("3", "agendar", { hora: "10" }), ronda("4", "agendar", { hora: "10" }), { stop: "end_turn" }], []),
+      mensajes: [{ role: "user", content: "mándale dos veces el recordatorio a Ana y agéndala a las 10" }],
+      herramientas: [mandar, agendar],
       alTexto: () => {},
       alEstado: () => {},
       senal: new AbortController().signal,
     });
-    expect(lecturas).toBe(2);
-    expect(acciones).toBe(1);
-    const ultimos = vistos[2].messages.at(-1)?.content as { content: string }[];
-    expect(ultimos.map((r) => r.content).join("\n")).toMatch(/no salió \(el error está arriba\)/);
+    expect(acciones).toBe(2);
+    expect(intentos).toBe(2);
+  });
+
+  it("desde la 4ª vez igual ya no se corre y se le dice que use lo que ya salió", async () => {
+    let lecturas = 0;
+    const leer: HerramientaChat = { nombre: "leer_agenda", descripcion: "", esquema: {}, fuente: "Agenda", estado: "", ejecutar: async () => `cita ${++lecturas}` };
+    const vistos: PeticionRonda[] = [];
+    await responderConHerramientas({
+      pedir: modelo([ronda("1", "leer_agenda", { dia: "lunes" }), ronda("2", "leer_agenda", { dia: "lunes" }), ronda("3", "leer_agenda", { dia: "lunes" }), ronda("4", "leer_agenda", { dia: "lunes" }), { stop: "end_turn" }], vistos),
+      mensajes: [{ role: "user", content: "¿qué tengo el lunes?" }],
+      herramientas: [leer],
+      alTexto: () => {},
+      alEstado: () => {},
+      senal: new AbortController().signal,
+    });
+    expect(lecturas).toBe(MAX_IGUALES);
+    const ultimos = vistos[4].messages.at(-1)?.content as { content: string }[];
+    expect(ultimos.map((r) => r.content).join("\n")).toMatch(/Ya pediste esto mismo 3 veces/);
   });
 });

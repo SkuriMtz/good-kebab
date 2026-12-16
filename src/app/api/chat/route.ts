@@ -6,6 +6,7 @@ import { instruccionesCoordinador, instruccionesDe, instruccionesEmpleado } from
 import { bloqueParaAgentes, limpiarAjustes } from "@/lib/ajustes";
 import { bloqueCerebro, cargarCerebro, herramientaGuardarRegla, herramientaRecordar } from "@/lib/cerebro";
 import { aprenderDelMensaje, bloqueRecuerdosRelacionados } from "@/lib/aprender";
+import { APRENDIDOS_EN_INSTRUCCIONES, bloqueCapa2, cargarAprendidos } from "@/lib/capa2";
 import { INSTRUCCIONES_TAREAS, herramientaProgramar } from "@/lib/tareas";
 import { TEMA_AVISOS, citar, citarLineas } from "@/lib/avisos";
 import { herramientaContarClientes, herramientaVerAtendel } from "@/lib/herramientas/atendel";
@@ -134,7 +135,7 @@ export async function POST(request: NextRequest) {
   // Rapidez: todo lo que no depende de nada más se pide a la base al mismo tiempo (antes iba uno
   // por uno): la conversación, tu cuenta, tus ajustes, tu cerebro, tus apps y el historial
   const campos = "id, agente, participantes, tema";
-  const [leidaPre, cuenta, ajustesGuardados, datosCerebro, conexiones, previosPre, accionesPre, encargosPre] = await Promise.all([
+  const [leidaPre, cuenta, ajustesGuardados, datosCerebro, conexiones, previosPre, accionesPre, encargosPre, aprendidos] = await Promise.all([
     conversacionId ? supabase.from("conversaciones").select(`${campos}, externo_en`).eq("id", conversacionId).maybeSingle() : Promise.resolve(null),
     cargarCuenta(supabase, user.id),
     supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
@@ -152,6 +153,8 @@ export async function POST(request: NextRequest) {
     conversacionId
       ? supabase.from("encargos").select("mensaje_id, agente, titulo, estado, resultado").eq("conversacion_id", conversacionId).order("creado_en", { ascending: false }).limit(20)
       : Promise.resolve(null),
+    // Capa 2: lo que Atendel aprendió solo (va en su propio bloque, después de las instrucciones de siempre)
+    cargarAprendidos(supabase, user.id).catch(() => [] as string[]),
   ]);
   if (conversacionId && leidaPre) {
     const leida = leidaPre;
@@ -314,8 +317,11 @@ export async function POST(request: NextRequest) {
   );
   // Qué día y hora es (en la zona del negocio): va junto al mensaje (cambia cada vez y no rompe la caché)
   const ahora = ahoraEn(ajustesCuenta.zonaHoraria);
-  // Con muchos recuerdos, también los viejos que tienen que ver con lo que pregunta (la memoria que importa)
-  const relacionados = datosCerebro.memoria.length >= 80 ? await bloqueRecuerdosRelacionados(supabase, user.id, mensaje).catch(() => "") : "";
+  // Capa 2: con muchos recuerdos, también los viejos que tienen que ver con lo que pregunta (la memoria que importa)
+  const relacionados = await bloqueRecuerdosRelacionados(supabase, user.id, mensaje, {
+    capa1: datosCerebro.memoria.length >= 80,
+    aprendidos: aprendidos.length >= APRENDIDOS_EN_INSTRUCCIONES,
+  }).catch(() => "");
   const registro = filasRegistro.length
     ? `REGISTRO DE ESTA CONVERSACIÓN: lo que de verdad se hizo con sus apps (del más nuevo al más viejo). Es la verdad: si contradice algo que se dijo antes en la plática, manda el registro. Si te preguntan qué se hizo o en qué app, contesta con esto; lo que no aparezca aquí no se hizo con sus apps.\n${filasRegistro.join("\n")}`
     : "";
@@ -499,6 +505,12 @@ export async function POST(request: NextRequest) {
                   INSTRUCCIONES_TAREAS +
                   INSTRUCCIONES_CUENTA +
                   conApps,
+            },
+            // Capa 2 (src/lib/capa2.ts): lo nuevo va aparte, después; si algo choca, manda lo de arriba
+            {
+              type: "text" as const,
+              cache_control: { type: "ephemeral" as const },
+              text: bloqueCapa2(aprendidos),
             },
           ],
         };

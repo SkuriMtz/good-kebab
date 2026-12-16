@@ -103,7 +103,8 @@ export async function cosechaMes(admin: SupabaseClient, dueno: string, negocio: 
   const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [pedidos, memoria, reglas] = await Promise.all([
     admin.from("mensajes").select("contenido").eq("owner_id", dueno).eq("rol", "user").gte("creado_en", desde).order("creado_en", { ascending: false }).limit(80),
-    admin.from("memoria").select("texto").eq("owner_id", dueno).order("creado_en", { ascending: false }).limit(60),
+    // Solo la memoria de siempre (lo que Atendel aprende solo es de la capa 2)
+    admin.from("memoria").select("texto").eq("owner_id", dueno).neq("fuente", "aprendido").order("creado_en", { ascending: false }).limit(60),
     admin.from("reglas").select("tipo, texto").eq("owner_id", dueno).limit(150),
   ]);
   const material = {
