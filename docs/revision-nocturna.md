@@ -91,7 +91,7 @@ Acuity, SimplyBook, Telegram).
 
 ## 7. Lo que te toca (en orden)
 
-1. **Correo propio para los códigos (15 min, gratis, urgente).** Crea una cuenta en **Resend** (resend.com, 3,000 correos al mes gratis) o en **Brevo** (300 al día gratis). Te dan datos SMTP (servidor, usuario y contraseña). En Supabase: **Authentication → Emails → SMTP Settings** → prende «Enable custom SMTP» y pégalos ahí (no aquí). Con un dominio propio sale mejor; mientras, funciona con el de ellos.
+1. ~~**Correo propio para los códigos.**~~ **Hecho (16 dic):** Gmail de Atendel con contraseña de aplicación en Supabase (SMTP propio) y tope de 100 correos por hora. Probado: el código llega a un correo que no es del equipo.
 2. **WhatsApp:** termina el paso 3 (la dirección de regreso en «Facebook Login for Business») y la prueba con tu celular.
 3. **Protección contra robots (10 min, gratis):** en Cloudflare → Turnstile → «Add site» con good-kebab.vercel.app. Te da dos llaves: ponlas en Vercel como `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` y haz Redeploy.
 4. **Google para todos:** hoy solo entran con Google tus «usuarios de prueba». Para abrirlo, en Google Cloud → Público → «Publicar app». Entrar con Google (solo nombre y correo) no necesita la verificación larga; Gmail y Calendar sí, y esa la hacemos juntos.
