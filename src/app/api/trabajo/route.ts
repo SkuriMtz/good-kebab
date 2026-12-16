@@ -8,6 +8,7 @@ import { apartarTarea, ejecutarTarea, tareasQueTocan } from "@/lib/tareas";
 import { FALLA_DE_IA, reintentable, trabajarPara } from "@/lib/trabajo";
 import { vigilarAgenda } from "@/lib/vigilar-agenda";
 import { llenarHuecos } from "@/lib/movimientos/huecos";
+import { traerDeVueltaATodos } from "@/lib/movimientos/regreso";
 import { recordarCitas } from "@/lib/movimientos/recordar";
 import { revisarPagos } from "@/lib/movimientos/pagos";
 import { revisarEventos } from "@/lib/movimientos/eventos";
@@ -121,7 +122,12 @@ export async function POST(req: NextRequest) {
       console.error("Llenar huecos falló:", e instanceof Error ? e.message : e);
       return 0;
     });
-    return NextResponse.json({ cuentas, avisos, recordatorios, huecos }, { headers: { "Cache-Control": "no-store" } });
+    // Capa 2: a quien dejó de venir, «te extrañamos» (de 10:00 a 13:00, una vez al día; src/lib/movimientos/regreso.ts)
+    const regreso = await traerDeVueltaATodos(admin, duenos, Math.max(5_000, 110_000 - (Date.now() - empezo))).catch((e) => {
+      console.error("Traer de vuelta falló:", e instanceof Error ? e.message : e);
+      return 0;
+    });
+    return NextResponse.json({ cuentas, avisos, recordatorios, huecos, regreso }, { headers: { "Cache-Control": "no-store" } });
   }
   // Primero las tareas que ya tocan (tienen hora); se apartan antes, para no correrlas dos veces
   const tareas: { id: string; hecho: boolean; motivo: string }[] = [];

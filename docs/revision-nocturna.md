@@ -167,3 +167,19 @@ Le pedí a OpenUltron solo las ideas de su IA (no su voz). Lo que se agregó a A
   - Con lo de antes solo: 52 de 69.
   - Con lo nuevo: 67 de 69. Arreglé las 2 fallas y pasó todo, sin romper nada de lo de siempre.
   - Todo quedó en la carpeta `evals/` para repetirlo con la IA de verdad.
+
+## 13. Traer de vuelta a quien dejó de venir (16 dic, idea del dueño)
+
+Como el flujo de un gimnasio, pero para cualquier negocio (capa 2, sin cambiar lo de siempre):
+
+1. **Detector:** con las citas de cada cliente, Atendel ve su ritmo (cada cuántos días viene). Si lleva el doble de su ritmo sin venir (y por lo menos 7 días; nunca más de 6 meses), dejó de venir. Ejemplo: venía cada semana y lleva 3 sin venir.
+2. **«Te extrañamos» por WhatsApp:** «Hola Ana, en tu negocio te extrañamos. ¿Cómo has estado? Si quieres volver, contéstanos por aquí y te buscamos un horario que te acomode.»
+   - Sale solo si en Autonomía «Dar seguimiento a clientes» está en «Lo hace solo» (hasta 5 al día).
+   - Si no, te lo propone en tu Bandeja con un botón de aprobar.
+   - Nunca a quien pidió su baja. A nadie dos veces en 30 días.
+   - La primera vez, Meta tiene que aprobar el mensaje (de minutos a un día).
+3. **Horarios que le acomoden:** si contesta («ahora salgo tarde del trabajo»), Aura ve tus horarios libres reales de los próximos 7 días (tu horario y tu calendario) y le ofrece 2 o 3 que le queden. Como no está en tus Reglas, esa respuesta te pide el OK antes de salir (un toque). Si escoge uno, Aura lo agenda como siempre.
+4. **Aviso para llamar:** si en 3 días no contestó, te avisa para que le llames.
+5. **Reporte de los lunes:** a cuántos les escribió, cuántos contestaron y cuántos volvieron a agendar.
+
+Se apaga en Ajustes → Notificaciones («Traer de vuelta a quien dejó de venir»). Por ahora usa las citas que conoce Atendel (las de WhatsApp). Si tu negocio registra entradas en una hoja (como un gimnasio), eso se puede conectar después.

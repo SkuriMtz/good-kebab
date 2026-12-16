@@ -298,6 +298,8 @@ export type Avisos = {
   horaResumen: string;
   /** Llenar huecos (src/lib/movimientos/huecos.ts): cada tarde te propone a quién ofrecerle los horarios libres de mañana. */
   huecos: boolean;
+  /** Traer de vuelta (src/lib/movimientos/regreso.ts, capa 2): a quien dejó de venir, «te extrañamos» y un horario que le acomode. */
+  regreso: boolean;
   /** Informe de la semana: qué día (1 = lunes … 7 = domingo) y a qué hora. */
   informe: boolean;
   diaInforme: number;
@@ -404,6 +406,7 @@ export const AJUSTES_INICIALES: AjustesCuenta = {
     resumen: true,
     horaResumen: "20:00",
     huecos: true,
+    regreso: true,
     informe: true,
     diaInforme: 1,
     horaInforme: "09:00",
@@ -482,6 +485,7 @@ export function limpiarAjustes(entrada: unknown): AjustesCuenta {
       resumen: si(av.resumen, b.avisos.resumen),
       horaResumen: hora(av.horaResumen, b.avisos.horaResumen),
       huecos: si(av.huecos, b.avisos.huecos),
+      regreso: si(av.regreso, b.avisos.regreso),
       informe: si(av.informe, b.avisos.informe),
       diaInforme: typeof av.diaInforme === "number" && Number.isInteger(av.diaInforme) && av.diaInforme >= 1 && av.diaInforme <= 7 ? av.diaInforme : b.avisos.diaInforme,
       horaInforme: hora(av.horaInforme, b.avisos.horaInforme),

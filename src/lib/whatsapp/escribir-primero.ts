@@ -24,7 +24,7 @@ import { BOTON_BAJA, NUMERO, crearPlantilla, estadoPlantilla, mandarPlantilla, t
  * - El aviso no lleva enlaces y la reseña solo enlaces de Google o Facebook.
  */
 
-export const TIPOS_ESCRIBIR = ["resena", "regreso", "aviso", "huecos"] as const;
+export const TIPOS_ESCRIBIR = ["resena", "regreso", "aviso", "huecos", "extranamos"] as const;
 export type TipoEscribir = (typeof TIPOS_ESCRIBIR)[number];
 
 /** Las plantillas (Meta no deja que el texto empiece o termine con una variable). */
@@ -62,9 +62,18 @@ export const PLANTILLAS_CLIENTES: Record<TipoEscribir, DefPlantilla> = {
     maximos: [30, 60, 120],
     baja: true,
   },
+  // Traer de vuelta a quien dejó de venir (capa 2, src/lib/movimientos/regreso.ts)
+  extranamos: {
+    nombre: "atendel_te_extranamos",
+    categoria: "MARKETING",
+    cuerpo: "Hola {{1}}, en {{2}} te extrañamos. ¿Cómo has estado? Si quieres volver, contéstanos por aquí y te buscamos un horario que te acomode.",
+    ejemplo: ["Ana", "Clínica Sonrisa"],
+    maximos: [30, 60],
+    baja: true,
+  },
 };
 
-const NOMBRE_TIPO: Record<TipoEscribir, string> = { resena: "pedirle su reseña", regreso: "invitarlo a regresar", aviso: "mandarle un aviso", huecos: "ofrecerle un horario libre" };
+const NOMBRE_TIPO: Record<TipoEscribir, string> = { resena: "pedirle su reseña", regreso: "invitarlo a regresar", aviso: "mandarle un aviso", huecos: "ofrecerle un horario libre", extranamos: "decirle que lo extrañan e invitarlo a volver" };
 const MAX_POR_ENVIO = 100;
 const ENVIOS_POR_DIA = 5;
 const DIAS_ENTRE_MENSAJES = 7;
@@ -116,7 +125,7 @@ type Args = { tipo: TipoEscribir; telefonos: string[]; todos: boolean; mensaje: 
 /** Los argumentos revisados (lanza ErrorArgs con lo que falta, en español). */
 export function leerArgs(a: Record<string, unknown>): Args {
   const tipo = TIPOS_ESCRIBIR.find((t) => t === a.tipo);
-  if (!tipo) throw new ErrorArgs("Dime qué le mando: «resena» (pedirle su reseña), «regreso» (invitarlo a regresar), «aviso» o «huecos» (ofrecerle un horario libre).");
+  if (!tipo) throw new ErrorArgs("Dime qué le mando: «resena» (pedirle su reseña), «regreso» (invitarlo a regresar), «extranamos» (decirle que lo extrañan), «aviso» o «huecos» (ofrecerle un horario libre).");
   const todos = a.todos === true;
   const telefonos = [...new Set((Array.isArray(a.telefonos) ? a.telefonos : []).slice(0, 500).map((t) => String(t).replace(/\D/g, "")))].filter((t) => NUMERO.test(t));
   if (!todos && !telefonos.length) throw new ErrorArgs("Dime a quién: sus números (como salen en whatsapp_clientes) o todos: true.");
@@ -246,7 +255,7 @@ export const whatsappClientes: Herramienta = {
 export const whatsappEscribirAClientes: Herramienta = {
   nombre: "whatsapp_escribir_a_clientes",
   descripcion:
-    "LE ESCRIBE PRIMERO por WhatsApp a clientes que ya le escribieron al negocio, con una plantilla aprobada por Meta: «resena» (pedirle su reseña; necesita el enlace de reseñas de Google o Facebook), «regreso» (invitarlo a agendar otra vez) «aviso» (un aviso o promoción del dueño, sin enlaces, hasta 300 caracteres) o «huecos» (ofrecerle un horario libre; mensaje = cuándo, por ejemplo «mañana jueves a las 10:00 o a las 17:00», hasta 120 caracteres). A quienes pidieron no recibir mensajes nunca les llega, y a nadie más de uno de estos cada 7 días. Elige los números con whatsapp_clientes o usa todos: true. La primera vez Atendel le pide a Meta aprobar la plantilla (de minutos a un día).",
+    "LE ESCRIBE PRIMERO por WhatsApp a clientes que ya le escribieron al negocio, con una plantilla aprobada por Meta: «resena» (pedirle su reseña; necesita el enlace de reseñas de Google o Facebook), «regreso» (invitarlo a agendar otra vez), «extranamos» (a quien dejó de venir: «te extrañamos», y se le busca un horario que le acomode), «aviso» (un aviso o promoción del dueño, sin enlaces, hasta 300 caracteres) o «huecos» (ofrecerle un horario libre; mensaje = cuándo, por ejemplo «mañana jueves a las 10:00 o a las 17:00», hasta 120 caracteres). A quienes pidieron no recibir mensajes nunca les llega, y a nadie más de uno de estos cada 7 días. Elige los números con whatsapp_clientes o usa todos: true. La primera vez Atendel le pide a Meta aprobar la plantilla (de minutos a un día).",
   app: "whatsapp_business",
   agentes: ["lola", "victor"],
   esquema: {

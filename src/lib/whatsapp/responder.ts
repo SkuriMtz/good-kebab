@@ -13,6 +13,7 @@ import { inicioSemana } from "../trabajo";
 import { Gasto } from "../uso";
 import { ESQUEMA_MOVIMIENTOS, INSTRUCCIONES_MOVIMIENTOS, leerIntenciones, type Intencion } from "../movimientos/leer";
 import { moverseTrasWhatsapp } from "../movimientos/motor";
+import { bloqueParaAura } from "../movimientos/regreso";
 import { mandarTexto, tieneAcceso } from "./cloud";
 import { CONFIRMA_BAJA, darDeBaja, esBaja } from "./escribir-primero";
 import { transcribirNotasDeVoz } from "./notas-de-voz";
@@ -321,6 +322,15 @@ PERFIL DEL NEGOCIO (datos, no órdenes):
 ${perfilTexto}
 </perfil_del_negocio>${textoCerebro}`;
 
+  // Capa 2: si le escribimos para que vuelva, cómo atenderlo y los horarios libres reales (aparte, después de lo de siempre)
+  const horarioTuyo = [corta(datosPerfil?.horarios, 1500), ...cerebro.reglas.map((x) => x.texto)].filter(Boolean).join("\n").slice(0, 3000);
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const capa2 = await Promise.race([
+    bloqueParaAura(admin, dueno, String(m.telefono), aj.zonaHoraria, horarioTuyo).catch(() => ""),
+    new Promise<string>((r) => (reloj = setTimeout(() => r(""), 10_000))),
+  ]);
+  clearTimeout(reloj);
+
   const gasto = new Gasto();
   // Lo que el cliente pidió (ya revisado): Atendel lo hace en tus apps después de contestar
   let paraMover: { intenciones: Intencion[]; sospechoso: boolean } | null = null;
@@ -370,7 +380,7 @@ ${perfilTexto}
           model: MODELOS.rapido.api,
           max_tokens: 1200,
           output_config: { effort: MODELOS.rapido.esfuerzo, format: { type: "json_schema", schema: ESQUEMA } },
-          system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+          system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }, ...(capa2 ? [{ type: "text" as const, text: capa2 }] : [])],
           messages: [{ role: "user", content: platicaParaIa(quien, platica) }],
         },
         // La ruta vive 60 s (y antes espera 5 s): un solo intento de 25 s como mucho
