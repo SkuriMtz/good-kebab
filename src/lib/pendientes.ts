@@ -116,8 +116,8 @@ export const cargarPendientes = cache(async function cargarPendientes(
       .eq("estado", "esperando")
       .order("creado_en", { ascending: false })
       .limit(Math.max(filas, 20)),
-    // Primeros pasos: ¿ya tiene alguna Regla? (con la plantilla de su giro o a mano)
-    supabase.from("reglas").select("id", { count: "exact", head: true }).eq("owner_id", userId),
+    // Primeros pasos: ¿ya tiene alguna Regla? (con la plantilla de su giro o a mano; las que esperan su OK no cuentan)
+    supabase.from("reglas").select("id", { count: "exact", head: true }).eq("owner_id", userId).eq("por_aprobar", false),
   ]);
   const listaAcciones: AccionPendiente[] = acciones.error
     ? []

@@ -128,3 +128,14 @@ Acuity, SimplyBook, Telegram).
   - La primera vez, Meta tiene que aprobar el mensaje (de minutos a un día). Atendel se lo pide desde que te hace la primera propuesta.
 - **Limpieza:** 33 piezas que ya nadie usaba se guardaron en `componentes-pendientes/sin-usar-dic/`. No se borró nada.
 - Pruebas: 438 y todas pasan.
+
+## 11. Una IA más lista (16 dic, ideas de OpenUltron)
+
+Le pedí a OpenUltron solo las ideas de su IA (no su voz). Lo que se agregó a Atendel:
+
+- **Se acuerda solo:** cuando le escribes algo que vale para siempre («a Dental Norte le pagamos los viernes», «Ana prefiere la tarde»), después de contestarte lo guarda solo en Tu negocio → Memoria. Solo lee lo que tú escribiste, nunca correos ni clientes. Nunca guarda contraseñas, tarjetas, cuentas de banco, datos de salud ni órdenes. Como máximo 10 recuerdos al día, y lo que ya sabe no lo repite.
+- **Usa la memoria que importa:** antes solo veía tus 80 recuerdos más nuevos. Ahora, si tienes más, también busca los viejos que tienen que ver con lo que le preguntas.
+- **No se queda dando vueltas:** si en un mismo mensaje intenta hacer otra vez lo mismo con los mismos datos, no lo repite. Una acción (agendar, mandar) nunca se hace dos veces, y si falló no la reintenta igual porque pudo quedar a medias.
+- **Aprende de tus correcciones:** cuando cambias lo que Aura iba a contestar por WhatsApp (por ejemplo, el precio), saca la Regla que enseña tu cambio. La deja en Tu negocio → Reglas «Por aprobar» y te avisa. No cuenta hasta que la apruebes con un toque. Solo acepta Reglas que salgan de lo que TÚ escribiste: si el número o el tema venía de lo que propuso Aura o de un cliente, no la propone.
+- **Tapa secretos:** si un correo, un chat o una app trae contraseñas, códigos de acceso, llaves o números de tarjeta, Atendel los ve como «[oculto]».
+- Pruebas: 455 y todas pasan.

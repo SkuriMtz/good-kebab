@@ -15,6 +15,11 @@ import { ErrorApi, NOMBRE_PROVEEDOR } from "@/lib/conexiones/oauth";
  *    amable para que se lo diga a la persona.
  * 4. Máximo 8 rondas de herramientas por mensaje; en la novena llamada el
  *    modelo ya no puede pedir más (tool_choice none) y contesta.
+ * 5. Sin vueltas (idea de OpenUltron): si en el mismo mensaje pide OTRA VEZ la
+ *    misma herramienta con los mismos datos, no se corre: se le dice que use
+ *    lo que ya tiene. Una acción —agendar, mandar— nunca se hace dos veces, ni
+ *    se reintenta igual si falló (pudo quedar a medias); una consulta que
+ *    falló sí se puede volver a pedir.
  * El texto de cada ronda se une con un salto de párrafo: las marcas "@@id"
  * de los grupos siguen al principio de su línea.
  * Sin "server-only" a propósito: se prueba con un cliente de mentira.
@@ -134,17 +139,46 @@ async function correr(h: HerramientaChat, args: Record<string, unknown>, senal: 
   }
 }
 
-async function usar(u: Anthropic.Beta.BetaToolUseBlock, porNombre: Map<string, HerramientaChat>, senal: AbortSignal): Promise<Anthropic.Beta.BetaToolResultBlockParam> {
+/** La huella de una llamada: el nombre y los datos, sin importar el orden de las llaves. */
+export function huellaLlamada(nombre: string, args: unknown): string {
+  const ordenar = (x: unknown): unknown =>
+    Array.isArray(x) ? x.map(ordenar) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x as object).sort().map((k) => [k, ordenar((x as Record<string, unknown>)[k])])) : x;
+  return `${nombre}:${JSON.stringify(ordenar(args ?? null))}`;
+}
+
+/** Cómo le fue a cada llamada de este mensaje: va (en esta ronda), salió o falló. */
+type Vez = "va" | "salio" | "fallo";
+
+async function usar(u: Anthropic.Beta.BetaToolUseBlock, porNombre: Map<string, HerramientaChat>, senal: AbortSignal, vistas: Map<string, Vez>): Promise<Anthropic.Beta.BetaToolResultBlockParam> {
   const h = porNombre.get(u.name);
   if (!h) return { type: "tool_result", tool_use_id: u.id, is_error: true, content: `La herramienta ${u.name} no está disponible en este chat.` };
   const args = u.input;
   if (!args || typeof args !== "object" || Array.isArray(args)) {
     return { type: "tool_result", tool_use_id: u.id, is_error: true, content: JSON.stringify({ INVALID_JSON: JSON.stringify(args ?? null) }) };
   }
+  // La misma llamada otra vez en este mensaje: no se repite
+  const huella = huellaLlamada(u.name, args);
+  const antes = vistas.get(huella);
+  if (antes) {
+    const content =
+      antes === "va"
+        ? "Esa misma llamada ya va en esta ronda: no la repetí."
+        : antes === "fallo"
+          ? "Ya lo intenté con estos mismos datos en este mensaje y no salió (el error está arriba): no lo repetí. Dile a la persona qué pasó, o cambia los datos si el error lo pide."
+          : h.hace
+            ? "Esto YA se hizo en este mismo mensaje con los mismos datos: no lo repetí. Díselo a la persona con lo que ya salió."
+            : "Ya consultaste esto con los mismos datos en este mensaje: usa ese resultado (no se volvió a pedir).";
+    return { type: "tool_result", tool_use_id: u.id, content };
+  }
+  vistas.set(huella, "va");
   try {
     const texto = await correr(h, args as Record<string, unknown>, senal);
+    vistas.set(huella, "salio");
     return { type: "tool_result", tool_use_id: u.id, content: envolverDatos(h.fuente, texto || "(sin resultados)") };
   } catch (e) {
+    // Una consulta que falló se puede volver a intentar; una acción no (pudo quedar a medias)
+    if (h.hace) vistas.set(huella, "fallo");
+    else vistas.delete(huella);
     return { type: "tool_result", tool_use_id: u.id, is_error: true, content: mensajeError(e, h.fuente) };
   }
 }
@@ -190,6 +224,8 @@ export async function responderConHerramientas(o: {
   let final: Anthropic.Beta.BetaMessage | null = null;
   let rondas = 0;
   let reintentosJson = 0;
+  // Las llamadas que ya se hicieron en este mensaje (para no repetirlas)
+  const vistas = new Map<string, Vez>();
 
   while (!o.senal.aborted) {
     const ultima = rondas >= maxRondas;
@@ -237,7 +273,7 @@ export async function responderConHerramientas(o: {
         o.alEstado(e);
       }
     }
-    const resultados = await Promise.all(usos.map((u) => usar(u, porNombre, o.senal)));
+    const resultados = await Promise.all(usos.map((u) => usar(u, porNombre, o.senal, vistas)));
     mensajes.push({ role: "user", content: resultados });
   }
   return { texto, final, rondas };

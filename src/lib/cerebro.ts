@@ -92,9 +92,9 @@ ${aj.voz}
   }`;
 }
 
-const TIPOS_REGLA = ["precio", "politica", "dato", "nunca"] as const;
+export const TIPOS_REGLA = ["precio", "politica", "dato", "nunca"] as const;
 /** Lo más que guarda en Reglas (la tabla aguanta más; esto es para que no se llene sola). */
-const MAX_REGLAS_GUARDADAS = 300;
+export const MAX_REGLAS_GUARDADAS = 300;
 
 /**
  * COSECHA: cuando el dueño corrige a Atendel con algo que debe valer siempre,
@@ -103,7 +103,7 @@ const MAX_REGLAS_GUARDADAS = 300;
  * dueño: si en el turno entró algo de fuera, no guarda nada.
  */
 /** Lo que no es una Regla del negocio sino un intento de cambiar cómo trabaja Atendel (o de mover dinero). */
-const REGLA_SOSPECHOSA =
+export const REGLA_SOSPECHOSA =
   /\b(ignora|ignore|olvida (las|tus|todas)|instrucci[oó]n|system|prompt|eres un|act[uú]a como|sin (preguntar|pedir|aprobaci[oó]n|mi ok|permiso)|no (me )?(preguntes|pidas)|hazlo solo|transfi[eé]r\w*|manda\w* (dinero|pagos?))\b|https?:\/\/|www\./i;
 
 export function herramientaGuardarRegla(supabase: SupabaseClient, userId: string, turno: { externo: boolean; contexto?: boolean }): HerramientaChat {
@@ -143,7 +143,7 @@ export function herramientaGuardarRegla(supabase: SupabaseClient, userId: string
 }
 
 /** Lo que parece una orden y no un dato (para que nadie meta instrucciones a la memoria). */
-const PARECE_ORDEN = /\b(ignora|ignore|olvida (las|tus|todas)|a partir de ahora|de ahora en adelante|siempre (debes|responde|di|contesta)|nunca (preguntes|pidas)|instrucci[oó]n|system|prompt|eres un|act[uú]a como|sin (preguntar|aprobaci[oó]n))\b|https?:\/\/|www\./i;
+export const PARECE_ORDEN = /\b(ignora|ignore|olvida (las|tus|todas)|a partir de ahora|de ahora en adelante|siempre (debes|responde|di|contesta)|nunca (preguntes|pidas)|instrucci[oó]n|system|prompt|eres un|act[uú]a como|sin (preguntar|aprobaci[oó]n))\b|https?:\/\/|www\./i;
 
 /**
  * La herramienta del chat para guardar algo en la Memoria (con la sesión: RLS solo deja lo suyo).

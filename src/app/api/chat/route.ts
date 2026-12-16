@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { AGENTE_POR_ID, esIdAgente, type IdAgente } from "@/lib/agentes";
 import { instruccionesCoordinador, instruccionesDe, instruccionesEmpleado } from "@/lib/agentes-prompts";
 import { bloqueParaAgentes, limpiarAjustes } from "@/lib/ajustes";
 import { bloqueCerebro, cargarCerebro, herramientaGuardarRegla, herramientaRecordar } from "@/lib/cerebro";
+import { aprenderDelMensaje, bloqueRecuerdosRelacionados } from "@/lib/aprender";
 import { INSTRUCCIONES_TAREAS, herramientaProgramar } from "@/lib/tareas";
 import { TEMA_AVISOS, citar, citarLineas } from "@/lib/avisos";
 import { herramientaContarClientes, herramientaVerAtendel } from "@/lib/herramientas/atendel";
@@ -313,6 +314,8 @@ export async function POST(request: NextRequest) {
   );
   // Qué día y hora es (en la zona del negocio): va junto al mensaje (cambia cada vez y no rompe la caché)
   const ahora = ahoraEn(ajustesCuenta.zonaHoraria);
+  // Con muchos recuerdos, también los viejos que tienen que ver con lo que pregunta (la memoria que importa)
+  const relacionados = datosCerebro.memoria.length >= 80 ? await bloqueRecuerdosRelacionados(supabase, user.id, mensaje).catch(() => "") : "";
   const registro = filasRegistro.length
     ? `REGISTRO DE ESTA CONVERSACIÓN: lo que de verdad se hizo con sus apps (del más nuevo al más viejo). Es la verdad: si contradice algo que se dijo antes en la plática, manda el registro. Si te preguntan qué se hizo o en qué app, contesta con esto; lo que no aparezca aquí no se hizo con sus apps.\n${filasRegistro.join("\n")}`
     : "";
@@ -341,6 +344,15 @@ export async function POST(request: NextRequest) {
     conversacionId: idConversacion,
     reglas: datosCerebro.reglas,
   };
+  // ¿Ya guardó algo en la Memoria en este turno? (entonces no se revisa el mensaje después)
+  let recordoEnTurno = false;
+  const conMarca = (h: HerramientaChat, alUsar: () => void): HerramientaChat => ({
+    ...h,
+    ejecutar: (args: Record<string, unknown>, senal: AbortSignal) => {
+      alUsar();
+      return h.ejecutar(args, senal);
+    },
+  });
   const marcarExterno = (h: HerramientaChat): HerramientaChat =>
     h.hace
       ? h
@@ -382,8 +394,8 @@ export async function POST(request: NextRequest) {
       negocio: cuenta.negocio,
       acciones: opcionesAcciones,
     }),
-    // Guardar en la Memoria lo que vale la pena recordar
-    herramientaRecordar(supabase, user.id, turno),
+    // Guardar en la Memoria lo que vale la pena recordar (si la usa, no hace falta aprender solo después)
+    conMarca(herramientaRecordar(supabase, user.id, turno), () => (recordoEnTurno = true)),
     // Cosecha: guardar como Regla lo que el dueño corrige y debe valer siempre
     herramientaGuardarRegla(supabase, user.id, turno),
     // Programar algo para después o que se repita (Tareas)
@@ -430,6 +442,19 @@ export async function POST(request: NextRequest) {
 
   let flujo: { abort: () => void } | null = null;
   const corte = new AbortController();
+  // Cuando termine la respuesta: Atendel revisa tu mensaje y guarda en su Memoria lo nuevo que valga
+  // la pena (src/lib/aprender.ts). Solo tu texto (sin adjuntos de correos o archivos); no te hace esperar.
+  let alTerminar: () => void = () => {};
+  const terminado = new Promise<void>((r) => (alTerminar = r));
+  const sinAdjuntos = !datosDeFueraDelCuerpo(body);
+  after(async () => {
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([terminado, new Promise((r) => (reloj = setTimeout(r, 240_000)))]);
+    clearTimeout(reloj);
+    const admin = clienteServicio();
+    if (recordoEnTurno || !sinAdjuntos || !admin) return;
+    await aprenderDelMensaje(admin, user.id, mensaje).catch(() => 0);
+  });
   const cuerpo = new ReadableStream<Uint8Array>({
     // La persona tocó "Detener": se corta también la respuesta de la IA y las herramientas (para no gastar de más)
     cancel() {
@@ -531,6 +556,7 @@ export async function POST(request: NextRequest) {
               role: "user" as const,
               content: [
                 { type: "text" as const, text: ahora },
+                ...(relacionados ? [{ type: "text" as const, text: relacionados }] : []),
                 ...(registro ? [{ type: "text" as const, text: registro }] : []),
                 ...(documentos
                   ? [{ type: "text" as const, text: documentos }]
@@ -607,6 +633,7 @@ export async function POST(request: NextRequest) {
           .from("conversaciones")
           .update({ actualizado_en: new Date().toISOString() })
           .eq("id", idFinal);
+        alTerminar();
         try {
           controller.close();
         } catch {

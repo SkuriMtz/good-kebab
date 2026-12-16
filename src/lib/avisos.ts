@@ -35,6 +35,7 @@ const ENLACES_AVISO = new Set([
   "/panel?vista=pendientes&tab=revisar",
   "/panel?vista=tareas",
   "/panel?vista=negocio&tab=apps",
+  "/panel?vista=negocio&tab=reglas",
   "/panel?vista=ajustes&seccion=notificaciones",
   "/panel?vista=ajustes&seccion=uso",
   "/panel?vista=ajustes&seccion=plan",

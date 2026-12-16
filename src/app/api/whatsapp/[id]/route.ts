@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { aparatoDe } from "@/lib/aparato";
+import { aprenderDeCorreccion } from "@/lib/aprender";
 import { citar } from "@/lib/avisos";
 import { ErrorConexion, obtenerToken } from "@/lib/conexiones/tokens";
 import { nombreSeguro, notificar } from "@/lib/notificar";
@@ -16,6 +17,8 @@ import { mandarTexto } from "@/lib/whatsapp/cloud";
  * - Se "toma" primero: dos clics seguidos no lo mandan dos veces.
  * - Solo dentro de las 24 horas desde su último mensaje (regla de WhatsApp).
  * - Nunca se dice que salió si Meta no lo confirmó.
+ * - Si cambiaste lo que Aura iba a contestar, aprende de tu cambio: te deja la Regla que enseña
+ *   (si la hay) esperando tu OK (src/lib/aprender.ts).
  */
 
 export const dynamic = "force-dynamic";
@@ -50,7 +53,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
 
   const { data: msj } = await supabase
     .from("whatsapp_mensajes")
-    .select("id, estado, telefono, nombre, creado_en")
+    .select("id, estado, telefono, nombre, creado_en, borrador")
     .eq("id", params.id)
     .eq("owner_id", user.id)
     .eq("direccion", "entrante")
@@ -121,5 +124,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     .eq("direccion", "entrante")
     .in("estado", ESPERAN)
     .lt("creado_en", msj.creado_en);
+  // Cambiaste lo que Aura iba a contestar: que aprenda de tu cambio (después de contestarte)
+  const borrador = estado === "esperando_ok" && typeof msj.borrador === "string" ? msj.borrador : "";
+  if (borrador && borrador.trim() !== texto) after(() => aprenderDeCorreccion(admin, user.id, borrador, texto).then(() => undefined));
   return NextResponse.json({ estado: "respondido", mensaje: `Listo: se le mandó a ${quien}.` });
 }
