@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useLayoutEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { AGENTES_INFO, type IdAgente } from "@/lib/agentes";
 import { createClient } from "@/lib/supabase/client";
 import type { DatosAjustes } from "./Ajustes";
@@ -74,6 +74,13 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
   const ruta = usePathname();
   const params = useSearchParams();
   const router = useRouter();
+  // Al volver la conexión (se fue el wifi, cambiaste a datos): se vuelve a leer todo, así ves cómo quedó
+  // de verdad lo que se estaba haciendo mientras no había internet
+  useEffect(() => {
+    const alVolver = () => router.refresh();
+    window.addEventListener("online", alVolver);
+    return () => window.removeEventListener("online", alVolver);
+  }, [router]);
   const [chats, setChats] = useState(datos.chats);
   // Fijadas, archivadas y grupos: se guardan en la cuenta (PUT /api/chats/organizacion)
   const [organizacion, organizarChats] = useOrganizacionChats(datos.organizacion, (o) =>
@@ -193,7 +200,7 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
         return j?.error ?? "No se pudo borrar tu cuenta. Intenta de nuevo.";
       }
     } catch {
-      return "Sin conexión: no se borró nada. Intenta de nuevo.";
+      return "Se cortó tu conexión y no sé si alcanzó a llegar. Cuando vuelva, entra otra vez para ver si se borró.";
     }
     // Los demás aparatos ya no reciben avisos (se fueron con la cuenta); este también se apaga
     await apagarAvisos().catch(() => null);
@@ -210,7 +217,7 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
       const j = (await r.json().catch(() => null)) as { error?: string } | null;
       return j?.error ?? "No se pudo guardar. Intenta de nuevo.";
     } catch {
-      return "Sin conexión: no se guardó.";
+      return "Se cortó tu conexión: puede que no se haya guardado. Intenta de nuevo cuando vuelva.";
     }
   };
   const ajustes: DatosAjustes = {

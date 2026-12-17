@@ -114,11 +114,43 @@ export function mensajeErrorIa(e: unknown): string {
   return "No se pudo obtener la respuesta. Intenta de nuevo.";
 }
 
-/** Corre una herramienta con su tope de tiempo (y se corta si la persona detiene la respuesta). */
+/**
+ * ¿Falló sin saber si se hizo? (la app no contestó a tiempo, se cortó la red o respondió con un 5xx).
+ * En algo que HACE (cobrar, mandar, crear) eso no es «no se hizo»: pudo llegar y hacerse.
+ */
+export function esSinRespuesta(e: unknown): boolean {
+  if (!e || typeof e !== "object") return false;
+  const x = e as { name?: unknown; message?: unknown; status?: unknown; sinRespuesta?: unknown };
+  if (x.sinRespuesta === true) return true;
+  if (x.name === "TimeoutError" || x.name === "AbortError") return true;
+  if (e instanceof TypeError && typeof x.message === "string" && /fetch failed|network|terminated|socket|ECONNRESET|ETIMEDOUT/i.test(x.message)) return true;
+  return typeof x.status === "number" && x.status >= 500;
+}
+
+/** Lo que se le dice a la IA cuando algo que HACE quedó sin respuesta: que NO lo repita a ciegas. */
+export function mensajeIncierto(app: string): string {
+  return `${app} no contestó a tiempo (o se cortó la conexión), así que NO SÉ si se hizo. No lo vuelvas a intentar: dile a la persona que lo revise en ${app} y que, si no se hizo, te lo pida otra vez.`;
+}
+
+/** Algo que HACE se quedó sin respuesta. `message` es para la IA; `paraPersona`, para mostrarlo tal cual. */
+export class ErrorIncierto extends ErrorArgs {
+  readonly paraPersona: string;
+  constructor(app: string) {
+    super(mensajeIncierto(app));
+    this.name = "ErrorIncierto";
+    this.paraPersona = `${app} no contestó a tiempo, así que no sé si se hizo. Revísalo en ${app} antes de volver a pedirlo.`;
+  }
+}
+
+/**
+ * Corre una herramienta con su tope de tiempo (y se corta si la persona detiene la respuesta).
+ * Lo que HACE algo (mandar, cobrar, crear) no se corta a la mitad si toca «Detener» o se le va el
+ * internet: una petición que ya salió pudo hacerse, así que termina (con su propio tope) y queda registrada.
+ */
 async function correr(h: HerramientaChat, args: Record<string, unknown>, senal: AbortSignal): Promise<string> {
   const control = new AbortController();
   const alCortar = () => control.abort(senal.reason);
-  senal.addEventListener("abort", alCortar);
+  if (!h.hace) senal.addEventListener("abort", alCortar);
   let reloj: ReturnType<typeof setTimeout> | undefined;
   const tope = new Promise<never>((_, rechazar) => {
     reloj = setTimeout(() => {
@@ -164,7 +196,7 @@ async function usar(u: Anthropic.Beta.BetaToolUseBlock, porNombre: Map<string, H
     const texto = await correr(h, args as Record<string, unknown>, senal);
     return { type: "tool_result", tool_use_id: u.id, content: envolverDatos(h.fuente, texto || "(sin resultados)") };
   } catch (e) {
-    return { type: "tool_result", tool_use_id: u.id, is_error: true, content: mensajeError(e, h.fuente) };
+    return { type: "tool_result", tool_use_id: u.id, is_error: true, content: h.hace && esSinRespuesta(e) ? mensajeIncierto(h.fuente) : mensajeError(e, h.fuente) };
   }
 }
 

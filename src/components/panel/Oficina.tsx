@@ -441,7 +441,7 @@ async function llamarPlan(cuerpo: { id: string; accion: "cambios" | "aprobar"; t
     const partes = Array.isArray(j.partes) ? (j.partes as { titulo: string; texto: string }[]) : [];
     return { partes, detalle: typeof j.detalle === "string" ? j.detalle : null };
   } catch {
-    return { error: "No hay conexión. Intenta de nuevo." };
+    return { error: "Se cortó tu conexión y no sé si alcanzó a llegar. Espera a que vuelva y ábrelo otra vez antes de repetirlo." };
   }
 }
 

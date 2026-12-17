@@ -6,7 +6,7 @@ import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { ErrorPermiso } from "@/lib/conexiones/http";
 import { limpiarCorto, notificar } from "@/lib/notificar";
 import { conexionesVigentes } from "@/lib/conexiones/tokens";
-import { mensajeError } from "@/lib/herramientas/ciclo";
+import { ErrorIncierto, mensajeError } from "@/lib/herramientas/ciclo";
 import { corredor } from "@/lib/herramientas/preparar";
 import { buscarHerramienta } from "@/lib/movimientos/herramientas";
 import { createClient } from "@/lib/supabase/server";
@@ -68,14 +68,15 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     return NextResponse.json({ estado: "descartada", mensaje: "Listo: no se hizo nada." });
   }
 
-  const fallo = async (mensaje: string, status: number) => {
+  const fallo = async (mensaje: string, status: number, incierto = false) => {
+    const titulo = incierto ? "No sé si se hizo lo que aprobaste" : "No se pudo hacer lo que aprobaste";
     await admin.from("acciones").update({ estado: "error", resultado: mensaje.slice(0, 2000), resuelto_en: ahora() }).eq("id", fila.id).eq("owner_id", user.id);
     // Queda en el chat de Avisos; la notificación, solo a tus otros aparatos (en este ya lo estás viendo)
     await notificar(admin, user.id, {
       tipo: "accion_fallo",
       agente: "iris",
-      chat: `No se pudo hacer lo que aprobaste: ${citar(fila.resumen, 300)}.\n\n${citar(mensaje, 400)}`,
-      corto: `No se pudo hacer lo que aprobaste: ${limpiarCorto(fila.resumen, 160)}.`,
+      chat: `${titulo}: ${citar(fila.resumen, 300)}.\n\n${citar(mensaje, 400)}`,
+      corto: `${titulo}: ${limpiarCorto(fila.resumen, 160)}.`,
       excepto: aparatoDe(req),
     });
     return error(mensaje, status);
@@ -104,6 +105,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
         { status: 403 },
       );
     }
+    // Se quedó sin respuesta: no se sabe si se hizo (nunca «falló, intenta de nuevo»: podría repetirse)
+    if (e instanceof ErrorIncierto) return fallo(e.paraPersona, 504, true);
     return fallo(mensajeError(e, app?.nombre ?? "la app").replace(/^No se pudo usar la herramienta: /, "").replace(/ Díselo a la persona tal cual\.$/, ""), 502);
   }
 }

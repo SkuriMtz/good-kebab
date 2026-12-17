@@ -40,7 +40,7 @@ async function resolver(url: string, cuerpo: Record<string, unknown>): Promise<s
     }
     return j?.error ?? j?.mensaje ?? "No se pudo. Intenta de nuevo.";
   } catch {
-    return "Sin conexión: no se hizo nada.";
+    return "Se cortó tu conexión y no sé si alcanzó a llegar. Espera a que vuelva y revisa en Hecho antes de repetirlo.";
   }
 }
 

@@ -28,10 +28,13 @@ const TIEMPO_MAX_MS = 15_000;
 /** Error con un mensaje que se puede mostrar a la persona (y al modelo) tal cual. `status` es el HTTP (0 si no aplica). */
 export class ErrorProveedor extends ErrorArgs {
   readonly status: number;
-  constructor(mensaje: string, status = 0) {
+  /** true: la app nunca contestó (tiempo, red o corte): si era algo que HACE, no se sabe si se hizo. */
+  readonly sinRespuesta: boolean;
+  constructor(mensaje: string, status = 0, sinRespuesta = false) {
     super(mensaje);
     this.name = "ErrorProveedor";
     this.status = status;
+    this.sinRespuesta = sinRespuesta;
   }
 }
 
@@ -150,9 +153,9 @@ export async function pedir(nombre: string, url: string, p: Pedido = {}): Promis
       cache: "no-store",
     });
   } catch {
-    if (p.senal?.aborted) throw new ErrorProveedor(`Se canceló la consulta a ${nombre}.`);
-    if (senales[0].aborted) throw new ErrorProveedor(`${nombre} tardó demasiado en responder. Intenta de nuevo en un momento.`);
-    throw new ErrorProveedor(`No pude comunicarme con ${nombre}. Intenta de nuevo en un momento.`);
+    if (p.senal?.aborted) throw new ErrorProveedor(`Se canceló la consulta a ${nombre}.`, 0, true);
+    if (senales[0].aborted) throw new ErrorProveedor(`${nombre} tardó demasiado en responder. Intenta de nuevo en un momento.`, 0, true);
+    throw new ErrorProveedor(`No pude comunicarme con ${nombre}. Intenta de nuevo en un momento.`, 0, true);
   }
   if (r.ok) return r;
   let mensaje: string | undefined;

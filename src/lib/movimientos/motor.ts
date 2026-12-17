@@ -9,7 +9,7 @@ import { APP_POR_ID } from "../conexiones/catalogo";
 import { pesos } from "../conexiones/proveedores/_escribe";
 import { herramientaPorNombre } from "../conexiones/registro";
 import { conexionesVigentes } from "../conexiones/tokens";
-import { mensajeError } from "../herramientas/ciclo";
+import { ErrorIncierto, mensajeError } from "../herramientas/ciclo";
 import { corredor } from "../herramientas/preparar";
 import type { Herramienta } from "../nucleo-tipos";
 import { limpiarCorto, nombreSeguro, notificar, type TipoAviso } from "../notificar";
@@ -80,10 +80,21 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
     notificar(admin, c.dueno, { tipo, agente: "lola", chat, corto: limpiarCorto(corto, 280), ...(enlace ? { enlace } : {}) }).catch(() => undefined);
 
   /** Hace (o deja para aprobar) una herramienta; los errores de la app regresan como texto. */
-  async function hacer(h: Herramienta, args: Record<string, unknown>): Promise<DesenlaceAccion | { estado: "error"; error: string; deArgs: boolean }> {
+  async function hacer(h: Herramienta, args: Record<string, unknown>): Promise<DesenlaceAccion | { estado: "error"; error: string; deArgs: boolean } | { estado: "incierto" }> {
     try {
       return await hacerOEsperarDetalle(c.dueno, h, args, o, () => correr(h, args, AbortSignal.timeout(TIEMPO_MS)), "lola");
     } catch (e) {
+      // La app no contestó: no se sabe si se hizo. Nunca «no pude, hazlo tú» (quedaría doble): que lo revise
+      if (e instanceof ErrorIncierto) {
+        let que = "";
+        try {
+          que = h.hace?.resumen(args, c.zona) ?? "";
+        } catch {
+          que = "";
+        }
+        await avisar("movio_no_pudo", `Con ${citar(quien, 80)}: ${que ? `${citar(que, 200)}. ` : ""}${e.paraPersona}`, `No sé si se hizo lo de ${quien}: revísalo en ${nombreApp(h.app)}.`);
+        return { estado: "incierto" };
+      }
       return { estado: "error", error: e instanceof ErrorArgs ? e.message : mensajeError(e, nombreApp(h.app)).replace(/^No se pudo usar la herramienta: /, "").replace(/ Díselo a la persona tal cual\.$/, ""), deArgs: e instanceof ErrorArgs };
     }
   }

@@ -233,7 +233,7 @@ export function ListaAprobar({
         const it = items.find((x) => x.id === id);
         const fn = como === "aprobado" ? it?.aprobar : it?.descartar;
         void (fn ? fn(textos[id]) : Promise.resolve(null))
-          .catch(() => "Sin conexión: no se hizo nada.")
+          .catch(() => "Se cortó tu conexión y no sé si alcanzó a llegar. Espera a que vuelva y revisa en Hecho antes de repetirlo.")
           .then((error) => {
             if (error) {
               setEstados((e) => quitarDe(e, [id]));

@@ -16,8 +16,34 @@ import { Modal, claseBoton } from "./Piezas";
  * del chat. Lee con tu sesión (RLS: solo lo tuyo).
  */
 
-type Datos = { resumen: string; motivo: string | null; estado: string; app: string; texto: string };
+type Datos = { resumen: string; motivo: string | null; estado: string; app: string; texto: string; resultado: string | null };
 const ESTADO: Record<string, string> = { hecha: "ya se hizo", descartada: "lo descartaste", haciendo: "se está haciendo", error: "no salió" };
+
+/**
+ * Después de un corte: espera a que vuelva la conexión y lee cómo quedó de verdad (hasta ~40 s; si
+ * se sigue haciendo, sigue esperando). Null si no se pudo leer.
+ */
+async function estadoAlVolver(id: string): Promise<{ estado: string; resultado: string | null } | null> {
+  const esperar = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+  let ultimo: { estado: string; resultado: string | null } | null = null;
+  for (let i = 0; i < 10; i++) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      await esperar(4000);
+      continue;
+    }
+    try {
+      const { data, error } = await createClient().from("acciones").select("estado, resultado").eq("id", id).maybeSingle();
+      if (!error && data) {
+        ultimo = { estado: String(data.estado), resultado: data.resultado ? String(data.resultado) : null };
+        if (ultimo.estado !== "haciendo") return ultimo;
+      }
+    } catch {
+      /* todavía sin conexión */
+    }
+    await esperar(4000);
+  }
+  return ultimo;
+}
 
 export function AprobarAccion({ id, alCerrar }: { id: string | null; alCerrar: () => void }) {
   const router = useRouter();
@@ -33,14 +59,21 @@ export function AprobarAccion({ id, alCerrar }: { id: string | null; alCerrar: (
     let vivo = true;
     createClient()
       .from("acciones")
-      .select("resumen, motivo, estado, app, args")
+      .select("resumen, motivo, estado, app, args, resultado")
       .eq("id", id)
       .maybeSingle()
       .then(({ data }) => {
         if (vivo)
           setDatos(
             data
-              ? { resumen: String(data.resumen), motivo: data.motivo ? String(data.motivo) : null, estado: String(data.estado), app: String(data.app), texto: textoCompletoDeAccion(data.args) }
+              ? {
+                  resumen: String(data.resumen),
+                  motivo: data.motivo ? String(data.motivo) : null,
+                  estado: String(data.estado),
+                  app: String(data.app),
+                  texto: textoCompletoDeAccion(data.args),
+                  resultado: data.resultado ? String(data.resultado) : null,
+                }
               : "nada",
           );
       });
@@ -65,7 +98,20 @@ export function AprobarAccion({ id, alCerrar }: { id: string | null; alCerrar: (
         setAviso({ texto: j?.error ?? "No se pudo. Intenta de nuevo.", error: !enlace, ...(enlace && enlace.startsWith("/panel?conectar=") ? { enlace } : {}) });
       }
     } catch {
-      setAviso({ texto: "Sin conexión: no se hizo nada.", error: true });
+      // Se cortó tu conexión: el servidor pudo hacerlo igual. Nunca «no se hizo» sin saberlo: se revisa
+      setAviso({ texto: "Se cortó tu conexión. Reviso si se alcanzó a hacer…" });
+      const real = await estadoAlVolver(id);
+      if (!real) {
+        setAviso({ texto: "Sigues sin conexión, así que no sé si se hizo. Cuando vuelva, abre esto otra vez: aquí verás si se hizo.", error: true });
+      } else {
+        setDatos((d) => (d && d !== "nada" ? { ...d, estado: real.estado, resultado: real.resultado } : d));
+        if (real.estado === "hecha") setAviso({ texto: `Sí se hizo, aunque se cortó tu conexión.${real.resultado ? ` ${real.resultado.slice(0, 400)}` : ""}` });
+        else if (real.estado === "esperando") setAviso({ texto: "No se alcanzó a hacer: sigue esperando tu aprobación. Puedes intentarlo otra vez.", error: true });
+        else if (real.estado === "descartada") setAviso({ texto: "Quedó descartada: no se hizo nada." });
+        else if (real.estado === "haciendo") setAviso({ texto: "Se está haciendo todavía. Abre esto otra vez en un momento para ver cómo quedó." });
+        else setAviso({ texto: real.resultado ?? "No salió.", error: true });
+        if (real.estado !== "esperando") router.refresh();
+      }
     }
     setOcupado(null);
   }
@@ -102,7 +148,11 @@ export function AprobarAccion({ id, alCerrar }: { id: string | null; alCerrar: (
           {/* Lo que sale completo (el resumen lo corta): lo ves todo antes de aprobar */}
           {datos.texto ? <blockquote className="pc-pendiente__texto pc-aprobar__texto">{datos.texto}</blockquote> : null}
           {datos.motivo && esperando ? <p className="pc-aprobar__texto">Te pregunto porque {datos.motivo}.</p> : null}
-          {!esperando && !aviso ? <p className="pc-aprobar__texto">Esto ya se resolvió: {ESTADO[datos.estado] ?? datos.estado}.</p> : null}
+          {!esperando && !aviso ? (
+            <p className="pc-aprobar__texto">
+              {datos.estado === "error" && datos.resultado ? datos.resultado : `Esto ya se resolvió: ${ESTADO[datos.estado] ?? datos.estado}.`}
+            </p>
+          ) : null}
         </>
       ) : null}
       {aviso ? (

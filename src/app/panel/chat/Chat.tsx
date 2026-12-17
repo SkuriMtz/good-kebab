@@ -50,6 +50,12 @@ type Mensaje = {
   encargos?: Encargo[];
 };
 
+/**
+ * Se cortó tu conexión a media respuesta. Lo que Atendel ya estaba haciendo en una app termina igual
+ * (src/lib/herramientas/ciclo.ts) y queda en Hecho: que no se repita a ciegas.
+ */
+const SE_CORTO = "Se cortó tu conexión. Si Atendel estaba haciendo algo, lo termina y queda en tu Bandeja → Hecho: revísalo antes de pedirlo otra vez.";
+
 /** Un encargo que se quedó «trabajando» más de esto (se cortó la conexión) ya no está trabajando. */
 const ENCARGO_VIEJO_MS = 5 * 60_000;
 type FilaEncargo = { id: string; agente: string; titulo: string; estado: string; resultado: string | null; posicion: number; mensaje_id: string | null; creado_en: string };
@@ -467,8 +473,8 @@ export function Chat({
       return fallo;
     } catch (e) {
       const detenido = e instanceof DOMException && e.name === "AbortError";
-      actualizar({ enCurso: false, error: detenido ? undefined : "Se perdió la conexión. Intenta de nuevo." });
-      return detenido ? null : "Se perdió la conexión. Intenta de nuevo.";
+      actualizar({ enCurso: false, error: detenido ? undefined : SE_CORTO });
+      return detenido ? null : SE_CORTO;
     } finally {
       setEnviando(false);
       abortar.current = null;

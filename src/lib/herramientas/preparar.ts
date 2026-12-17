@@ -11,7 +11,7 @@ import { ErrorConexion, marcarError, obtenerToken } from "@/lib/conexiones/token
 import { contarFallaApp, esFallaDeLaApp } from "@/lib/fallos-apps";
 import { hacerOEsperar, type OpcionesAcciones } from "@/lib/acciones";
 import { buscarFragmentos } from "@/lib/documentos/buscar";
-import type { HerramientaChat } from "./ciclo";
+import { ErrorIncierto, esSinRespuesta, type HerramientaChat } from "./ciclo";
 
 /**
  * Las herramientas de un mensaje del chat (o de una tarea) y lo que el system
@@ -70,12 +70,14 @@ export function corredor(supabase: SupabaseClient, userId: string, zona?: string
     const contar = async (e: unknown) => {
       if (esFallaDeLaApp(e, senal)) await contarFallaApp(userId, h.app);
     };
+    // Algo que HACE y se quedó sin respuesta: no se sabe si se hizo (que nadie lo repita a ciegas)
+    const incierto = (e: unknown) => (h.hace && esSinRespuesta(e) ? new ErrorIncierto(APP_POR_ID[h.app]?.nombre ?? "la app") : e);
     try {
       return await h.ejecutar(args, { token: () => token(p), senal, zona, dueno: userId });
     } catch (e) {
       if (status(e) !== 401) {
         await contar(e);
-        throw e;
+        throw incierto(e);
       }
       // El token ya no sirve: se renueva y se intenta una vez más
       await token(p, true);
@@ -84,7 +86,7 @@ export function corredor(supabase: SupabaseClient, userId: string, zona?: string
       } catch (e2) {
         if (status(e2) !== 401) {
           await contar(e2);
-          throw e2;
+          throw incierto(e2);
         }
         await marcarError(supabase, userId, p);
         throw new ErrorConexion("vencida", p);
@@ -122,6 +124,8 @@ export function herramientasDelChat(o: {
         ...base,
         estado: `${AGENTE_POR_ID[quien].nombre} lo está haciendo en ${APP_POR_ID[h.app].nombre}…`,
         hace: true,
+        // Hacer algo (a veces varias llamadas: cliente, factura, renglón) tarda más que leer
+        tiempoMs: 30_000,
         ejecutar: (args, senal) => hacerOEsperar(o.userId, h, args, acciones, () => correr(h, args, senal), quien),
       };
     });

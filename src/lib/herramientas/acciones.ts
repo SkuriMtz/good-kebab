@@ -102,6 +102,8 @@ export function accionesDelChat(o: {
       },
       fuente: "Atendel",
       estado: `${AGENTE_POR_ID[lola].nombre} está preparando el envío…`,
+      // Mandarlo a varias personas tarda: con 10 s se daría por fallido algo que sí salió
+      tiempoMs: 30_000,
       async ejecutar(args) {
         const para = (Array.isArray(args.para) ? args.para : []).filter((x): x is string => typeof x === "string").slice(0, 20);
         const mensaje = typeof args.mensaje === "string" ? args.mensaje.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, 1000) : "";
