@@ -70,6 +70,8 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 
 20. (8 dic) **Ajustes:** probó 6 temas con pestañas adentro (Apariencia, Cuenta, Tu Atendel, Uso, Privacidad, Ayuda) y dijo «mejor el de hace rato». → Ajustes se queda como lista de temas en 4 bloques, sin pestañas dentro. Después pidió «nombres profesionales y los logos de un mismo tema»: Cuenta, Facturación, Uso · Apariencia, Personalización, Autonomía, Notificaciones · Integraciones, Equipo, Privacidad y seguridad · Ayuda, todos con íconos de línea de `Iconos.tsx` (nada de logos de colores en la lista).
 
+22. (17 dic) **Le encanta el estilo de una app de asistente (`diseno/duet/`), pero al ver las muestras: «quita lo de arriba (el perfil y lo de Atendel en círculos)… está muy parecido; inspírate de ese tipo, no igual igual».** → Se toma la idea (abajo: caja de escribir y pestañas con los ajustes en un círculo aparte; el plan con su línea de pasos; la tarjeta que propone conectar una app; la barra de chats al lado), no la copia: nada de la fila de tres círculos arriba, y forma y color propios de Atendel.
+23. (17 dic) **«Recuerda siempre usar los logos de verdad».** → Las apps siempre con su logo real (`public/apps/*`, los mismos de Tu negocio → Apps), nunca cuadros o letras inventadas.
 21. (13 dic) **Pidió preguntas con opciones en el chat (tarjeta con botones, como ChatGPT o Claude); al ver la muestra: «mejor lo de las opciones no… ya mucha complicación».** → Atendel pregunta en texto normal, una frase, solo lo que le falta. Nada de tarjetas de preguntas ni botones de opciones en el chat.
 
 ### Lo que se aprendió del historial (git log)
