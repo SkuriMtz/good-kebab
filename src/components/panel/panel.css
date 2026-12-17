@@ -12324,6 +12324,92 @@ a.pc-correo__accion:hover {
     visibility: hidden;
   }
 }
+/* ---------- 53b. La combinación que eligió el dueño (17 dic): el aspecto de su captura ----------
+   Globos en los mensajes de Atendel, tu globo en azul, botones redondeados, el número de la Bandeja
+   en rojo, el logo de Atendel arriba del cajón y las caritas de los agentes en tus chats, con la
+   línea que une un grupo con sus chats. Solo en el celular. */
+.pc-menu__chat-cara {
+  display: none;
+}
+@media (max-width: 859px) {
+  /* Mensajes */
+  .pc-msj--agente .pc-msj__texto {
+    width: fit-content;
+    max-width: 100%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    background: var(--pc-superficie);
+  }
+  .pc-msj--tu .pc-burbuja {
+    padding: 9px 13px;
+    border-radius: 14px 14px 6px 14px;
+    background: #16314f;
+    color: #dbeafe;
+  }
+  :root[data-tema="claro"] .pc-msj--tu .pc-burbuja {
+    background: #dbeafe;
+    color: #0b2a4a;
+  }
+  :root[data-tema="claro"] .pc-msj--agente .pc-msj__texto {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 16, 24, 0.06);
+  }
+  /* Botones redondeados (no en píldora) */
+  .pc .pc-boton {
+    border-radius: 12px;
+  }
+  /* El número de la Bandeja, en rojo */
+  .pc-abajo__cuenta {
+    border-color: var(--pc-menu);
+    background: #e5484d;
+    color: #fff;
+  }
+  /* Arriba del cajón, el logo de Atendel */
+  .pc-menu__movil-cabeza {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--pc-borde-suave);
+  }
+  .pc-menu__movil-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--pc-texto);
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .pc-menu__movil-logo .pc-logo__marca {
+    width: 26px;
+    height: 26px;
+  }
+  /* Tus chats con su carita, el título en negritas y el de ahora en una píldora suave */
+  .pc-menu__chat-cara {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: var(--pc-texto-2);
+  }
+  .pc .pc-menu__chat {
+    gap: 10px;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 16px;
+    font-weight: 600;
+  }
+  .pc .pc-menu__chat[aria-current="page"] {
+    background: var(--pc-activo);
+  }
+  /* La línea que une un grupo con sus chats */
+  .pc .pc-carpeta__lista {
+    margin-left: 20px;
+    padding-left: 6px;
+    border-left: 1.5px solid var(--pc-borde);
+  }
+}
 @media (max-width: 859px) and (prefers-reduced-motion: reduce) {
   .pc-barra-movil__chats,
   .pc-abajo__tab,

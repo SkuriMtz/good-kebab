@@ -7,6 +7,7 @@ import { MAX_NOMBRE_GRUPO, idGrupo, organizar, repartir, type OrganizacionChats 
 import type { ChatMenu } from "./Armazon";
 import type { IdAgente } from "@/lib/agentes";
 import { Enlace, Modal, claseBoton } from "./Piezas";
+import { AvatarAgente } from "./Mensajes";
 
 /** Lo que hace el menú "⋯" (cada panel lo guarda a su manera: /panel en la cuenta, /pruebalo en la pestaña). */
 export type AccionesChats = {
@@ -326,6 +327,14 @@ function FilaChat({
         <CampoNombre inicial={chat.titulo} max={MAX_TITULO_CHAT} etiqueta="Nuevo nombre de la conversación" alGuardar={alRenombrar} alCancelar={alCancelar} />
       ) : (
         <Enlace href={chat.href} className="pc-menu__chat" aria-current={actual ? "page" : undefined} title={chat.titulo}>
+          {/* La carita del agente (o la campana de Avisos): solo se ve en el celular */}
+          {chat.avisos ? (
+            <span className="pc-menu__chat-cara" aria-hidden="true">
+              <Icono nombre="campana" tam={18} />
+            </span>
+          ) : chat.agentes[0] ? (
+            <AvatarAgente agente={chat.agentes[0]} tam={22} className="pc-menu__chat-cara" />
+          ) : null}
           <span className="pc-menu__chat-texto">{chat.titulo}</span>
           {nuevos ? <span className="pc-menu__punto" role="img" aria-label="Avisos nuevos" /> : null}
         </Enlace>

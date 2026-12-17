@@ -538,7 +538,10 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           {/* Solo en el celular: el cajón es nada más de tus chats (las secciones van en la barra de abajo) */}
           <div className="pc-menu__movil">
             <div className="pc-menu__movil-cabeza">
-              <h2 className="pc-menu__movil-titulo">Tus chats</h2>
+              <Enlace href={hrefs.inicio} className="pc-menu__movil-logo" aria-label="Atendel, ir al inicio">
+                <Marca className="pc-logo__marca" />
+                <span>Atendel</span>
+              </Enlace>
               <Enlace href={hrefs.inicio} className="pc-menu__movil-nuevo" aria-label="Nuevo chat" onClick={enfocarCaja}>
                 <Icono nombre="mas" tam={20} />
               </Enlace>
@@ -731,7 +734,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           {pestaña("negocio", "Tu negocio", "negocio", hrefs.negocio)}
         </nav>
         <button type="button" className="pc-abajo__ajustes" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
-          <Icono nombre="ajustes" tam={22} />
+          <Icono nombre="controles" tam={22} />
         </button>
       </div>
 
