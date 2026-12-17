@@ -1,0 +1,6 @@
+# Falsos positivos de gitleaks: datos de prueba inventados en tests/ (no son llaves reales).
+45ed414a3e342c1af01ae295d591bd806e43af9a:tests/secretos.test.ts:private-key:22
+45ed414a3e342c1af01ae295d591bd806e43af9a:tests/secretos.test.ts:stripe-access-token:19
+e2a1532a6e4e4a4bb98f10746c483986d21d0003:tests/holded-escribe.test.ts:generic-api-key:5
+07afeac6cebca45fd2b77c042ad9afd3b2577107:tests/apps-hacen.test.ts:stripe-access-token:113
+0ac1257b380e9e3d403158b34384aafd8af3921b:tests/apps-hacen.test.ts:stripe-access-token:86

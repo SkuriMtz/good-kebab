@@ -75,6 +75,8 @@ await revisar("GET /api/demo/estado no expone \"entorno\" en producción", async
   const r = await pedir("/api/demo/estado");
   const cuerpo = await r.text();
   if (!PRODUCCION) return "omitida: la app no corre como producción (usa HUMO_PRODUCCION=1)";
+  // La demo se quitó: el middleware contesta 404 a /api/demo/*. Eso también es seguro.
+  if (r.status === 404) return "la demo está apagada (404), no revela nada";
   exigir(r.status === 200, `respondió ${r.status}`);
   exigir(!/"entorno"|que_falta|llave_de_ia/.test(cuerpo), `la respuesta revela el entorno: ${cuerpo.slice(0, 120)}`);
 });
