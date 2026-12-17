@@ -125,6 +125,17 @@ export function loNombroElDueno(clave: string, mensajes: readonly string[]): boo
   return false;
 }
 
+/** ¿El dueño dijo con sus palabras que algo es personal (no del negocio)? */
+export function dicePersonal(mensajes: readonly string[]): boolean {
+  const texto = mensajes
+    .join("\n")
+    .slice(0, 6000)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return /\bpersonal(es)?\b|\bno (es|son) (del|de mi|de el) negocio\b|\bno tiene(n)? que ver con (el|mi) negocio\b|\bno me (lo |los )?avises\b/.test(texto);
+}
+
 /** Lo que el dueño ya corrigió para estos remitentes (dirección → tipo). */
 export async function clasificacionesGuardadas(admin: SupabaseClient, dueno: string, direcciones: readonly string[]): Promise<Map<string, TipoCorreo>> {
   const porDireccion = new Map<string, TipoCorreo>();
@@ -235,7 +246,7 @@ export async function guardarClasificacion(admin: SupabaseClient, dueno: string,
 
 /**
  * La herramienta del chat para corregir el filtro. `turno`: si en la plática hay datos de fuera,
- * marcar «personal» solo vale si el dueño nombró al remitente en `pedido` (sus mensajes de este turno).
+ * marcar «personal» solo vale si en `pedido` (sus mensajes de este turno) el dueño nombró al remitente Y dijo que es personal.
  */
 export function herramientaMarcarCorreo(dueno: string, turno: { externo: boolean; contexto?: boolean }, pedido: readonly string[] | undefined, admin?: SupabaseClient | null): HerramientaChat {
   return {
@@ -259,8 +270,8 @@ export function herramientaMarcarCorreo(dueno: string, turno: { externo: boolean
       const clave = claveParaGuardar(typeof args.remitente === "string" ? args.remitente : "");
       if (!clave) return "No se marcó: necesito la dirección exacta (por ejemplo juan@gmail.com) o el dominio de la empresa o escuela (por ejemplo udem.edu.mx). De Gmail, Hotmail o Outlook, solo la dirección exacta.";
       // Marcar «personal» esconde avisos: con datos de fuera en la plática, solo si él lo nombró
-      if (tipo === "personal" && (turno.externo || turno.contexto) && !loNombroElDueno(clave, pedido ?? [])) {
-        return "No lo marqué todavía: en esta plática hay correos o datos de fuera, y para que ningún correo pueda esconderle otros, solo marco como personal a quien él nombre con sus palabras. Pídele en una frase que te diga de quién (por ejemplo «lo de udem es personal» o la dirección).";
+      if (tipo === "personal" && (turno.externo || turno.contexto) && !(loNombroElDueno(clave, pedido ?? []) && dicePersonal(pedido ?? []))) {
+        return "No lo marqué todavía: en esta plática hay correos o datos de fuera, y para que ningún correo pueda esconderle otros, solo marco como personal lo que él diga con sus palabras, nombrando de quién. Pídele en una frase que te diga de quién (por ejemplo «lo de udem es personal» o la dirección).";
       }
       const db = admin ?? clienteServicio();
       if (!db) return "No se pudo guardar ahora. Que lo intente de nuevo en un momento.";

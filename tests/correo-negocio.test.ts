@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { claveParaGuardar, clavesDe, direccionDe, dominioPropio, herramientaMarcarCorreo, loNombroElDueno, personalesEntre } from "@/lib/correo-negocio";
+import { claveParaGuardar, clavesDe, dicePersonal, direccionDe, dominioPropio, herramientaMarcarCorreo, loNombroElDueno, personalesEntre } from "@/lib/correo-negocio";
 import { Gasto } from "@/lib/uso";
 
 /** Una base de mentiras: guarda las filas de correo_clasificado en memoria. */
@@ -70,6 +70,12 @@ describe("Filtro «solo lo del negocio» en el correo (capa 2)", () => {
     expect(loNombroElDueno("@udem.edu.mx", [])).toBe(false);
   });
 
+  it("reconoce cuando el dueño dice que algo es personal", () => {
+    expect(dicePersonal(["Eso es PERSONAL"])).toBe(true);
+    expect(dicePersonal(["lo de la escuela no es del negocio"])).toBe(true);
+    expect(dicePersonal(["¿qué dice ese correo?"])).toBe(false);
+  });
+
   it("usa primero lo que el dueño corrigió y, si no, la IA; ante duda, del negocio", async () => {
     const { admin } = baseFalsa([
       { owner_id: "d1", clave: "@udem.edu.mx", tipo: "personal" },
@@ -102,6 +108,11 @@ describe("Filtro «solo lo del negocio» en el correo (capa 2)", () => {
     const conFuera = { externo: true, contexto: true };
     const h1 = herramientaMarcarCorreo("d1", conFuera, ["eso es personal"], admin);
     expect(await h1.ejecutar({ remitente: "ventas@proveedor.com", tipo: "personal" }, AbortSignal.timeout(1000))).toContain("No lo marqué");
+    expect(guardadas).toHaveLength(0);
+
+    // Nombrarlo no basta: tiene que decir él que es personal
+    const h1b = herramientaMarcarCorreo("d1", conFuera, ["¿qué dice lo de proveedor?"], admin);
+    expect(await h1b.ejecutar({ remitente: "ventas@proveedor.com", tipo: "personal" }, AbortSignal.timeout(1000))).toContain("No lo marqué");
     expect(guardadas).toHaveLength(0);
 
     const h2 = herramientaMarcarCorreo("d1", conFuera, ["lo de la udem es personal"], admin);
