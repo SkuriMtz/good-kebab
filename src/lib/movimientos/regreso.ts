@@ -25,10 +25,11 @@ import { diaLargo, instanteLocal } from "./leer";
  * un horario»). Como el flujo de un gimnasio, pero para cualquier negocio:
  * 1. DETECTOR: con las citas de cada cliente ve su ritmo (cada cuántos días viene). Si lleva el
  *    doble de su ritmo sin venir (y por lo menos 7 días; nunca más de 6 meses), dejó de venir.
- * 2. TE EXTRAÑAMOS por WhatsApp (plantilla aprobada por Meta). Sale sola si «Dar seguimiento a
- *    clientes» está en «Lo hace solo» (uno por cliente, hasta 5 al día); si no, te lo propone en tu
- *    Bandeja. Las reglas de siempre (capa 1) mandan: nunca a quien pidió su baja, uno por cliente
- *    cada 7 días y a varios a la vez siempre con tu aprobación.
+ * 2. TE EXTRAÑAMOS por WhatsApp (plantilla aprobada por Meta). Sale solo (el dueño lo eligió el
+ *    17 dic: «que salga solo»; interruptor propio en Ajustes, prendido de entrada, o «Dar
+ *    seguimiento a clientes» en «Lo hace solo»): uno por cliente, hasta 5 al día, y te avisa a
+ *    quién. Apagado, te lo propone en tu Bandeja. Las reglas de siempre (capa 1) mandan: nunca a
+ *    quien pidió su baja, uno por cliente cada 7 días y a varios a la vez siempre con tu aprobación.
  * 3. HORARIOS QUE LE ACOMODEN: si contesta («ahora salgo tarde del trabajo»), Aura ve los horarios
  *    libres REALES de los próximos 7 días (tu horario y tu calendario) y le ofrece los que le
  *    queden (bloqueParaAura). Su respuesta pasa por lo de siempre: si no está en tus datos, te pide
@@ -157,8 +158,10 @@ export async function traerDeVuelta(admin: SupabaseClient, dueno: string): Promi
 
   const o: OpcionesAcciones = { autonomia: aj.autonomia, origen: "trabajo", externo: () => false, zona, receta: true, callado: true, reglas: [] };
 
-  // «Dar seguimiento» en «Lo hace solo»: uno por cliente, sin preguntarte (las reglas de siempre deciden)
-  if (aj.autonomia.seguimiento === "solo") {
+  // Que salga solo (su interruptor, o «Dar seguimiento» en «Lo hace solo»): uno por cliente, sin preguntarte.
+  // Con su interruptor, solo para este mensaje cuenta como «Lo hace solo»; lo demás de la regla de siempre sigue igual.
+  if (aj.avisos.regresoSolo || aj.autonomia.seguimiento === "solo") {
+    o.autonomia = { ...aj.autonomia, seguimiento: "solo" };
     const correr = corredor(admin, dueno, zona);
     const hechos: Candidato[] = [];
     for (const c of candidatos.slice(0, MAX_SOLOS)) {
@@ -174,7 +177,7 @@ export async function traerDeVuelta(admin: SupabaseClient, dueno: string): Promi
     await notificar(admin, dueno, {
       tipo: "hizo_solo",
       agente: "victor",
-      chat: `Les escribí «te extrañamos» por WhatsApp a quienes dejaron de venir:\n${hechos.map((c) => `- ${quienEs(c)}`).join("\n")}\n\nSi contestan, Aura les busca un horario que les acomode. Si en 3 días no contestan, te aviso para que les llames.`,
+      chat: `Les escribí «te extrañamos» por WhatsApp a quienes dejaron de venir:\n${hechos.map((c) => `- ${quienEs(c)}`).join("\n")}\n\nSi contestan, Aura les busca un horario que les acomode. Si en 3 días no contestan, te aviso para que les llames. Si prefieres aprobarlo antes, apaga «Que el te extrañamos salga solo» en [Ajustes → Notificaciones](/panel?vista=ajustes&seccion=notificaciones).`,
       corto: `Les escribí «te extrañamos» a ${hechos.length === 1 ? "1 cliente que dejó de venir" : `${hechos.length} clientes que dejaron de venir`}.`,
       clave: `regreso:${hoy}`,
     }).catch(() => undefined);
@@ -204,7 +207,7 @@ export async function traerDeVuelta(admin: SupabaseClient, dueno: string): Promi
       "",
       `[Aprobar y hacer](/panel?aprobar=${id})`,
       "",
-      "Para que salga solo, pon «Dar seguimiento a clientes» en «Lo hace solo» en [Ajustes → Autonomía](/panel?vista=ajustes&seccion=autonomia). Para que no te lo proponga, apágalo en [Ajustes → Notificaciones](/panel?vista=ajustes&seccion=notificaciones).",
+      "Para que salga solo, prende «Que el te extrañamos salga solo» en [Ajustes → Notificaciones](/panel?vista=ajustes&seccion=notificaciones); ahí también lo apagas.",
     ].join("\n"),
     corto: `${n === 1 ? "Un cliente dejó" : `${n} clientes dejaron`} de venir. ¿Les escribo «te extrañamos»?`,
     enlace: `/panel?aprobar=${id}`,

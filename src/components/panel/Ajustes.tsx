@@ -1868,8 +1868,11 @@ export function VentanaAjustes({
           <Fila titulo="Llenar huecos de mañana" texto="Cada tarde veo qué horarios de mañana siguen libres en tu calendario y te propongo a quién ofrecérselos por WhatsApp. Nada sale sin tu aprobación.">
             <Interruptor etiqueta="Llenar huecos de mañana" activo={av.huecos} alCambiar={(v) => cambiarAviso("huecos", v)} />
           </Fila>
-          <Fila titulo="Traer de vuelta a quien dejó de venir" texto="Si un cliente deja de venir con su ritmo de siempre, le escribo «te extrañamos» por WhatsApp y, si contesta, le busco un horario que le acomode. Sale solo si «Dar seguimiento a clientes» está en «Lo hace solo»; si no, te lo propongo.">
+          <Fila titulo="Traer de vuelta a quien dejó de venir" texto="Si un cliente deja de venir con su ritmo de siempre, le escribo «te extrañamos» por WhatsApp y, si contesta, le busco un horario que le acomode.">
             <Interruptor etiqueta="Traer de vuelta a quien dejó de venir" activo={av.regreso} alCambiar={(v) => cambiarAviso("regreso", v)} />
+          </Fila>
+          <Fila titulo="Que el «te extrañamos» salga solo" texto="Uno por cliente, hasta 5 al día, y te aviso a quién le escribí. Apagado, te lo propongo primero para que lo apruebes.">
+            <Interruptor etiqueta="Que el «te extrañamos» salga solo" activo={av.regreso && av.regresoSolo} deshabilitado={!av.regreso} alCambiar={(v) => cambiarAviso("regresoSolo", v)} />
           </Fila>
         </Grupo>
       </>

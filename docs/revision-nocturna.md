@@ -174,8 +174,8 @@ Como el flujo de un gimnasio, pero para cualquier negocio (capa 2, sin cambiar l
 
 1. **Detector:** con las citas de cada cliente, Atendel ve su ritmo (cada cuántos días viene). Si lleva el doble de su ritmo sin venir (y por lo menos 7 días; nunca más de 6 meses), dejó de venir. Ejemplo: venía cada semana y lleva 3 sin venir.
 2. **«Te extrañamos» por WhatsApp:** «Hola Ana, en tu negocio te extrañamos. ¿Cómo has estado? Si quieres volver, contéstanos por aquí y te buscamos un horario que te acomode.»
-   - Sale solo si en Autonomía «Dar seguimiento a clientes» está en «Lo hace solo» (hasta 5 al día).
-   - Si no, te lo propone en tu Bandeja con un botón de aprobar.
+   - **Sale solo** (lo elegiste el 17 dic): uno por cliente, hasta 5 al día, y te avisa a quién le escribió.
+   - Si prefieres aprobarlo antes, apaga «Que el te extrañamos salga solo» en Ajustes → Notificaciones; entonces te lo propone en tu Bandeja con un botón de aprobar.
    - Nunca a quien pidió su baja. A nadie dos veces en 30 días.
    - La primera vez, Meta tiene que aprobar el mensaje (de minutos a un día).
 3. **Horarios que le acomoden:** si contesta («ahora salgo tarde del trabajo»), Aura ve tus horarios libres reales de los próximos 7 días (tu horario y tu calendario) y le ofrece 2 o 3 que le queden. Como no está en tus Reglas, esa respuesta te pide el OK antes de salir (un toque). Si escoge uno, Aura lo agenda como siempre.

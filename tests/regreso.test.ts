@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dejoDeVenir, repartir, ritmoDe, ritmoEnPalabras } from "@/lib/movimientos/regreso";
 import { leerArgs, PLANTILLAS_CLIENTES } from "@/lib/whatsapp/escribir-primero";
+import { limpiarAjustes } from "@/lib/ajustes";
 
 const DIA = 86_400_000;
 const hoy = Date.UTC(2026, 11, 16, 12);
@@ -39,5 +40,10 @@ describe("traer de vuelta (capa 2): el detector por el ritmo de cada cliente", (
     expect(PLANTILLAS_CLIENTES.extranamos.baja).toBe(true);
     expect(PLANTILLAS_CLIENTES.extranamos.cuerpo).toMatch(/^Hola \{\{1\}\}, en \{\{2\}\} te extrañamos/);
     expect(leerArgs({ tipo: "extranamos", telefonos: ["5213312345678"] })).toMatchObject({ tipo: "extranamos", telefonos: ["5213312345678"], mensaje: "" });
+  });
+
+  it("«que salga solo» viene prendido (lo eligió el dueño) y se puede apagar", () => {
+    expect(limpiarAjustes({}).avisos).toMatchObject({ regreso: true, regresoSolo: true });
+    expect(limpiarAjustes({ avisos: { regresoSolo: false } }).avisos.regresoSolo).toBe(false);
   });
 });
