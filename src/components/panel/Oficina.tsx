@@ -198,6 +198,8 @@ export function Oficina({
   hrefPedir,
   arriba,
   encabezado,
+  alCambiarPlan,
+  alAprobarPlan,
 }: {
   /** Arriba de los archivos: la revisión diaria de tu equipo. */
   arriba?: ReactNode;
@@ -211,9 +213,49 @@ export function Oficina({
   alPedirCambios: (item: ItemOficina) => Promise<string | null> | string | null;
   /** El chat con un texto ya escrito. */
   hrefPedir: (texto: string) => string;
+  /** El plan de Mira (tabla trabajos): «Pedir cambios» ahí mismo y Mira lo rehace. Devuelve un error o null. */
+  alCambiarPlan?: (item: ItemOficina, pedido: string) => Promise<string | null>;
+  /** «Aprobar el plan»: Atendel lo hace. Devuelve un error o null. */
+  alAprobarPlan?: (item: ItemOficina) => Promise<string | null>;
 }) {
   const [clase, setClase] = useState<"todos" | Clase>("todos");
-  const [abierto, setAbierto] = useState<ItemOficina | null>(null);
+  const [abiertoId, setAbiertoId] = useState<string | null>(null);
+  // Siempre la versión de ahora (si Mira rehízo el plan, se ve el nuevo)
+  const abierto = abiertoId ? (items.find((x) => x.id === abiertoId) ?? null) : null;
+  const setAbierto = (i: ItemOficina | null) => setAbiertoId(i ? i.id : null);
+  /** Planes (17 dic): pedir cambios ahí mismo y aprobar para que Atendel lo haga. */
+  const esPlan = (i: ItemOficina | null) => Boolean(i && i.tabla === "trabajos" && alAprobarPlan && alCambiarPlan);
+  const [cambiando, setCambiando] = useState(false);
+  const [pedido, setPedido] = useState("");
+  const [ocupado, setOcupado] = useState<"cambios" | "aprobar" | null>(null);
+  const [errorPlan, setErrorPlan] = useState<string | null>(null);
+  const abrirPlan = (i: ItemOficina, conCambios: boolean) => {
+    setAbierto(i);
+    setCambiando(conCambios);
+    setPedido("");
+    setErrorPlan(null);
+  };
+  async function mandarCambios() {
+    if (!abierto || !alCambiarPlan || pedido.trim().length < 3) return;
+    setOcupado("cambios");
+    setErrorPlan(null);
+    const e = await alCambiarPlan(abierto, pedido.trim());
+    setOcupado(null);
+    if (e) return setErrorPlan(e);
+    setCambiando(false);
+    setPedido("");
+    setAviso({ tono: "ok", texto: "Mira rehízo el plan con tus cambios. Revísalo y apruébalo cuando te guste." });
+  }
+  async function aprobarPlan() {
+    if (!abierto || !alAprobarPlan) return;
+    setOcupado("aprobar");
+    setErrorPlan(null);
+    const e = await alAprobarPlan(abierto);
+    setOcupado(null);
+    if (e) return setErrorPlan(e);
+    setAbiertoId(null);
+    setAviso({ tono: "ok", texto: "Aprobaste el plan: Atendel ya lo está haciendo. Lo que termine llega a Hecho y lo que cambie algo en tus apps o le llegue a otras personas te lo deja listo en Por aprobar." });
+  }
   const [aviso, setAviso] = useState<{ tono: "ok" | "error"; texto: string } | null>(null);
 
   const pendientes = items.filter((i) => i.revision !== "aprobado");
@@ -225,8 +267,10 @@ export function Oficina({
     setAviso(e ? { tono: "error", texto: e } : { tono: "ok", texto });
   }
   const cerrar = () => {
-    if (abierto && abierto.revision === "revisar") void revisado(abierto, `«${abierto.nombre}» pasó a Hecho como revisado.`);
+    // Un plan no se da por revisado al cerrarlo: se aprueba, se cambia o se descarta
+    if (abierto && abierto.revision === "revisar" && !esPlan(abierto)) void revisado(abierto, `«${abierto.nombre}» pasó a Hecho como revisado.`);
     setAbierto(null);
+    setCambiando(false);
   };
 
   return (
@@ -270,7 +314,19 @@ export function Oficina({
                 texto={i.detalle}
                 etiquetas={i.revision === "cambios" ? <span className="pc-estado">Pediste cambios</span> : <span className="pc-estado pc-estado--azul">Nuevo</span>}
                 acciones={
-                  reglas ? (
+                  esPlan(i) ? (
+                    <>
+                      <button type="button" className={claseBoton("fantasma", true)} onClick={() => void revisado(i, `Descartaste «${i.nombre}».`)}>
+                        Descartar
+                      </button>
+                      <button type="button" className={claseBoton("borde", true)} onClick={() => abrirPlan(i, true)}>
+                        Pedir cambios
+                      </button>
+                      <button type="button" className={claseBoton("principal", true)} onClick={() => abrirPlan(i, false)}>
+                        Abrir
+                      </button>
+                    </>
+                  ) : reglas ? (
                     <>
                       <button type="button" className={claseBoton("fantasma", true)} onClick={() => void revisado(i, "Descartaste las reglas propuestas.")}>
                         Descartar
@@ -307,7 +363,27 @@ export function Oficina({
         titulo={abierto?.nombre ?? ""}
         descripcion={abierto ? `${abierto.agente ? `${AGENTE_POR_ID[abierto.agente].nombre} · ` : ""}${tipoDe(abierto)} · ${cuando(abierto.en, ahora)}` : undefined}
         pie={
-          abierto ? (
+          abierto && esPlan(abierto) ? (
+            cambiando ? (
+              <>
+                <button type="button" className={claseBoton("fantasma")} onClick={() => setCambiando(false)} disabled={ocupado !== null}>
+                  Cancelar
+                </button>
+                <button type="button" className={claseBoton("principal")} onClick={() => void mandarCambios()} disabled={ocupado !== null || pedido.trim().length < 3} aria-busy={ocupado === "cambios" || undefined}>
+                  {ocupado === "cambios" ? "Mira lo está rehaciendo…" : "Mandar cambios"}
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className={claseBoton("fantasma")} onClick={() => setCambiando(true)} disabled={ocupado !== null}>
+                  Pedir cambios
+                </button>
+                <button type="button" className={claseBoton("principal")} onClick={() => void aprobarPlan()} disabled={ocupado !== null} aria-busy={ocupado === "aprobar" || undefined}>
+                  {ocupado === "aprobar" ? "Poniéndolo a trabajar…" : "Aprobar el plan"}
+                </button>
+              </>
+            )
+          ) : abierto ? (
             <>
               <Enlace
                 href={hrefPedir(`Corrige «${abierto.nombre}» que me dejaste: `)}
@@ -327,9 +403,46 @@ export function Oficina({
         }
       >
         {abierto?.vista ? <Previa vista={abierto.vista} /> : null}
+        {abierto && esPlan(abierto) ? (
+          <div className="pc-plan-pie">
+            {cambiando ? (
+              <label className="pc-plan-cambios">
+                <span className="pc-plan-cambios__titulo">¿Qué le cambias al plan?</span>
+                <textarea
+                  value={pedido}
+                  onChange={(e) => setPedido(e.target.value)}
+                  maxLength={1000}
+                  rows={3}
+                  placeholder="Por ejemplo: primero busca los precios de la competencia y ponlos en Sheets."
+                  autoFocus
+                />
+              </label>
+            ) : (
+              <p className="pc-plan-nota">Al aprobarlo, Atendel lo hace: investiga y prepara todo. Como el plan salió de tus correos y apps, lo que cambie algo en tus apps o le llegue a otras personas te lo deja listo en Por aprobar, con un toque.</p>
+            )}
+            {errorPlan ? (
+              <p className="pc-plan-error" role="alert">
+                {errorPlan}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </Modal>
     </Seccion>
   );
+}
+
+/** El plan de Mira: rehacerlo con tus cambios o aprobarlo para que Atendel lo haga (/api/bandeja/plan). */
+async function llamarPlan(cuerpo: { id: string; accion: "cambios" | "aprobar"; texto?: string }): Promise<{ error: string } | { partes: { titulo: string; texto: string }[]; detalle?: string | null }> {
+  try {
+    const res = await fetch("/api/bandeja/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
+    const j = (await res.json().catch(() => ({}))) as { error?: unknown; partes?: unknown; detalle?: unknown };
+    if (!res.ok) return { error: typeof j.error === "string" ? j.error : "No se pudo. Intenta de nuevo." };
+    const partes = Array.isArray(j.partes) ? (j.partes as { titulo: string; texto: string }[]) : [];
+    return { partes, detalle: typeof j.detalle === "string" ? j.detalle : null };
+  } catch {
+    return { error: "No hay conexión. Intenta de nuevo." };
+  }
 }
 
 /** La Oficina de la cuenta real: aprobar guarda la revisión; pedir cambios la guarda y abre el chat con lo que pediste. */
@@ -401,6 +514,19 @@ export function OficinaReal({
       alAprobar={(id) => marcar(id, "aprobado")}
       alPedirCambios={(item) => marcar(item.id, "cambios")}
       hrefPedir={(t) => enlacePide(t, true)}
+      alCambiarPlan={async (item, pedido) => {
+        const r = await llamarPlan({ id: item.id, accion: "cambios", texto: pedido });
+        if ("error" in r) return r.error;
+        setLista((l) => l.map((x) => (x.id === item.id ? { ...x, revision: "revisar", detalle: r.detalle ?? x.detalle, vista: { tipo: "texto", partes: r.partes } } : x)));
+        return null;
+      }}
+      alAprobarPlan={async (item) => {
+        const r = await llamarPlan({ id: item.id, accion: "aprobar" });
+        if ("error" in r) return r.error;
+        setLista((l) => l.map((x) => (x.id === item.id ? { ...x, revision: "aprobado" } : x)));
+        router.refresh();
+        return null;
+      }}
     />
   );
 }

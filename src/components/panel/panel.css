@@ -12660,3 +12660,45 @@ a.pc-correo__accion:hover {
   outline: 2px solid var(--pc-foco);
   outline-offset: 2px;
 }
+
+/* ---------- 57. El plan de Mira en Para revisar (17 dic): pedir cambios ahí mismo y aprobarlo ---------- */
+.pc-plan-pie {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pc-borde-suave);
+}
+.pc-plan-cambios {
+  display: grid;
+  gap: 8px;
+}
+.pc-plan-cambios__titulo {
+  font-weight: 600;
+}
+.pc .pc-plan-cambios textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 10px 12px;
+  border: 1px solid var(--pc-borde);
+  border-radius: 12px;
+  background: var(--pc-superficie);
+  color: var(--pc-texto);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.pc .pc-plan-cambios textarea:focus-visible {
+  outline: 2px solid var(--pc-foco);
+  outline-offset: 1px;
+}
+.pc-plan-nota {
+  margin: 0;
+  color: var(--pc-texto-2);
+  font-size: 14px;
+}
+.pc-plan-error {
+  margin: 0;
+  color: var(--pc-error);
+  font-size: 14px;
+}

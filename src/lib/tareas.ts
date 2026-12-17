@@ -110,7 +110,7 @@ export const INSTRUCCIONES_TAREAS = `
 
 TAREAS PROGRAMADAS: si el dueño te pide algo para después o que se repita ("cada martes…", "el fin de mes…", "mañana a las 9…"), prográmalo con la herramienta programar_tarea (no le pidas que lo haga él) y confírmale cuándo será la primera vez. Si falta la hora, usa una razonable y díselo. Si la tarea necesita investigar en internet (proveedores, precios, noticias), pon buscar_en_internet: true: cuando corra, buscará y abrirá páginas de verdad, y los correos que salgan de eso requieren su aprobación.`;
 
-type FilaTarea = {
+export type FilaTarea = {
   id: string;
   owner_id: string;
   titulo: string;
@@ -126,6 +126,11 @@ type FilaTarea = {
   internet?: boolean | null;
   /** A quién ya le escribió esta tarea (correos), para no repetir. */
   contactados?: string[] | null;
+  /**
+   * Armada con un plan de la Bandeja (migración 0057): el plan lo escribió la IA con datos de fuera, así que
+   * arranca «con datos de fuera» (lo que HACE algo espera tu aprobación) y sus correos no cuentan como tuyos.
+   */
+  de_fuera?: boolean | null;
 };
 
 /** Corre una tarea que ya tocaba (ya apartada). Deja el resultado en la Oficina. */
@@ -148,7 +153,7 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
   const [conexiones, cerebro] = await Promise.all([conexionesVigentes(admin, dueno), cargarCerebro(admin, dueno)]);
   // Las apps (solo lectura) y las acciones de Atendel; los documentos no (dependen de la sesión)
   // Lo que lee marca la corrida como "con datos de fuera": desde ahí, lo que HACE algo requiere tu aprobación
-  const corrida = { externo: false };
+  const corrida = { externo: Boolean(t.de_fuera) };
   const leer = <T extends { ejecutar: (a: Record<string, unknown>, s: AbortSignal) => Promise<string> }>(h: T): T => ({
     ...h,
     ejecutar: (args: Record<string, unknown>, senal: AbortSignal) => {
@@ -169,7 +174,8 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
   // Con internet, un correo solo puede ir a quien apareció en una página que abrió (o que dio el dueño) y a nadie ya contactado
   // (solo correos válidos: la lista va en las instrucciones de la IA)
   const contactados = (t.contactados ?? []).filter((c): c is string => typeof c === "string" && correosEn(c)[0] === c.toLowerCase()).map((c) => c.toLowerCase());
-  const delDueno = new Set(correosEn(t.instruccion));
+  // En una tarea armada con un plan (de_fuera), los correos de la instrucción los escribió la IA: no son «del dueño»
+  const delDueno = new Set(t.de_fuera ? [] : correosEn(t.instruccion));
   const permitidos = new Set(delDueno);
   const nuevos: string[] = [];
   // Todo lo que HACE algo y le llega a otra persona (correos, invitados de una cita) pasa por aquí.
@@ -309,7 +315,7 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
 export async function tareasQueTocan(admin: SupabaseClient, limite = 10): Promise<FilaTarea[]> {
   const { data } = await admin
     .from("tareas")
-    .select("id, owner_id, titulo, instruccion, tipo, dias, dia_mes, fecha, hora, zona, proxima, internet, contactados")
+    .select("id, owner_id, titulo, instruccion, tipo, dias, dia_mes, fecha, hora, zona, proxima, internet, contactados, de_fuera")
     .eq("activa", true)
     .lte("proxima", new Date().toISOString())
     .order("proxima", { ascending: true })
