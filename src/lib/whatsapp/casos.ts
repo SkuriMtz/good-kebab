@@ -12,6 +12,7 @@ import { corredor } from "@/lib/herramientas/preparar";
 import { nombreSeguro, notificar } from "@/lib/notificar";
 import { MODELOS } from "@/lib/planes";
 import { pasarLimite } from "@/lib/seguridad";
+import { inicioSemana } from "@/lib/trabajo";
 import { Gasto } from "@/lib/uso";
 import { crearPlantilla, estadoPlantilla } from "./cloud";
 import { conBaja, PLANTILLAS_CLIENTES, whatsappEscribirAClientes } from "./escribir-primero";
@@ -73,6 +74,9 @@ export const MAX_SEGUIMIENTOS = 2;
 /** El seguimiento sale en horario de oficina del negocio. */
 const DESDE_HORA = 10;
 const HASTA_HORA = 19;
+
+/** Lo que debe quedar del límite de la semana para resumir pláticas (como en los correos). */
+const MINIMO_SEMANA = 3_000;
 
 const limpio = (t: unknown, max: number) => (typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 
@@ -503,7 +507,12 @@ export async function revisarClientesDeTodos(admin: SupabaseClient, tiempo = 60_
     if (queda < 5_000) break;
     try {
       const cuenta = await cargarCuenta(admin, d);
-      casos += await revisarCasos(admin, d, { negocio: cuenta.negocio, tiempo: Math.min(queda - 2_000, 30_000) });
+      // El límite de la semana de su plan (como todo lo que Atendel hace por su cuenta): lleno, no se gasta IA
+      const { data: fila } = await admin.from("ajustes_cuenta").select("datos").eq("owner_id", d).maybeSingle();
+      const { data: gastos } = await admin.from("trabajo_uso").select("costo").eq("owner_id", d).gte("creado_en", inicioSemana(limpiarAjustes(fila?.datos).zonaHoraria));
+      const gastado = (gastos ?? []).reduce((n, g) => n + (Number(g.costo) || 0), 0);
+      if (gastado + MINIMO_SEMANA <= cuenta.plan.trabajo.semana) casos += await revisarCasos(admin, d, { negocio: cuenta.negocio, tiempo: Math.min(queda - 2_000, 30_000) });
+      // El seguimiento no usa IA (es una plantilla): sigue aunque se haya llenado
       seguimientos += await darSeguimiento(admin, d);
       cuentas++;
     } catch (e) {

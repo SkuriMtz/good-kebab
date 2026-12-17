@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { hashIp, ipDe, pasarLimite, registrarEvento } from "@/lib/seguridad";
 import { origenPermitido } from "@/lib/conexiones/oauth";
 import { SITIO } from "@/lib/sitio";
+import { clienteServicio } from "@/lib/supabase/servicio";
 import { hoyEnMexico, LIMITES_ACCESO, MENSAJES_ACCESO, pedirCodigo, validarPeticionCodigo, type RespuestaCodigo } from "@/lib/acceso";
 import {
   clienteDeRuta,
@@ -12,6 +13,7 @@ import {
   hashCorreo,
   leerCuerpoJson,
   nuevoPaseCodigo,
+  otroAliasConCuenta,
   SEGUNDOS_CODIGO,
   nuevoSecretoAlta,
   opcionesCookie,
@@ -90,6 +92,20 @@ export async function POST(request: NextRequest) {
   if (!(await pasarLimite(`acceso:correo:${hashCorreo(correo)}`, 5, 3600, true))) {
     await registrarEvento("limite_acceso", request, "por correo");
     return responder({ error: MENSAJES_ACCESO.limiteCodigo }, 429);
+  }
+
+  // 4b. Crear cuenta: nada de cuentas gratis de más (huecos «nombre+1@» y «reinstalar»): el mismo
+  //     correo con +algo o con puntos (Gmail) es el mismo, y pocas cuentas nuevas por conexión al día
+  if (modo === "crear") {
+    const admin = clienteServicio();
+    if (admin && (await otroAliasConCuenta(admin, correo))) {
+      await registrarEvento("alta_alias", request);
+      return responder({ error: MENSAJES_ACCESO.alias, campo: "correo" }, 409);
+    }
+    if (!(await pasarLimite(`alta:ip:${ipHash}`, 3, 86_400, true))) {
+      await registrarEvento("limite_acceso", request, "altas por conexión");
+      return responder({ error: MENSAJES_ACCESO.muchasAltas }, 429);
+    }
   }
 
   // 5. Alta: los datos esperan aquí (24 h) a que llegue el código, amarrados a este navegador

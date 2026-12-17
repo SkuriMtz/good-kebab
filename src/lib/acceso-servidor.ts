@@ -53,6 +53,39 @@ export function hashCorreo(correo: string): string {
   return (llave ? createHmac("sha256", llave).update(`correo|${c}`) : createHash("sha256").update(`atendel-correo|${c}`)).digest("hex");
 }
 
+/**
+ * El correo «de verdad» para no abrir otra cuenta gratis con el mismo (hueco «nombre+1@»): sin el
+ * +algo y, en Gmail, sin puntos (ana.p+2@gmail.com = anap@gmail.com). Solo su huella (HMAC).
+ */
+export function correoCanonico(correo: string): string {
+  const c = normalizarCorreo(correo);
+  const arroba = c.lastIndexOf("@");
+  if (arroba < 1) return c;
+  let local = c.slice(0, arroba);
+  let dominio = c.slice(arroba + 1);
+  const mas = local.indexOf("+");
+  if (mas > 0) local = local.slice(0, mas);
+  if (dominio === "googlemail.com") dominio = "gmail.com";
+  if (dominio === "gmail.com") local = local.replace(/\./g, "");
+  return `${local}@${dominio}`;
+}
+
+export function huellaCanonica(correo: string): string {
+  const c = correoCanonico(correo);
+  const llave = process.env.ATENDEL_LLAVE_CIFRADO;
+  return (llave ? createHmac("sha256", llave).update(`canonico|${c}`) : createHash("sha256").update(`atendel-canonico|${c}`)).digest("hex");
+}
+
+/** ¿Ya hay OTRA cuenta con el mismo correo de verdad (otro alias)? Ante error, no se frena a nadie. */
+export async function otroAliasConCuenta(admin: SupabaseClient, correo: string): Promise<boolean> {
+  const { data, error } = await admin.from("correos_canonicos").select("correo_hash").eq("huella", huellaCanonica(correo)).maybeSingle();
+  if (error) {
+    console.error("[acceso] no se pudo revisar el correo canónico", { code: error.code });
+    return false;
+  }
+  return Boolean(data && data.correo_hash !== hashCorreo(correo));
+}
+
 export const COOKIE_CODIGO = "atendel_codigo";
 /** Lo que vive el pase del código: el tiempo que el código sirve, con margen. */
 export const SEGUNDOS_CODIGO = 15 * 60;
@@ -331,6 +364,13 @@ export async function prepararCuenta(p: {
     const nueva = esCuentaNueva(usuario.created_at, perfil.error ? true : Boolean(perfil.data), ahora);
 
     const correoHash = usuario.email ? hashCorreo(usuario.email) : null;
+    // La huella del correo «de verdad» de esta cuenta (para que un alias no abra otra cuenta gratis)
+    if (admin && usuario.email && correoHash) {
+      const { error: eCanon } = await admin
+        .from("correos_canonicos")
+        .upsert({ huella: huellaCanonica(usuario.email), correo_hash: correoHash, owner_id: usuario.id }, { onConflict: "huella", ignoreDuplicates: true });
+      if (eCanon) log("guardar el correo canónico", eCanon);
+    }
     const alta = admin && nueva && correoHash && p.cookieAlta ? await leerAltaPendiente(admin, correoHash, p.cookieAlta, ahora) : null;
 
     await asegurarNegocio(sesion, usuario.id, alta?.datos.negocio);

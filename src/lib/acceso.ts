@@ -89,6 +89,8 @@ export const MENSAJES_ACCESO = {
   menor: "Para crear una cuenta necesitas ser mayor de 18 años.",
   tipo: "Elige el tipo de negocio de la lista.",
   falta: "Completa este dato para crear tu cuenta.",
+  alias: "Ya hay una cuenta con ese correo (con +algo o con puntos cuenta como el mismo). Entra con tu correo de siempre.",
+  muchasAltas: "Desde esta conexión ya se crearon varias cuentas hoy. Intenta mañana.",
   resumen: `El resumen puede tener hasta ${LIMITES_ACCESO.resumen} caracteres.`,
   turnstile: "No pudimos comprobar que eres una persona. Intenta de nuevo.",
   codigoFormato: "El código son 6 números.",
