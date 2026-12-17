@@ -19,11 +19,22 @@ describe("«Ver en…» lleva a la app de verdad, y solo a ella", () => {
     expect(direccionPermitida(`https://usuario:clave@docs.google.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
     expect(direccionPermitida(`https://docs.google.com.evil.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
     expect(direccionPermitida("https://www.google.com/url?q=https://malo.com", "google_calendar")).toBeNull();
-    expect(direccionPermitida("https://www.google.com/calendar/event?eid=abc", "google_calendar")).toBe("https://www.google.com/calendar/event?eid=abc");
+    expect(direccionPermitida("https://www.google.com/calendar/event?eid=abc123abc123", "google_calendar")).toBe("https://www.google.com/calendar/event?eid=abc123abc123");
     expect(direccionPermitida("javascript:alert(1)", "google_sheets")).toBeNull();
     // Un formulario de Google (de cualquiera) no pasa como «tu hoja», ni un enlace suelto sin «Link:»
     expect(direccionPermitida(`https://docs.google.com/forms/d/${id}/viewform`, "google_sheets")).toBeNull();
     expect(enlaceEnTexto(`Mira https://docs.google.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
+    // Un «Link:» metido en el nombre de la hoja nunca gana: solo cuenta el que nuestro código pone al final
+    const real = "REALrealREALrealREAL12";
+    const ajeno = "AJENOajenoAJENOajeno12";
+    expect(enlaceEnTexto(`Listo: creé la hoja «x Link: https://docs.google.com/spreadsheets/d/${ajeno}» con 3 filas. Link: https://docs.google.com/spreadsheets/d/${real}`, "google_sheets")).toBe(
+      `https://docs.google.com/spreadsheets/d/${real}`,
+    );
+    expect(enlaceEnTexto(`Listo: creé la hoja «x Link: https://docs.google.com/spreadsheets/d/${ajeno}» con 3 filas.`, "google_sheets")).toBeNull();
+    // Calendar: solo un eid con su forma; se tira todo lo demás
+    expect(direccionPermitida("https://www.google.com/calendar/event?eid=abc123abc123&action=TEMPLATE&text=Paga+aqui", "google_calendar")).toBe("https://www.google.com/calendar/event?eid=abc123abc123");
+    expect(direccionPermitida("https://www.google.com/calendar/event?eid=abc123abc123&eid=otro123otro", "google_calendar")).toBeNull();
+    expect(direccionPermitida("https://www.google.com/calendar/event?action=TEMPLATE&text=x", "google_calendar")).toBeNull();
     // Links de pago, páginas de Notion o wa.me dentro del texto no se usan: va el lugar fijo de la app
     expect(verEn("stripe", {}, "Link: https://buy.stripe.com/test_123")).toEqual({ href: "https://dashboard.stripe.com/payments", app: "stripe" });
     expect(verEn("notion", {}, "Link: https://www.notion.so/pagina-de-alguien-123")).toEqual({ href: "https://www.notion.so/", app: "notion" });

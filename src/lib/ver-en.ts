@@ -66,22 +66,26 @@ export function direccionPermitida(texto: string, app: string): string | null {
     return null;
   }
   if (u.protocol !== "https:" || u.username || u.password || u.port || !forma(u)) return null;
-  // Sin el #: solo el recurso (y en Calendar, su eid)
-  const limpia = `${u.origin}${u.pathname}${app === "google_calendar" ? u.search : ""}`;
+  if (app === "google_calendar") {
+    // Solo el evento: un único «eid» con su forma; se rearma la dirección y se tira todo lo demás
+    const eids = u.searchParams.getAll("eid");
+    if (eids.length !== 1 || !/^[A-Za-z0-9_-]{10,200}$/.test(eids[0])) return null;
+    return `https://www.google.com/calendar/event?eid=${eids[0]}`;
+  }
+  // Sin consulta ni #: solo el recurso, rearmado con su forma fija
+  const limpia = `${u.origin}${u.pathname}`;
   return limpia.length <= 800 ? limpia : null;
 }
 
-// Solo lo que escribió nuestro código: «Link: https://…» (un grupo de caracteres con tope, sin cadenas que se atoren)
-const LINK_NUESTRO = /\bLink: (https:\/\/[^\s<>"'`()[\]{}]{4,800})/g;
+// Solo lo que escribió nuestro código, y AL FINAL del texto: «… Link: https://…» (y en carpetas, « (id …)»).
+// Un «Link:» metido antes (en el nombre de una hoja, por ejemplo) nunca cuenta. Un solo grupo con tope.
+const LINK_AL_FINAL = / Link: (https:\/\/[^\s<>"'`()[\]{}]{4,800})(?: \(id [A-Za-z0-9_-]{1,200}\))?$/;
 
-/** El enlace exacto del resultado de una acción en esa app (el que escribió nuestro código). */
+/** El enlace exacto del resultado de una acción en esa app (el que escribió nuestro código al final). */
 export function enlaceEnTexto(texto: string | null | undefined, app: string): string | null {
-  if (!texto || !EXACTOS[app]) return null;
-  for (const m of texto.slice(0, 2000).matchAll(LINK_NUESTRO)) {
-    const ok = direccionPermitida(m[1].replace(/[.,;:!?»]+$/, ""), app);
-    if (ok) return ok;
-  }
-  return null;
+  if (!texto || !EXACTOS[app] || texto.length > 2000) return null;
+  const m = LINK_AL_FINAL.exec(texto.trimEnd());
+  return m ? direccionPermitida(m[1].replace(/[.,;:!?»]+$/, ""), app) : null;
 }
 
 const digitos = (v: unknown) => (typeof v === "string" && /^\+?[0-9 ]{8,24}$/.test(v) ? v.replace(/\D/g, "") : null);
