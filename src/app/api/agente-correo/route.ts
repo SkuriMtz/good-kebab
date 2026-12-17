@@ -3,6 +3,10 @@ import { google } from "googleapis";
 import { createClient } from "@/lib/supabase/server";
 import { resumirCorreo } from "@/lib/resumir";
 import { appsDeFila, leerFila, obtenerToken } from "@/lib/conexiones/tokens";
+import { ACCION_PERSONAL, personalesEntre } from "@/lib/correo-negocio";
+import { cargarCuenta } from "@/lib/cuenta";
+import { clienteServicio } from "@/lib/supabase/servicio";
+import { Gasto } from "@/lib/uso";
 
 /**
  * AGENTE DE CORREO — MVP
@@ -99,6 +103,18 @@ export async function POST(request: NextRequest) {
 
   const resultados = [];
   let fallidos = 0;
+  // Capa 2 (17 dic): lo de la vida personal del dueño no cuenta en Por aprobar (src/lib/correo-negocio.ts)
+  const admin = clienteServicio();
+  const nombreNegocio = admin ? (await cargarCuenta(supabase, user.id).catch(() => null))?.negocio ?? "" : "";
+  const esPersonal = async (de: string, asunto: string, texto: string): Promise<boolean> => {
+    if (!admin) return false;
+    try {
+      const r = await personalesEntre(admin, user.id, [{ de, correo: null, asunto, texto }], { negocio: nombreNegocio, gasto: new Gasto(), senal: AbortSignal.timeout(12_000) });
+      return r.has(0);
+    } catch {
+      return false;
+    }
+  };
 
   for (const mensajeRef of mensajes) {
     if (!mensajeRef.id) continue;
@@ -119,11 +135,16 @@ export async function POST(request: NextRequest) {
       const fragmento = mensaje.data.snippet ?? "";
 
       // 4. Generar resumen + acción sugerida con IA
-      const { resumen, accion } = await resumirCorreo({
+      const resumido = await resumirCorreo({
         asunto,
         remitente,
         contenido: fragmento,
       });
+      const { resumen } = resumido;
+      const accion =
+        resumido.accion && !/^\s*ningun/i.test(resumido.accion) && (await esPersonal(remitente, asunto, fragmento))
+          ? ACCION_PERSONAL
+          : resumido.accion;
 
       // 5. Guardar (RLS garantiza que solo se guarda bajo el negocio del usuario)
       const { error: insertError } = await supabase

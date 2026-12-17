@@ -30,6 +30,7 @@ import {
 } from "@/lib/herramientas/ciclo";
 import { herramientaEncargar } from "@/lib/herramientas/equipo";
 import { herramientaCalcular } from "@/lib/herramientas/calcular";
+import { herramientaMarcarCorreo } from "@/lib/correo-negocio";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { ahoraEn } from "@/lib/ahora";
 import {
@@ -409,6 +410,8 @@ export async function POST(request: NextRequest) {
     herramientaProgramar(supabase, user.id, ajustesCuenta.zonaHoraria, turno),
     // Capa 2: cuentas exactas (nunca de cabeza) para revisar números
     herramientaCalcular(),
+    // Capa 2: corregir el filtro de correos («eso es personal», «eso sí es del negocio»)
+    herramientaMarcarCorreo(user.id, turno, pedidoDelDueno),
   ];
   const conApps =
     instruccionesHerramientas(participantes, deApps, conexiones) +

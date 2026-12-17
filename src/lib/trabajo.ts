@@ -20,6 +20,7 @@ import { Gasto } from "./uso";
 import { bloqueCerebro, cargarCerebro, verificarContraReglas } from "./cerebro";
 import { citar } from "./avisos";
 import { avisarUsoTrabajo, notificar, recordar } from "./notificar";
+import { ACCION_PERSONAL } from "./correo-negocio";
 
 /**
  * TRABAJO POR SU CUENTA: después de la revisión diaria (migración 0015),
@@ -351,6 +352,8 @@ export async function trabajarPara(
       const a = corta(c.accion_sugerida, 300).toLowerCase();
       return a && !["ninguna", "ninguno", "nada"].includes(a);
     })
+    // Capa 2 (17 dic): lo de la vida personal del dueño no entra a su revisión (src/lib/correo-negocio.ts)
+    .filter((c) => corta(c.accion_sugerida, 300) !== ACCION_PERSONAL)
     .slice(0, 8)
     .map((c) => ({
       remitente: corta(c.remitente, 120) || "(sin remitente)",
