@@ -23,13 +23,13 @@ export type TabBandeja = "aprobar" | "revisar" | "programadas" | "hecho";
 
 const cifra = (n: number) => (n > 99 ? "99+" : String(n));
 
-/** El título «Tareas» (antes Bandeja) y sus cuatro pestañas. `base`: su dirección (/panel?vista=pendientes). */
+/** El título «Bandeja» y sus cuatro pestañas. `base`: su dirección (/panel?vista=pendientes). */
 export function EncabezadoBandeja({ base, activa }: { base: string; activa: TabBandeja }) {
   const { pendientes, porRevisar } = useContext(ContextoCuentas);
   return (
     <>
-      <TituloSeccion titulo="Tareas" texto="Lo que tienes por aprobar, lo programado y lo que Atendel ya hizo." />
-      <nav className="pc-pestanas" aria-label="Partes de Tareas">
+      <TituloSeccion titulo="Bandeja" texto="Lo que tienes por aprobar, lo programado y lo que Atendel ya hizo." />
+      <nav className="pc-pestanas" aria-label="Partes de la Bandeja">
         <Enlace href={base} className="pc-pestanas__tab" aria-current={activa === "aprobar" ? "page" : undefined}>
           <Icono nombre="check-circulo" tam={16} />
           Por aprobar

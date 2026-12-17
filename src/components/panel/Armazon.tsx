@@ -473,7 +473,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   // El número de la Bandeja es solo «Para aprobar»; lo nuevo por revisar se marca con un punto
   const enBandeja = pendientes ?? 0;
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
-  /** Tareas (17 dic): Por aprobar, Para revisar, Programadas (las Rutinas) y Hecho. */
+  /** La Bandeja (17 dic): Por aprobar, Para revisar, Programadas (las Rutinas) y Hecho. */
   const enTareas = seccion === "pendientes" || seccion === "tareas";
   const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode, alTocar?: () => void) => (
     <Enlace
@@ -584,7 +584,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           </div>
 
           <nav className="pc-menu__nav" aria-label="Secciones">
-            {/* Las secciones (17 dic, las eligió el dueño): Nuevo chat, Agenda, Clientes y Tareas (Por aprobar,
+            {/* Las secciones (17 dic, las eligió el dueño): Nuevo chat, Agenda, Clientes y Bandeja (Por aprobar,
                 Para revisar, Programadas y Hecho; el número es lo que espera tu aprobación). Tu negocio va en el
                 engrane del pie («Tu negocio y ajustes»); Buscar sigue con ⌘K. Abajo, tus pláticas */}
             {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
@@ -592,8 +592,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
             {item("clientes", "Clientes", "clientes", hrefs.clientes ?? "/panel?vista=clientes")}
             {item(
               "pendientes",
-              "Tareas",
-              "check-circulo",
+              "Bandeja",
+              "bandeja",
               hrefs.pendientes,
               enBandeja ? (
                 <span className="pc-menu__cuenta" aria-label={`${enBandeja} por aprobar${porRevisar ? "; hay algo nuevo por revisar" : ""}`}>
@@ -704,8 +704,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           {pestaña("clientes", "Clientes", "clientes", hrefs.clientes ?? "/panel?vista=clientes")}
           {pestaña(
             "pendientes",
-            "Tareas",
-            "check-circulo",
+            "Bandeja",
+            "bandeja",
             hrefs.pendientes,
             enBandeja ? (
               <span className="pc-abajo__cuenta" aria-label={`${enBandeja} por aprobar${porRevisar ? "; hay algo nuevo por revisar" : ""}`}>

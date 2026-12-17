@@ -1402,7 +1402,7 @@ export function VentanaAjustes({
           </Fila>
           <Fila
             titulo="En WhatsApp y tus apps"
-            texto="Aura contesta sola lo que marcaste como «Automático» en Autonomía, siempre con tus Reglas. Lo demás te lo deja en Tareas para aprobar. Nunca dice que algo salió si no salió."
+            texto="Aura contesta sola lo que marcaste como «Automático» en Autonomía, siempre con tus Reglas. Lo demás te lo deja en tu Bandeja para aprobar. Nunca dice que algo salió si no salió."
           >
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
               Autonomía
@@ -1436,7 +1436,7 @@ export function VentanaAjustes({
         <Grupo titulo="Cuando no estás">
           <Fila
             titulo="Que Atendel trabaje aunque no estés"
-            texto="Cada día, a la hora que elijas, revisa todo; además contesta tu WhatsApp, revisa tu correo cada 10 minutos y te deja en Tareas lo que encontró y el plan del día. Lo que es para un cliente sigue lo que elijas abajo. Tiene su propio límite, aparte del chat."
+            texto="Cada día, a la hora que elijas, revisa todo; además contesta tu WhatsApp, revisa tu correo cada 10 minutos y te deja en tu Bandeja lo que encontró y el plan del día. Lo que es para un cliente sigue lo que elijas abajo. Tiene su propio límite, aparte del chat."
           >
             <Interruptor
               etiqueta="Que Atendel trabaje aunque no estés"

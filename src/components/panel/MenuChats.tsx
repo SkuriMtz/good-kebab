@@ -106,8 +106,8 @@ export function SeccionesChats({
 
   return (
     <>
-      {/* «Avisos de Atendel» ya no va en la lista (17 dic, lo quitó el dueño): lo que hizo está en Tareas › Hecho
-          y lo que te espera, en Tareas › Por aprobar. Su plática sigue abriéndose con ?avisos=1. */}
+      {/* «Avisos de Atendel» ya no va en la lista (17 dic, lo quitó el dueño): lo que hizo está en Bandeja › Hecho
+          y lo que te espera, en Bandeja › Por aprobar. Su plática sigue abriéndose con ?avisos=1. */}
 
       {s.fijados.length ? (
         <ListaPlegable titulo="Fijados">
