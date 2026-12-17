@@ -80,7 +80,7 @@ export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]
                     <AvatarAgente agente={it.agente} tam={22} />
                     <span className="pc-hecho__textos">
                       <span className="pc-hecho__que">
-                        {it.archivoHref && it.href ? (
+                        {(it.archivoHref || it.externo) && it.href ? (
                           <Enlace href={it.href} className="pc-hecho__que--enlace">
                             {it.titulo}
                           </Enlace>
@@ -107,6 +107,16 @@ export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]
                           </span>
                         )
                       ) : null}
+                      {it.externo ? (
+                        <a href={it.externo.href} target="_blank" rel="noopener noreferrer" className="pc-hecho__ver">
+                          {it.externo.app in LOGO_APP ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- logo chico y fijo
+                            <img src={LOGO_APP[it.externo.app as IdApp]} alt="" width={16} height={16} />
+                          ) : null}
+                          Ver en {APP_POR_ID[it.externo.app as IdApp]?.nombre ?? "la app"}
+                          <Icono nombre="flecha-arriba-derecha" tam={13} />
+                        </a>
+                      ) : null}
                     </span>
                     <span className="pc-hecho__apps">
                       {(it.apps ?? []).map((a) =>
@@ -123,8 +133,8 @@ export function Hecho({ items, ahora, base, demo = false }: { items: ItemHecho[]
                 );
                 return (
                   <li key={it.id} className="pc-entra" style={{ "--d": `${retrasoEscalon(n++)}ms` } as CSSProperties}>
-                    {/* Con archivo, la fila no es un enlace (el archivo y el título sí): no se anidan enlaces */}
-                    {it.href && !it.archivoHref ? (
+                    {/* Con archivo o «Ver en…», la fila no es un enlace (el título sí): no se anidan enlaces */}
+                    {it.href && !it.archivoHref && !it.externo ? (
                       <Enlace href={it.href} className="pc-hecho__fila pc-hecho__fila--picable">
                         {fila}
                       </Enlace>

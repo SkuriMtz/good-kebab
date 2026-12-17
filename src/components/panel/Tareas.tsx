@@ -4,7 +4,8 @@ import { useEffect, useState, type CSSProperties, type FormEvent , type ReactNod
 import { Icono } from "@/components/base/Iconos";
 import { createClient } from "@/lib/supabase/client";
 import { NOMBRES_DIA, cuandoEnPalabras, errorFrecuencia, frecuenciaEnPalabras, siguienteVez, type Frecuencia, type TipoTarea } from "@/lib/tareas-tiempo";
-import { Enlace, TituloSeccion, claseBoton, retrasoEscalon } from "./Piezas";
+import { Enlace, claseBoton, retrasoEscalon } from "./Piezas";
+import { EncabezadoBandeja } from "./Bandeja";
 import { Seccion } from "./Secciones";
 import { pareceInvestigacion } from "@/lib/investigar";
 
@@ -173,7 +174,8 @@ export function TareasVista({
 
   return (
     <Seccion>
-      <TituloSeccion titulo="Rutinas" texto="Lo que Atendel hace solo, a su hora. Cuando toca, lo hace y te deja el resultado en tu Bandeja." />
+      {/* Tareas › Programadas (17 dic): el mismo encabezado de Tareas, con sus cuatro pestañas */}
+      <EncabezadoBandeja base={`${base}?vista=pendientes`} activa="programadas" />
       {resumen}
 
       <section className="pc-tareas__pide" aria-label="Pídeselas a Atendel">
@@ -311,7 +313,7 @@ export function TareasVista({
               {t.ultima ? (
                 <p className="pc-tareas__ultima">
                   Última vez ({cuandoEnPalabras(t.ultima, t.zona)}): {t.ultimo_resultado ?? "hecha."}{" "}
-                  <Enlace href={`${base}?vista=pendientes&tab=revisar`}>Ver en tu Bandeja</Enlace>
+                  <Enlace href={`${base}?vista=pendientes&tab=revisar`}>Ver en Tareas</Enlace>
                 </p>
               ) : null}
             </li>

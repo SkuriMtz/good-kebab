@@ -232,6 +232,13 @@ const ESCONDIDAS = new Set([
   "equipo:Agenda por persona",
 ]);
 const OPCIONES: Opcion[] = TODAS_LAS_OPCIONES.filter((o) => !ESCONDIDAS.has(`${o.parte}:${o.titulo}`)).map((o) => ({ ...o, parte: UNIDAS[o.parte] ?? o.parte }));
+/** Lo de Tu negocio, arriba de Ajustes: llevan a su pestaña (Apps ya está como «Integraciones»). */
+const NEGOCIO_EN_AJUSTES: { id: string; etiqueta: string; icono: NombreIcono; href: (negocio: string) => string }[] = [
+  { id: "perfil", etiqueta: "Perfil del negocio", icono: "documento", href: (n) => `${n}&tab=perfil` },
+  { id: "reglas", etiqueta: "Reglas", icono: "escudo", href: (n) => `${n}&tab=reglas` },
+  { id: "como-va", etiqueta: "Cómo va", icono: "grafica", href: (n) => `${n}&tab=como-va` },
+  { id: "equipo", etiqueta: "Tu equipo", icono: "agentes", href: (n) => n.replace("vista=negocio", "vista=equipo") },
+];
 const PARTES: Parte[] = [
   { id: "cuenta", etiqueta: "Cuenta", icono: "persona", claves: "perfil nombre apodo como te dice correo zona horaria sesion salir negocio dedica", grupo: 0, sub: "Tu perfil, tu zona horaria y tu sesión." },
   { id: "plan", etiqueta: "Facturación", icono: "facturacion", claves: "plan max one free pago tarjeta facturas cfdi rfc sat regimen", grupo: 0, sub: "Tu plan, la forma de pago y tus datos para el CFDI." },
@@ -1395,7 +1402,7 @@ export function VentanaAjustes({
           </Fila>
           <Fila
             titulo="En WhatsApp y tus apps"
-            texto="Aura contesta sola lo que marcaste como «Automático» en Autonomía, siempre con tus Reglas. Lo demás te lo deja en tu Bandeja para aprobar. Nunca dice que algo salió si no salió."
+            texto="Aura contesta sola lo que marcaste como «Automático» en Autonomía, siempre con tus Reglas. Lo demás te lo deja en Tareas para aprobar. Nunca dice que algo salió si no salió."
           >
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
               Autonomía
@@ -1429,7 +1436,7 @@ export function VentanaAjustes({
         <Grupo titulo="Cuando no estás">
           <Fila
             titulo="Que Atendel trabaje aunque no estés"
-            texto="Cada día, a la hora que elijas, revisa todo; además contesta tu WhatsApp, revisa tu correo cada 10 minutos y te deja en tu Bandeja lo que encontró y el plan del día. Lo que es para un cliente sigue lo que elijas abajo. Tiene su propio límite, aparte del chat."
+            texto="Cada día, a la hora que elijas, revisa todo; además contesta tu WhatsApp, revisa tu correo cada 10 minutos y te deja en Tareas lo que encontró y el plan del día. Lo que es para un cliente sigue lo que elijas abajo. Tiene su propio límite, aparte del chat."
           >
             <Interruptor
               etiqueta="Que Atendel trabaje aunque no estés"
@@ -2165,7 +2172,7 @@ export function VentanaAjustes({
           <button type="button" className="pc-icono pc-aj__atras" onClick={() => setPantalla("lista")} aria-label="Regresar a Ajustes">
             <Icono nombre="chevron-izquierda" tam={20} />
           </button>
-          <span className="pc-aj__nombre-ajustes">Ajustes</span>
+          <span className="pc-aj__nombre-ajustes">Tu negocio y ajustes</span>
           <span className="pc-aj__nombre-parte">{parte.etiqueta}</span>
           {textoEstado ? (
             <span className="pc-aj__estado" data-error={typeof estado === "object" ? "" : undefined} aria-live="polite">
@@ -2190,6 +2197,24 @@ export function VentanaAjustes({
             <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar" aria-label="Buscar en Ajustes" />
           </label>
           <ul className="pc-aj__lista">
+            {/* Arriba, lo de Tu negocio (17 dic: el engrane es «Tu negocio y ajustes»); al buscar, solo Ajustes */}
+            {!busqueda.trim() ? (
+              <>
+                <li className="pc-aj__seccion-buscar">Tu negocio</li>
+                {NEGOCIO_EN_AJUSTES.map((n, i) => (
+                  <li key={n.id} data-inicio={i === 0 ? "" : undefined} data-fin={i === NEGOCIO_EN_AJUSTES.length - 1 ? "" : undefined}>
+                    <Enlace href={n.href(datos.hrefs.negocio)} className="pc-aj__parte">
+                      <Icono nombre={n.icono} tam={18} />
+                      {n.etiqueta}
+                      <Icono nombre="chevron-derecha" tam={16} className="pc-aj__flecha" />
+                    </Enlace>
+                  </li>
+                ))}
+                <li className="pc-aj__seccion-buscar" data-corte="">
+                  Ajustes
+                </li>
+              </>
+            ) : null}
             {partes.map((p, i) => (
               <li
                 key={p.id}

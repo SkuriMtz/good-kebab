@@ -27,7 +27,7 @@ import { queHaceAlEscribir } from "@/lib/conexiones/permisos-google";
 import type { IdApp } from "@/lib/nucleo-tipos";
 import "./panel.css";
 
-export type IdSeccion = "tablero" | "apps" | "inicio" | "chat" | "equipo" | "agentes" | "oficina" | "tareas" | "pendientes" | "citas" | "negocio" | "estadisticas" | "ajustes" | "correo";
+export type IdSeccion = "tablero" | "apps" | "inicio" | "chat" | "equipo" | "agentes" | "oficina" | "tareas" | "pendientes" | "citas" | "clientes" | "negocio" | "estadisticas" | "ajustes" | "correo";
 /** Una conversación del menú. `campo`: de dónde sale su nombre (el tema de un grupo o el título), para cambiarlo. */
 /** El id de algo que requiere tu aprobación (?aprobar=<id>). */
 const ID_ACCION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,7 +50,7 @@ type Props = {
   activa: IdSeccion;
   /** La conversación abierta (se marca en Fijados o Recientes). */
   chatActual?: string | null;
-  hrefs: { inicio: string; equipo: string; tareas: string; pendientes: string; citas: string; negocio: string; estadisticas: string; ajustes: string; oficina?: string; correo?: string; apps?: string };
+  hrefs: { inicio: string; equipo: string; tareas: string; pendientes: string; citas: string; negocio: string; estadisticas: string; ajustes: string; oficina?: string; correo?: string; apps?: string; /** Clientes: la ficha de cada cliente (17 dic). */ clientes?: string };
   /** Lo que Atendel dejó para revisar (Bandeja > Para revisar; se suma al número de la Bandeja). */
   porRevisar?: number | null;
   /** Lo que espera algo de ti (null: no se pudo leer). */
@@ -89,7 +89,8 @@ const CLAVE_TAB = "atendel-panel-info-tab";
 const CELULAR = "(max-width: 859px)";
 /** Los escritorios: la sección donde trabaja cada empleado (se llega desde «Tu equipo»). Agenda y
  *  Correo ya son secciones del menú. */
-const ESCRITORIO: Partial<Record<IdSeccion, IdAgente>> = { tareas: "iris" };
+// Las Rutinas (?vista=tareas) ya no son el escritorio de Mira: son Tareas › Programadas (17 dic)
+const ESCRITORIO: Partial<Record<IdSeccion, IdAgente>> = {};
 /** Lo que vive dentro de «Tu negocio». */
 const DE_NEGOCIO: IdSeccion[] = ["negocio", "apps", "estadisticas"];
 
@@ -472,12 +473,14 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   // El número de la Bandeja es solo «Para aprobar»; lo nuevo por revisar se marca con un punto
   const enBandeja = pendientes ?? 0;
   const seccion: IdSeccion = deQuien ? "equipo" : DE_NEGOCIO.includes(activa) ? "negocio" : activa;
+  /** Tareas (17 dic): Por aprobar, Para revisar, Programadas (las Rutinas) y Hecho. */
+  const enTareas = seccion === "pendientes" || seccion === "tareas";
   const item = (id: IdSeccion, etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode, alTocar?: () => void) => (
     <Enlace
       href={href}
       className="pc-menu__item"
       // «Nuevo chat» es una acción, no un lugar: no se marca como la sección donde estás
-      aria-current={seccion === id && id !== "inicio" ? "page" : undefined}
+      aria-current={(id === "pendientes" ? enTareas : seccion === id) && id !== "inicio" ? "page" : undefined}
       title={oculto ? etiqueta : undefined}
       onClick={alTocar}
     >
@@ -488,8 +491,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   );
 
   /** Una pestaña de la barra de abajo del celular. «Chat» es el lugar donde platicas (Hoy y tus conversaciones). */
-  const pestaña = (id: "chat" | "pendientes" | "citas" | "correo" | "negocio", etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => {
-    const aqui = id === "chat" ? seccion === "inicio" || seccion === "chat" : seccion === id;
+  const pestaña = (id: "chat" | "citas" | "clientes" | "pendientes", etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => {
+    const aqui = id === "chat" ? seccion === "inicio" || seccion === "chat" : id === "pendientes" ? enTareas : seccion === id;
     return (
       <Enlace href={href} className="pc-abajo__tab" aria-current={aqui ? "page" : undefined}>
         <Icono nombre={icono} tam={21} />
@@ -546,17 +549,6 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
                 <Icono nombre="mas" tam={20} />
               </Enlace>
             </div>
-            <button
-              type="button"
-              className="pc-menu__movil-buscar"
-              onClick={() => {
-                setCajon(false);
-                setBuscar({ instantaneo: false });
-              }}
-            >
-              <Icono nombre="buscar" tam={18} />
-              Buscar
-            </button>
           </div>
           {/* Como Claude: el botón del menú a la izquierda y el nombre en serif (la marca va en el saludo) */}
           <div className="pc-menu__cabeza">
@@ -592,14 +584,16 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           </div>
 
           <nav className="pc-menu__nav" aria-label="Secciones">
-            {/* Las 5 secciones: Atendel (el chat, con «Hoy» debajo), Bandeja (un solo número: lo que espera
-                tu aprobación y lo que hay que revisar), Agenda, Correo y Tu negocio. Tu equipo y Tareas se ven desde
-                «Hoy»; Estadísticas y Apps son parte de Tu negocio. Abajo, tus pláticas */}
+            {/* Las secciones (17 dic, las eligió el dueño): Nuevo chat, Agenda, Clientes y Tareas (Por aprobar,
+                Para revisar, Programadas y Hecho; el número es lo que espera tu aprobación). Tu negocio va en el
+                engrane del pie («Tu negocio y ajustes»); Buscar sigue con ⌘K. Abajo, tus pláticas */}
             {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
+            {item("citas", "Agenda", "calendario", hrefs.citas)}
+            {item("clientes", "Clientes", "clientes", hrefs.clientes ?? "/panel?vista=clientes")}
             {item(
               "pendientes",
-              "Bandeja",
-              "bandeja",
+              "Tareas",
+              "check-circulo",
               hrefs.pendientes,
               enBandeja ? (
                 <span className="pc-menu__cuenta" aria-label={`${enBandeja} por aprobar${porRevisar ? "; hay algo nuevo por revisar" : ""}`}>
@@ -609,16 +603,6 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
                 <span className="pc-menu__punto" role="img" aria-label="Hay algo nuevo por revisar" />
               ) : null,
             )}
-            {item("citas", "Agenda", "calendario", hrefs.citas)}
-            {item("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}
-            {item("negocio", "Tu negocio", "negocio", hrefs.negocio)}
-            <button type="button" className="pc-menu__item pc-menu__buscar" onClick={() => setBuscar({ instantaneo: false })} aria-keyshortcuts="Meta+K Control+K" title={oculto ? "Buscar (⌘K)" : undefined}>
-              <Icono nombre="buscar" tam={20} />
-              <span className="pc-menu__item-texto">Buscar</span>
-              <kbd className="pc-menu__atajo" aria-hidden="true">
-                ⌘K
-              </kbd>
-            </button>
           </nav>
 
           <div className="pc-menu__listas">
@@ -628,7 +612,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           {aviso ? <div className="pc-aviso-demo">{aviso}</div> : null}
           <div className="pc-menu__pie">
             <MenuCuenta usuario={usuario} elementos={[{ id: "ajustes", etiqueta: "Ajustes", icono: "ajustes", alElegir: () => abrirAjustes(null) }, { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", alElegir: () => abrirAjustes("ayuda") }, { id: "sitio", etiqueta: "Conoce Atendel", icono: "flecha-arriba-derecha", alElegir: () => routerAjustes.push("/conoce") }, ...cuenta]} />
-            <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
+            <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Tu negocio y ajustes" title="Tu negocio y ajustes" aria-haspopup="dialog">
               <Icono nombre="ajustes" tam={20} />
             </button>
           </div>
@@ -716,10 +700,12 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
       <div className="pc-abajo">
         <nav className="pc-abajo__tabs" aria-label="Secciones">
           {pestaña("chat", "Chat", "mensaje", hrefs.inicio)}
+          {pestaña("citas", "Agenda", "calendario", hrefs.citas)}
+          {pestaña("clientes", "Clientes", "clientes", hrefs.clientes ?? "/panel?vista=clientes")}
           {pestaña(
             "pendientes",
-            "Bandeja",
-            "bandeja",
+            "Tareas",
+            "check-circulo",
             hrefs.pendientes,
             enBandeja ? (
               <span className="pc-abajo__cuenta" aria-label={`${enBandeja} por aprobar${porRevisar ? "; hay algo nuevo por revisar" : ""}`}>
@@ -729,11 +715,8 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
               <span className="pc-abajo__punto" role="img" aria-label="Hay algo nuevo por revisar" />
             ) : null,
           )}
-          {pestaña("citas", "Agenda", "calendario", hrefs.citas)}
-          {pestaña("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}
-          {pestaña("negocio", "Tu negocio", "negocio", hrefs.negocio)}
         </nav>
-        <button type="button" className="pc-abajo__ajustes" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
+        <button type="button" className="pc-abajo__ajustes" onClick={() => abrirAjustes(null)} aria-label="Tu negocio y ajustes" title="Tu negocio y ajustes" aria-haspopup="dialog">
           <Icono nombre="controles" tam={22} />
         </button>
       </div>

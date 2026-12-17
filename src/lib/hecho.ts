@@ -1,5 +1,6 @@
 import { esIdAgente, type IdAgente } from "./agentes";
 import { nombreRemitente } from "@/components/panel/remitente";
+import { verEn } from "./ver-en";
 
 /**
  * HECHO: lo que el equipo ya terminó. En /panel sale de datos de verdad:
@@ -23,6 +24,8 @@ export type ItemHecho = {
   archivo?: string;
   archivoHref?: string;
   href?: string;
+  /** «Ver en…»: el lugar de la app de verdad donde quedó (solo dominios de la lista de ver-en.ts). */
+  externo?: { href: string; app: string };
 };
 
 type Msj = { conversacion_id: string; rol: string; contenido: string; agente: string | null; creado_en: string };
@@ -31,6 +34,19 @@ type Resumen = { id: string; remitente: string | null; asunto: string | null; cr
 type Archivo = { id: string; nombre: string; agente: string | null; conversacion_id: string | null; creado_en: string; revision?: string | null };
 /** Lo que hicieron por su cuenta (tabla trabajos) y ya revisaste en Bandeja › Para revisar. */
 type Trabajo = { id: string; agente: string | null; titulo: string; revisado_en: string | null; creado_en: string };
+/** Lo que Atendel hizo en tus apps (tabla acciones, estado «hecha»). */
+type Accion = { id: string; app: string; args: unknown; resumen: string; resultado: string | null; origen: string; conversacion_id: string | null; creado_en: string; resuelto_en: string | null };
+
+/** Quién lo hizo, por la app (la tabla no guarda el agente). */
+function agenteDeApp(app: string, origen: string): IdAgente {
+  if (origen === "whatsapp" || app === "whatsapp_business" || /calendar|acuity|calendly|simplybook/.test(app)) return "lola";
+  if (app === "gmail" || app.startsWith("outlook")) return "clara";
+  if (/crm|hubspot|pipedrive|kommo|mailchimp|contacts/.test(app)) return "victor";
+  return "iris";
+}
+
+const sinEnlaces = (t: string) => t.slice(0, 2000).replace(/https?:\/\/[^\s)]{1,800}/g, "").replace(/\b(Link|Enlace):\s*$/i, "");
+
 type Envio = { id: string; agente: string | null; destinatarios: unknown; estado: string; creado_en: string; resuelto_en: string | null; archivos?: { nombre?: string } | { nombre?: string }[] | null };
 
 /** Una línea legible: sin marcas de formato, sin saltos y recortada. */
@@ -48,8 +64,19 @@ function linea(texto: string, max: number) {
   return limpio.length > max ? `${limpio.slice(0, max - 1).trimEnd()}…` : limpio;
 }
 
-export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: Resumen[], archivos: Archivo[] = [], envios: Envio[] = [], trabajos: Trabajo[] = []): ItemHecho[] {
+export function armarHecho(
+  mensajes: Msj[],
+  conversaciones: Conv[],
+  resumenes: Resumen[],
+  archivos: Archivo[] = [],
+  envios: Envio[] = [],
+  trabajos: Trabajo[] = [],
+  acciones: Accion[] = [],
+): ItemHecho[] {
   const usados = new Set<string>();
+  /** «Ver en…» de cada acción hecha (las que no llevan a ningún lado, sin botón). */
+  const conEnlace = acciones.map((a) => ({ a, ver: verEn(a.app, a.args && typeof a.args === "object" ? (a.args as Record<string, unknown>) : {}, a.resultado) }));
+  const accionUsada = new Set<string>();
   const agenteDe = new Map(conversaciones.map((c) => [c.id, c.agente]));
   const porConv = new Map<string, Msj[]>();
   for (const m of mensajes) {
@@ -72,6 +99,8 @@ export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: R
       // El archivo que armó al contestar este pedido (misma conversación, entre el pedido y la respuesta)
       const arch = archivos.find((a) => !usados.has(a.id) && a.conversacion_id === conv && a.creado_en >= m.creado_en && a.creado_en <= resp.creado_en);
       if (arch) usados.add(arch.id);
+      const hecha = conEnlace.find((x) => x.ver && !accionUsada.has(x.a.id) && x.a.conversacion_id === conv && x.a.creado_en >= m.creado_en && x.a.creado_en <= resp.creado_en);
+      if (hecha) accionUsada.add(hecha.a.id);
       items.push({
         id: `m-${conv}-${i}`,
         en: resp.creado_en,
@@ -79,6 +108,7 @@ export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: R
         titulo: pedido,
         detalle: linea(resp.contenido, 170),
         href: `/panel?c=${encodeURIComponent(conv)}`,
+        ...(hecha?.ver ? { externo: hecha.ver, apps: [hecha.a.app] } : {}),
         ...(arch ? { archivo: arch.nombre, archivoHref: `/api/archivos/${arch.id}`, ...(arch.revision === "aprobado" ? { aprobado: true } : {}) } : {}),
       });
     });
@@ -113,6 +143,21 @@ export function armarHecho(mensajes: Msj[], conversaciones: Conv[], resumenes: R
   for (const r of resumenes) {
     const quien = nombreRemitente(r.remitente);
     items.push({ id: `r-${r.id}`, en: r.creado_en, agente: "clara", titulo: `Resumió el correo de ${quien}`, detalle: r.asunto || "(sin asunto)", apps: ["gmail"], href: `/panel?vista=correo&de=${encodeURIComponent(quien)}` });
+  }
+  // Lo que hizo en tus apps y no quedó junto a un pedido del chat (por su cuenta, por WhatsApp, en tus Rutinas)
+  for (const { a, ver } of conEnlace) {
+    if (accionUsada.has(a.id)) continue;
+    const detalle = a.resultado ? linea(sinEnlaces(a.resultado), 170) : "";
+    items.push({
+      id: `x-${a.id}`,
+      en: a.resuelto_en ?? a.creado_en,
+      agente: agenteDeApp(a.app, a.origen),
+      titulo: linea(a.resumen, 120) || "Lo hizo en tus apps",
+      ...(detalle ? { detalle } : {}),
+      apps: [a.app],
+      ...(ver ? { externo: ver } : {}),
+      ...(a.conversacion_id ? { href: `/panel?c=${encodeURIComponent(a.conversacion_id)}` } : {}),
+    });
   }
   return items.sort((a, b) => b.en.localeCompare(a.en)).slice(0, 80);
 }

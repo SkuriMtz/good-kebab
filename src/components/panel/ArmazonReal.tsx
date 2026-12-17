@@ -54,7 +54,7 @@ export type DatosArmazonReal = {
 };
 
 /** Las secciones de /panel que viven en ?vista= (todas son la misma página). */
-const VISTAS = ["chat", "equipo", "oficina", "tareas", "pendientes", "hecho", "citas", "negocio", "estadisticas", "actividad", "correo", "ajustes"];
+const VISTAS = ["chat", "equipo", "oficina", "tareas", "pendientes", "hecho", "citas", "clientes", "negocio", "estadisticas", "actividad", "correo", "ajustes"];
 
 
 /** La clave de una dirección del panel para la transición entre vistas ("/panel?pendientes"). */
@@ -253,11 +253,12 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
   const indice: ResultadoBusqueda[] = [
     { id: "s-inicio", grupo: "Secciones", titulo: "Chat con Atendel", detalle: "Platica con Atendel y pídele cosas", icono: "documento", claves: "chat nueva conversacion pedir escribir", href: "/panel?vista=chat" },
     { id: "s-equipo", grupo: "Secciones", titulo: "Tu equipo", detalle: "Aura, Altair, Rigel y Mira: qué hace cada uno", icono: "usuarios", claves: "equipo empleados agentes aura altair rigel mira trabajando", href: "/panel?vista=equipo" },
-    { id: "s-tareas", grupo: "Secciones", titulo: "Rutinas", detalle: "Lo que Atendel hace solo, a su hora", icono: "reloj", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio", href: "/panel?vista=tareas" },
-    { id: "s-pendientes", grupo: "Secciones", titulo: "Bandeja · Para aprobar", detalle: "Lo que requiere tu aprobación", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/panel?vista=pendientes" },
-    { id: "s-oficina", grupo: "Secciones", titulo: "Bandeja · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/panel?vista=pendientes&tab=revisar" },
-    { id: "s-hecho", grupo: "Secciones", titulo: "Bandeja · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/panel?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
+    { id: "s-tareas", grupo: "Secciones", titulo: "Tareas · Programadas", detalle: "Tus rutinas: lo que Atendel hace solo, a su hora", icono: "reloj", claves: "rutinas tareas automatizaciones programar cada semana mes recordatorio", href: "/panel?vista=tareas" },
+    { id: "s-pendientes", grupo: "Secciones", titulo: "Tareas · Por aprobar", detalle: "Lo que requiere tu aprobación", icono: "bandeja", claves: "necesita tu ok aprobar pendientes visto bueno", href: "/panel?vista=pendientes" },
+    { id: "s-oficina", grupo: "Secciones", titulo: "Tareas · Para revisar", detalle: "La revisión del día, archivos e informes", icono: "documento", claves: "oficina archivos excel presentacion informe reporte revisar", href: "/panel?vista=pendientes&tab=revisar" },
+    { id: "s-hecho", grupo: "Secciones", titulo: "Tareas · Hecho", detalle: "Lo que Atendel ya terminó", icono: "check-doble", href: "/panel?vista=pendientes&tab=hecho", claves: "terminado listo historial tareas trabajos excel" },
     { id: "s-citas", grupo: "Secciones", titulo: "Agenda", detalle: "Tus citas", icono: "calendario", claves: "citas calendario agenda", href: "/panel?vista=citas" },
+    { id: "s-clientes", grupo: "Secciones", titulo: "Clientes", detalle: "La ficha de cada cliente: cada cuánto viene y a quién traer de vuelta", icono: "clientes", claves: "clientes pacientes ficha visitas traer de vuelta te extrañamos whatsapp", href: "/panel?vista=clientes" },
     { id: "s-negocio", grupo: "Secciones", titulo: "Tu negocio", detalle: "Perfil, documentos y apps conectadas", icono: "negocio", claves: "perfil documentos apps gmail calendar drive conectar subir", href: "/panel?vista=negocio" },
     { id: "s-estadisticas", grupo: "Secciones", titulo: "Estadísticas", detalle: "Cómo va tu negocio", icono: "grafica", href: "/panel?vista=estadisticas" },
     { id: "s-correo", grupo: "Secciones", titulo: "Correo", detalle: "Tu Gmail y lo que ya se leyó", icono: "correo", href: "/panel?vista=correo" },
@@ -339,6 +340,7 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
           tareas: "/panel?vista=tareas",
           pendientes: "/panel?vista=pendientes",
           citas: "/panel?vista=citas",
+          clientes: "/panel?vista=clientes",
           negocio: "/panel?vista=negocio",
           estadisticas: "/panel?vista=estadisticas",
           ajustes: "/panel?vista=ajustes",

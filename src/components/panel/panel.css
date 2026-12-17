@@ -12418,3 +12418,245 @@ a.pc-correo__accion:hover {
   }
 }
 
+
+/* =====================================================================
+   55. CLIENTES (Clientes.tsx, 17 dic): la ficha de cada cliente. En la
+   compu, la lista a la izquierda y la ficha a la derecha; en el celular,
+   la lista y, al tocar, la ficha con «‹ Clientes».
+   ===================================================================== */
+.pc-clientes {
+  display: grid;
+  gap: 24px;
+}
+.pc-clientes__izq {
+  min-width: 0;
+}
+.pc-clientes__lista {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pc .pc-cli {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--pc-borde-suave);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc .pc-cli:hover {
+    background: var(--pc-hover);
+  }
+}
+.pc .pc-cli:focus-visible {
+  outline: 2px solid var(--pc-foco);
+  outline-offset: -2px;
+}
+.pc-cli__ini {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--pc-borde-suave);
+  border-radius: 50%;
+  background: var(--pc-superficie);
+  color: var(--pc-texto-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.pc-cli__textos {
+  flex: 1;
+  min-width: 0;
+}
+.pc-cli__nombre,
+.pc-cli__linea {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-cli__nombre {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pc-cli__linea {
+  color: var(--pc-texto-2);
+  font-size: 13.5px;
+}
+.pc-cli__estado {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  color: var(--pc-texto-2);
+  font-size: 12.5px;
+}
+.pc-cli__estado::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pc-exito);
+}
+.pc-cli__estado[data-estado="traer_de_vuelta"]::before {
+  background: var(--pc-atencion);
+}
+.pc-cli__estado[data-estado="nuevo"]::before {
+  background: var(--pc-enlace);
+}
+.pc-clientes__nada {
+  margin: 16px 8px;
+  color: var(--pc-texto-2);
+}
+.pc-ficha {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.pc .pc-ficha__volver {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  padding: 6px 10px 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--pc-enlace);
+  font: inherit;
+  cursor: pointer;
+}
+.pc-ficha__nombre {
+  margin: 0;
+  font: 600 24px/1.2 var(--pc-serif);
+  text-wrap: balance;
+}
+.pc-ficha__sub {
+  margin: 4px 0 0;
+  color: var(--pc-texto-2);
+  font-size: 14px;
+}
+.pc-ficha__bloque {
+  padding: 14px 16px;
+  border: 1px solid var(--pc-borde-suave);
+  border-radius: 16px;
+  background: var(--pc-tarjeta);
+}
+.pc-ficha__proxima {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--pc-texto);
+}
+.pc-ficha__proxima > svg {
+  flex: none;
+  color: var(--pc-enlace);
+}
+.pc-ficha__proxima small {
+  display: block;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+}
+.pc-ficha__titulo {
+  margin: 0 0 6px;
+  color: var(--pc-texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pc-ficha__texto {
+  margin: 0;
+  font-size: 15px;
+}
+.pc-ficha__visitas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pc-ficha__visita {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 15px;
+}
+.pc-ficha__visita .cifras {
+  color: var(--pc-texto-2);
+}
+.pc-ficha__total {
+  margin: 6px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--pc-borde-suave);
+  font-weight: 600;
+}
+.pc-ficha__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pc-ficha__wa img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 1100px) {
+  .pc-clientes {
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+}
+@media (max-width: 1099px) {
+  .pc-clientes[data-viendo] .pc-clientes__izq,
+  .pc-clientes:not([data-viendo]) .pc-ficha {
+    display: none;
+  }
+  .pc .pc-ficha__volver {
+    display: inline-flex;
+  }
+}
+
+/* ---------- 56. «Ver en…» en Tareas › Hecho (17 dic): el botón con el logo de la app de verdad ---------- */
+.pc .pc-hecho__ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 6px 11px 6px 9px;
+  border: 1px solid var(--pc-borde);
+  border-radius: 12px;
+  background: var(--pc-superficie);
+  color: var(--pc-texto);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--pc-micro) ease;
+}
+.pc .pc-hecho__ver img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.pc .pc-hecho__ver svg {
+  color: var(--pc-texto-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc .pc-hecho__ver:hover {
+    border-color: var(--pc-texto-2);
+  }
+}
+.pc .pc-hecho__ver:focus-visible {
+  outline: 2px solid var(--pc-foco);
+  outline-offset: 2px;
+}

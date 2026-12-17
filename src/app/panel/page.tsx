@@ -14,6 +14,8 @@ import { limpiarAjustes } from "@/lib/ajustes";
 import { TEMA_AVISOS } from "@/lib/avisos";
 import { armarHecho } from "@/lib/hecho";
 import { CitasReal, PendientesReal } from "@/components/panel/SeccionesReal";
+import { ClientesVista } from "@/components/panel/Clientes";
+import { cargarClientes } from "@/lib/clientes";
 import { TuNegocio } from "@/components/panel/negocio/TuNegocio";
 import { TuEquipo, escritoriosDe } from "@/components/panel/TuEquipo";
 import { cargarEquipo } from "@/lib/tu-equipo";
@@ -30,7 +32,7 @@ import { cargarNegocio } from "@/lib/estadisticas-negocio";
 import { cargarPendientes, correosFiltrados, negociosDe, opcionesPendientes } from "@/lib/pendientes";
 import { createClient } from "@/lib/supabase/server";
 import { clienteServicio } from "@/lib/supabase/servicio";
-import { cargarAgenda } from "@/lib/agenda";
+import { cargarAgenda, hoyEn } from "@/lib/agenda";
 import { whatsappListo } from "@/lib/envios/whatsapp";
 import { Chat, type Conversacion } from "./chat/Chat";
 import { Panel } from "./Panel";
@@ -77,31 +79,10 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   if (searchParams.vista === "correo") return <Panel conGmail={conGmail} de={texto(searchParams.de)} />;
 
   if (searchParams.vista === "tareas") {
+    // Tareas › Programadas (tus Rutinas). Sin el resumen de antes: Por aprobar y Hecho ya tienen su pestaña
     const ahora = Date.now();
-    const [{ data: filaAjustes }, cuentaTareas] = await Promise.all([
-      supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle(),
-      cargarCuenta(supabase, user.id),
-    ]);
-    const hoy = await cargarHoy(supabase, user.id, cuentaTareas, conGmail, ahora);
-    return (
-      <TareasVista
-        zona={limpiarAjustes(filaAjustes?.datos).zonaHoraria}
-        ahora={ahora}
-        base="/panel"
-        resumen={
-          <Hoy
-            teNecesita={hoy.teNecesita}
-            total={hoy.total}
-            hrefTeNecesita="/panel?vista=pendientes"
-            viene={hoy.viene}
-            hrefPiloto="/panel?vista=tareas"
-            hrefCitas="/panel?vista=citas"
-            hecho={hoy.hecho}
-            hrefHecho="/panel?vista=hecho"
-          />
-        }
-      />
-    );
+    const { data: filaAjustes } = await supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle();
+    return <TareasVista zona={limpiarAjustes(filaAjustes?.datos).zonaHoraria} ahora={ahora} base="/panel" />;
   }
 
   // La Oficina ahora es Bandeja > Para revisar: los enlaces viejos (y los avisos ya mandados) llevan ahí
@@ -176,7 +157,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   if (searchParams.vista === "hecho" || (searchParams.vista === "pendientes" && searchParams.tab === "hecho")) {
     // Lo que el equipo ya terminó: cada pedido con respuesta y los correos que Altair resumió
     const ids = await negociosDe(supabase, user.id);
-    const [{ data: msjs }, { data: convs }, { data: res }, { data: archivos }, { data: envios }, { data: trabajos }] = await Promise.all([
+    const [{ data: msjs }, { data: convs }, { data: res }, { data: archivos }, { data: envios }, { data: trabajos }, { data: acciones }] = await Promise.all([
       supabase.from("mensajes").select("conversacion_id, rol, contenido, agente, creado_en").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(400),
       supabase.from("conversaciones").select("id, agente").eq("owner_id", user.id).order("actualizado_en", { ascending: false }).limit(200),
       supabase.from("resumenes_correo").select("id, remitente, asunto, creado_en").in("negocio_id", ids).order("creado_en", { ascending: false }).limit(30),
@@ -185,8 +166,10 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
       supabase.from("envios").select("id, agente, destinatarios, estado, creado_en, resuelto_en, archivos(nombre)").eq("owner_id", user.id).in("estado", ["aprobado", "enviado"]).order("creado_en", { ascending: false }).limit(40),
       // Lo que hicieron por su cuenta y ya revisaste (Para revisar › Abrir)
       supabase.from("trabajos").select("id, agente, titulo, revisado_en, creado_en").eq("owner_id", user.id).eq("revision", "aprobado").order("creado_en", { ascending: false }).limit(30),
+      // Lo que hizo en tus apps (con «Ver en…» la app de verdad)
+      supabase.from("acciones").select("id, app, args, resumen, resultado, origen, conversacion_id, creado_en, resuelto_en").eq("owner_id", user.id).eq("estado", "hecha").order("creado_en", { ascending: false }).limit(60),
     ]);
-    return <Hecho items={armarHecho(msjs ?? [], convs ?? [], res ?? [], archivos ?? [], envios ?? [], trabajos ?? [])} ahora={Date.now()} base="/panel?vista=pendientes" />;
+    return <Hecho items={armarHecho(msjs ?? [], convs ?? [], res ?? [], archivos ?? [], envios ?? [], trabajos ?? [], acciones ?? [])} ahora={Date.now()} base="/panel?vista=pendientes" />;
   }
 
   if (searchParams.vista === "actividad") {
@@ -268,6 +251,14 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     ]);
     const datos = admin ? await cargarAgenda(admin, user.id, { zona: limpiarAjustes(filaAjustes?.datos).zonaHoraria, dia: texto(searchParams.dia, 10), de }) : null;
     return <CitasReal conLola={cuenta.activos.includes("lola")} conWhatsapp={(numeros ?? 0) > 0} datos={datos} de={de} estado={texto(searchParams.estado, 20)} />;
+  }
+
+  if (searchParams.vista === "clientes") {
+    // La ficha de cada cliente (tablas del servidor: se leen por tu owner_id). Su plática, en tu WhatsApp
+    const admin = clienteServicio();
+    const { data: filaAjustes } = await supabase.from("ajustes_cuenta").select("datos").eq("owner_id", user.id).maybeSingle();
+    const clientes = admin ? await cargarClientes(admin, user.id) : null;
+    return <ClientesVista clientes={clientes} hoy={hoyEn(limpiarAjustes(filaAjustes?.datos).zonaHoraria)} />;
   }
 
   if (searchParams.vista === "pendientes") {

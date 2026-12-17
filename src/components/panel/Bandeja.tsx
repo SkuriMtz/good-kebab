@@ -19,20 +19,20 @@ import { Desplegable, Enlace, TituloSeccion, Vacio, claseBoton, retrasoEscalon }
    El número de «Para aprobar» y el punto de «Para revisar» son los del menú.
    ===================================================================== */
 
-export type TabBandeja = "aprobar" | "revisar" | "hecho";
+export type TabBandeja = "aprobar" | "revisar" | "programadas" | "hecho";
 
 const cifra = (n: number) => (n > 99 ? "99+" : String(n));
 
-/** El título «Bandeja» y sus tres pestañas. `base`: la dirección de la Bandeja (/panel?vista=pendientes). */
+/** El título «Tareas» (antes Bandeja) y sus cuatro pestañas. `base`: su dirección (/panel?vista=pendientes). */
 export function EncabezadoBandeja({ base, activa }: { base: string; activa: TabBandeja }) {
   const { pendientes, porRevisar } = useContext(ContextoCuentas);
   return (
     <>
-      <TituloSeccion titulo="Bandeja" texto="Lo que tu equipo te dejó listo." />
-      <nav className="pc-pestanas" aria-label="Partes de la Bandeja">
+      <TituloSeccion titulo="Tareas" texto="Lo que tienes por aprobar, lo programado y lo que Atendel ya hizo." />
+      <nav className="pc-pestanas" aria-label="Partes de Tareas">
         <Enlace href={base} className="pc-pestanas__tab" aria-current={activa === "aprobar" ? "page" : undefined}>
           <Icono nombre="check-circulo" tam={16} />
-          Para aprobar
+          Por aprobar
           {pendientes ? (
             <span className="pc-pestanas__cuenta" aria-label={`${pendientes} por aprobar`}>
               {cifra(pendientes)}
@@ -43,6 +43,10 @@ export function EncabezadoBandeja({ base, activa }: { base: string; activa: TabB
           <Icono nombre="documento" tam={16} />
           Para revisar
           {porRevisar ? <span className="pc-pestanas__punto" role="img" aria-label="Hay algo nuevo por revisar" /> : null}
+        </Enlace>
+        <Enlace href={base.replace("vista=pendientes", "vista=tareas")} className="pc-pestanas__tab" aria-current={activa === "programadas" ? "page" : undefined}>
+          <Icono nombre="reloj" tam={16} />
+          Programadas
         </Enlace>
         <Enlace href={`${base}&tab=hecho`} className="pc-pestanas__tab" aria-current={activa === "hecho" ? "page" : undefined}>
           <Icono nombre="check-doble" tam={16} />

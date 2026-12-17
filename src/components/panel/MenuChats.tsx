@@ -106,7 +106,8 @@ export function SeccionesChats({
 
   return (
     <>
-      {avisos ? <ul className="pc-menu__chats pc-menu__chats--avisos">{fila(avisos)}</ul> : null}
+      {/* «Avisos de Atendel» ya no va en la lista (17 dic, lo quitó el dueño): lo que hizo está en Tareas › Hecho
+          y lo que te espera, en Tareas › Por aprobar. Su plática sigue abriéndose con ?avisos=1. */}
 
       {s.fijados.length ? (
         <ListaPlegable titulo="Fijados">
