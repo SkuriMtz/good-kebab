@@ -13,6 +13,7 @@ import { recordarCitas } from "@/lib/movimientos/recordar";
 import { revisarPagos } from "@/lib/movimientos/pagos";
 import { revisarEventos } from "@/lib/movimientos/eventos";
 import { vigilarCorreos } from "@/lib/vigilar-correos";
+import { revisarClientesDeTodos } from "@/lib/whatsapp/casos";
 import { pasarLimite, registrarEvento } from "@/lib/seguridad";
 
 /**
@@ -89,7 +90,13 @@ export async function POST(req: NextRequest) {
   // Los pagos que entran (cada 10 minutos, migración 0044): Stripe y Mercado Pago → aviso y tu hoja de pagos
   if (que === "pagos") {
     const r = await revisarPagos(admin, 40_000);
-    return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
+    // Capa 2: cada plática de WhatsApp como caso del cliente (CRM) y el seguimiento a lo cotizado
+    // (src/lib/whatsapp/casos.ts). Va aquí porque esta vuelta también es cada 10 minutos.
+    const clientes = await revisarClientesDeTodos(admin, Math.max(5_000, 200_000 - (Date.now() - empezo))).catch((e) => {
+      console.error("Clientes (casos y seguimiento) falló:", e instanceof Error ? e.message : e);
+      return { cuentas: 0, casos: 0, seguimientos: 0 };
+    });
+    return NextResponse.json({ ...r, clientes }, { headers: { "Cache-Control": "no-store" } });
   }
   // Lo que pasa en todas tus otras apps (cada 10 minutos, migración 0048): mensajes, preguntas, reseñas,
   // reservas, pedidos y formularios; Aura contesta y lo mueve a tus otras apps (src/lib/movimientos/eventos.ts)

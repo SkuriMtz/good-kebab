@@ -76,6 +76,25 @@ describe("Clientes", () => {
 
     // Todo se pidió con el dueño que entró
     expect(pedidos.every((p) => p.endsWith(":dueno-1"))).toBe(true);
-    expect(pedidos.length).toBe(3);
+    // Citas, quién escribió, los «te extrañamos» y los casos (CRM): todo con el dueño de la sesión
+    expect(pedidos.length).toBe(4);
+  });
+
+  it("cada plática guardada (CRM) aparece en su ficha, aunque nunca haya agendado", async () => {
+    const admin = falso({
+      clientes_casos: [
+        { telefono: "5215522223333", nombre: "Beto", que_trae: "Nissan Versa 2019", pidio: "Revisión por testigo de gasolina", quedo: "Se le cotizó la revisión", estado: "cotizado", monto: "450.00", abierto_en: hace(2), actualizado_en: hace(2), con_el_dueno_desde: null, resumen_dueno: null },
+        { telefono: "525522223333", nombre: "Beto", que_trae: null, pidio: "Afinación", quedo: "Se hizo", estado: "cerrado", monto: null, abierto_en: hace(60), actualizado_en: hace(59), con_el_dueno_desde: null, resumen_dueno: null },
+        { telefono: "525544445555", nombre: "Transportes Lima", que_trae: null, pidio: "Mantenimiento de 20 camionetas", quedo: null, estado: "con_el_dueno", monto: null, abierto_en: hace(1), actualizado_en: hace(1), con_el_dueno_desde: hace(1), resumen_dueno: "Empresa con 20 camionetas" },
+      ],
+    });
+    const fichas = (await cargarClientes(admin, "dueno-1", AHORA))!;
+    const beto = fichas.find((f) => f.telefono === "525522223333")!;
+    expect(beto.casos.map((c) => c.estado)).toEqual(["cotizado", "cerrado"]);
+    expect(beto.casos[0].monto).toBe(450);
+    expect(beto.queTrae).toBe("Nissan Versa 2019");
+    expect(beto.conElDueno).toBeNull();
+    const lima = fichas.find((f) => f.telefono === "525544445555")!;
+    expect(lima.conElDueno?.resumen).toBe("Empresa con 20 camionetas");
   });
 });

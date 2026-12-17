@@ -1,9 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icono } from "@/components/base/Iconos";
 import { LOGO_APP } from "@/lib/conexiones/logos";
-import type { EstadoCliente, FichaCliente, VisitaCliente } from "@/lib/clientes";
+import type { CasoFicha, EstadoCliente, FichaCliente, VisitaCliente } from "@/lib/clientes";
 import { Enlace, Pildoras, TituloSeccion, Vacio, claseBoton } from "./Piezas";
 import { Seccion } from "./Secciones";
 
@@ -49,6 +50,7 @@ function lineaDe(c: FichaCliente, hoy: string) {
   if (c.cadaDias) partes.push(`Viene ${cada(c.cadaDias)}`);
   if (c.proxima) partes.push(`próxima: ${fecha(c.proxima.dia, hoy)}, ${c.proxima.hora}`);
   else if (c.visitas[0]) partes.push(`última vez: ${fecha(c.visitas[0].dia, hoy)}`);
+  else if (c.casos[0]?.pidio) partes.push(c.casos[0].pidio);
   else partes.push("todavía no tiene citas");
   const texto = partes.join(" · ");
   return texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -152,8 +154,43 @@ function Visita({ v, hoy }: { v: VisitaCliente; hoy: string }) {
   );
 }
 
+/** Cómo quedó cada caso (capa 2, CRM), en palabras. */
+const ESTADO_CASO: Record<string, string> = { abierto: "Pendiente", cotizado: "Cotizado", agendado: "Agendado", cerrado: "Hecho", perdido: "No se hizo", con_el_dueno: "Lo ves tú" };
+const PESOS = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
+
+function Caso({ k, hoy }: { k: CasoFicha; hoy: string }) {
+  const quedo = [k.quedo, k.monto != null && !(k.quedo ?? "").includes("$") ? PESOS.format(k.monto) : ""].filter(Boolean).join(" · ");
+  return (
+    <li className="pc-ficha__visita">
+      <span>
+        {fecha(k.fecha.slice(0, 10), hoy)}
+        {k.pidio ? ` · ${k.pidio}` : ""}
+        {quedo ? <span className="pc-ficha__sub" style={{ display: "block" }}>{quedo}</span> : null}
+      </span>
+      <span className="cifras">{ESTADO_CASO[k.estado] ?? k.estado}</span>
+    </li>
+  );
+}
+
 function Ficha({ c, hoy, alVolver }: { c: FichaCliente; hoy: string; alVolver: () => void }) {
+  const router = useRouter();
+  const [regresando, setRegresando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
   const pregunta = `Cuéntame del cliente ${c.legible}: sus citas, cada cuánto viene y si hay que hacer algo.`;
+  /** Pase a humano: se lo regresas a Aura (vuelve a contestarle). */
+  async function regresarAAura() {
+    setRegresando(true);
+    setAviso(null);
+    try {
+      const r = await fetch("/api/clientes/aura", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ telefono: c.telefono }) });
+      const j = (await r.json().catch(() => null)) as { mensaje?: string; error?: string } | null;
+      setAviso(r.ok ? (j?.mensaje ?? "Listo.") : (j?.error ?? "No se pudo. Intenta de nuevo."));
+      if (r.ok) router.refresh();
+    } catch {
+      setAviso("Se cortó tu conexión y no sé si alcanzó a llegar. Cuando vuelva, revisa esta ficha.");
+    }
+    setRegresando(false);
+  }
   return (
     <article className="pc-ficha" aria-label={`Ficha de ${c.nombre ?? c.legible}`}>
       <button type="button" className="pc-ficha__volver" onClick={alVolver}>
@@ -167,6 +204,22 @@ function Ficha({ c, hoy, alVolver }: { c: FichaCliente; hoy: string; alVolver: (
           {c.desde ? `Cliente desde ${MES_ANIO.format(fechaDe(c.desde))}` : "Cliente"}
         </p>
       </header>
+
+      {c.conElDueno ? (
+        <section className="pc-ficha__bloque">
+          <h3 className="pc-ficha__titulo">Lo atiendes tú</h3>
+          <p className="pc-ficha__texto">
+            {c.conElDueno.resumen ?? "Aura te lo pasó para que lo decidas tú."} Mientras, Aura no le contesta: contéstale desde tu Bandeja o regrésaselo.
+          </p>
+        </section>
+      ) : null}
+
+      {c.queTrae ? (
+        <section className="pc-ficha__bloque">
+          <h3 className="pc-ficha__titulo">Qué trae</h3>
+          <p className="pc-ficha__texto">{c.queTrae}</p>
+        </section>
+      ) : null}
 
       {c.proxima ? (
         <section className="pc-ficha__bloque pc-ficha__proxima">
@@ -188,6 +241,17 @@ function Ficha({ c, hoy, alVolver }: { c: FichaCliente; hoy: string; alVolver: (
             {c.diasSinVenir !== null && !c.proxima ? `; lleva ${lapso(c.diasSinVenir)} sin venir.` : "."}
             {c.extranamosEn ? ` Le escribimos «te extrañamos» el ${fecha(c.extranamosEn.slice(0, 10), hoy)}.` : ""}
           </p>
+        </section>
+      ) : null}
+
+      {c.casos.length ? (
+        <section className="pc-ficha__bloque">
+          <h3 className="pc-ficha__titulo">Lo que ha pedido</h3>
+          <ul className="pc-ficha__visitas">
+            {c.casos.map((k) => (
+              <Caso key={k.fecha} k={k} hoy={hoy} />
+            ))}
+          </ul>
         </section>
       ) : null}
 
@@ -219,7 +283,17 @@ function Ficha({ c, hoy, alVolver }: { c: FichaCliente; hoy: string; alVolver: (
         <Enlace href={`/panel?vista=chat&pide=${encodeURIComponent(pregunta)}`} className={claseBoton("principal")}>
           Preguntarle a Atendel
         </Enlace>
+        {c.conElDueno ? (
+          <button type="button" className={claseBoton("borde")} disabled={regresando} onClick={regresarAAura}>
+            {regresando ? "Regresándoselo…" : "Que Aura lo vuelva a atender"}
+          </button>
+        ) : null}
       </div>
+      {aviso ? (
+        <p className="pc-ficha__texto" role="status">
+          {aviso}
+        </p>
+      ) : null}
     </article>
   );
 }

@@ -38,7 +38,7 @@ export function firmaValida(cuerpo: Buffer, firma: string | null): boolean {
  * `audioId`: si fue una nota de voz, su id en Meta (se pasa a texto antes de contestar).
  * `boton`: si tocó «Confirmo» o «Cambiar cita» en un recordatorio (y de qué cita, si el botón lo trae).
  */
-export type Entrante = { waId: string; de: string; nombre: string | null; texto: string; en: number; audioId?: string; boton?: string };
+export type Entrante = { waId: string; de: string; nombre: string | null; texto: string; en: number; audioId?: string; imagenId?: string; boton?: string };
 /** Cómo le fue a algo que se mandó: a quién (para), y si falló, por qué (error y su código de Meta). */
 export type EstadoSalida = { waId: string; estado: string; error: string | null; para: string | null; codigo: number | null };
 export type AvisoMeta = { phoneNumberId: string; mensajes: Entrante[]; estados: EstadoSalida[] };
@@ -140,8 +140,19 @@ export function leerAviso(payload: unknown): AvisoMeta[] {
         if (!NUMERO.test(de) || !waId || !texto) continue;
         const en = Number(x.timestamp) * 1000;
         const audioId = txt(x.type, 40) === "audio" ? txt(obj(x.audio).id, 40) : "";
+        // Capa 2 (visión): la foto se ve al contestar (src/lib/whatsapp/fotos.ts); aquí solo su id
+        const imagenId = txt(x.type, 40) === "image" ? txt(obj(x.image).id, 40) : "";
         const boton = botonDe(x);
-        mensajes.push({ waId, de, nombre: nombres.get(de) ?? null, texto, en: Number.isFinite(en) && en > 0 ? en : Date.now(), ...(ID_META.test(audioId) ? { audioId } : {}), ...(boton ? { boton } : {}) });
+        mensajes.push({
+          waId,
+          de,
+          nombre: nombres.get(de) ?? null,
+          texto,
+          en: Number.isFinite(en) && en > 0 ? en : Date.now(),
+          ...(ID_META.test(audioId) ? { audioId } : {}),
+          ...(ID_META.test(imagenId) ? { imagenId } : {}),
+          ...(boton ? { boton } : {}),
+        });
       }
       const estados: EstadoSalida[] = [];
       for (const s of lista(v.statuses).slice(0, 100)) {
@@ -171,9 +182,27 @@ const HOST_MEDIA = /^(?:[a-z0-9-]+\.)*(?:fbsbx\.com|facebook\.com|whatsapp\.net|
  * con el token del negocio). null si no se pudo o es muy grande. El audio no se guarda.
  */
 export async function bajarAudio(o: { token: string; audioId: string }): Promise<{ audio: Blob; tipo: string } | null> {
-  if (!ID_META.test(o.audioId)) return null;
+  const r = await bajarMedia({ token: o.token, id: o.audioId, max: MAX_AUDIO, tipos: /^audio\//, omision: "audio/ogg" });
+  return r ? { audio: new Blob([r.bytes], { type: r.tipo }), tipo: r.tipo } : null;
+}
+
+/** Hasta ~3.7 MB: así la foto cabe en lo que acepta la IA (5 MB ya en base64). */
+const MAX_FOTO = 3_700_000;
+/** Solo los formatos que la IA sabe ver. */
+const TIPOS_FOTO = /^image\/(jpeg|png|webp|gif)$/;
+
+/** Baja una foto del cliente (capa 2, visión). null si no se pudo, es muy grande o no es foto. No se guarda. */
+export async function bajarFoto(o: { token: string; imagenId: string }): Promise<{ base64: string; tipo: "image/jpeg" | "image/png" | "image/webp" | "image/gif" } | null> {
+  const r = await bajarMedia({ token: o.token, id: o.imagenId, max: MAX_FOTO, tipos: TIPOS_FOTO, omision: "" });
+  if (!r) return null;
+  return { base64: Buffer.from(r.bytes).toString("base64"), tipo: r.tipo as "image/jpeg" | "image/png" | "image/webp" | "image/gif" };
+}
+
+/** Lo que mandó el cliente (audio o foto), en dos pasos de Meta, solo de sus servidores y con tope. */
+async function bajarMedia(o: { token: string; id: string; max: number; tipos: RegExp; omision: string }): Promise<{ bytes: ArrayBuffer; tipo: string } | null> {
+  if (!ID_META.test(o.id)) return null;
   try {
-    const r = await fetch(`${GRAPH}/${o.audioId}?appsecret_proof=${prueba(o.token)}`, {
+    const r = await fetch(`${GRAPH}/${o.id}?appsecret_proof=${prueba(o.token)}`, {
       headers: { Authorization: `Bearer ${o.token}` },
       redirect: "manual",
       cache: "no-store",
@@ -182,8 +211,8 @@ export async function bajarAudio(o: { token: string; audioId: string }): Promise
     if (!r.ok) return null;
     const d = obj(await r.json().catch(() => ({})));
     const url = txt(d.url, 2000);
-    const tipo = txt(d.mime_type, 80).split(";")[0] || "audio/ogg";
-    if (Number(d.file_size) > MAX_AUDIO || !/^audio\//.test(tipo)) return null;
+    const tipo = (txt(d.mime_type, 80).split(";")[0] || o.omision).trim().toLowerCase();
+    if (Number(d.file_size) > o.max || !o.tipos.test(tipo)) return null;
     let u: URL;
     try {
       u = new URL(url);
@@ -194,8 +223,8 @@ export async function bajarAudio(o: { token: string; audioId: string }): Promise
     const a = await fetch(u, { headers: { Authorization: `Bearer ${o.token}` }, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15_000) });
     if (!a.ok) return null;
     const bytes = await a.arrayBuffer();
-    if (!bytes.byteLength || bytes.byteLength > MAX_AUDIO) return null;
-    return { audio: new Blob([bytes], { type: tipo }), tipo };
+    if (!bytes.byteLength || bytes.byteLength > o.max) return null;
+    return { bytes, tipo };
   } catch {
     return null;
   }

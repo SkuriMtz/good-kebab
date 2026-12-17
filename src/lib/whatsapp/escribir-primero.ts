@@ -24,7 +24,7 @@ import { BOTON_BAJA, NUMERO, crearPlantilla, estadoPlantilla, mandarPlantilla, t
  * - El aviso no lleva enlaces y la reseña solo enlaces de Google o Facebook.
  */
 
-export const TIPOS_ESCRIBIR = ["resena", "regreso", "aviso", "huecos", "extranamos"] as const;
+export const TIPOS_ESCRIBIR = ["resena", "regreso", "aviso", "huecos", "extranamos", "seguimiento"] as const;
 export type TipoEscribir = (typeof TIPOS_ESCRIBIR)[number];
 
 /** Las plantillas (Meta no deja que el texto empiece o termine con una variable). */
@@ -71,9 +71,25 @@ export const PLANTILLAS_CLIENTES: Record<TipoEscribir, DefPlantilla> = {
     maximos: [30, 60],
     baja: true,
   },
+  // Seguimiento a lo cotizado que se quedó en «lo pienso» (capa 2, src/lib/whatsapp/casos.ts)
+  seguimiento: {
+    nombre: "atendel_seguimiento",
+    categoria: "MARKETING",
+    cuerpo: "Hola {{1}}, en {{2}} seguimos pendientes de lo que platicamos. ¿Lo pudiste pensar? Si tienes dudas o quieres apartar, contéstanos por aquí.",
+    ejemplo: ["Ana", "Taller Hernández"],
+    maximos: [30, 60],
+    baja: true,
+  },
 };
 
-const NOMBRE_TIPO: Record<TipoEscribir, string> = { resena: "pedirle su reseña", regreso: "invitarlo a regresar", aviso: "mandarle un aviso", huecos: "ofrecerle un horario libre", extranamos: "decirle que lo extrañan e invitarlo a volver" };
+const NOMBRE_TIPO: Record<TipoEscribir, string> = {
+  resena: "pedirle su reseña",
+  regreso: "invitarlo a regresar",
+  aviso: "mandarle un aviso",
+  huecos: "ofrecerle un horario libre",
+  extranamos: "decirle que lo extrañan e invitarlo a volver",
+  seguimiento: "darle seguimiento a lo que se le cotizó",
+};
 const MAX_POR_ENVIO = 100;
 const ENVIOS_POR_DIA = 5;
 const DIAS_ENTRE_MENSAJES = 7;
@@ -255,7 +271,7 @@ export const whatsappClientes: Herramienta = {
 export const whatsappEscribirAClientes: Herramienta = {
   nombre: "whatsapp_escribir_a_clientes",
   descripcion:
-    "LE ESCRIBE PRIMERO por WhatsApp a clientes que ya le escribieron al negocio, con una plantilla aprobada por Meta: «resena» (pedirle su reseña; necesita el enlace de reseñas de Google o Facebook), «regreso» (invitarlo a agendar otra vez), «extranamos» (a quien dejó de venir: «te extrañamos», y se le busca un horario que le acomode), «aviso» (un aviso o promoción del dueño, sin enlaces, hasta 300 caracteres) o «huecos» (ofrecerle un horario libre; mensaje = cuándo, por ejemplo «mañana jueves a las 10:00 o a las 17:00», hasta 120 caracteres). A quienes pidieron no recibir mensajes nunca les llega, y a nadie más de uno de estos cada 7 días. Elige los números con whatsapp_clientes o usa todos: true. La primera vez Atendel le pide a Meta aprobar la plantilla (de minutos a un día).",
+    "LE ESCRIBE PRIMERO por WhatsApp a clientes que ya le escribieron al negocio, con una plantilla aprobada por Meta: «resena» (pedirle su reseña; necesita el enlace de reseñas de Google o Facebook), «regreso» (invitarlo a agendar otra vez), «extranamos» (a quien dejó de venir: «te extrañamos», y se le busca un horario que le acomode), «aviso» (un aviso o promoción del dueño, sin enlaces, hasta 300 caracteres), «huecos» (ofrecerle un horario libre; mensaje = cuándo, por ejemplo «mañana jueves a las 10:00 o a las 17:00», hasta 120 caracteres) o «seguimiento» (a quien se le cotizó y dijo «lo pienso»: «¿lo pudiste pensar?»). A quienes pidieron no recibir mensajes nunca les llega, y a nadie más de uno de estos cada 7 días. Elige los números con whatsapp_clientes o usa todos: true. La primera vez Atendel le pide a Meta aprobar la plantilla (de minutos a un día).",
   app: "whatsapp_business",
   agentes: ["lola", "victor"],
   esquema: {

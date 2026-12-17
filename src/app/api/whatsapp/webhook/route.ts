@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
           texto: m.texto,
           wa_id: m.waId,
           ...(m.audioId ? { audio_id: m.audioId } : {}),
+          ...(m.imagenId ? { imagen_id: m.imagenId } : {}),
           ...(m.boton ? { boton: m.boton } : {}),
           ...(tarde ? { estado: "sin_respuesta", motivo: "Llegó con más de 24 horas de retraso: WhatsApp ya no deja contestarle libre." } : {}),
         },

@@ -17,6 +17,8 @@ import { bloqueParaAura } from "../movimientos/regreso";
 import { mandarTexto, tieneAcceso } from "./cloud";
 import { CONFIRMA_BAJA, darDeBaja, esBaja } from "./escribir-primero";
 import { transcribirNotasDeVoz } from "./notas-de-voz";
+import { bloqueCasoParaAura, casoActual, estaConElDueno, instruccionesPase, pasarAlDueno, revisarPase } from "./casos";
+import { fotosRecientes, INSTRUCCIONES_FOTOS } from "./fotos";
 import { textos as textosCita } from "../movimientos/leer";
 
 /**
@@ -263,6 +265,24 @@ export async function responderWhatsapp(admin: SupabaseClient, id: string): Prom
   // 3b. Sus notas de voz, a texto (si mandó audios): así Aura entiende qué pidió
   const costoVoz = await transcribirNotasDeVoz(admin, { dueno, telefono: m.telefono, token });
   if (costoVoz > 0) await admin.from("trabajo_uso").insert({ owner_id: dueno, costo: Math.min(costoVoz, 5_000_000), entrada: 0, salida: 0, modelo: "elevenlabs-escuchar" });
+  // 3c. Capa 2 (pase a humano, src/lib/whatsapp/casos.ts): si a este cliente lo atiendes tú, Aura no le contesta
+  const caso = await casoActual(admin, dueno, String(m.telefono)).catch(() => null);
+  if (caso && estaConElDueno(caso)) {
+    const ahora = new Date().toISOString();
+    await marcar("sin_respuesta", { motivo: "Lo atiendes tú (te lo pasé para que lo decidas). Contéstale desde aquí." });
+    await admin.from("clientes_casos").update({ actualizado_en: ahora, ultimo_del_cliente: ahora }).eq("id", caso.id).eq("owner_id", dueno);
+    await notificar(admin, dueno, {
+      tipo: "cliente_te_toca",
+      agente: "lola",
+      chat: `${quien} te volvió a escribir por WhatsApp: «${escribio}»\n\nLo estás atendiendo tú, así que no le contesto. Contéstale desde [Bandeja › Para aprobar](/panel?vista=pendientes) o regrésaselo a Aura en su ficha de [Clientes](/panel?vista=clientes).`,
+      corto: `${cliente || "Un cliente"} te volvió a escribir. Lo atiendes tú.`,
+      enlace: "/panel?vista=pendientes",
+      clave: `con_el_dueno:${m.telefono}:${Math.floor(Date.now() / 3_600_000)}`,
+    });
+    return { estado: "sin_respuesta", motivo: "con el dueño" };
+  }
+  // 3d. Capa 2 (visión, src/lib/whatsapp/fotos.ts): las fotos más nuevas que mandó, para que Aura las vea
+  const fotos = await fotosRecientes(admin, { dueno, telefono: String(m.telefono), token }).catch(() => []);
   // 4. Lo que sabe del negocio y la plática con este cliente (la última semana)
   const [cerebro, { data: perfil }, { data: historial }] = await Promise.all([
     cargarCerebro(admin, dueno),
@@ -375,13 +395,25 @@ ${perfilTexto}
     let ordenes = false;
     try {
       const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+      const textoPlatica = platicaParaIa(quien, platica);
+      // Capa 2 (pase a humano): otra IA, sin herramientas y al mismo tiempo, ve si esto lo decides tú
+      const pase = revisarPase(client, instruccionesPase(cuenta.negocio, corta(datosPerfil?.a_que_se_dedica, 300)), textoPlatica, gasto);
+      // Capa 2: lo de «te extrañamos», lo que ya sabes de este cliente y las fotos (después de lo de siempre)
+      const extras = [capa2, bloqueCasoParaAura(caso), fotos.length ? INSTRUCCIONES_FOTOS : ""].filter(Boolean);
       const r = await client.messages.create(
         {
           model: MODELOS.rapido.api,
           max_tokens: 1200,
           output_config: { effort: MODELOS.rapido.esfuerzo, format: { type: "json_schema", schema: ESQUEMA } },
-          system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }, ...(capa2 ? [{ type: "text" as const, text: capa2 }] : [])],
-          messages: [{ role: "user", content: platicaParaIa(quien, platica) }],
+          system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }, ...extras.map((t) => ({ type: "text" as const, text: t }))],
+          messages: [
+            {
+              role: "user",
+              content: fotos.length
+                ? [{ type: "text" as const, text: textoPlatica }, ...fotos.map((f) => ({ type: "image" as const, source: { type: "base64" as const, media_type: f.tipo, data: f.base64 } }))]
+                : textoPlatica,
+            },
+          ],
         },
         // La ruta vive 60 s (y antes espera 5 s): un solo intento de 25 s como mucho
         { timeout: 25_000, maxRetries: 0 },
@@ -402,6 +434,22 @@ ${perfilTexto}
         // Si intentó darme órdenes, está molesto o pidió a una persona, de lo que pidió no se mueve nada solo
         sospechoso: ordenes || molesto || persona,
       };
+      // Capa 2 (pase a humano): lo decides tú. Aura no le contesta nada (lo eligió el dueño) y nada se mueve solo
+      const p = await pase;
+      if (p?.decideElDueno) {
+        paraMover = null;
+        await pasarAlDueno(admin, dueno, { telefono: String(m.telefono), nombre: m.nombre ?? null, porQue: p.porQue, resumen: p.resumen });
+        await marcar("sin_respuesta", { motivo: `Esto lo decides tú: ${p.porQue || "un trato fuera de lo normal"}` });
+        await notificar(admin, dueno, {
+          tipo: "cliente_molesto",
+          agente: "lola",
+          chat: `Esto lo decides tú: ${quien} por WhatsApp.\n\n${citar(p.resumen || p.porQue, 1200)}\n\nNo le contesté nada. Contéstale desde [Bandeja › Para aprobar](/panel?vista=pendientes); mientras, Aura no le contesta. Cuando quieras, regrésaselo a Aura en su ficha de [Clientes](/panel?vista=clientes).`,
+          corto: `${cliente || "Un cliente"} trae algo que decides tú. Te pasé la plática con un resumen.`,
+          enlace: "/panel?vista=pendientes",
+        });
+        await recordarCliente();
+        return { estado: "sin_respuesta", motivo: "pase" };
+      }
     } catch (e) {
       console.error("WhatsApp: la IA no contestó", e instanceof Error ? e.message : e);
       return sinResponder("la IA no respondió a tiempo.");
