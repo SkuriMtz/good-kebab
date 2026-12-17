@@ -3,9 +3,10 @@
  * cada cosa que hizo Atendel. Primero, el enlace exacto que la app le regresó
  * (la hoja, el archivo, el evento); si no hay, la app en el lugar más cercano
  * (la plática con ese número en WhatsApp, ese día en tu calendario, tus pagos…).
- * Seguridad: solo https y SOLO dominios de esta lista fija (nada de enlaces de
- * fuera), sin usuario ni contraseña en la dirección, y el texto se recorta
- * antes de buscar. Puro (sin red): lo usan el servidor y las pruebas.
+ * Seguridad: el enlace exacto solo si lo escribió nuestro código y es un recurso
+ * de la cuenta (su hoja, su archivo, su evento) con su forma exacta; si no, el
+ * lugar fijo de la app (lista de abajo). Solo https, sin usuario ni contraseña,
+ * y el texto se recorta antes de buscar. Puro (sin red): servidor y pruebas.
  */
 
 /** Dónde abre cada app cuando no hay enlace exacto (solo direcciones oficiales). */
@@ -40,45 +41,44 @@ const INICIO_APP: Record<string, string> = {
   typeform: "https://admin.typeform.com/",
 };
 
-/** Los únicos dominios a los que puede llevar «Ver en…». */
-const PERMITIDOS: ReadonlySet<string> = new Set([
-  ...Object.values(INICIO_APP).map((u) => new URL(u).hostname),
-  "wa.me",
-  "www.google.com", // los eventos de Google Calendar (solo con /calendar)
-  "sheets.google.com",
-  "outlook.office365.com",
-  "outlook.live.com",
-  "1drv.ms",
-  "buy.stripe.com",
-  "invoice.stripe.com",
-  "mpago.la",
-  "notion.so",
-]);
+/**
+ * El enlace EXACTO solo se toma cuando lo escribió nuestro propio código con lo que regresó la API de la
+ * cuenta del dueño («Link: …»), y solo para recursos de SU cuenta con su forma exacta: su hoja, su
+ * archivo o su evento. Nada de dominios donde cualquiera publica (formularios, páginas, links de pago,
+ * wa.me): esos llevarían a algo de fuera que se vería como «tuyo». Lo demás va al lugar fijo de la app.
+ */
+const EXACTOS: Record<string, (u: URL) => boolean> = {
+  google_sheets: (u) => u.hostname === "docs.google.com" && /^\/spreadsheets\/d\/[A-Za-z0-9_-]{20,100}(\/edit)?\/?$/.test(u.pathname),
+  google_drive: (u) =>
+    (u.hostname === "drive.google.com" && /^\/(file\/d|drive\/folders)\/[A-Za-z0-9_-]{10,100}(\/view)?\/?$/.test(u.pathname)) ||
+    (u.hostname === "docs.google.com" && /^\/(document|spreadsheets|presentation)\/d\/[A-Za-z0-9_-]{20,100}(\/edit)?\/?$/.test(u.pathname)),
+  google_calendar: (u) => u.hostname === "www.google.com" && u.pathname === "/calendar/event",
+};
 
-/** Una dirección de la lista, limpia; null si no es segura. */
-export function direccionPermitida(texto: string): string | null {
+/** Una dirección https limpia (sin usuario, contraseña ni puerto) que es de un recurso de la cuenta en esa app; null si no. */
+export function direccionPermitida(texto: string, app: string): string | null {
+  const forma = EXACTOS[app];
+  if (!forma) return null;
   let u: URL;
   try {
     u = new URL(texto);
   } catch {
     return null;
   }
-  if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
-  const host = u.hostname.toLowerCase();
-  if (!PERMITIDOS.has(host)) return null;
-  if (host === "www.google.com" && !u.pathname.startsWith("/calendar")) return null;
-  const limpia = u.toString();
+  if (u.protocol !== "https:" || u.username || u.password || u.port || !forma(u)) return null;
+  // Sin el #: solo el recurso (y en Calendar, su eid)
+  const limpia = `${u.origin}${u.pathname}${app === "google_calendar" ? u.search : ""}`;
   return limpia.length <= 800 ? limpia : null;
 }
 
-// Un solo grupo de caracteres con tope: sin cadenas que se puedan atorar
-const URL_EN_TEXTO = /https:\/\/[^\s<>"'`()[\]{}]{4,800}/g;
+// Solo lo que escribió nuestro código: «Link: https://…» (un grupo de caracteres con tope, sin cadenas que se atoren)
+const LINK_NUESTRO = /\bLink: (https:\/\/[^\s<>"'`()[\]{}]{4,800})/g;
 
-/** El primer enlace permitido dentro de un texto (el resultado de una acción). */
-export function enlaceEnTexto(texto: string | null | undefined): string | null {
-  if (!texto) return null;
-  for (const m of texto.slice(0, 2000).matchAll(URL_EN_TEXTO)) {
-    const ok = direccionPermitida(m[0].replace(/[.,;:!?»]+$/, ""));
+/** El enlace exacto del resultado de una acción en esa app (el que escribió nuestro código). */
+export function enlaceEnTexto(texto: string | null | undefined, app: string): string | null {
+  if (!texto || !EXACTOS[app]) return null;
+  for (const m of texto.slice(0, 2000).matchAll(LINK_NUESTRO)) {
+    const ok = direccionPermitida(m[1].replace(/[.,;:!?»]+$/, ""), app);
     if (ok) return ok;
   }
   return null;
@@ -103,7 +103,7 @@ function diaDe(args: Record<string, unknown>): string | null {
  * `app` es la de la acción (su logo y su nombre).
  */
 export function verEn(app: string, args: Record<string, unknown>, resultado: string | null): { href: string; app: string } | null {
-  const exacto = enlaceEnTexto(resultado);
+  const exacto = enlaceEnTexto(resultado, app);
   if (exacto) return { href: exacto, app };
   if (app === "whatsapp_business") {
     const tel = digitos(args.telefono) ?? digitos(args.numero) ?? digitos(args.para);

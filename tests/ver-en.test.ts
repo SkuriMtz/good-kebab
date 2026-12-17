@@ -7,17 +7,26 @@ describe("«Ver en…» lleva a la app de verdad, y solo a ella", () => {
       href: "https://docs.google.com/spreadsheets/d/abc123XYZ_-abc123XYZ_-/edit",
       app: "google_sheets",
     });
-    expect(enlaceEnTexto("Listo. Link: https://buy.stripe.com/test_123.")).toBe("https://buy.stripe.com/test_123");
+    expect(enlaceEnTexto("Listo: creé «Notas» en tu Drive. Link: https://docs.google.com/document/d/abc123XYZ_-abc123XYZ_-/edit?usp=drivesdk", "google_drive")).toBe(
+      "https://docs.google.com/document/d/abc123XYZ_-abc123XYZ_-/edit",
+    );
   });
 
-  it("nunca deja pasar dominios de fuera, http, usuario en la dirección o Google que no sea Calendar", () => {
-    expect(enlaceEnTexto("Mira https://phishing.example.com/google.com")).toBeNull();
-    expect(direccionPermitida("http://docs.google.com/x")).toBeNull();
-    expect(direccionPermitida("https://usuario:clave@docs.google.com/x")).toBeNull();
-    expect(direccionPermitida("https://docs.google.com.evil.com/x")).toBeNull();
-    expect(direccionPermitida("https://www.google.com/url?q=https://malo.com")).toBeNull();
-    expect(direccionPermitida("https://www.google.com/calendar/event?eid=abc")).toBe("https://www.google.com/calendar/event?eid=abc");
-    expect(direccionPermitida("javascript:alert(1)")).toBeNull();
+  it("nunca deja pasar dominios de fuera, http, usuario en la dirección, ni sitios donde cualquiera publica", () => {
+    const id = "abc123XYZ_-abc123XYZ_-";
+    expect(enlaceEnTexto("Link: https://phishing.example.com/google.com", "google_sheets")).toBeNull();
+    expect(direccionPermitida(`http://docs.google.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
+    expect(direccionPermitida(`https://usuario:clave@docs.google.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
+    expect(direccionPermitida(`https://docs.google.com.evil.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
+    expect(direccionPermitida("https://www.google.com/url?q=https://malo.com", "google_calendar")).toBeNull();
+    expect(direccionPermitida("https://www.google.com/calendar/event?eid=abc", "google_calendar")).toBe("https://www.google.com/calendar/event?eid=abc");
+    expect(direccionPermitida("javascript:alert(1)", "google_sheets")).toBeNull();
+    // Un formulario de Google (de cualquiera) no pasa como «tu hoja», ni un enlace suelto sin «Link:»
+    expect(direccionPermitida(`https://docs.google.com/forms/d/${id}/viewform`, "google_sheets")).toBeNull();
+    expect(enlaceEnTexto(`Mira https://docs.google.com/spreadsheets/d/${id}`, "google_sheets")).toBeNull();
+    // Links de pago, páginas de Notion o wa.me dentro del texto no se usan: va el lugar fijo de la app
+    expect(verEn("stripe", {}, "Link: https://buy.stripe.com/test_123")).toEqual({ href: "https://dashboard.stripe.com/payments", app: "stripe" });
+    expect(verEn("notion", {}, "Link: https://www.notion.so/pagina-de-alguien-123")).toEqual({ href: "https://www.notion.so/", app: "notion" });
     // Si el enlace del resultado no es de la lista, se usa el lugar fijo de la app (no el de fuera)
     expect(verEn("stripe", {}, "Link: https://stripe.com.malo.mx/pago")).toEqual({ href: "https://dashboard.stripe.com/payments", app: "stripe" });
   });
