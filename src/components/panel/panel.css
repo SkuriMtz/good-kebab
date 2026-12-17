@@ -12074,3 +12074,260 @@ a.pc-correo__accion:hover {
     justify-content: flex-start;
   }
 }
+
+/* =====================================================================
+   53. EL CELULAR CON EL ESQUELETO DE DUET Y LA PIEL DE ATENDEL (17 dic, lo
+   eligió el dueño en la muestra; lección 24). Solo en pantallas de menos de
+   860 px: en la compu no cambia NADA.
+   - Arriba a la izquierda, el círculo de tus chats (abre el cajón).
+   - El cajón es solo de tus chats: «Tus chats», chat nuevo y el buscador
+     arriba; Avisos, Fijados, Grupos, Recientes y Archivados; tu cuenta al pie.
+   - Abajo, las secciones como pestañas en una barra redonda y Ajustes en su
+     círculo aparte. Mientras escribes, la barra de abajo se esconde.
+   - Colores, letra, bordes y botones: los mismos tokens del panel (--pc-*).
+   ===================================================================== */
+.pc-abajo,
+.pc-menu__movil {
+  display: none;
+}
+@media (max-width: 859px) {
+  .pc {
+    /* La barra de abajo (56 px + 2 de borde + 10 de orilla + 10 de aire) y la orilla del iPhone */
+    --pc-abajo-alto: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ---------- Arriba: solo el círculo de tus chats ---------- */
+  .pc-barra-movil {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    z-index: 25;
+    height: auto;
+    padding: 0;
+    gap: 10px;
+    background: none;
+  }
+  .pc-barra-movil__chats {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--pc-borde);
+    border-radius: 50%;
+    background: var(--pc-menu);
+    color: var(--pc-texto);
+    cursor: pointer;
+    transition:
+      background-color var(--pc-micro) ease,
+      transform var(--pc-micro) ease;
+  }
+  .pc-barra-movil__chats:active {
+    transform: scale(0.96);
+    background: var(--pc-boton-hover);
+  }
+  .pc-barra-movil__chats:focus-visible,
+  .pc-abajo__tab:focus-visible,
+  .pc-abajo__ajustes:focus-visible,
+  .pc-menu__movil-nuevo:focus-visible,
+  .pc-menu__movil-buscar:focus-visible {
+    outline: 2px solid var(--pc-foco);
+    outline-offset: 2px;
+  }
+  /* Lo de cada pantalla empieza debajo del círculo; el chat abierto lo pone a su lado */
+  .pc-contenido {
+    padding-top: calc(60px + env(safe-area-inset-top, 0px));
+  }
+  .pc-contenido:has(.pc-conv) {
+    padding-top: 0;
+  }
+  .pc-conv {
+    height: calc(100dvh - var(--pc-abajo-alto));
+  }
+  .pc-conv__cabeza,
+  .pc[data-menu="oculto"] .pc-conv__cabeza {
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 8px 0 68px;
+  }
+
+  /* ---------- El cajón: solo tus chats ---------- */
+  .pc .pc-menu__tarjeta,
+  :root[data-tema="claro"] .pc .pc-menu__tarjeta {
+    background: var(--pc-menu);
+  }
+  .pc .pc-menu__cabeza,
+  .pc .pc-menu__nav,
+  .pc .pc-menu__pie > .pc-icono {
+    display: none;
+  }
+  .pc-menu__movil {
+    display: block;
+    flex: none;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px 4px;
+  }
+  .pc-menu__movil-cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px 12px 4px;
+  }
+  .pc-menu__movil-titulo {
+    margin: 0;
+    color: var(--pc-texto);
+    font: 600 24px/1.1 var(--pc-serif);
+    letter-spacing: -0.01em;
+  }
+  .pc-menu__movil-nuevo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--pc-borde);
+    border-radius: 50%;
+    background: var(--pc-superficie);
+    color: var(--pc-texto);
+  }
+  .pc-menu__movil-buscar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--pc-borde);
+    border-radius: 12px;
+    background: var(--pc-superficie);
+    color: var(--pc-placeholder);
+    font: 400 16px/1 var(--pc-sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .pc .pc-menu__listas {
+    margin: 4px 10px 0;
+    padding: 6px 0 12px;
+    border-top: 0;
+  }
+  /* Con sus títulos (Fijados, Grupos, Recientes), como en la compu */
+  .pc .pc-menu__titulo {
+    display: block;
+  }
+  .pc .pc-menu__chat[aria-current="page"] {
+    background: var(--pc-activo);
+  }
+
+  /* ---------- Abajo: las secciones y Ajustes en su círculo ---------- */
+  .pc-abajo {
+    position: fixed;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pc-abajo__tabs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 4px;
+    border: 1px solid var(--pc-borde);
+    border-radius: 24px;
+    background: var(--pc-menu);
+    box-shadow: var(--pc-sombra);
+  }
+  .pc-abajo__tab {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    height: 48px;
+    border-radius: 20px;
+    color: var(--pc-texto-2);
+    font: 500 10.5px/1 var(--pc-sans);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color var(--pc-micro) ease,
+      color var(--pc-micro) ease;
+  }
+  .pc-abajo__tab[aria-current="page"] {
+    background: var(--pc-activo);
+    color: var(--pc-texto);
+  }
+  .pc-abajo__tab:active {
+    background: var(--pc-hover);
+  }
+  .pc-abajo__texto {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-abajo__cuenta {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 5px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border: 1.5px solid var(--pc-menu);
+    border-radius: 999px;
+    background: var(--pc-boton);
+    color: var(--pc-texto);
+    font: 600 10px/15px var(--pc-sans);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .pc-abajo__punto {
+    position: absolute;
+    top: 7px;
+    left: calc(50% + 8px);
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--pc-menu);
+    border-radius: 50%;
+    background: var(--pc-acento);
+  }
+  .pc-abajo__ajustes {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border: 1px solid var(--pc-borde);
+    border-radius: 50%;
+    background: var(--pc-menu);
+    box-shadow: var(--pc-sombra);
+    color: var(--pc-texto);
+    cursor: pointer;
+    transition: transform var(--pc-micro) ease;
+  }
+  .pc-abajo__ajustes:active {
+    transform: scale(0.96);
+  }
+  /* Mientras escribes (el teclado está abierto), la barra de abajo se esconde y el chat usa todo el alto */
+  .pc:has(:is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):focus) {
+    --pc-abajo-alto: env(safe-area-inset-bottom, 0px);
+  }
+  .pc:has(:is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):focus) .pc-abajo {
+    display: none;
+  }
+  /* Con el cajón abierto, la barra de abajo se va con la pantalla (no flota encima del cajón) */
+  .pc[data-cajon="abierto"] .pc-abajo {
+    visibility: hidden;
+  }
+}
+@media (max-width: 859px) and (prefers-reduced-motion: reduce) {
+  .pc-barra-movil__chats,
+  .pc-abajo__tab,
+  .pc-abajo__ajustes {
+    transition: none;
+  }
+}

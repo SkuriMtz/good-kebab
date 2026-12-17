@@ -19,6 +19,7 @@ export type NombreIcono =
   | "mano"
   | "correo"
   | "mensaje"
+  | "chats"
   | "calendario"
   | "usuarios"
   | "documento"
@@ -101,6 +102,13 @@ const TRAZOS: Record<NombreIcono, ReactNode> = {
     <>
       <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
       <path d="m4.5 7.5 7.5 5.5 7.5-5.5" />
+    </>
+  ),
+  /** Tus chats (dos globos): el círculo de arriba a la izquierda en el celular. */
+  chats: (
+    <>
+      <path d="M9.5 4.5c3.6 0 6.5 2.4 6.5 5.5s-2.9 5.5-6.5 5.5c-.8 0-1.5-.1-2.2-.3L4 16.5l.8-2.6C3.7 12.9 3 11.5 3 10c0-3.1 2.9-5.5 6.5-5.5Z" />
+      <path d="M18.6 9.2c1.5 1 2.4 2.5 2.4 4.1 0 1.3-.6 2.5-1.5 3.4l.7 2.3-2.9-1c-.6.2-1.3.3-2 .3-1.9 0-3.6-.7-4.7-1.9" />
     </>
   ),
   mensaje: (

@@ -434,13 +434,13 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   useEffect(() => {
     const principal = principalRef.current;
     if (!abiertoEnCelular || !principal) return;
-    // Al cerrar, el foco regresa al botón que lo abrió (el ☰ de arriba o «Más» de la barra de abajo);
+    // Al cerrar, el foco regresa al botón que lo abrió (el círculo de tus chats);
     // se toma antes de volver inerte lo de atrás (si no, el navegador ya lo soltó)
     const activo = document.activeElement;
     const boton = activo instanceof HTMLElement && activo !== document.body ? activo : hamburguesa.current;
     principal.setAttribute("inert", "");
     const menu = menuRef.current;
-    menu?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+    [...(menu?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)") ?? [])].find((el) => el.offsetParent !== null)?.focus({ preventScroll: true });
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setCajon(false);
@@ -487,6 +487,18 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
     </Enlace>
   );
 
+  /** Una pestaña de la barra de abajo del celular. «Chat» es el lugar donde platicas (Hoy y tus conversaciones). */
+  const pestaña = (id: "chat" | "pendientes" | "citas" | "correo" | "negocio", etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => {
+    const aqui = id === "chat" ? seccion === "inicio" || seccion === "chat" : seccion === id;
+    return (
+      <Enlace href={href} className="pc-abajo__tab" aria-current={aqui ? "page" : undefined}>
+        <Icono nombre={icono} tam={21} />
+        <span className="pc-abajo__texto">{etiqueta}</span>
+        {extra}
+      </Enlace>
+    );
+  };
+
   return (
     <div
       className={`pc ${serifPanel.variable} ${clasesFuentesApariencia}`}
@@ -523,6 +535,26 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
         }}
       >
         <div className="pc-menu__tarjeta">
+          {/* Solo en el celular: el cajón es nada más de tus chats (las secciones van en la barra de abajo) */}
+          <div className="pc-menu__movil">
+            <div className="pc-menu__movil-cabeza">
+              <h2 className="pc-menu__movil-titulo">Tus chats</h2>
+              <Enlace href={hrefs.inicio} className="pc-menu__movil-nuevo" aria-label="Nuevo chat" onClick={enfocarCaja}>
+                <Icono nombre="mas" tam={20} />
+              </Enlace>
+            </div>
+            <button
+              type="button"
+              className="pc-menu__movil-buscar"
+              onClick={() => {
+                setCajon(false);
+                setBuscar({ instantaneo: false });
+              }}
+            >
+              <Icono nombre="buscar" tam={18} />
+              Buscar
+            </button>
+          </div>
           {/* Como Claude: el botón del menú a la izquierda y el nombre en serif (la marca va en el saludo) */}
           <div className="pc-menu__cabeza">
             <button
@@ -603,30 +635,20 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
       <div ref={principalRef} className="pc-principal">
         <div className="pc-barra-movil">
-          {/* Como ChatGPT: ☰ abre el menú (las secciones y tus pláticas) */}
+          {/* Arriba a la izquierda, el círculo de tus chats: abre el cajón con tus conversaciones */}
           <button
             ref={hamburguesa}
             type="button"
-            className="pc-icono"
+            className="pc-barra-movil__chats"
             onClick={() => setCajon(true)}
-            aria-label="Abrir el menú"
-            title="Menú"
+            aria-label="Tus chats"
+            title="Tus chats"
             aria-expanded={cajon}
             aria-controls="pc-menu"
           >
-            <Icono nombre="menu" tam={20} />
+            <Icono nombre="chats" tam={21} />
           </button>
-          <Enlace href={hrefs.inicio} className="pc-menu__logo" aria-label="Atendel, ir al inicio">
-            <Marca className="pc-logo__marca" />
-            <span className="pc-logo__nombre">Atendel</span>
-          </Enlace>
           {aviso ? <div className="pc-aviso-demo pc-aviso-demo--movil">{aviso}</div> : null}
-          <button type="button" className="pc-icono" onClick={() => setBuscar({ instantaneo: false })} aria-label="Buscar">
-            <Icono nombre="buscar" tam={20} />
-          </button>
-          <Enlace href={hrefs.inicio} className="pc-icono" aria-label="Nueva conversación" onClick={enfocarCaja}>
-            <Icono nombre="mas" tam={20} />
-          </Enlace>
         </div>
         {info ? (
           <div className="pc-barra-info" role="toolbar" aria-label="Información de tu negocio">
@@ -686,6 +708,32 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           {angosto ? <div className="pc-velo-info" aria-hidden="true" data-visible={infoAbierta ? "" : undefined} onClick={cerrarInfo} /> : null}
         </>
       ) : null}
+
+      {/* Solo en el celular: las secciones abajo (como pestañas) y Ajustes en su círculo aparte */}
+      <div className="pc-abajo">
+        <nav className="pc-abajo__tabs" aria-label="Secciones">
+          {pestaña("chat", "Chat", "mensaje", hrefs.inicio)}
+          {pestaña(
+            "pendientes",
+            "Bandeja",
+            "bandeja",
+            hrefs.pendientes,
+            enBandeja ? (
+              <span className="pc-abajo__cuenta" aria-label={`${enBandeja} por aprobar${porRevisar ? "; hay algo nuevo por revisar" : ""}`}>
+                {enBandeja > 99 ? "99+" : enBandeja}
+              </span>
+            ) : porRevisar ? (
+              <span className="pc-abajo__punto" role="img" aria-label="Hay algo nuevo por revisar" />
+            ) : null,
+          )}
+          {pestaña("citas", "Agenda", "calendario", hrefs.citas)}
+          {pestaña("correo", "Correo", "correo", hrefs.correo ?? hrefs.inicio)}
+          {pestaña("negocio", "Tu negocio", "negocio", hrefs.negocio)}
+        </nav>
+        <button type="button" className="pc-abajo__ajustes" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
+          <Icono nombre="ajustes" tam={22} />
+        </button>
+      </div>
 
       <Buscador abierto={buscar !== null} instantaneo={buscar?.instantaneo ?? false} alCerrar={() => setBuscar(null)} indice={indice} />
       <AprobarAccion
