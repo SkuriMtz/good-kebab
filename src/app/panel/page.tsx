@@ -6,6 +6,7 @@ import { ActividadReal, type ConvActividad, type ResumenActividad } from "@/comp
 import { esAppActividad, filasActividadReal } from "@/components/panel/actividad-filas";
 import { Hecho } from "@/components/panel/Hecho";
 import { Hoy } from "@/components/panel/Hoy";
+import { ParaEmpezar } from "@/components/panel/ParaEmpezar";
 import { OficinaReal, type ItemOficina, type Revision, type TipoArchivo } from "@/components/panel/Oficina";
 import { partesDe } from "@/components/panel/revision";
 import { TareasVista } from "@/components/panel/Tareas";
@@ -291,7 +292,9 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
     );
   }
 
-  // Las conversaciones: el chat (sin «Hoy» debajo: el dueño lo quitó; después va un tutorial)
+  // Las conversaciones: el chat. Debajo de la caja, solo «Para empezar» (los primeros pasos con su línea)
+  // y la propuesta de conectar el calendario, mientras falten (17 dic). Misma lectura que el layout (cache).
+  const { todosLosPasos } = await cargarPendientes(user.id, opcionesPendientes(cuenta.plan.id, conGmail, cuenta.activos), 5);
   const { data: convs } = await supabase
     .from("conversaciones")
     .select("id, agente, titulo, actualizado_en, participantes, tema")
@@ -319,6 +322,8 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
       saludo={nombre ? `${saludoDeHora()}, ${nombre}` : saludoDeHora()}
       conGmail={conGmail}
       vozDisponible={vozDisponible()}
+      // Solo si falta algún paso: si no, el inicio se queda exactamente como estaba
+      hoy={todosLosPasos.some((p) => !p.listo) ? <ParaEmpezar pasos={todosLosPasos} /> : undefined}
     />
   );
 }

@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 const raiz = process.cwd();
 
 export default defineConfig({
+  // tsconfig deja el JSX tal cual (lo arma Next); en pruebas lo convierte oxc para poder pintar componentes
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
       // Igual que "paths" de tsconfig.json
