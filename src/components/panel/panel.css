@@ -12702,3 +12702,36 @@ a.pc-correo__accion:hover {
   color: var(--pc-error);
   font-size: 14px;
 }
+
+/* =====================================================================
+   58. CELULAR: EN EL CHAT VACÍO, LA CAJA ABAJO (18 dic, el dueño: «en celular
+   se ve el chat en medio, es mejor bajarlo así como lo hace Duet o ChatGPT»).
+   El saludo queda al centro del espacio libre y la caja de escribir pegada
+   abajo, sobre las pestañas. Solo en el celular: en la compu no cambia nada.
+   ===================================================================== */
+@media (max-width: 859px) {
+  .pc-inicio:not(.pc-inicio--hoy) {
+    display: flex;
+    flex-direction: column;
+    /* Todo el alto visible: sin la barra de arriba (círculo de chats) ni la de abajo (pestañas) */
+    min-height: calc(100dvh - var(--pc-abajo-alto) - 60px - env(safe-area-inset-top, 0px));
+    padding-bottom: 12px;
+  }
+  .pc-inicio:not(.pc-inicio--hoy) .pc-inicio__centro {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-top: 0;
+  }
+  /* El saludo, al centro de lo que queda arriba de la caja */
+  .pc-inicio:not(.pc-inicio--hoy) .pc-saludo {
+    margin: auto 0;
+  }
+  .pc-inicio:not(.pc-inicio--hoy) .pc-inicio__caja {
+    margin-top: 16px;
+  }
+  /* La fila de abajo de la caja va vacía (sin selector ni uso): no ocupa lugar */
+  .pc-inicio:not(.pc-inicio--hoy) .pc-inicio__fila:not(:has(.pc-inicio__der)):has(.pc-inicio__izq:empty) {
+    display: none;
+  }
+}
