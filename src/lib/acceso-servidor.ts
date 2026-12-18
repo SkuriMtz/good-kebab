@@ -79,6 +79,14 @@ export function huellaCanonica(correo: string): string {
 
 export type RechazoAlta = "alias" | "limite";
 
+/** Lo que puede borrar una cuenta: solo si se creó hace menos de 30 minutos y todavía no tiene negocio. Ante error, no. */
+async function recienCreada(admin: SupabaseClient, usuario: UsuarioAcceso, ahora: number): Promise<boolean> {
+  const t = Date.parse(usuario.created_at);
+  if (!Number.isFinite(t) || ahora - t > 30 * 60_000 || ahora - t < -60_000) return false;
+  const { count, error } = await admin.from("negocios").select("id", { count: "exact", head: true }).eq("owner_id", usuario.id);
+  return !error && count === 0;
+}
+
 /**
  * Aparta el correo «de verdad» para esta cuenta (inserción única: dos altas al mismo tiempo no se
  * cuelan). true si ya lo tenía OTRA cuenta con otro alias. Ante error, no se frena a nadie.
@@ -374,12 +382,17 @@ export async function prepararCuenta(p: {
     const nueva = esCuentaNueva(usuario.created_at, perfil.error ? true : Boolean(perfil.data), ahora);
 
     const correoHash = usuario.email ? hashCorreo(usuario.email) : null;
+    const alta = admin && nueva && correoHash && p.cookieAlta ? await leerAltaPendiente(admin, correoHash, p.cookieAlta, ahora) : null;
     // Huecos «nombre+1@» y «reinstalar» (ya con el correo comprobado, sin dejar adivinar quién tiene
-    // cuenta): una cuenta NUEVA con un alias de otra que ya existe, o de más desde esta conexión, se borra
+    // cuenta): una cuenta RECIÉN CREADA en esta entrada (creada hace minutos y sin negocio todavía:
+    // nunca una que ya existe) con un alias de otra, o de más desde esta conexión, se borra
     if (admin && usuario.email && correoHash) {
+      const recien = await recienCreada(admin, usuario, ahora);
       const alias = await apartarCorreoCanonico(admin, usuario.email, correoHash, usuario.id);
-      const deMas = nueva && !alias && Boolean(p.cookieAcepta) && !(await pasarLimite(`alta:ip:${p.ipHash}`, 3, 86_400, true));
-      if (nueva && (alias || deMas)) {
+      // El tope por conexión: el alta con código ya lo contó al pedirlo (su alta pendiente lo prueba,
+      // del lado del servidor); cualquier otra cuenta recién creada (Google o directo) se cuenta aquí
+      const deMas = recien && !alias && !alta && !(await pasarLimite(`alta:ip:${p.ipHash}`, 3, 86_400, true));
+      if (recien && (alias || deMas)) {
         await sesion.auth.signOut({ scope: "local" }).catch(() => undefined);
         const { error: eBorrar } = await admin.auth.admin.deleteUser(usuario.id);
         if (eBorrar) log("borrar la cuenta de más", { code: eBorrar.code, message: eBorrar.message });
@@ -387,7 +400,6 @@ export async function prepararCuenta(p: {
         return { rechazo: alias ? "alias" : "limite" };
       }
     }
-    const alta = admin && nueva && correoHash && p.cookieAlta ? await leerAltaPendiente(admin, correoHash, p.cookieAlta, ahora) : null;
 
     await asegurarNegocio(sesion, usuario.id, alta?.datos.negocio);
     if (!admin || !nueva) return { rechazo: null };
