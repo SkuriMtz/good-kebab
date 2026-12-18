@@ -79,29 +79,31 @@ export function huellaCanonica(correo: string): string {
 
 export type RechazoAlta = "alias" | "limite";
 
-/** Lo que puede borrar una cuenta: solo si se creó hace menos de 30 minutos y todavía no tiene negocio. Ante error, no. */
-async function recienCreada(admin: SupabaseClient, usuario: UsuarioAcceso, ahora: number): Promise<boolean> {
-  const t = Date.parse(usuario.created_at);
-  if (!Number.isFinite(t) || ahora - t > 30 * 60_000 || ahora - t < -60_000) return false;
-  const { count, error } = await admin.from("negocios").select("id", { count: "exact", head: true }).eq("owner_id", usuario.id);
-  return !error && count === 0;
-}
+/** Las cuentas creadas antes de esto (18 dic 2026) nunca se borran por el freno de cuentas de más. */
+const CORTE_CUENTAS_DE_MAS = Date.parse("2026-12-18T06:00:00Z");
 
 /**
  * Aparta el correo «de verdad» para esta cuenta (inserción única: dos altas al mismo tiempo no se
  * cuelan). true si ya lo tenía OTRA cuenta con otro alias. Ante error, no se frena a nadie.
  */
-async function apartarCorreoCanonico(admin: SupabaseClient, correo: string, correoHash: string, owner: string): Promise<boolean> {
+async function apartarCorreoCanonico(
+  admin: SupabaseClient,
+  correo: string,
+  correoHash: string,
+  owner: string,
+): Promise<{ estado: "nueva" | "suya" | "de_otro" | "error"; otroDesde: number | null }> {
   const huella = huellaCanonica(correo);
   const { error } = await admin.from("correos_canonicos").insert({ huella, correo_hash: correoHash, owner_id: owner });
-  if (!error) return false;
+  if (!error) return { estado: "nueva", otroDesde: null };
   if (error.code !== "23505") {
     log("guardar el correo canónico", error);
-    return false;
+    return { estado: "error", otroDesde: null };
   }
-  const { data, error: eLeer } = await admin.from("correos_canonicos").select("correo_hash, owner_id").eq("huella", huella).maybeSingle();
-  if (eLeer || !data) return false;
-  return data.correo_hash !== correoHash && data.owner_id !== owner;
+  const { data, error: eLeer } = await admin.from("correos_canonicos").select("correo_hash, owner_id, creado_en").eq("huella", huella).maybeSingle();
+  if (eLeer || !data) return { estado: "error", otroDesde: null };
+  if (data.owner_id === owner || data.correo_hash === correoHash) return { estado: "suya", otroDesde: null };
+  const desde = Date.parse(String(data.creado_en));
+  return { estado: "de_otro", otroDesde: Number.isFinite(desde) ? desde : null };
 }
 
 export const COOKIE_CODIGO = "atendel_codigo";
@@ -384,15 +386,17 @@ export async function prepararCuenta(p: {
     const correoHash = usuario.email ? hashCorreo(usuario.email) : null;
     const alta = admin && nueva && correoHash && p.cookieAlta ? await leerAltaPendiente(admin, correoHash, p.cookieAlta, ahora) : null;
     // Huecos «nombre+1@» y «reinstalar» (ya con el correo comprobado, sin dejar adivinar quién tiene
-    // cuenta): una cuenta RECIÉN CREADA en esta entrada (creada hace minutos y sin negocio todavía:
-    // nunca una que ya existe) con un alias de otra, o de más desde esta conexión, se borra
+    // cuenta). La marca es del servidor: la huella del correo que cada cuenta aparta en su PRIMERA
+    // entrada. Se borra solo una cuenta creada después del corte que (a) choca con la huella que otra
+    // cuenta apartó antes de que esta se creara, o (b) en su primera entrada pasa el tope de cuentas
+    // nuevas por conexión (el alta con código ya lo contó al pedirlo). Las de antes del corte, nunca.
     if (admin && usuario.email && correoHash) {
-      const recien = await recienCreada(admin, usuario, ahora);
-      const alias = await apartarCorreoCanonico(admin, usuario.email, correoHash, usuario.id);
-      // El tope por conexión: el alta con código ya lo contó al pedirlo (su alta pendiente lo prueba,
-      // del lado del servidor); cualquier otra cuenta recién creada (Google o directo) se cuenta aquí
-      const deMas = recien && !alias && !alta && !(await pasarLimite(`alta:ip:${p.ipHash}`, 3, 86_400, true));
-      if (recien && (alias || deMas)) {
+      const creada = Date.parse(usuario.created_at);
+      const despuesDelCorte = Number.isFinite(creada) && creada > CORTE_CUENTAS_DE_MAS;
+      const huella = await apartarCorreoCanonico(admin, usuario.email, correoHash, usuario.id);
+      const alias = despuesDelCorte && huella.estado === "de_otro" && huella.otroDesde !== null && huella.otroDesde <= creada;
+      const deMas = despuesDelCorte && !alias && huella.estado === "nueva" && !alta && !(await pasarLimite(`alta:ip:${p.ipHash}`, 3, 86_400, true));
+      if (alias || deMas) {
         await sesion.auth.signOut({ scope: "local" }).catch(() => undefined);
         const { error: eBorrar } = await admin.auth.admin.deleteUser(usuario.id);
         if (eBorrar) log("borrar la cuenta de más", { code: eBorrar.code, message: eBorrar.message });
