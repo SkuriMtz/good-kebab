@@ -4,7 +4,7 @@
 export const TEXTO = `# Service Level Agreement
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 18, 2026**
 
 *Service Level Agreement (SLA)*
 
@@ -253,6 +253,8 @@ Atendel will endeavor to:
 - Restore the integration when the provider allows it.
 
 Atendel does not control the recovery times of independent providers.
+
+If a connected application does not respond in time while Atendel is carrying out an action, Atendel reports that it cannot confirm the result and does not repeat it on its own; the user must verify it in the application. Actions already sent are not interrupted by a loss of the user's connection.
 
 ### 13. Limits of the SLA
 

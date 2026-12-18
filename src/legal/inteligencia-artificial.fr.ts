@@ -4,7 +4,7 @@
 export const TEXTO = `# Politique d'intelligence artificielle
 ## ATENDEL
 
-**Dernière mise à jour : 17 novembre 2026**
+**Dernière mise à jour : 18 décembre 2026**
 
 **Version :** 1.0
 
@@ -95,6 +95,15 @@ Atendel peut exécuter des tâches répétitives ou des processus configurés au
 
 La disponibilité de ces fonctions dépendra de la configuration de l'entreprise, des limites du forfait et des conditions des applications connectées.
 
+En outre, selon les réglages de l'utilisateur, Atendel peut :
+
+- Voir les photos que les clients envoient sur WhatsApp pour comprendre ce dont ils ont besoin.
+- Tenir une fiche de chaque client avec un résumé de ses conversations.
+- Relancer les devis sans réponse et inviter à revenir ceux qui ne viennent plus, avec des modèles approuvés par WhatsApp.
+- Transmettre à l'utilisateur, avec un résumé, les questions qu'il doit trancher, et cesser de répondre à ce client entre-temps.
+- Distinguer les e-mails de l'entreprise des e-mails personnels pour ne pas avertir de ces derniers.
+- Apprendre des messages de l'utilisateur des informations utiles pour mieux le servir.
+
 ### 5. Spécialistes internes d'Atendel
 
 Atendel peut organiser en interne ses processus au moyen de spécialistes d'intelligence artificielle identifiés sous les noms d'Aura, Altair, Rigel et Mira.
@@ -160,6 +169,8 @@ Les systèmes d'intelligence artificielle peuvent produire :
 Atendel ne garantit pas que tous les résultats soient exacts, complets, opportuns ou adaptés à une finalité spécifique.
 
 L'utilisateur doit vérifier les résultats avant de les utiliser lorsqu'ils peuvent affecter des clients, des fournisseurs, des employés, des opérations, des engagements commerciaux ou des décisions importantes.
+
+Ce que l'assistant dit d'une photo est une orientation générale, pas un diagnostic ; en matière de santé, il n'en donne pas. Les résumés de la fiche des clients peuvent contenir des erreurs : l'utilisateur doit les vérifier avant de prendre des décisions sur leur base.
 
 ### 9. Supervision humaine
 

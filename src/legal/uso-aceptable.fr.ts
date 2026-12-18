@@ -4,7 +4,7 @@
 export const TEXTO = `# Politique d'utilisation acceptable
 ## ATENDEL
 
-**Dernière mise à jour : 17 novembre 2026**
+**Dernière mise à jour : 18 décembre 2026**
 
 ### 1. Objet
 
@@ -97,6 +97,8 @@ Sont expressément interdits :
 - Commercialiser ou divulguer des informations obtenues au moyen d'Atendel sans autorisation.
 - Utiliser la plateforme pour obtenir des informations privées sur d'autres personnes.
 
+Il est également interdit de créer plusieurs comptes gratuits, avec des variantes d'une même adresse e-mail ou de toute autre manière, pour contourner les limites d'utilisation des plans.
+
 ### 5. Activités et usages restreints
 
 Atendel n'est pas conçu pour remplacer des services professionnels réglementés ni pour prendre des décisions nécessitant une évaluation spécialisée.
@@ -135,6 +137,8 @@ Cela comprend, le cas échéant :
 - Respecter les politiques de WhatsApp, du courrier électronique et des autres services connectés.
 
 Atendel pourra limiter des fonctions lorsqu'il détecte des schémas indiquant un possible usage abusif ou contraire à la présente Politique.
+
+Les messages de relance et de retour ne sont envoyés qu'avec des modèles approuvés par WhatsApp, au maximum un par client tous les sept jours et jamais à quelqu'un qui a demandé à ne plus en recevoir. Il est interdit de les utiliser pour de la publicité non sollicitée ou pour insister auprès de quelqu'un qui a déjà dit non.
 
 ### 8. Applications connectées
 

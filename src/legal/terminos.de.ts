@@ -4,7 +4,7 @@
 export const TEXTO = `# Allgemeine Nutzungsbedingungen
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 Diese Allgemeinen Nutzungsbedingungen (nachfolgend die «Bedingungen») regeln den Zugang zu, die Registrierung bei, die Nutzung und den Betrieb von Atendel sowie die Rechte und Pflichten, die sowohl dem Verantwortlichen der Plattform als auch den Personen zukommen, die ihre Dienste nutzen.
 
@@ -160,6 +160,8 @@ Der Nutzer kann die aktiven Sitzungen auf seinen Geräten mit den auf der Plattf
 
 Diese Funktion soll das Risiko unbefugter Zugriffe verringern und die Kontrolle über die verknüpften Geräte erleichtern.
 
+**Ein kostenloses Konto pro Person.** Jede Person darf nur ein kostenloses Konto haben. Varianten derselben E-Mail-Adresse (zum Beispiel mit „+etwas“ oder mit Punkten bei Gmail) gelten als dieselbe E-Mail-Adresse. Atendel kann die Erstellung neuer Konten mit solchen Varianten oder in großer Zahl über dieselbe Verbindung verhindern oder solche Konten sofort löschen, ohne das ursprüngliche Konto zu beeinträchtigen.
+
 ### 7. Pflichten und Verantwortlichkeiten des Nutzers
 
 Der Nutzer verpflichtet sich, Atendel verantwortungsvoll, rechtmäßig und entsprechend den Zwecken zu nutzen, für die es konzipiert wurde.
@@ -237,6 +239,8 @@ Atendel kann die Merkmale, Grenzen und Funktionen der Tarife ändern, um sie an 
 Der Nutzer kann jederzeit aufhören, Atendel zu nutzen, und die Löschung seines Kontos über die unter Ajustes (Einstellungen) verfügbaren Optionen beantragen.
 
 Sollte es künftig kostenpflichtige Abonnements geben, richten sich die Bedingungen für Kündigung, offene Zahlungen und gegebenenfalls Erstattungen nach den beim Vertragsabschluss mitgeteilten Informationen und dem anwendbaren Recht.
+
+**Laufzeit kostenpflichtiger Pläne.** Sobald Atendel für seine Pläne Gebühren erhebt, gilt jeder kostenpflichtige Plan bis zu dem durch die Zahlung abgedeckten Datum. Endet diese Laufzeit ohne Verlängerung oder wird eine Zahlung storniert, erstattet oder bei der Bank zurückgebucht, wechselt das Konto automatisch in den kostenlosen Plan mit dessen Grenzen.
 
 ### 9. Künstliche Intelligenz und Art der Ergebnisse
 
@@ -330,6 +334,10 @@ Der Nutzer hat die automatisierten Tätigkeiten in angemessenem Umfang zu überw
 Der Nutzer kann die erteilten Autorisierungen mit den auf der Plattform verfügbaren Werkzeugen ändern oder zurücknehmen.
 
 Der Widerruf einer Autorisierung verhindert die Ausführung künftiger Vorgänge, die von ihr abhängen, unbeschadet bereits abgeschlossener Vorgänge oder laufender Prozesse, die technisch nicht sofort angehalten werden können.
+
+**Laufende Aktionen und Ergebnisse, die nicht bestätigt werden können.** Eine Aktion, die bereits an eine Anwendung gesendet wurde (zum Beispiel eine Abbuchung, eine Nachricht oder ein Termin), wird nicht abgebrochen, auch wenn der Nutzer die Antwort stoppt oder seine Verbindung verliert: Sie wird abgeschlossen und protokolliert. Antwortet die Anwendung nicht rechtzeitig, teilt Atendel mit, dass nicht bestätigt werden kann, ob die Aktion ausgeführt wurde, und wiederholt sie nicht von sich aus; der Nutzer muss dies in der Anwendung prüfen, bevor er sie erneut anfordert.
+
+**Nachfassen bei Kunden und Übergabe an das Unternehmen.** Je nach Einstellung des Nutzers kann Atendel Kunden Nachfassnachrichten mit von WhatsApp genehmigten Vorlagen senden. Erkennt Atendel, dass das Unternehmen über eine Angelegenheit entscheiden muss (zum Beispiel große Mengen, Firmen oder Verhandlungen), antwortet es diesem Kunden nicht mehr und übergibt das Gespräch mit einer Zusammenfassung an den Nutzer, bis der Nutzer es zurückgibt oder sieben Tage ohne Nachrichten vergehen.
 
 ### 11. Anbindung an Anwendungen und Dienste Dritter
 
@@ -441,6 +449,8 @@ Atendel verarbeitet die Informationen der Kunden des Nutzers gemäß den autoris
 Der Nutzer erkennt an, dass Atendel seine gesetzlichen Pflichten als Verantwortlicher für die Verarbeitung der personenbezogenen Daten seiner eigenen Kunden nicht ersetzt.
 
 Bezieht sich ein Antrag eines Inhabers personenbezogener Daten auf Informationen, die im Auftrag des Unternehmens verarbeitet werden, hat der Nutzer mit Atendel zusammenzuarbeiten, um ihn gemäß dem anwendbaren Recht zu bearbeiten.
+
+Der Nutzer ist dafür verantwortlich, seine Kunden in seiner eigenen Datenschutzerklärung darüber zu informieren, dass seine Betreuung über WhatsApp von einem KI-Assistenten unterstützt wird, der die gesendeten Fotos ansehen, Sprachnachrichten transkribieren und eine Akte zu jedem Gespräch führen kann, und über die nötige Einwilligung zu verfügen, ihnen Nachfassnachrichten zu senden.
 
 ### 14. Verbotene Nutzungen und eingeschränkte Tätigkeiten
 

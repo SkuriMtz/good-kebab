@@ -4,7 +4,7 @@
 export const TEXTO = `# Vereinbarung zur Verarbeitung personenbezogener Daten
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 *Data Processing Agreement (DPA)*
 
@@ -39,6 +39,8 @@ Abhängig von den verbundenen Anwendungen, den erteilten Berechtigungen, den Wei
 - Sonstige personenbezogene Daten, die der Kunde über die Plattform verarbeiten lässt.
 
 Der konkrete Umfang hängt von den genutzten Funktionen und den vom Kunden verbundenen Anwendungen ab.
+
+Je nach Einstellung des Kunden umfasst die Verarbeitung außerdem: das Ansehen der von den betroffenen Personen gesendeten Bilder, ohne sie zu speichern; das Transkribieren ihrer Sprachnachrichten; das Anlegen einer Akte zu jedem Gespräch (Thema, Anfrage, Ergebnis und angebotener Betrag); die Übergabe einer Zusammenfassung der Angelegenheiten, über die der Kunde entscheiden muss; und das Senden von Nachfassnachrichten mit von WhatsApp genehmigten Vorlagen.
 
 ### 3. Aufgaben und Pflichten des Verantwortlichen
 
@@ -187,6 +189,8 @@ Bei Kündigung oder Löschung eines Kontos löscht Atendel die Informationen des
 Sicherungskopien können für einen begrenzten Zeitraum bestehen bleiben, bis sie nach dem jeweiligen Aufbewahrungszyklus ersetzt oder gelöscht werden.
 
 Besteht eine gesetzliche Aufbewahrungspflicht, kann Atendel die unbedingt erforderlichen Informationen für die verlangte Dauer aufbewahren.
+
+Bilder, die betroffene Personen senden, werden nicht gespeichert. Die Akte zu jedem Gespräch wird aufbewahrt, solange das Konto des Kunden aktiv ist, und mit ihm gelöscht.
 
 ### 14. Prüfung und Zusammenarbeit
 

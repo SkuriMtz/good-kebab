@@ -5,7 +5,7 @@
 export const PRIVACY_NOTICE = `# COMPREHENSIVE PRIVACY NOTICE
 ## ATENDEL
 
-**Last updated: November 20, 2026**
+**Last updated: December 18, 2026**
 
 ### 1. Identity and address of the data controller
 
@@ -103,6 +103,8 @@ When a person joins the waitlist or uses Atendel's contact forms, the following 
 - Name or description of the business, where applicable.
 - Content of the message sent.
 
+**Preventing duplicate accounts.** To prevent the same person from opening several free accounts with variants of their email (for example, adding "+something" or dots in Gmail), Atendel stores an encrypted, irreversible fingerprint of the basic form of the email, together with a fingerprint of the connection from which the account is created. This fingerprint does not reveal the email and is not used for any other purpose.
+
 ### 3. Personal data of users' customers
 
 Atendel may process personal information belonging to the customers of the businesses that use the platform.
@@ -129,6 +131,16 @@ In certain circumstances, a business's customers could provide sensitive informa
 Atendel does not deliberately request this type of information as a general requirement to use the platform. If such information is provided incidentally, its processing will be strictly limited to the authorized instructions and to handling the corresponding request, without using it for additional purposes.
 
 The processing of sensitive personal data will be subject to the applicable legal conditions and requirements, including obtaining express written consent where applicable.
+
+**Information generated when serving customers on WhatsApp**
+
+When the business connects its WhatsApp, Atendel may also process, on the business's behalf:
+
+- **Photos:** if a customer sends a photo, the assistant looks at it when replying to understand what they need. The photo is not stored in Atendel; only the identifier assigned by WhatsApp is kept, and the image is only retrieved within the following 48 hours.
+- **Voice notes:** they are converted to text to understand what the customer asked for; the text is kept, not the audio.
+- **Record of each customer:** a summary of each conversation with what the customer brings or what it is about (for example, a vehicle, a pet or a piece of equipment), what they asked for, how it ended and, where applicable, the amount the business quoted.
+- **Handoff to the business:** when a matter must be decided by the business, the assistant stops replying to that customer and gives the business a summary of the conversation.
+- **Follow-up messages:** depending on the business's settings, Atendel may write to the customer using templates approved by WhatsApp to follow up on a quote or invite them back. Anyone who asks not to receive messages stops receiving them.
 
 ### 4. Purposes of processing
 
@@ -162,6 +174,8 @@ People may at any time ask to stop receiving communications related to these sec
 
 Declining communications related to the waitlist will not affect the provision of Atendel's main services.
 
+In addition, Atendel processes information to tell the business's emails apart from the user's personal ones, so as not to notify the user about the latter, and to remember the senders the user marks as personal or business; and to learn, from the messages the user writes, useful details to serve them better, which the user can view and delete in the Memory section of Your business.
+
 ### 5. Use of artificial intelligence
 
 Atendel uses artificial intelligence systems to process information, interpret instructions and generate the replies or results requested by users.
@@ -177,6 +191,8 @@ In addition:
 - Information received from emails, messages, documents and external pages is treated as content to be processed, not as instructions that can by themselves change the user's authorizations.
 - Actions involving movements of money or financial commitments will not be carried out without the user's corresponding authorization.
 - The artificial intelligence operates according to the Rules, Processes, permissions and settings established by the user.
+
+The assistant may also analyze the images customers send. Some checks are performed by a separate artificial intelligence, with no access to tools or other data, which only receives the information needed for that check (for example, deciding whether a matter should be handed to the business or whether an email is personal).
 
 ### 6. Transfers and service providers
 
@@ -240,6 +256,8 @@ When the user requests the deletion of their account, Atendel will delete the as
 Residual copies may remain in the infrastructure providers' backups for a limited period, until those backups are replaced according to their retention cycles.
 
 Where there is a legal obligation to retain data, it may be kept blocked for the corresponding period, without being used for purposes other than those that justify its retention.
+
+Photos sent by customers on WhatsApp are not stored. The customer record, the email sender marks and the fingerprint used to prevent duplicate accounts are kept while the account is active and are deleted along with it.
 
 ### 8. Rights of access, rectification, cancellation and objection (ARCO)
 

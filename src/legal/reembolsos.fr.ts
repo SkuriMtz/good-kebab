@@ -4,7 +4,7 @@
 export const TEXTO = `# Politique d'annulation et de remboursement
 ## ATENDEL
 
-**Dernière mise à jour : 17 novembre 2026**
+**Dernière mise à jour : 18 décembre 2026**
 
 ### 1. Objectif et champ d'application
 
@@ -77,6 +77,8 @@ Une fois l'annulation traitée :
 - Les informations du compte seront conservées ou supprimées conformément à l'Avis de confidentialité et aux demandes de l'utilisateur.
 
 L'utilisateur doit vérifier ses automatisations, ses applications connectées et ses processus actifs avant la fin de son abonnement, en particulier lorsqu'ils dépendent de fonctions incluses exclusivement dans le forfait annulé.
+
+Lorsque la période payée se termine sans renouvellement, ou lorsqu'un remboursement est approuvé ou qu'un paiement est contesté auprès de la banque, le compte passe automatiquement au plan gratuit, avec ses limites.
 
 ### 7. Demandes de remboursement
 

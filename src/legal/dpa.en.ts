@@ -4,7 +4,7 @@
 export const TEXTO = `# Personal Data Processing Agreement
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 18, 2026**
 
 *Data Processing Agreement (DPA)*
 
@@ -39,6 +39,8 @@ Depending on the connected apps, permissions granted, and the Client's instructi
 - Other personal data the Client decides to process through the platform.
 
 The specific scope will depend on the features used and the apps the Client connects.
+
+Depending on the Customer's settings, the processing also includes: viewing the images sent by data subjects, without storing them; transcribing their voice notes; preparing a record of each conversation (subject, request, outcome and quoted amount); giving the Customer a summary of the matters it must decide; and sending follow-up messages with templates approved by WhatsApp.
 
 ### 3. Roles and obligations of the Controller
 
@@ -187,6 +189,8 @@ Upon cancellation or deletion of an account, Atendel will proceed to delete or c
 Backup copies may remain for a limited period until they are replaced or deleted in accordance with the corresponding retention cycle.
 
 Where there is a legal obligation to retain, Atendel may keep the strictly necessary information for the required time.
+
+Images sent by data subjects are not stored. The record of each conversation is kept while the Customer's account is active and is deleted along with it.
 
 ### 14. Audit and cooperation
 

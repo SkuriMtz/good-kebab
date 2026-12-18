@@ -4,7 +4,7 @@
 export const TEXTO = `# Artificial Intelligence Policy
 ## ATENDEL
 
-**Last updated: December 5, 2026**
+**Last updated: December 18, 2026**
 
 **Version:** 1.0
 
@@ -95,6 +95,15 @@ Atendel may run repetitive tasks or processes configured through rules, instruct
 
 The availability of these functions will depend on the business's configuration, the plan limits and the terms of the connected apps.
 
+In addition, depending on the user's settings, Atendel may:
+
+- View the photos customers send on WhatsApp to understand what they need.
+- Keep a record of each customer with a summary of their conversations.
+- Follow up on unanswered quotes and invite back those who stopped coming, using templates approved by WhatsApp.
+- Hand over to the user, with a summary, the matters they must decide, and stop replying to that customer in the meantime.
+- Tell the business's emails apart from personal ones so as not to notify about the latter.
+- Learn from the user's messages useful details to serve them better.
+
 ### 5. Atendel's internal specialists
 
 Atendel may organize its processes internally through artificial intelligence specialists identified as Aura, Altair, Rigel and Mira.
@@ -160,6 +169,8 @@ Artificial intelligence systems may produce:
 Atendel does not guarantee that all results are accurate, complete, timely or suitable for a specific purpose.
 
 The user must verify the results before using them when they may affect customers, providers, employees, operations, commercial commitments or significant decisions.
+
+What the assistant says about a photo is general guidance, not a diagnosis; on health matters it does not give one. The summaries in the customer record may contain errors: the user should review them before making decisions based on them.
 
 ### 9. Human oversight
 

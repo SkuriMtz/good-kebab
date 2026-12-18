@@ -4,7 +4,7 @@
 export const TEXTO = `# Richtlinie zu Kündigungen und Rückerstattungen
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 ### 1. Ziel und Anwendungsbereich
 
@@ -77,6 +77,8 @@ Nach Bearbeitung der Kündigung gilt:
 - Die Informationen des Kontos werden gemäß der Datenschutzerklärung und den Anträgen des Nutzers aufbewahrt oder gelöscht.
 
 Der Nutzer muss seine Automatisierungen, verbundenen Anwendungen und aktiven Prozesse prüfen, bevor sein Abonnement endet, insbesondere wenn sie von Funktionen abhängen, die ausschließlich im gekündigten Tarif enthalten sind.
+
+Endet die bezahlte Laufzeit ohne Verlängerung oder wird eine Erstattung genehmigt oder eine Zahlung bei der Bank zurückgebucht, wechselt das Konto automatisch in den kostenlosen Plan mit dessen Grenzen.
 
 ### 7. Rückerstattungsanträge
 

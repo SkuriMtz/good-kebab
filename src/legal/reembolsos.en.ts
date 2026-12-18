@@ -4,7 +4,7 @@
 export const TEXTO = `# Cancellation and Refund Policy
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 18, 2026**
 
 ### 1. Purpose and scope
 
@@ -77,6 +77,8 @@ Once the cancellation has been processed:
 - Account information will be retained or deleted in accordance with the Privacy Notice and the user's requests.
 
 The user must review their automations, connected apps and active processes before their subscription ends, especially when they depend on features included exclusively in the canceled plan.
+
+When the paid term ends without renewal, or when a refund is approved or a payment is disputed with the bank, the account automatically moves to the free plan, with its limits.
 
 ### 7. Refund requests
 

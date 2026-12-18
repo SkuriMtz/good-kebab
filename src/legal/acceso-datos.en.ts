@@ -4,7 +4,7 @@
 export const TEXTO = `# THIRD-PARTY ACCOUNT AND SERVICE ACCESS POLICY
 ## ATENDEL
 
-**Last updated: November 2026**
+**Last updated: December 18, 2026**
 
 ### 1. Purpose and scope
 
@@ -45,6 +45,8 @@ These operations are subject to the permissions granted, the user's instructions
 **Authorization of actions:** Atendel will respect the autonomy levels set by the user. Operations involving money movements, financial commitments or any action not expressly covered by the configured automation rules will require the user's prior approval.
 
 Atendel will not use information obtained through linked accounts for advertising purposes, will not sell it and will not share it with third parties so that they may carry out marketing activities or contact the user or the user's customers.
+
+So as not to notify the user about emails unrelated to their business, an artificial intelligence with no tools checks whether an important email is personal. The senders the user marks as personal or business are saved to respect their choice, and the user can change them at any time.
 
 ### 4. Security and confidentiality of information
 
@@ -107,6 +109,8 @@ If the user disconnects an account:
 - Information previously obtained will be retained or deleted according to the periods and criteria set out in the Comprehensive Privacy Notice.
 
 If the user deletes their Atendel account, personal data and other associated information will be deleted according to the procedures and periods set out in that Notice, without prejudice to applicable legal retention obligations.
+
+Sender marks (personal or business) are kept while the account is active and are deleted along with it.
 
 ### 8. User rights and requests
 

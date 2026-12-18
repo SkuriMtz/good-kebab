@@ -5,7 +5,7 @@
 export const SLA = `# Acuerdo de Nivel de Servicio
 ## ATENDEL
 
-**Última actualización: 17 de noviembre de 2026**
+**Última actualización: 18 de diciembre de 2026**
 
 *Service Level Agreement (SLA)*
 
@@ -254,6 +254,8 @@ Atendel procurará:
 - Restablecer la integración cuando el proveedor lo permita.
 
 Atendel no controla los tiempos de recuperación de proveedores independientes.
+
+Si una aplicación conectada no responde a tiempo mientras Atendel realiza una acción, Atendel informa que no puede confirmar el resultado y no la repite por su cuenta; el usuario debe verificarlo en la aplicación. Las acciones que ya se enviaron no se interrumpen por una pérdida de conexión del usuario.
 
 ### 13. Límites del SLA
 

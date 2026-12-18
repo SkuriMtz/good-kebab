@@ -4,7 +4,7 @@
 export const TEXTO = `# AUSFÜHRLICHE DATENSCHUTZERKLÄRUNG (AVISO DE PRIVACIDAD INTEGRAL)
 ## ATENDEL
 
-**Zuletzt aktualisiert: 20. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 ### 1. Identität und Anschrift des Verantwortlichen
 
@@ -102,6 +102,8 @@ Wenn sich eine Person in die Warteliste einträgt oder die Kontaktformulare von 
 - Name oder Beschreibung des Unternehmens, soweit zutreffend.
 - Inhalt der gesendeten Nachricht.
 
+**Vermeidung doppelter Konten.** Damit dieselbe Person nicht mehrere kostenlose Konten mit Varianten ihrer E-Mail-Adresse eröffnet (zum Beispiel mit „+etwas“ oder Punkten bei Gmail), speichert Atendel einen verschlüsselten, nicht umkehrbaren Fingerabdruck der Grundform der E-Mail-Adresse sowie einen Fingerabdruck der Verbindung, über die das Konto erstellt wird. Dieser Fingerabdruck lässt keinen Rückschluss auf die E-Mail-Adresse zu und wird für keinen anderen Zweck verwendet.
+
 ### 3. Personenbezogene Daten der Kunden der Nutzer
 
 Atendel kann personenbezogene Informationen verarbeiten, die den Kunden der Unternehmen gehören, welche die Plattform nutzen.
@@ -128,6 +130,16 @@ Unter bestimmten Umständen könnten Kunden eines Unternehmens sensible Informat
 Atendel fragt derartige Informationen nicht gezielt als allgemeine Voraussetzung für die Nutzung der Plattform ab. Werden solche Informationen beiläufig mitgeteilt, beschränkt sich ihre Verarbeitung strikt auf die autorisierten Anweisungen und die Bearbeitung der jeweiligen Anfrage; sie werden nicht für zusätzliche Zwecke verwendet.
 
 Die Verarbeitung sensibler personenbezogener Daten unterliegt den anwendbaren gesetzlichen Bedingungen und Anforderungen, einschließlich der Einholung der ausdrücklichen und schriftlichen Einwilligung, soweit erforderlich.
+
+**Informationen, die bei der Betreuung von Kunden über WhatsApp entstehen**
+
+Wenn das Unternehmen sein WhatsApp verbindet, kann Atendel im Auftrag des Unternehmens außerdem verarbeiten:
+
+- **Fotos:** Schickt ein Kunde ein Foto, sieht der Assistent es sich beim Antworten an, um zu verstehen, was er braucht. Das Foto wird nicht bei Atendel gespeichert; gespeichert wird nur die von WhatsApp vergebene Kennung, und das Bild wird nur innerhalb der folgenden 48 Stunden abgerufen.
+- **Sprachnachrichten:** Sie werden in Text umgewandelt, um zu verstehen, worum der Kunde gebeten hat; gespeichert wird der Text, nicht die Aufnahme.
+- **Kundenakte:** eine Zusammenfassung jedes Gesprächs mit dem, was der Kunde mitbringt oder worum es geht (zum Beispiel ein Fahrzeug, ein Haustier oder ein Gerät), was er angefragt hat, wie es ausgegangen ist und gegebenenfalls der Betrag, den das Unternehmen angeboten hat.
+- **Übergabe an das Unternehmen:** Muss das Unternehmen über eine Angelegenheit entscheiden, antwortet der Assistent diesem Kunden nicht mehr und übergibt dem Unternehmen eine Zusammenfassung des Gesprächs.
+- **Nachfassnachrichten:** Je nach Einstellung des Unternehmens kann Atendel dem Kunden mit von WhatsApp genehmigten Vorlagen schreiben, um bei einem Angebot nachzufassen oder ihn zur Rückkehr einzuladen. Wer keine Nachrichten mehr erhalten möchte, erhält keine mehr.
 
 ### 4. Zwecke der Verarbeitung
 
@@ -161,6 +173,8 @@ Die Personen können jederzeit verlangen, dass die Mitteilungen zu diesen sekund
 
 Die Ablehnung des Empfangs von Mitteilungen im Zusammenhang mit der Warteliste beeinträchtigt die Erbringung der Hauptdienste von Atendel nicht.
 
+Außerdem verarbeitet Atendel Informationen, um geschäftliche E-Mails von persönlichen E-Mails des Nutzers zu unterscheiden, damit er über Letztere nicht benachrichtigt wird, und um sich die Absender zu merken, die der Nutzer als persönlich oder geschäftlich markiert; sowie um aus den Nachrichten des Nutzers nützliche Angaben zu lernen, um ihn besser zu betreuen, die der Nutzer im Bereich Gedächtnis von Dein Unternehmen einsehen und löschen kann.
+
 ### 5. Einsatz künstlicher Intelligenz
 
 Atendel setzt Systeme künstlicher Intelligenz ein, um Informationen zu verarbeiten, Anweisungen zu interpretieren und die von den Nutzern angeforderten Antworten oder Ergebnisse zu erzeugen.
@@ -176,6 +190,8 @@ Ferner gilt:
 - Informationen, die aus E-Mails, Nachrichten, Dokumenten und externen Seiten stammen, gelten als zu verarbeitende Inhalte und nicht als Anweisungen, die für sich genommen die Autorisierungen des Nutzers ändern könnten.
 - Handlungen, die Geldbewegungen oder wirtschaftliche Verpflichtungen mit sich bringen, werden ohne die entsprechende Autorisierung des Nutzers nicht ausgeführt.
 - Die künstliche Intelligenz arbeitet gemäß den vom Nutzer festgelegten Reglas, Procesos, Berechtigungen und Konfigurationen.
+
+Der Assistent kann auch Bilder analysieren, die Kunden schicken. Einige Prüfungen übernimmt eine separate künstliche Intelligenz ohne Zugriff auf Werkzeuge oder andere Daten, die nur die für diese Prüfung nötigen Informationen erhält (zum Beispiel, ob eine Angelegenheit an das Unternehmen übergeben werden soll oder ob eine E-Mail persönlich ist).
 
 ### 6. Übermittlungen und Dienstleister
 
@@ -239,6 +255,8 @@ Wenn der Nutzer die Löschung seines Kontos verlangt, wird Atendel die zugehöri
 Restkopien können für einen begrenzten Zeitraum in den Backups der Infrastrukturanbieter verbleiben, bis diese Backups entsprechend ihren Aufbewahrungszyklen ersetzt werden.
 
 In Fällen, in denen eine gesetzliche Aufbewahrungspflicht besteht, können die Daten für den entsprechenden Zeitraum gesperrt aufbewahrt werden, ohne sie für andere Zwecke als diejenigen zu verwenden, die ihre Aufbewahrung rechtfertigen.
+
+Fotos, die Kunden über WhatsApp schicken, werden nicht gespeichert. Die Kundenakte, die Absendermarkierungen für E-Mails und der Fingerabdruck zur Vermeidung doppelter Konten werden aufbewahrt, solange das Konto aktiv ist, und mit ihm gelöscht.
 
 ### 8. Rechte auf Zugang, Berichtigung, Löschung und Widerspruch (ARCO)
 

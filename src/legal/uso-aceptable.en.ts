@@ -4,7 +4,7 @@
 export const TEXTO = `# Acceptable Use Policy
 ## ATENDEL
 
-**Last updated: December 5, 2026**
+**Last updated: December 18, 2026**
 
 ### 1. Purpose
 
@@ -97,6 +97,8 @@ The following are expressly prohibited:
 - Selling or disclosing information obtained through Atendel without authorization.
 - Using the platform to obtain private information about other people.
 
+It is also prohibited to create several free accounts, with variants of the same email or in any other way, to evade the usage limits of the plans.
+
 ### 5. Restricted activities and uses
 
 Atendel is not designed to replace regulated professional services or to make decisions that require specialized evaluation.
@@ -135,6 +137,8 @@ This includes, where applicable:
 - Respecting the policies of WhatsApp, email and other connected services.
 
 Atendel may limit features when it detects patterns that indicate possible abusive use or use contrary to this Policy.
+
+Follow-up and come-back messages are only sent with templates approved by WhatsApp, at most one per customer every seven days and never to anyone who asked not to receive messages. Using them for unsolicited advertising or to keep pressing someone who already said no is prohibited.
 
 ### 8. Connected apps
 

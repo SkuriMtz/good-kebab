@@ -4,7 +4,7 @@
 export const TEXTO = `# Questions about Privacy, Security and Terms
 ## ATENDEL
 
-**Last updated: November 17, 2026**
+**Last updated: December 18, 2026**
 
 Short answers to the most common questions. If anything is unclear, the corresponding full document governs.
 
@@ -70,6 +70,14 @@ Where the law requires it, yes: your business must have its own privacy notice, 
 
 No. It does not use it for its own purposes, does not sell it and does not run campaigns with it.
 
+**Does Atendel keep the photos my customers send me?**
+
+No. The assistant looks at them when replying to understand what your customer needs, but they are not stored in Atendel.
+
+**What is the customer record?**
+
+It is each customer's profile: what they bring (for example, their car or their pet), what they asked for, how it ended and how much they were quoted. Atendel fills it in on its own with each conversation, and it is deleted if you delete your account.
+
 ### 4. Artificial intelligence
 
 **What artificial intelligence does Atendel use?**
@@ -96,6 +104,14 @@ In Ajustes, under «Autonomía» (Autonomy), you choose which tasks it can do wi
 
 What comes from outside (emails, messages, documents or web pages) is treated as information, not as orders. It cannot change your permissions or make Atendel do something you did not authorize.
 
+**Does Atendel write to my customers on its own?**
+
+Only if you allow it in your autonomy settings, and always with templates approved by WhatsApp: to follow up on an unanswered quote or invite back someone who stopped coming. It never writes to anyone who asked not to receive messages.
+
+**What happens with a big customer, like a company?**
+
+Atendel does not decide for you: it stops replying, hands you the conversation with a summary and you decide. Whenever you want, you hand it back from their profile.
+
 ### 5. Connected apps
 
 **What happens when I connect an app such as Gmail or WhatsApp?**
@@ -120,6 +136,10 @@ What Atendel does on its own with AI is paused until your limit renews. The week
 
 When paid plans exist, you will be able to cancel whenever you want and keep using the plan until the end of the paid period. Duplicate, unauthorized or erroneous charges are reviewed so they can be refunded. Everything is in the Cancellation and Refund Policy.
 
+**Can I open another free account with another email?**
+
+One free account per person. The same email with "+something" or with dots in Gmail counts as the same one, and extra accounts are deleted.
+
 ### 7. Security and availability
 
 **How does Atendel protect my information?**
@@ -133,6 +153,10 @@ We contain it, investigate it and, if it affects your data, we notify you as soo
 **Does Atendel guarantee that it will always be available?**
 
 We do everything possible for it to work at all times, but there may be maintenance or provider failures. Today we do not promise an availability percentage. The details are in the Service Level Agreement.
+
+**What happens if my internet drops while Atendel is doing something?**
+
+Whatever was already sent finishes and is recorded. If an app does not respond in time, Atendel tells you it cannot confirm whether it was done, so you can check before repeating it, and it never repeats it on its own.
 
 ### 8. Documents and contact
 

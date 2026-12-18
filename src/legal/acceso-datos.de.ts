@@ -4,7 +4,7 @@
 export const TEXTO = `# RICHTLINIE ZUM ZUGRIFF AUF KONTEN UND DIENSTE DRITTER
 ## ATENDEL
 
-**Letzte Aktualisierung: November 2026**
+**Letzte Aktualisierung: 18. Dezember 2026**
 
 ### 1. Gegenstand und Geltungsbereich
 
@@ -45,6 +45,8 @@ Diese Vorgänge unterliegen den erteilten Berechtigungen, den Anweisungen des Nu
 **Freigabe von Aktionen:** Atendel hält sich an die vom Nutzer festgelegten Autonomiestufen. Vorgänge, die Geldbewegungen, finanzielle Verpflichtungen oder Aktionen betreffen, die in den eingerichteten Automatisierungsregeln nicht ausdrücklich vorgesehen sind, erfordern die vorherige Zustimmung des Nutzers.
 
 Atendel verwendet die über verknüpfte Konten erhaltenen Informationen nicht für Werbezwecke, verkauft sie nicht und gibt sie nicht an Dritte weiter, damit diese Werbemaßnahmen durchführen oder den Nutzer oder seine Kunden kontaktieren.
+
+Damit der Nutzer nicht über E-Mails benachrichtigt wird, die nichts mit seinem Unternehmen zu tun haben, prüft eine künstliche Intelligenz ohne Werkzeuge, ob eine wichtige E-Mail persönlich ist. Die Absender, die der Nutzer als persönlich oder geschäftlich markiert, werden gespeichert, um seine Entscheidung zu respektieren, und der Nutzer kann sie jederzeit ändern.
 
 ### 4. Sicherheit und Vertraulichkeit der Informationen
 
@@ -107,6 +109,8 @@ Wenn der Nutzer ein Konto trennt:
 - Werden zuvor erhaltene Informationen nach den Fristen und Kriterien der Vollständigen Datenschutzerklärung aufbewahrt oder gelöscht.
 
 Wenn der Nutzer sein Konto bei Atendel löscht, werden die personenbezogenen Daten und sonstigen zugehörigen Informationen nach den in dieser Erklärung vorgesehenen Verfahren und Fristen gelöscht, unbeschadet geltender gesetzlicher Aufbewahrungspflichten.
+
+Absendermarkierungen (persönlich oder geschäftlich) werden aufbewahrt, solange das Konto aktiv ist, und mit ihm gelöscht.
 
 ### 8. Rechte und Anfragen des Nutzers
 

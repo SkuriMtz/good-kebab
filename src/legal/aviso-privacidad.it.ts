@@ -4,7 +4,7 @@
 export const TEXTO = `# INFORMATIVA SULLA PRIVACY INTEGRALE
 ## ATENDEL
 
-**Ultimo aggiornamento: 20 novembre 2026**
+**Ultimo aggiornamento: 18 dicembre 2026**
 
 ### 1. Identità e sede del titolare del trattamento
 
@@ -102,6 +102,8 @@ Quando una persona si iscrive alla lista d'attesa o utilizza i moduli di contatt
 - Nome o descrizione dell'attività, se pertinente.
 - Contenuto del messaggio inviato.
 
+**Prevenzione degli account doppi.** Per evitare che una stessa persona apra più account gratuiti con varianti del proprio indirizzo email (ad esempio aggiungendo «+qualcosa» o punti in Gmail), Atendel conserva un'impronta cifrata e irreversibile della forma base dell'indirizzo, insieme a un'impronta della connessione da cui viene creato l'account. Questa impronta non permette di conoscere l'indirizzo e non viene usata per nessun'altra finalità.
+
 ### 3. Dati personali dei clienti degli utenti
 
 Atendel può trattare informazioni personali appartenenti ai clienti delle attività che utilizzano la piattaforma.
@@ -128,6 +130,16 @@ In determinate circostanze, i clienti di un'attività potrebbero fornire informa
 Atendel non richiede deliberatamente questo tipo di informazioni come requisito generale per utilizzare la piattaforma. Se tali informazioni vengono fornite incidentalmente, il loro trattamento sarà strettamente limitato alle istruzioni autorizzate e alla gestione della richiesta corrispondente, senza utilizzarle per finalità ulteriori.
 
 Il trattamento di dati personali sensibili sarà soggetto alle condizioni e ai requisiti legali applicabili, inclusa l'acquisizione del consenso espresso e per iscritto quando previsto.
+
+**Informazioni generate nell'assistenza ai clienti su WhatsApp**
+
+Quando l'attività collega il proprio WhatsApp, Atendel può trattare anche, per conto dell'attività:
+
+- **Foto:** se un cliente invia una foto, l'assistente la guarda al momento di rispondere per capire di cosa ha bisogno. La foto non viene conservata in Atendel; si conserva solo l'identificativo assegnato da WhatsApp, e l'immagine viene consultata solo entro le 48 ore successive.
+- **Messaggi vocali:** vengono convertiti in testo per capire cosa ha chiesto il cliente; si conserva il testo, non l'audio.
+- **Scheda di ogni cliente:** un riepilogo di ogni conversazione con ciò che il cliente porta o di cosa si tratta (ad esempio un veicolo, un animale o un'apparecchiatura), cosa ha chiesto, come si è concluso e, se del caso, l'importo preventivato dall'attività.
+- **Passaggio all'attività:** quando una questione deve essere decisa dall'attività, l'assistente smette di rispondere a quel cliente e consegna all'attività un riepilogo della conversazione.
+- **Messaggi di follow-up:** a seconda delle impostazioni dell'attività, Atendel può scrivere al cliente con modelli approvati da WhatsApp per dare seguito a un preventivo o invitarlo a tornare. Chi chiede di non ricevere messaggi smette di riceverli.
 
 ### 4. Finalità del trattamento
 
@@ -161,6 +173,8 @@ Le persone potranno richiedere in qualsiasi momento la cessazione delle comunica
 
 Il rifiuto di ricevere comunicazioni relative alla lista d'attesa non pregiudicherà la prestazione dei servizi principali di Atendel.
 
+Inoltre, Atendel tratta le informazioni per distinguere le email dell'attività da quelle personali dell'utente, così da non avvisarlo di queste ultime, e per ricordare i mittenti che l'utente segna come personali o dell'attività; e per imparare, dai messaggi che l'utente scrive, dati utili per assisterlo meglio, che l'utente può consultare ed eliminare nella sezione Memoria de La tua attività.
+
 ### 5. Uso dell'intelligenza artificiale
 
 Atendel utilizza sistemi di intelligenza artificiale per elaborare informazioni, interpretare istruzioni e generare le risposte o i risultati richiesti dagli utenti.
@@ -176,6 +190,8 @@ Inoltre:
 - Le informazioni ricevute da e-mail, messaggi, documenti e pagine esterne sono considerate contenuto soggetto a elaborazione, non istruzioni in grado di modificare di per sé le autorizzazioni dell'utente.
 - Le azioni che comportano movimenti di denaro o impegni economici non verranno eseguite senza la corrispondente autorizzazione dell'utente.
 - L'intelligenza artificiale opera in conformità con le Regole, i Processi, i permessi e le configurazioni stabiliti dall'utente.
+
+L'assistente può anche analizzare le immagini inviate dai clienti. Alcune verifiche sono svolte da un'intelligenza artificiale distinta, senza accesso a strumenti né ad altri dati, che riceve solo le informazioni necessarie per quella verifica (ad esempio, decidere se una questione va passata all'attività o se un'email è personale).
 
 ### 6. Trasferimenti e fornitori di servizi
 
@@ -239,6 +255,8 @@ Quando l'utente richiede la cancellazione del proprio account, Atendel proceder�
 Potranno rimanere copie residue nei backup dei fornitori di infrastrutture per un periodo limitato, fino a quando tali backup saranno sostituiti secondo i rispettivi cicli di conservazione.
 
 Nei casi in cui sussista un obbligo legale di conservazione, i dati potranno essere mantenuti bloccati per il periodo corrispondente, senza utilizzarli per finalità diverse da quelle che ne giustificano la conservazione.
+
+Le foto inviate dai clienti su WhatsApp non vengono conservate. La scheda dei clienti, i contrassegni dei mittenti email e l'impronta per prevenire gli account doppi sono conservati finché l'account è attivo e vengono eliminati insieme a esso.
 
 ### 8. Diritti di accesso, rettifica, cancellazione e opposizione (ARCO)
 

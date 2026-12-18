@@ -4,7 +4,7 @@
 export const TEXTO = `# Política de Cancelamentos e Reembolsos
 ## ATENDEL
 
-**Última atualização: 17 de novembro de 2026**
+**Última atualização: 18 de dezembro de 2026**
 
 ### 1. Objetivo e alcance
 
@@ -77,6 +77,8 @@ Uma vez processado o cancelamento:
 - As informações da conta serão conservadas ou eliminadas conforme o Aviso de Privacidade e as solicitações do usuário.
 
 O usuário deverá revisar suas automações, aplicativos conectados e processos ativos antes do término de sua assinatura, especialmente quando dependam de funções incluídas exclusivamente no plano cancelado.
+
+Quando termina a vigência paga sem renovação, ou quando um reembolso é aprovado ou um pagamento é contestado junto ao banco, a conta passa automaticamente para o plano gratuito, com os seus limites.
 
 ### 7. Solicitações de reembolso
 

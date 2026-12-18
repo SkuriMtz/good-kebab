@@ -4,7 +4,7 @@
 export const TEXTO = `# INFORMATIVA SULL'ACCESSO AD ACCOUNT E SERVIZI DI TERZI
 ## ATENDEL
 
-**Ultimo aggiornamento: novembre 2026**
+**Ultimo aggiornamento: 18 dicembre 2026**
 
 ### 1. Oggetto e ambito di applicazione
 
@@ -45,6 +45,8 @@ L'esecuzione di queste operazioni sarà soggetta alle autorizzazioni concesse, a
 **Autorizzazione delle azioni:** Atendel rispetterà i livelli di autonomia stabiliti dall'utente. Le operazioni che comportano movimenti di denaro, impegni economici o qualsiasi azione non espressamente prevista dalle regole di automazione configurate richiederanno l'approvazione preventiva dell'utente.
 
 Atendel non utilizzerà le informazioni ottenute tramite gli account collegati per finalità pubblicitarie, non le commercializzerà né le condividerà con terzi affinché questi svolgano attività di prospezione commerciale o contattino l'utente o i suoi clienti.
+
+Per non avvisare l'utente di email estranee alla sua attività, un'intelligenza artificiale senza strumenti verifica se un'email importante è personale. I mittenti che l'utente segna come personali o dell'attività vengono salvati per rispettare la sua scelta, e l'utente può modificarli in qualsiasi momento.
 
 ### 4. Sicurezza e riservatezza delle informazioni
 
@@ -107,6 +109,8 @@ Se l'utente scollega un account:
 - Le informazioni ottenute in precedenza saranno conservate o eliminate secondo i termini e i criteri stabiliti nell'Informativa sulla privacy completa.
 
 In caso di eliminazione dell'account dell'utente su Atendel, i dati personali e le altre informazioni associate saranno eliminati secondo le procedure e i termini previsti in tale Informativa, fatti salvi gli obblighi di conservazione previsti dalla legge.
+
+I contrassegni dei mittenti (personale o dell'attività) sono conservati finché l'account è attivo e vengono eliminati insieme a esso.
 
 ### 8. Diritti e richieste dell'utente
 

@@ -4,7 +4,7 @@
 export const TEXTO = `# Politica di Cancellazione e Rimborsi
 ## ATENDEL
 
-**Ultimo aggiornamento: 17 novembre 2026**
+**Ultimo aggiornamento: 18 dicembre 2026**
 
 ### 1. Obiettivo e ambito
 
@@ -77,6 +77,8 @@ Una volta elaborata la cancellazione:
 - Le informazioni dell'account saranno conservate o cancellate in conformità all'Informativa sulla Privacy e alle richieste dell'utente.
 
 L'utente dovrà verificare le proprie automazioni, applicazioni collegate e processi attivi prima della scadenza del proprio abbonamento, in particolare quando dipendano da funzioni incluse esclusivamente nel piano cancellato.
+
+Quando la validità pagata termina senza rinnovo, o quando viene approvato un rimborso o un pagamento viene contestato presso la banca, l'account passa automaticamente al piano gratuito, con i relativi limiti.
 
 ### 7. Richieste di rimborso
 

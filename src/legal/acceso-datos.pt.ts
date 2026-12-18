@@ -4,7 +4,7 @@
 export const TEXTO = `# POLÍTICA DE ACESSO A CONTAS E SERVIÇOS DE TERCEIROS
 ## ATENDEL
 
-**Última atualização: novembro de 2026**
+**Última atualização: 18 de dezembro de 2026**
 
 ### 1. Objeto e alcance
 
@@ -45,6 +45,8 @@ A execução dessas operações estará sujeita às permissões concedidas, às 
 **Autorização de ações:** o Atendel respeitará os níveis de autonomia definidos pelo usuário. As operações que envolvam movimentação de dinheiro, compromissos financeiros ou qualquer ação que não esteja expressamente prevista nas regras de automação configuradas exigirão a aprovação prévia do usuário.
 
 O Atendel não usará as informações obtidas por meio de contas vinculadas para fins publicitários, não as comercializará nem as compartilhará com terceiros para que estes realizem atividades de prospecção comercial ou entrem em contato com o usuário ou com seus clientes.
+
+Para não avisar o usuário sobre e-mails que não são do seu negócio, uma inteligência artificial sem ferramentas verifica se um e-mail importante é pessoal. Os remetentes que o usuário marca como pessoais ou do negócio são guardados para respeitar a sua decisão, e o usuário pode alterá-los a qualquer momento.
 
 ### 4. Segurança e confidencialidade das informações
 
@@ -107,6 +109,8 @@ Caso o usuário desconecte uma conta:
 - As informações obtidas anteriormente serão conservadas ou excluídas de acordo com os prazos e critérios estabelecidos no Aviso de Privacidade Integral.
 
 Em caso de exclusão da conta do usuário no Atendel, os dados pessoais e demais informações associadas serão excluídos conforme os procedimentos e prazos previstos nesse Aviso, sem prejuízo das obrigações legais de conservação aplicáveis.
+
+As marcações de remetentes (pessoal ou do negócio) são conservadas enquanto a conta estiver ativa e são eliminadas junto com ela.
 
 ### 8. Direitos e solicitações do usuário
 

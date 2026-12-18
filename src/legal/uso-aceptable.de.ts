@@ -4,7 +4,7 @@
 export const TEXTO = `# Richtlinie zur zulässigen Nutzung
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 ### 1. Zweck
 
@@ -97,6 +97,8 @@ Ausdrücklich verboten sind:
 - Über Atendel erlangte Informationen ohne Genehmigung zu vermarkten oder offenzulegen.
 - Die Plattform zu verwenden, um private Informationen anderer Personen zu erlangen.
 
+Ebenfalls verboten ist es, mehrere kostenlose Konten zu erstellen, mit Varianten derselben E-Mail-Adresse oder auf andere Weise, um die Nutzungsgrenzen der Pläne zu umgehen.
+
 ### 5. Eingeschränkte Tätigkeiten und Nutzungen
 
 Atendel ist nicht dafür konzipiert, regulierte professionelle Dienstleistungen zu ersetzen oder Entscheidungen zu treffen, die eine fachliche Bewertung erfordern.
@@ -135,6 +137,8 @@ Dazu gehört, soweit einschlägig:
 - Die Richtlinien von WhatsApp, E-Mail und der übrigen verbundenen Dienste einzuhalten.
 
 Atendel kann Funktionen einschränken, wenn es Muster feststellt, die auf eine mögliche missbräuchliche oder dieser Richtlinie zuwiderlaufende Nutzung hindeuten.
+
+Nachfass- und Rückkehrnachrichten werden nur mit von WhatsApp genehmigten Vorlagen gesendet, höchstens eine pro Kunde alle sieben Tage und nie an jemanden, der keine Nachrichten erhalten möchte. Es ist verboten, sie für unerwünschte Werbung zu nutzen oder jemanden zu bedrängen, der bereits abgelehnt hat.
 
 ### 8. Verbundene Anwendungen
 

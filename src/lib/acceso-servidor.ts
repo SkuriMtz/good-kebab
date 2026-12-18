@@ -91,19 +91,17 @@ async function apartarCorreoCanonico(
   correo: string,
   correoHash: string,
   owner: string,
-): Promise<{ estado: "nueva" | "suya" | "de_otro" | "error"; otroDesde: number | null }> {
+): Promise<{ estado: "nueva" | "suya" | "de_otro" | "error" }> {
   const huella = huellaCanonica(correo);
   const { error } = await admin.from("correos_canonicos").insert({ huella, correo_hash: correoHash, owner_id: owner });
-  if (!error) return { estado: "nueva", otroDesde: null };
+  if (!error) return { estado: "nueva" };
   if (error.code !== "23505") {
     log("guardar el correo canónico", error);
-    return { estado: "error", otroDesde: null };
+    return { estado: "error" };
   }
-  const { data, error: eLeer } = await admin.from("correos_canonicos").select("correo_hash, owner_id, creado_en").eq("huella", huella).maybeSingle();
-  if (eLeer || !data) return { estado: "error", otroDesde: null };
-  if (data.owner_id === owner || data.correo_hash === correoHash) return { estado: "suya", otroDesde: null };
-  const desde = Date.parse(String(data.creado_en));
-  return { estado: "de_otro", otroDesde: Number.isFinite(desde) ? desde : null };
+  const { data, error: eLeer } = await admin.from("correos_canonicos").select("correo_hash, owner_id").eq("huella", huella).maybeSingle();
+  if (eLeer || !data) return { estado: "error" };
+  return { estado: data.owner_id === owner || data.correo_hash === correoHash ? "suya" : "de_otro" };
 }
 
 export const COOKIE_CODIGO = "atendel_codigo";
@@ -387,14 +385,16 @@ export async function prepararCuenta(p: {
     const alta = admin && nueva && correoHash && p.cookieAlta ? await leerAltaPendiente(admin, correoHash, p.cookieAlta, ahora) : null;
     // Huecos «nombre+1@» y «reinstalar» (ya con el correo comprobado, sin dejar adivinar quién tiene
     // cuenta). La marca es del servidor: la huella del correo que cada cuenta aparta en su PRIMERA
-    // entrada. Se borra solo una cuenta creada después del corte que (a) choca con la huella que otra
-    // cuenta apartó antes de que esta se creara, o (b) en su primera entrada pasa el tope de cuentas
+    // entrada (inserción única). Se borra solo una cuenta creada después del corte que (a) encuentra
+    // su huella ya apartada por otra cuenta, o (b) en su primera entrada pasa el tope de cuentas
     // nuevas por conexión (el alta con código ya lo contó al pedirlo). Las de antes del corte, nunca.
     if (admin && usuario.email && correoHash) {
       const creada = Date.parse(usuario.created_at);
       const despuesDelCorte = Number.isFinite(creada) && creada > CORTE_CUENTAS_DE_MAS;
       const huella = await apartarCorreoCanonico(admin, usuario.email, correoHash, usuario.id);
-      const alias = despuesDelCorte && huella.estado === "de_otro" && huella.otroDesde !== null && huella.otroDesde <= creada;
+      // La huella ya es de otra cuenta y esta nunca la apartó: es un alias (los alias llegan a la misma
+      // bandeja, así que es la misma persona: se queda la cuenta que la apartó primero)
+      const alias = despuesDelCorte && huella.estado === "de_otro";
       const deMas = despuesDelCorte && !alias && huella.estado === "nueva" && !alta && !(await pasarLimite(`alta:ip:${p.ipHash}`, 3, 86_400, true));
       if (alias || deMas) {
         await sesion.auth.signOut({ scope: "local" }).catch(() => undefined);

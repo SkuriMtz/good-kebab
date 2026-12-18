@@ -4,7 +4,7 @@
 export const TEXTO = `# Termos e Condições de Uso
 ## ATENDEL
 
-**Última atualização: 17 de novembro de 2026**
+**Última atualização: 18 de dezembro de 2026**
 
 Estes Termos e Condições de Uso (doravante, os «Termos») regulam o acesso, o cadastro, a utilização e o funcionamento da Atendel, bem como os direitos e obrigações que cabem tanto ao responsável pela plataforma quanto às pessoas que utilizam seus serviços.
 
@@ -160,6 +160,8 @@ O usuário poderá encerrar as sessões ativas em seus dispositivos por meio das
 
 Essa funcionalidade tem a finalidade de reduzir o risco de acessos não autorizados e facilitar o controle dos dispositivos vinculados.
 
+**Uma conta gratuita por pessoa.** Cada pessoa pode ter uma única conta gratuita. As variantes de um mesmo e-mail (por exemplo, com «+algo» ou com pontos no Gmail) são consideradas o mesmo e-mail. A Atendel pode impedir a criação, ou eliminar de imediato, as contas novas criadas com essas variantes ou em quantidade a partir de uma mesma conexão, sem afetar a conta original.
+
 ### 7. Obrigações e responsabilidades do usuário
 
 O usuário compromete-se a utilizar a Atendel de forma responsável, lícita e conforme as finalidades para as quais foi concebida.
@@ -237,6 +239,8 @@ As modificações que afetem as condições econômicas de uma contratação vig
 O usuário poderá deixar de utilizar a Atendel e solicitar a exclusão de sua conta a qualquer momento por meio das opções disponíveis em Ajustes (Configurações).
 
 Se no futuro existirem assinaturas pagas, as condições de cancelamento, as cobranças pendentes e, quando for o caso, os reembolsos serão regidos pelas informações apresentadas durante a contratação e pela legislação aplicável.
+
+**Vigência dos planos pagos.** Quando a Atendel cobrar pelos seus planos, cada plano pago estará vigente até a data coberta pelo pagamento. Ao terminar essa vigência sem renovação, ou quando um pagamento for cancelado, reembolsado ou contestado junto ao banco, a conta passará automaticamente para o plano gratuito, com os seus limites.
 
 ### 9. Inteligência artificial e natureza dos resultados
 
@@ -330,6 +334,10 @@ O usuário deverá manter supervisão razoável sobre as atividades automatizada
 O usuário poderá modificar ou retirar as autorizações concedidas por meio das ferramentas disponíveis na plataforma.
 
 A revogação de uma autorização impedirá a execução de operações futuras que dela dependam, sem prejuízo das operações já concluídas ou dos processos em andamento que não possam ser interrompidos tecnicamente de forma imediata.
+
+**Ações em andamento e resultados que não podem ser confirmados.** Uma ação já enviada a um aplicativo (por exemplo, uma cobrança, uma mensagem ou um agendamento) não é interrompida mesmo que o usuário interrompa a resposta ou perca a conexão: ela termina e fica registrada. Se o aplicativo não responder a tempo, a Atendel informa que não pode confirmar se a ação foi realizada e não a repete por conta própria; o usuário deve verificá-la no aplicativo antes de pedi-la novamente.
+
+**Acompanhamento de clientes e passagem para o negócio.** Conforme a configuração do usuário, a Atendel pode enviar aos clientes mensagens de acompanhamento com modelos aprovados pelo WhatsApp. Quando detecta que um assunto deve ser decidido pelo negócio (por exemplo, grandes volumes, empresas ou negociações), deixa de responder a esse cliente e entrega a conversa ao usuário com um resumo, até que o usuário a devolva ou passem sete dias sem mensagens.
 
 ### 11. Conexão com aplicativos e serviços de terceiros
 
@@ -441,6 +449,8 @@ A Atendel tratará as informações dos clientes do usuário conforme as instru�
 O usuário reconhece que a Atendel não substitui suas obrigações legais como responsável pelo tratamento dos dados pessoais de seus próprios clientes.
 
 Quando uma solicitação de um titular de dados pessoais se relacionar com informações processadas por conta do negócio, o usuário deverá colaborar com a Atendel para atendê-la conforme a legislação aplicável.
+
+O usuário é responsável por informar aos seus clientes, no seu próprio aviso de privacidade, que o seu atendimento pelo WhatsApp é apoiado por um assistente com inteligência artificial que pode ver as fotos que enviam, transcrever mensagens de voz e manter um registro de cada conversa, e por contar com a autorização necessária para enviar-lhes mensagens de acompanhamento.
 
 ### 14. Usos proibidos e atividades restritas
 

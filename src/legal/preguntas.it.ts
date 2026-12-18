@@ -4,7 +4,7 @@
 export const TEXTO = `# Domande su privacy, sicurezza e condizioni
 ## ATENDEL
 
-**Ultimo aggiornamento: 17 novembre 2026**
+**Ultimo aggiornamento: 18 dicembre 2026**
 
 Risposte brevi ai dubbi più comuni. Se qualcosa non risulta chiaro, fa fede il documento completo corrispondente.
 
@@ -70,6 +70,14 @@ Quando la legge lo richiede, sì: la tua attività deve avere una propria inform
 
 No. Non li usa per fini propri, non li vende e non realizza campagne con essi.
 
+**Atendel conserva le foto che mi inviano i miei clienti?**
+
+No. L'assistente le guarda quando risponde per capire di cosa ha bisogno il tuo cliente, ma non vengono conservate in Atendel.
+
+**Che cos'è la scheda clienti?**
+
+È il profilo di ogni cliente: ciò che porta (ad esempio la sua auto o il suo animale), cosa ha chiesto, come si è concluso e quanto gli è stato preventivato. Atendel la compila da solo a ogni conversazione, e viene eliminata se elimini il tuo account.
+
 ### 4. L'intelligenza artificiale
 
 **Quale intelligenza artificiale usa Atendel?**
@@ -96,6 +104,14 @@ In Ajustes, alla voce «Autonomía» (Autonomia), scegli quali attività può sv
 
 Ciò che arriva dall'esterno (e-mail, messaggi, documenti o pagine) viene trattato come informazione, non come ordine. Non può modificare i tuoi permessi né far sì che Atendel faccia qualcosa che tu non hai autorizzato.
 
+**Atendel scrive da solo ai miei clienti?**
+
+Solo se lo consenti nelle impostazioni di autonomia, e sempre con modelli approvati da WhatsApp: per dare seguito a un preventivo senza risposta o invitare a tornare chi ha smesso di venire. Non scrive mai a chi ha chiesto di non ricevere messaggi.
+
+**Cosa succede con un cliente grande, come un'azienda?**
+
+Atendel non decide per te: smette di rispondere, ti passa la conversazione con un riepilogo e decidi tu. Quando vuoi, glielo restituisci dalla sua scheda.
+
 ### 5. App collegate
 
 **Che cosa succede quando collego un'app come Gmail o WhatsApp?**
@@ -120,6 +136,10 @@ Ciò che Atendel fa autonomamente con l'IA viene messo in pausa fino al rinnovo 
 
 Quando ci saranno piani a pagamento, potrai annullare quando vuoi e continuare a usare il piano fino alla fine del periodo pagato. Gli addebiti duplicati, non autorizzati o errati vengono esaminati per essere rimborsati. Tutto è nella Politica di Cancellazione e Rimborsi.
 
+**Posso aprire un altro account gratuito con un'altra email?**
+
+Un account gratuito per persona. La stessa email con «+qualcosa» o con punti in Gmail conta come la stessa, e gli account in più vengono eliminati.
+
 ### 7. Sicurezza e disponibilità
 
 **Come protegge Atendel le mie informazioni?**
@@ -133,6 +153,10 @@ Lo contieniamo, lo analizziamo e, se riguarda i tuoi dati, ti avvisiamo il prima
 **Atendel garantisce di essere sempre disponibile?**
 
 Facciamo il possibile affinché funzioni sempre, ma possono verificarsi interventi di manutenzione o guasti dei fornitori. Oggi non promettiamo una percentuale di disponibilità. Il dettaglio è nell'Accordo sul Livello di Servizio.
+
+**Cosa succede se mi salta internet mentre Atendel sta facendo qualcosa?**
+
+Ciò che è già stato inviato si conclude e viene registrato. Se un'app non risponde in tempo, Atendel ti dice che non può confermare se è stato fatto, così lo verifichi prima di ripeterlo, e non lo ripete mai di sua iniziativa.
 
 ### 8. Documenti e contatti
 

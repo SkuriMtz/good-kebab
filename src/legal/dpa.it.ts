@@ -4,7 +4,7 @@
 export const TEXTO = `# Accordo sul Trattamento dei Dati Personali
 ## ATENDEL
 
-**Ultimo aggiornamento: 17 novembre 2026**
+**Ultimo aggiornamento: 18 dicembre 2026**
 
 *Data Processing Agreement (DPA)*
 
@@ -39,6 +39,8 @@ In funzione delle applicazioni collegate, dei permessi concessi, delle istruzion
 - Altri dati personali che il Cliente decida di elaborare tramite la piattaforma.
 
 L'ambito concreto dipenderà dalle funzioni utilizzate e dalle applicazioni che il Cliente colleghi.
+
+In base alle impostazioni del Cliente, il trattamento comprende anche: visualizzare le immagini inviate dagli interessati, senza conservarle; trascrivere i loro messaggi vocali; redigere una scheda di ogni conversazione (oggetto, richiesta, esito e importo preventivato); consegnare al Cliente un riepilogo delle questioni che deve decidere; e inviare messaggi di follow-up con modelli approvati da WhatsApp.
 
 ### 3. Ruoli e obblighi del Titolare del trattamento
 
@@ -187,6 +189,8 @@ In caso di annullamento o cancellazione di un account, Atendel procederà a canc
 Le copie di sicurezza possono permanere per un periodo limitato fino a quando non siano sostituite o cancellate secondo il relativo ciclo di conservazione.
 
 Quando esista un obbligo legale di conservazione, Atendel potrà mantenere le informazioni strettamente necessarie per il tempo richiesto.
+
+Le immagini inviate dagli interessati non vengono conservate. La scheda di ogni conversazione è conservata finché l'account del Cliente è attivo e viene eliminata insieme a esso.
 
 ### 14. Audit e collaborazione
 

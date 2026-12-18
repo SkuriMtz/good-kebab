@@ -4,7 +4,7 @@
 export const TEXTO = `# Politica sull'Intelligenza Artificiale
 ## ATENDEL
 
-**Ultimo aggiornamento: 17 novembre 2026**
+**Ultimo aggiornamento: 18 dicembre 2026**
 
 **Versione:** 1.0
 
@@ -95,6 +95,15 @@ Atendel potrà eseguire attività ripetitive o processi configurati mediante reg
 
 La disponibilità di tali funzioni dipenderà dalla configurazione dell'attività, dai limiti del piano e dalle condizioni delle applicazioni collegate.
 
+Inoltre, a seconda delle impostazioni dell'utente, Atendel può:
+
+- Vedere le foto che i clienti inviano su WhatsApp per capire di cosa hanno bisogno.
+- Tenere una scheda di ogni cliente con un riepilogo delle sue conversazioni.
+- Dare seguito ai preventivi senza risposta e invitare a tornare chi ha smesso di venire, con modelli approvati da WhatsApp.
+- Passare all'utente, con un riepilogo, le questioni che deve decidere lui, smettendo nel frattempo di rispondere a quel cliente.
+- Distinguere le email dell'attività da quelle personali per non avvisare di queste ultime.
+- Imparare dai messaggi dell'utente dati utili per assisterlo meglio.
+
 ### 5. Specialisti interni di Atendel
 
 Atendel può organizzare internamente i propri processi mediante specialisti di intelligenza artificiale denominati Aura, Altair, Rigel e Mira.
@@ -160,6 +169,8 @@ I sistemi di intelligenza artificiale possono produrre:
 Atendel non garantisce che tutti i risultati siano esatti, completi, tempestivi o adeguati a una finalità specifica.
 
 L'utente dovrà verificare i risultati prima di utilizzarli quando possano incidere su clienti, fornitori, dipendenti, operazioni, impegni commerciali o decisioni rilevanti.
+
+Ciò che l'assistente dice su una foto è un orientamento generale, non una diagnosi; in materia di salute non la fornisce. I riepiloghi della scheda clienti possono contenere errori: l'utente deve verificarli prima di prendere decisioni sulla loro base.
 
 ### 9. Supervisione umana
 

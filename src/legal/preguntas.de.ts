@@ -4,7 +4,7 @@
 export const TEXTO = `# Fragen zu Datenschutz, Sicherheit und Bedingungen
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 Kurze Antworten auf die häufigsten Fragen. Sollte etwas unklar bleiben, gilt das jeweilige vollständige Dokument.
 
@@ -70,6 +70,14 @@ Ja, wenn das Gesetz es verlangt: Ihr Unternehmen muss über eine eigene Datensch
 
 Nein. Atendel verwendet sie nicht für eigene Zwecke, verkauft sie nicht und führt keine Kampagnen mit ihnen durch.
 
+**Speichert Atendel die Fotos, die mir meine Kunden schicken?**
+
+Nein. Der Assistent sieht sie sich beim Antworten an, um zu verstehen, was dein Kunde braucht, aber sie werden nicht bei Atendel gespeichert.
+
+**Was ist die Kundenakte?**
+
+Das ist das Profil jedes Kunden: was er mitbringt (zum Beispiel sein Auto oder sein Haustier), was er angefragt hat, wie es ausgegangen ist und wie viel ihm angeboten wurde. Atendel füllt es bei jedem Gespräch selbst aus, und es wird gelöscht, wenn du dein Konto löschst.
+
 ### 4. Künstliche Intelligenz
 
 **Welche künstliche Intelligenz verwendet Atendel?**
@@ -96,6 +104,14 @@ In den Einstellungen (Ajustes) legen Sie unter «Autonomía» (Autonomie) fest, 
 
 Was von außen eintrifft (E-Mails, Nachrichten, Dokumente oder Webseiten), wird als Information behandelt, nicht als Befehl. Es kann weder Ihre Berechtigungen ändern noch Atendel dazu bringen, etwas zu tun, was Sie nicht autorisiert haben.
 
+**Schreibt Atendel meinen Kunden von sich aus?**
+
+Nur wenn du es in den Autonomie-Einstellungen erlaubst, und immer mit von WhatsApp genehmigten Vorlagen: um bei einem unbeantworteten Angebot nachzufassen oder jemanden, der nicht mehr kommt, zur Rückkehr einzuladen. Wer keine Nachrichten möchte, bekommt nie eine.
+
+**Was passiert bei einem großen Kunden, zum Beispiel einer Firma?**
+
+Atendel entscheidet nicht für dich: Es antwortet nicht mehr, übergibt dir das Gespräch mit einer Zusammenfassung und du entscheidest. Wann immer du willst, gibst du ihn in seinem Profil zurück.
+
 ### 5. Verbundene Apps
 
 **Was passiert, wenn ich eine App wie Gmail oder WhatsApp verbinde?**
@@ -120,6 +136,10 @@ Was Atendel mit KI selbstständig erledigt, wird pausiert, bis sich Ihr Limit er
 
 Sobald es kostenpflichtige Tarife gibt, können Sie jederzeit kündigen und den Tarif bis zum Ende des bezahlten Zeitraums weiter nutzen. Doppelte, nicht autorisierte oder fehlerhafte Abbuchungen werden geprüft, um sie zurückzuerstatten. Alles steht in der Richtlinie zu Kündigungen und Rückerstattungen.
 
+**Kann ich mit einer anderen E-Mail-Adresse ein weiteres kostenloses Konto eröffnen?**
+
+Ein kostenloses Konto pro Person. Dieselbe E-Mail-Adresse mit „+etwas“ oder mit Punkten bei Gmail zählt als dieselbe, und zusätzliche Konten werden gelöscht.
+
 ### 7. Sicherheit und Verfügbarkeit
 
 **Wie schützt Atendel meine Informationen?**
@@ -133,6 +153,10 @@ Wir dämmen es ein, untersuchen es und informieren Sie, falls Ihre Daten betroff
 **Garantiert Atendel, dass der Dienst immer verfügbar ist?**
 
 Wir tun unser Möglichstes, damit alles stets funktioniert, aber es kann Wartungsarbeiten oder Ausfälle bei Dienstleistern geben. Derzeit versprechen wir keinen Prozentsatz an Verfügbarkeit. Die Einzelheiten finden Sie in der Vereinbarung zum Servicelevel.
+
+**Was passiert, wenn mein Internet ausfällt, während Atendel etwas erledigt?**
+
+Was bereits gesendet wurde, wird abgeschlossen und protokolliert. Antwortet eine App nicht rechtzeitig, sagt dir Atendel, dass es nicht bestätigen kann, ob es erledigt wurde, damit du es prüfst, bevor du es wiederholst; Atendel wiederholt es nie von sich aus.
 
 ### 8. Dokumente und Kontakt
 

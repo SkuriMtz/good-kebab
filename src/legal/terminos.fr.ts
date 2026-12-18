@@ -4,7 +4,7 @@
 export const TEXTO = `# Conditions générales d'utilisation
 ## ATENDEL
 
-**Dernière mise à jour : 17 novembre 2026**
+**Dernière mise à jour : 18 décembre 2026**
 
 Les présentes Conditions générales d'utilisation (ci-après, les « Conditions ») régissent l'accès, l'inscription, l'utilisation et le fonctionnement d'Atendel, ainsi que les droits et obligations incombant tant au responsable de la plateforme qu'aux personnes qui utilisent ses services.
 
@@ -160,6 +160,8 @@ L'utilisateur peut fermer les sessions actives sur ses appareils au moyen des ou
 
 Cette fonctionnalité a pour but de réduire le risque d'accès non autorisés et de faciliter le contrôle des appareils associés.
 
+**Un compte gratuit par personne.** Chaque personne ne peut avoir qu'un seul compte gratuit. Les variantes d'une même adresse e-mail (par exemple avec « +quelque chose » ou avec des points dans Gmail) sont considérées comme la même adresse. Atendel peut empêcher la création, ou supprimer immédiatement, les nouveaux comptes créés avec ces variantes ou en nombre depuis une même connexion, sans affecter le compte d'origine.
+
 ### 7. Obligations et responsabilités de l'utilisateur
 
 L'utilisateur s'engage à utiliser Atendel de manière responsable, licite et conforme aux fins pour lesquelles il a été conçu.
@@ -237,6 +239,8 @@ Les modifications qui affectent les conditions financières d'une souscription e
 L'utilisateur peut cesser d'utiliser Atendel et demander la suppression de son compte à tout moment au moyen des options disponibles dans Ajustes (Réglages).
 
 Si des abonnements payants existaient à l'avenir, les conditions de résiliation, les montants restant dus et, le cas échéant, les remboursements seraient régis par les informations présentées lors de la souscription et par la législation applicable.
+
+**Durée des plans payants.** Lorsque Atendel facturera ses plans, chaque plan payant sera valable jusqu'à la date couverte par le paiement. À la fin de cette période sans renouvellement, ou lorsqu'un paiement est annulé, remboursé ou contesté auprès de la banque, le compte passera automatiquement au plan gratuit, avec ses limites.
 
 ### 9. Intelligence artificielle et nature des résultats
 
@@ -330,6 +334,10 @@ L'utilisateur doit exercer une supervision raisonnable des activités automatis�
 L'utilisateur peut modifier ou retirer les autorisations accordées au moyen des outils disponibles sur la plateforme.
 
 La révocation d'une autorisation empêchera l'exécution des opérations futures qui en dépendent, sans préjudice des opérations déjà achevées ou des processus en cours qui ne peuvent techniquement être interrompus immédiatement.
+
+**Actions en cours et résultats qui ne peuvent être confirmés.** Une action déjà envoyée à une application (par exemple un prélèvement, un message ou un rendez-vous) n'est pas interrompue même si l'utilisateur arrête la réponse ou perd sa connexion : elle se termine et est enregistrée. Si l'application ne répond pas à temps, Atendel indique qu'il ne peut pas confirmer si l'action a été effectuée et ne la répète pas de lui-même ; l'utilisateur doit le vérifier dans l'application avant de la redemander.
+
+**Relance des clients et transfert à l'entreprise.** Selon les réglages de l'utilisateur, Atendel peut envoyer aux clients des messages de relance avec des modèles approuvés par WhatsApp. Lorsqu'il détecte qu'une question doit être tranchée par l'entreprise (par exemple de gros volumes, des sociétés ou des négociations), il cesse de répondre à ce client et remet la conversation à l'utilisateur avec un résumé, jusqu'à ce que l'utilisateur la lui rende ou que sept jours passent sans messages.
 
 ### 11. Connexion avec des applications et services de tiers
 
@@ -441,6 +449,8 @@ Atendel traitera les informations des clients de l'utilisateur conformément aux
 L'utilisateur reconnaît qu'Atendel ne remplace pas ses obligations légales en tant que responsable du traitement des données personnelles de ses propres clients.
 
 Lorsque la demande d'un titulaire de données personnelles concerne des informations traitées pour le compte de l'entreprise, l'utilisateur doit collaborer avec Atendel pour y répondre conformément à la législation applicable.
+
+L'utilisateur est responsable d'informer ses clients, dans sa propre politique de confidentialité, que son service sur WhatsApp est assisté par une intelligence artificielle qui peut voir les photos qu'ils envoient, transcrire les messages vocaux et tenir une fiche de chaque conversation, et de disposer de l'autorisation nécessaire pour leur envoyer des messages de relance.
 
 ### 14. Usages interdits et activités restreintes
 

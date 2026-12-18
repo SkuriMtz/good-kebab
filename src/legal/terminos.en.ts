@@ -5,7 +5,7 @@
 export const TERMS = `# Terms and Conditions of Use
 ## ATENDEL
 
-**Last updated: December 5, 2026**
+**Last updated: December 18, 2026**
 
 These Terms and Conditions of Use (hereinafter, the «Terms») govern the access, registration, use and operation of Atendel, as well as the rights and obligations of both the party responsible for the platform and the people who use its services.
 
@@ -161,6 +161,8 @@ The user may close the active sessions on their devices using the tools availabl
 
 The purpose of this feature is to reduce the risk of unauthorized access and make it easier to control linked devices.
 
+**One free account per person.** Each person may have only one free account. Variants of the same email (for example, with "+something" or with dots in Gmail) are considered the same email. Atendel may prevent the creation of, or immediately delete, new accounts created with such variants or in bulk from the same connection, without affecting the original account.
+
 ### 7. User obligations and responsibilities
 
 The user agrees to use Atendel responsibly, lawfully and in line with the purposes for which it was designed.
@@ -238,6 +240,8 @@ Changes that affect the financial conditions of a current subscription must be c
 The user may stop using Atendel and request the deletion of their account at any time through the options available in Settings.
 
 If paid subscriptions exist in the future, the conditions for cancellation, pending charges and, where applicable, refunds will be governed by the information presented at the time of subscribing and by applicable law.
+
+**Term of paid plans.** When Atendel charges for its plans, each paid plan will be valid until the date covered by the payment. When that term ends without renewal, or when a payment is cancelled, refunded or disputed with the bank, the account will automatically move to the free plan, with its limits.
 
 ### 9. Artificial intelligence and nature of the results
 
@@ -331,6 +335,10 @@ The user must keep reasonable supervision over automated activities and check th
 The user may change or withdraw the authorizations granted using the tools available on the platform.
 
 Revoking an authorization will prevent future operations that depend on it, without prejudice to operations already completed or processes in progress that cannot technically be stopped immediately.
+
+**Actions in progress and results that cannot be confirmed.** An action already sent to an application (for example, a charge, a message or an appointment) is not interrupted even if the user stops the response or loses their connection: it finishes and is recorded. If the application does not respond in time, Atendel reports that it cannot confirm whether the action was carried out and does not repeat it on its own; the user must check it in the application before requesting it again.
+
+**Customer follow-up and handoff to the business.** According to the user's settings, Atendel may send customers follow-up messages using templates approved by WhatsApp. When it detects that a matter must be decided by the business (for example, large volumes, companies or negotiations), it stops replying to that customer and hands the conversation to the user with a summary, until the user hands it back or seven days pass without messages.
 
 ### 11. Connection with third-party apps and services
 
@@ -442,6 +450,8 @@ Atendel will process the information of the user's customers according to the au
 The user acknowledges that Atendel does not replace their legal obligations as controller of their own customers' personal data.
 
 When a request from a data subject relates to information processed on behalf of the business, the user must cooperate with Atendel to handle it in accordance with applicable law.
+
+The user is responsible for informing their customers, in their own privacy notice, that their WhatsApp service is supported by an artificial intelligence assistant that may view the photos they send, transcribe voice notes and keep a record of each conversation, and for having the authorization needed to send them follow-up messages.
 
 ### 14. Prohibited uses and restricted activities
 

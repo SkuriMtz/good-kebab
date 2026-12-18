@@ -4,7 +4,7 @@
 export const TEXTO = `# Richtlinie zu künstlicher Intelligenz
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 **Version:** 1.0
 
@@ -95,6 +95,15 @@ Atendel kann wiederkehrende Aufgaben oder Prozesse ausführen, die über vom Nut
 
 Die Verfügbarkeit dieser Funktionen hängt von der Konfiguration des Unternehmens, den Limits des Tarifs und den Bedingungen der verbundenen Anwendungen ab.
 
+Außerdem kann Atendel je nach Einstellung des Nutzers:
+
+- Die Fotos ansehen, die Kunden über WhatsApp schicken, um zu verstehen, was sie brauchen.
+- Zu jedem Kunden eine Akte mit einer Zusammenfassung seiner Gespräche führen.
+- Bei unbeantworteten Angeboten nachfassen und Kunden, die nicht mehr kommen, mit von WhatsApp genehmigten Vorlagen zur Rückkehr einladen.
+- Dem Nutzer die Angelegenheiten, über die er entscheiden muss, mit einer Zusammenfassung übergeben und diesem Kunden in der Zwischenzeit nicht mehr antworten.
+- Geschäftliche E-Mails von persönlichen unterscheiden, um über Letztere nicht zu benachrichtigen.
+- Aus den Nachrichten des Nutzers nützliche Angaben lernen, um ihn besser zu betreuen.
+
 ### 5. Interne Spezialisten von Atendel
 
 Atendel kann seine Prozesse intern durch Spezialisten künstlicher Intelligenz organisieren, die als Aura, Altair, Rigel und Mira bezeichnet werden.
@@ -160,6 +169,8 @@ Systeme künstlicher Intelligenz können Folgendes hervorbringen:
 Atendel garantiert nicht, dass alle Ergebnisse genau, vollständig, rechtzeitig oder für einen bestimmten Zweck geeignet sind.
 
 Der Nutzer muss die Ergebnisse prüfen, bevor er sie verwendet, wenn sie Kunden, Lieferanten, Mitarbeiter, Abläufe, geschäftliche Zusagen oder wesentliche Entscheidungen betreffen können.
+
+Was der Assistent zu einem Foto sagt, ist eine allgemeine Orientierung, keine Diagnose; zu Gesundheitsthemen gibt er keine ab. Die Zusammenfassungen in der Kundenakte können Fehler enthalten: Der Nutzer sollte sie prüfen, bevor er auf ihrer Grundlage Entscheidungen trifft.
 
 ### 9. Menschliche Aufsicht
 

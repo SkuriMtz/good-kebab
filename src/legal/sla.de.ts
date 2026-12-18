@@ -4,7 +4,7 @@
 export const TEXTO = `# Vereinbarung zum Servicelevel
 ## ATENDEL
 
-**Zuletzt aktualisiert: 17. November 2026**
+**Zuletzt aktualisiert: 18. Dezember 2026**
 
 *Service Level Agreement (SLA)*
 
@@ -253,6 +253,8 @@ Atendel wird sich bemühen:
 - Die Integration wiederherzustellen, sobald der Dienstleister dies zulässt.
 
 Atendel kontrolliert die Wiederherstellungszeiten unabhängiger Dienstleister nicht.
+
+Antwortet eine verbundene Anwendung nicht rechtzeitig, während Atendel eine Aktion ausführt, teilt Atendel mit, dass das Ergebnis nicht bestätigt werden kann, und wiederholt die Aktion nicht von sich aus; der Nutzer muss es in der Anwendung prüfen. Bereits gesendete Aktionen werden durch einen Verbindungsverlust des Nutzers nicht abgebrochen.
 
 ### 13. Grenzen des SLA
 

@@ -4,7 +4,7 @@
 export const TEXTO = `# POLITIQUE D'ACCÈS AUX COMPTES ET SERVICES TIERS
 ## ATENDEL
 
-**Dernière mise à jour : novembre 2026**
+**Dernière mise à jour : 18 décembre 2026**
 
 ### 1. Objet et champ d'application
 
@@ -45,6 +45,8 @@ L'exécution de ces opérations sera soumise aux autorisations accordées, aux i
 **Autorisation des actions :** Atendel respectera les niveaux d'autonomie définis par l'utilisateur. Les opérations impliquant des mouvements d'argent, des engagements financiers ou toute action qui n'est pas expressément prévue par les règles d'automatisation configurées nécessiteront l'approbation préalable de l'utilisateur.
 
 Atendel n'utilisera pas les informations obtenues au moyen des comptes liés à des fins publicitaires, ne les commercialisera pas et ne les partagera pas avec des tiers afin que ceux-ci mènent des activités de prospection commerciale ou contactent l'utilisateur ou ses clients.
+
+Pour ne pas avertir l'utilisateur d'e-mails sans rapport avec son entreprise, une intelligence artificielle sans outils vérifie si un e-mail important est personnel. Les expéditeurs que l'utilisateur marque comme personnels ou professionnels sont enregistrés pour respecter son choix, et l'utilisateur peut les modifier à tout moment.
 
 ### 4. Sécurité et confidentialité des informations
 
@@ -107,6 +109,8 @@ Si l'utilisateur déconnecte un compte :
 - Les informations obtenues auparavant seront conservées ou supprimées selon les délais et critères prévus dans l'Avis de confidentialité intégral.
 
 En cas de suppression du compte de l'utilisateur sur Atendel, les données personnelles et les autres informations associées seront supprimées selon les procédures et délais prévus dans cet Avis, sans préjudice des obligations légales de conservation applicables.
+
+Les marques d'expéditeurs (personnel ou professionnel) sont conservées tant que le compte est actif et supprimées avec lui.
 
 ### 8. Droits et demandes de l'utilisateur
 
