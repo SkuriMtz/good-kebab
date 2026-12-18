@@ -1,0 +1,9 @@
+# Lo que se genera o se copia al rehacer el video (ver LEEME.md y cine/DISENO.md)
+node_modules/
+out/
+public/tex/
+public/tex-en/
+public/fuentes/
+public/cine/*.png
+public/audio/cat-walk.mp3
+public/audio/house-vibez.mp3
