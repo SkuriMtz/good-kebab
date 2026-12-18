@@ -147,6 +147,11 @@ Definidos en `.claude/agents/`. Se reparten así para cuidar el límite:
 - Cada equipo que escribe trabaja en su propia copia (`git worktree`) y el arquitecto une y revisa antes de subir.
 - Diseño: nada se cambia sin platicarlo antes con el dueño.
 
+## Skills guardadas (18 dic, el dueño: «descarga y usa esta skill… todas las skills que ya te he puesto, sí úsalas»)
+
+- Usa las skills que el dueño ya instaló cuando la tarea les toque (diseño, animación, seguridad, video…).
+- De ECC (github.com/affaan-m/ECC, licencia MIT, versión 9e53ece) están en `.claude/skills/`: **security-review** (lista de seguridad antes de subir rutas, cuentas, pagos o datos sensibles), **customer-billing-ops** (cuando se cobre: reembolsos, cancelaciones, portal de Stripe) y **web-perimeter-owasp-2025-audit** (revisión pasiva del dominio antes de lanzar). Nada de escáneres externos ni de pruebas contra la app real sin permiso del dueño.
+
 ## Cómo trabajar
 
 - `npm run lint` y `npm run build` deben pasar antes de cada commit.
