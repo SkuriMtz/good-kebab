@@ -522,6 +522,8 @@ export const es = {
     atras: "Atrás",
     pasoDe: (n: number, total: number) => `Paso ${n} de ${total}`,
     noInicio: "No se pudo iniciar sesión. Pide un código nuevo, o abre el enlace del correo en este mismo navegador.",
+    cuentaAlias: "Ya tienes una cuenta con ese correo (con +algo o con puntos cuenta como el mismo). Entra con tu correo de siempre.",
+    muchasAltas: "Desde esta conexión ya se crearon varias cuentas hoy. Intenta mañana.",
     resumen: "Sobre tu negocio (opcional)",
     nombre: "Nombre completo",
     nacimiento: "Fecha de nacimiento",

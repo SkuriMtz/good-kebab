@@ -778,6 +778,8 @@ export const de: Diccionario = {
     atras: "Zurück",
     pasoDe: (n: number, total: number) => `Schritt ${n} von ${total}`,
     noInicio: "Wir konnten dich nicht anmelden. Fordere einen neuen Code an oder öffne den Link aus der E-Mail in genau diesem Browser.",
+    cuentaAlias: "Du hast bereits ein Konto mit dieser E-Mail (mit +etwas oder Punkten gilt sie als dieselbe). Melde dich mit deiner üblichen E-Mail an.",
+    muchasAltas: "Über diese Verbindung wurden heute bereits mehrere Konten erstellt. Versuche es morgen erneut.",
     resumen: "Zu deinem Geschäft (optional)",
     nombre: "Vollständiger Name",
     nacimiento: "Geburtsdatum",

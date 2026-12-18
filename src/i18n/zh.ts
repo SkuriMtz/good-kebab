@@ -774,6 +774,8 @@ export const zh: Diccionario = {
     atras: "返回",
     pasoDe: (n: number, total: number) => `第 ${n} 步，共 ${total} 步`,
     noInicio: "我们没能让你登录。请重新获取验证码，或在同一个浏览器里打开邮件中的链接。",
+    cuentaAlias: "你已经用这个邮箱注册过账号了（加上 +后缀 或点号也算同一个邮箱）。请用你平常的邮箱登录。",
+    muchasAltas: "今天这个网络已经创建了多个账号。请明天再试。",
     resumen: "关于你的生意（选填）",
     nombre: "姓名",
     nacimiento: "出生日期",

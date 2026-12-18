@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error && data.user) {
-      await prepararCuenta({
+      const { rechazo } = await prepararCuenta({
         sesion: supabase,
         usuario: data.user,
         ipHash: hashIp(ipDe(request)),
@@ -33,7 +33,8 @@ export async function GET(request: NextRequest) {
         cookieAcepta: request.cookies.get(COOKIE_ACEPTA)?.value ?? null,
       });
 
-      const res = NextResponse.redirect(`${origin}/panel/chat`);
+      // Cuenta de más (alias de otra o muchas desde esta conexión): ya se borró; a Entrar con el aviso
+      const res = NextResponse.redirect(rechazo ? `${origin}/entrar?error=${rechazo}` : `${origin}/panel/chat`);
       if (request.cookies.has(COOKIE_ACEPTA)) borrarCookie(res, COOKIE_ACEPTA);
       if (request.cookies.has(COOKIE_ALTA)) borrarCookie(res, COOKIE_ALTA);
       return res;

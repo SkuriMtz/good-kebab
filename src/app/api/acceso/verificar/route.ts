@@ -58,7 +58,14 @@ export async function POST(request: NextRequest) {
     return responder(cuerpo, status);
   }
 
-  await prepararCuenta({ sesion: supabase, usuario: resultado.usuario, ipHash, cookieAlta: request.cookies.get(COOKIE_ALTA)?.value ?? null });
+  const { rechazo } = await prepararCuenta({ sesion: supabase, usuario: resultado.usuario, ipHash, cookieAlta: request.cookies.get(COOKIE_ALTA)?.value ?? null });
+  // Cuenta de más (alias de otra que ya existe): ya se borró y se cerró su sesión
+  if (rechazo) {
+    const res = ponerCookies(responder({ error: rechazo === "alias" ? MENSAJES_ACCESO.alias : MENSAJES_ACCESO.muchasAltas, campo: "correo" }, rechazo === "alias" ? 409 : 429));
+    if (request.cookies.has(COOKIE_ALTA)) borrarCookie(res, COOKIE_ALTA);
+    if (request.cookies.has(COOKIE_CODIGO)) borrarCookie(res, COOKIE_CODIGO);
+    return res;
+  }
 
   const { status, cuerpo } = respuestaVerificar(resultado);
   const res = ponerCookies(responder(cuerpo, status));

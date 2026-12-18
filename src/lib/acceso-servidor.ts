@@ -8,6 +8,7 @@ import { clienteServicio } from "./supabase/servicio";
 import { DATOS_LEGALES } from "./legal";
 import { cifrarJson, descifrarJson, hayLlaveCifrado } from "./cifrado";
 import { normalizarCorreo } from "./lista";
+import { pasarLimite, registrarEvento } from "./seguridad";
 import { esCuentaNueva, hoyEnMexico, validarAlta, versionValida, type DatosAlta, type UsuarioAcceso } from "./acceso";
 
 /**
@@ -76,14 +77,23 @@ export function huellaCanonica(correo: string): string {
   return (llave ? createHmac("sha256", llave).update(`canonico|${c}`) : createHash("sha256").update(`atendel-canonico|${c}`)).digest("hex");
 }
 
-/** ¿Ya hay OTRA cuenta con el mismo correo de verdad (otro alias)? Ante error, no se frena a nadie. */
-export async function otroAliasConCuenta(admin: SupabaseClient, correo: string): Promise<boolean> {
-  const { data, error } = await admin.from("correos_canonicos").select("correo_hash").eq("huella", huellaCanonica(correo)).maybeSingle();
-  if (error) {
-    console.error("[acceso] no se pudo revisar el correo canónico", { code: error.code });
+export type RechazoAlta = "alias" | "limite";
+
+/**
+ * Aparta el correo «de verdad» para esta cuenta (inserción única: dos altas al mismo tiempo no se
+ * cuelan). true si ya lo tenía OTRA cuenta con otro alias. Ante error, no se frena a nadie.
+ */
+async function apartarCorreoCanonico(admin: SupabaseClient, correo: string, correoHash: string, owner: string): Promise<boolean> {
+  const huella = huellaCanonica(correo);
+  const { error } = await admin.from("correos_canonicos").insert({ huella, correo_hash: correoHash, owner_id: owner });
+  if (!error) return false;
+  if (error.code !== "23505") {
+    log("guardar el correo canónico", error);
     return false;
   }
-  return Boolean(data && data.correo_hash !== hashCorreo(correo));
+  const { data, error: eLeer } = await admin.from("correos_canonicos").select("correo_hash, owner_id").eq("huella", huella).maybeSingle();
+  if (eLeer || !data) return false;
+  return data.correo_hash !== correoHash && data.owner_id !== owner;
 }
 
 export const COOKIE_CODIGO = "atendel_codigo";
@@ -353,7 +363,7 @@ export async function prepararCuenta(p: {
   ipHash: string;
   cookieAlta?: string | null;
   cookieAcepta?: string | null;
-}): Promise<void> {
+}): Promise<{ rechazo: RechazoAlta | null }> {
   try {
     const { sesion, usuario } = p;
     const ahora = Date.now();
@@ -364,17 +374,23 @@ export async function prepararCuenta(p: {
     const nueva = esCuentaNueva(usuario.created_at, perfil.error ? true : Boolean(perfil.data), ahora);
 
     const correoHash = usuario.email ? hashCorreo(usuario.email) : null;
-    // La huella del correo «de verdad» de esta cuenta (para que un alias no abra otra cuenta gratis)
+    // Huecos «nombre+1@» y «reinstalar» (ya con el correo comprobado, sin dejar adivinar quién tiene
+    // cuenta): una cuenta NUEVA con un alias de otra que ya existe, o de más desde esta conexión, se borra
     if (admin && usuario.email && correoHash) {
-      const { error: eCanon } = await admin
-        .from("correos_canonicos")
-        .upsert({ huella: huellaCanonica(usuario.email), correo_hash: correoHash, owner_id: usuario.id }, { onConflict: "huella", ignoreDuplicates: true });
-      if (eCanon) log("guardar el correo canónico", eCanon);
+      const alias = await apartarCorreoCanonico(admin, usuario.email, correoHash, usuario.id);
+      const deMas = nueva && !alias && Boolean(p.cookieAcepta) && !(await pasarLimite(`alta:ip:${p.ipHash}`, 3, 86_400, true));
+      if (nueva && (alias || deMas)) {
+        await sesion.auth.signOut({ scope: "local" }).catch(() => undefined);
+        const { error: eBorrar } = await admin.auth.admin.deleteUser(usuario.id);
+        if (eBorrar) log("borrar la cuenta de más", { code: eBorrar.code, message: eBorrar.message });
+        await registrarEvento(alias ? "alta_alias" : "limite_acceso", undefined, alias ? "correo con alias" : "altas por conexión con Google").catch(() => undefined);
+        return { rechazo: alias ? "alias" : "limite" };
+      }
     }
     const alta = admin && nueva && correoHash && p.cookieAlta ? await leerAltaPendiente(admin, correoHash, p.cookieAlta, ahora) : null;
 
     await asegurarNegocio(sesion, usuario.id, alta?.datos.negocio);
-    if (!admin || !nueva) return;
+    if (!admin || !nueva) return { rechazo: null };
 
     // Alta con Google: los datos vienen cifrados en la cookie del "acepto"
     const google = !alta && p.cookieAcepta ? leerAceptaGoogle(p.cookieAcepta, ahora) : null;
@@ -409,13 +425,15 @@ export async function prepararCuenta(p: {
         const { error } = await admin.from("altas_pendientes").delete().eq("correo_hash", correoHash);
         if (error) log("borrar alta pendiente", error);
       }
-      return;
+      return { rechazo: null };
     }
 
     if (google || (p.cookieAcepta && p.cookieAcepta === DATOS_LEGALES.actualizado)) {
       await registrarConsentimientos(admin, usuario.id, google?.version ?? DATOS_LEGALES.actualizado, google?.aceptadoEn ?? new Date(ahora).toISOString(), p.ipHash);
     }
+    return { rechazo: null };
   } catch (e) {
     log("preparar cuenta", { message: e instanceof Error ? e.message : "error" });
+    return { rechazo: null };
   }
 }

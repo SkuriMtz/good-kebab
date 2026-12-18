@@ -76,9 +76,12 @@ const ULTIMA = 6;
 export function FormularioAcceso({
   modo,
   errorInicial = false,
+  errorAlta,
 }: {
   modo: Modo;
   errorInicial?: boolean;
+  /** No se pudo crear la cuenta: ya había una con el mismo correo (alias) o muchas desde esta conexión. */
+  errorAlta?: "alias" | "limite";
 }) {
   const { d } = useIdioma();
   const A = d.acceso;
@@ -124,7 +127,7 @@ export function FormularioAcceso({
     >
   >({});
   const [aviso, setAviso] = useState<string | null>(
-    errorInicial ? A.noInicio : null,
+    errorAlta === "alias" ? A.cuentaAlias : errorAlta === "limite" ? A.muchasAltas : errorInicial ? A.noInicio : null,
   );
   const [info, setInfo] = useState<string | null>(null);
 

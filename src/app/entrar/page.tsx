@@ -11,5 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EntrarPage(props: { searchParams: Promise<{ error?: string }> }) {
   const searchParams = await props.searchParams;
-  return <FormularioAcceso modo="entrar" errorInicial={searchParams?.error === "login"} />;
+  const error = searchParams?.error;
+  return <FormularioAcceso modo="entrar" errorInicial={error === "login"} errorAlta={error === "alias" || error === "limite" ? error : undefined} />;
 }
