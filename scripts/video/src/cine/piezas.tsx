@@ -2,8 +2,8 @@
 // lienzo #0f0f0f, tarjetas #171717, texto #e8e8e8 / #a3a3a3, azul de acción #0071e3,
 // Geist (texto), Geist Mono (horas y etiquetas) y Source Serif 4 (títulos, como el panel).
 import React, { useEffect, useState } from 'react';
-import { AbsoluteFill, Easing, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
-import { C, CL, Fragmentos, MONO, Palabras, SANS, rampa } from '../piezas/base';
+import { AbsoluteFill, Easing, Img, continueRender, delayRender, interpolate, staticFile } from 'remotion';
+import { C, CL, Fragmentos, MONO, Palabras, SANS, rampa, useCuadro } from '../piezas/base';
 
 export const SERIF = '"Source Serif 4", Georgia, serif';
 export const AURA = C.agentes[0];
@@ -51,7 +51,7 @@ export const Titular: React.FC<{ texto: string; desde: number; etiqueta?: string
   tam = 80,
   sale,
 }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const fuera = sale === undefined ? 0 : rampa(f, sale, 10, Easing.in(Easing.cubic));
   if (f < desde - 2 || fuera >= 1) return null;
   const pe = rampa(f, desde, 16);
@@ -65,7 +65,7 @@ export const Titular: React.FC<{ texto: string; desde: number; etiqueta?: string
 
 /** Título abajo, encima de una pantalla del panel (con sombra para leerse). «|» corta la línea. */
 export const Leyenda: React.FC<{ texto: string; desde: number; tam?: number; etiqueta?: string; sale?: number; fondo?: boolean }> = ({ texto, desde, tam = 64, etiqueta, sale, fondo = true }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const p = rampa(f, desde, 18);
   const fuera = sale === undefined ? 0 : rampa(f, sale, 10, Easing.in(Easing.cubic));
   if (f < desde - 2 || fuera >= 1) return null;
@@ -164,7 +164,7 @@ const SALIDA_BACK = Easing.bezier(0.34, 1.4, 0.64, 1);
 
 /** La plática: los mensajes se apilan desde abajo; cada uno abre su lugar (0fr→1fr) y entra con un pequeño rebote. */
 export const Platica: React.FC<{ mensajes: Mensaje[]; arriba?: number; fotoRef?: React.Ref<HTMLDivElement> }> = ({ mensajes, arriba = 150 }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: arriba, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 22px 34px', overflow: 'hidden' }}>
       {mensajes.map((m, i) => {
@@ -227,7 +227,7 @@ export const Platica: React.FC<{ mensajes: Mensaje[]; arriba?: number; fotoRef?:
 };
 
 export const Chip: React.FC<{ texto: string; logo?: string; desde: number }> = ({ texto, logo: l, desde }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const p = rampa(f, desde, 12, SALIDA_BACK);
   if (f < desde) return null;
   return (
@@ -240,7 +240,7 @@ export const Chip: React.FC<{ texto: string; logo?: string; desde: number }> = (
 
 /** Entrada del teléfono desde abajo con un leve giro (una sola vez por escena). */
 export const useEntradaTel = (desdeF: number, durF = 20) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const p = interpolate(f, [desdeF, desdeF + durF], [0, 1], { ...CL, easing: Easing.bezier(0.16, 1, 0.3, 1) });
   return { p, transform: `perspective(2400px) translateY(${(1 - p) * 260}px) rotateX(${(1 - p) * 18}deg)`, opacity: Math.min(1, p * 2) };
 };

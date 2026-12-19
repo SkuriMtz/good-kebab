@@ -3,6 +3,8 @@
 // La canción va completa desde el inicio: su intro (pulsos 0–32) es la presentación, la subida
 // (32–64) el chat, lo más fuerte (64–128) WhatsApp, el respiro (128–160) correo y clientes, la
 // nueva subida (160–192) la Bandeja y la última caída (192–252) apps, decisiones, avisos y el cierre.
+import VOZ from './voz.json';
+
 export const FPS = 30;
 export const PULSO_S = 0.46156;
 export const T0_S = 0.2469;
@@ -37,8 +39,37 @@ export const TOMAS = {
   cierre: [236, 252],
 } as const;
 export type Toma = keyof typeof TOMAS;
-export const desde = (t: Toma) => (t === 'caos' ? 0 : bf(TOMAS[t][0]));
-export const dur = (t: Toma) => bf(TOMAS[t][1]) - desde(t);
-/** Pulso k contado desde el inicio de la toma t, en cuadros locales de esa toma. */
-export const rel = (t: Toma, k: number) => bf(TOMAS[t][0] + k) - desde(t);
-export const DURACION = bf(TOMAS.cierre[1]);
+export const ORDEN = Object.keys(TOMAS) as Toma[];
+
+// ---- Versión calmada con voz (19 dic, «olvidaste la voz, y hazlo más calmado»): cada escena dura
+// lo que su frase de voz más un respiro, y nunca menos de 1.3 veces su diseño; lo de adentro se
+// estira igual (Ritmo en piezas/base.tsx), así que todo se mueve más despacio y nada se corta.
+/** Inicio y duración de la toma en el diseño original (cuadros, con la música marcando los pulsos). */
+export const desdeDiseno = (t: Toma) => (t === 'caos' ? 0 : bf(TOMAS[t][0]));
+export const durDiseno = (t: Toma) => bf(TOMAS[t][1]) - desdeDiseno(t);
+/** Pulso k contado desde el inicio de la toma t, en cuadros del diseño (dentro de la toma). */
+export const rel = (t: Toma, k: number) => bf(TOMAS[t][0] + k) - desdeDiseno(t);
+export const LENTO = 1.3;
+/** La voz entra medio segundo después del corte y le sigue casi un segundo de aire. */
+export const VOZ_ENTRA = 15;
+const AIRE = 30;
+export const dur = (t: Toma) => Math.max(Math.round(durDiseno(t) * LENTO), Math.ceil((VOZ as Record<string, number>)[t] * FPS) + VOZ_ENTRA + AIRE);
+/** Cuántos cuadros reales dura cada cuadro del diseño en la toma t. */
+export const factor = (t: Toma) => dur(t) / durDiseno(t);
+export const desde = (t: Toma) => {
+  let a = 0;
+  for (const x of ORDEN) {
+    if (x === t) return a;
+    a += dur(x);
+  }
+  return a;
+};
+export const DURACION = desde('cierre') + dur('cierre');
+/** De un cuadro del diseño (en todo el video) al cuadro real. */
+export const aReal = (f: number) => {
+  for (const t of ORDEN) {
+    const a = desdeDiseno(t);
+    if (f < a + durDiseno(t) || t === 'cierre') return Math.round(desde(t) + (f - a) * factor(t));
+  }
+  return f;
+};

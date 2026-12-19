@@ -1,5 +1,17 @@
 # Video «Todo Atendel» (cine con el producto) — diseño
 
+> **19 dic, versión con voz y calmada** (el dueño: «olvidaste la voz, y hazlo más calmado el video»):
+>
+> - **Voz:** una frase de voz por escena (ElevenLabs, voz «Sarah», `cine/voz-cine.py` → `public/cine/voz/`).
+> - **Duración de cada escena:** su frase más un respiro, y nunca menos de 1.3 veces su diseño.
+>   - Todo lo de adentro se estira igual (`Ritmo` en `src/piezas/base.tsx`).
+>   - Total: 2:52.
+> - **Entradas y salidas suaves** entre escenas.
+> - **Sin golpes ni subidas**, y los barridos van más bajos.
+> - **El acercamiento a «Ver en Google Sheets»** ahora es suave.
+> - **Música de fondo tranquila:** «Making Up» (shortiefoeva2, Freesound, CC0, 70 pulsos por minuto).
+> - Lo de abajo describe el diseño original. Sus tiempos en pulsos siguen siendo la base (`desdeDiseno`, `rel`).
+
 18 dic. Modo autónomo de la skill video-shotcraft. El dueño eligió «Algo distinto» → «Cine con el
 producto» → «Tú decides todo», y luego pidió: **«quiero el video como si fuera TODO de Atendel… todo
 lo que hace y cómo entenderlo, sus funciones, chat, etc.»**.
@@ -73,7 +85,10 @@ lo que hace y cómo entenderlo, sus funciones, chat, etc.»**.
    - `node cine/medir.mjs`
 3. Deja el sitio como estaba: `bash scripts/video/cine/preparar-demo.sh quitar`.
 4. Copia las letras de `src/fonts/` a `public/fuentes/`: GeistVF, GeistMonoVF y SourceSerif4.
-5. Render, en `scripts/video`:
+5. Voz (solo si cambias una frase): `python3 cine/voz-cine.py <escena>`.
+   - Copia `public/cine/voz/duraciones.json` a `src/cine/voz.json`.
+   - La clave de ElevenLabs la pone el entorno; nunca va en el código.
+6. Render, en `scripts/video`:
    - `npx remotion render src/index.ts Cine out/atendel-todo.mp4`
    - Sin música: agrega `--props=out/props-nobgm.json`.
 

@@ -56,7 +56,7 @@ capturas.
 
 ## Video «Todo Atendel» (cine con el producto, 18 dic)
 
-Composición `Cine` (116 s, la canción Cat Walk completa marca cada corte): todo lo que hace Atendel en 9
+Composición `Cine` (2:52, con voz de ElevenLabs y música tranquila; 19 dic: versión calmada): todo lo que hace Atendel en 9
 capítulos (chat, WhatsApp, correo, clientes, Bandeja, apps, tú decides, avisos y celular). Diseño, escaleta
 y cómo rehacerlo en `cine/DISENO.md`; capturas con `cine/preparar-demo.sh`, `cine/capturar.mjs` y `cine/medir.mjs`;
 tiempos en `src/cine/tiempo.ts` y sonidos en `src/cine/sonidos.ts`.

@@ -3,8 +3,8 @@
 // de tiempo.ts (rel). Las pantallas del panel son capturas reales (cine/capturar.mjs, 2x); el teléfono
 // de WhatsApp está armado a mano (no es una pantalla de Atendel) con los colores del panel.
 import React from 'react';
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
-import { C, CL, Cursor, Lavado, MONO, Marca, Pagina, SANS, camara, rampa, type Clave, type Rect } from '../piezas/base';
+import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile } from 'remotion';
+import { C, CL, Cursor, Lavado, MONO, Marca, Pagina, SANS, camara, rampa, type Clave, type Rect, useCuadro } from '../piezas/base';
 import { AURA, Cabeza, Chip, Fondo, Leyenda, Lineas, Platica, SERIF, Telefono, Titular, logo, tex, useEntradaTel, type Mensaje } from './piezas';
 import { rel, type Toma } from './tiempo';
 import L from './layout.json';
@@ -23,7 +23,7 @@ const Corte: React.FC<{ n: string; r: Rect; style?: React.CSSProperties }> = ({ 
 
 /** Una pantalla del panel con cámara, renglones que se iluminan y cursor. */
 const Pantalla: React.FC<{ n: string; keys: Clave[]; lavados?: { r: Rect; f: number; borde?: boolean }[]; children?: React.ReactNode; cursor?: { ruta: { f: number; x: number; y: number }[]; clic: number; entra: number; sale: number } }> = ({ n, keys, lavados = [], children, cursor }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const cam = camara(keys, f);
   return (
     <>
@@ -72,7 +72,7 @@ const POS = [
   [940, 380, 5],
 ];
 export const Caos: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('caos');
   const fin = rampa(f, t(11.3), 10, Easing.in(Easing.cubic));
   return (
@@ -122,7 +122,7 @@ export const Caos: React.FC = () => {
 
 // ================================================================ 0 · La marca (pulsos 12–20)
 export const MarcaToma: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('marca');
   const puntos = [
     [28, 28],
@@ -186,7 +186,7 @@ export const Equipo: React.FC = () => {
 // borde derecho de cada letra escrita, medido en la captura (layout.json → tecleo)
 const LETRAS: number[] = L.tecleo.pasos;
 export const Pedir: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('pedir');
   const caja = R(L['chat-escrito'].caja);
   const keys: Clave[] = [
@@ -275,7 +275,7 @@ export const Foto: React.FC = () => {
 const FOTO = { x: 300, y: 128, w: 620, h: 822 };
 const LUZ = { x: (128 / 900) * 620, y: (745 / 1193) * 822 };
 export const Vision: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const pop = rampa(f, 0, 10, Easing.out(Easing.cubic));
   // Barrido: 3 pasadas (la tarjeta pide 5 en 150 cuadros; aquí hay 111 y el resto es para fijar la luz).
   const v0 = 12;
@@ -341,7 +341,7 @@ export const Vision: React.FC = () => {
 };
 
 const Sub: React.FC<{ texto: string; desde: number; x?: number; y?: number }> = ({ texto, desde, x = 900, y = 640 }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const p = rampa(f, desde, 18);
   return (
     <div style={{ position: 'absolute', left: x, top: y, width: 820, fontFamily: SANS, fontSize: 38, lineHeight: 1.3, color: C.texto2, opacity: p, transform: `translateY(${(1 - p) * 12}px)` }}>
@@ -393,7 +393,7 @@ export const Seguimiento: React.FC = () => {
 
 /** Regla de días que pasa de largo y frena en «En 2 días» (timeline-travel). */
 const Regla: React.FC<{ desde: number; hasta: number }> = ({ desde: d0, hasta }) => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   if (f < d0 - 1 || f > hasta + 12) return null;
   const viaje = hasta - d0 - 20;
   const a = d0 + 6;
@@ -440,7 +440,7 @@ const Regla: React.FC<{ desde: number; hasta: number }> = ({ desde: d0, hasta })
 
 // ---- Pase al dueño (doc-park-left-pill-deal)
 export const Pase: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('pase');
   const park = interpolate(f, [t(3), t(5)], [0, 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
   const mensajes: Mensaje[] = [
@@ -532,7 +532,7 @@ export const Correo: React.FC = () => {
 // ================================================================ 4 · Tus clientes: la ficha (pulsos 142–160) — row-embed
 const FILA = { x: 936, y: 506, w: 748, h: 52 };
 export const Ficha: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('ficha');
   const keys: Clave[] = [
     { f: 0, cx: 1150, cy: 430, z: 1.12 },
@@ -598,7 +598,7 @@ export const Aprobar: React.FC = () => {
 // ---- Plan del día
 const PASOS = [410, 473, 535];
 export const Plan: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('plan');
   const ap = R(L.plan.aprobar);
   const clic = t(6);
@@ -644,10 +644,8 @@ export const Hecho: React.FC = () => {
   const c = centro(ver);
   const keys: Clave[] = [
     { f: 0, cx: 1104, cy: 380, z: 1.3 },
-    { f: llega - 12, cx: 1100, cy: 378, z: 1.36, ease: Easing.linear },
-    { f: llega - 6, cx: 1104, cy: 380, z: 1.31, ease: Easing.out(Easing.quad) },
-    { f: llega, cx: c.x, cy: c.y + 8, z: 2.25, ease: Easing.in(Easing.cubic) },
-    { f: llega + 5, cx: c.x, cy: c.y + 8, z: 2.14, ease: Easing.out(Easing.quad) },
+    { f: llega - 14, cx: 1100, cy: 378, z: 1.36, ease: Easing.linear },
+    { f: llega + 4, cx: c.x, cy: c.y + 8, z: 2.1, ease: Easing.bezier(0.45, 0, 0.2, 1) },
   ];
   return (
     <AbsoluteFill>
@@ -660,7 +658,7 @@ export const Hecho: React.FC = () => {
 // ================================================================ 6 · Tus apps (pulsos 192–204): los logos se reparten cada vez más rápido
 const LOGOS = ['gmail.svg', 'googlecalendar.svg', 'googlesheets.svg', 'googledrive.svg', 'excel.png', 'outlook.png', 'whatsapp.svg', 'stripe.svg', 'mercadopago.svg', 'paypal.svg', 'notion.svg', 'canva.png', 'asana.svg', 'calendly.svg', 'hubspot.svg', 'shopify.svg', 'quickbooks.svg', 'slack.svg'];
 export const Apps: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('apps');
   // intervalos 9 → 2 cuadros: el último cae ~2.2 s después del golpe; luego medio segundo quieto
   let a = 2;
@@ -755,7 +753,7 @@ export const Avisos: React.FC = () => {
 // ================================================================ 9 · En tu celular (pulsos 224–236)
 const CEL = { w: 440, h: 952, m: 12 };
 export const Celular: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('celular');
   const e = useEntradaTel(0, 24);
   const desliza = interpolate(f, [t(6), t(6) + 18], [0, 1], { ...CL, easing: Easing.inOut(Easing.cubic) });
@@ -795,7 +793,7 @@ export const Celular: React.FC = () => {
 
 // ================================================================ Cierre (pulsos 236–252) — foto de grupo
 export const Cierre: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCuadro();
   const t = useT('cierre');
   const golpe = spring({ frame: f, fps: 30, config: { damping: 12, stiffness: 160 } });
   const lema = rampa(f, 14, 22);

@@ -1,7 +1,7 @@
 // Efectos de sonido (Freesound, CC0; ver public/audio/sfx/FREESOUND-CREDITS.md y audio-manifest.json).
 // Cada uno va pegado a un pulso de tiempo.ts. `from` = cuadro del golpe − retraso del pico del archivo
 // − 1 cuadro (el AAC del render atrasa ~1.3 cuadros todo el audio; sound-design §4.6).
-import { bf } from './tiempo';
+import { aReal, bf, factor } from './tiempo';
 
 export type Sonido = { f: number; src: string; vol: number; dur?: number; nota: string };
 
@@ -24,7 +24,9 @@ const S = {
   pop: 'fs-879790.mp3',
   tecleo: 'fs-856166.mp3',
 };
-const en = (k: keyof typeof PICO, cuadro: number, vol: number, nota: string, dur?: number): Sonido => ({ f: Math.round(cuadro) - PICO[k] - 1, src: S[k as keyof typeof S], vol, nota, dur });
+// versión calmada: el cuadro del diseño se pasa al cuadro real; los barridos van más bajos
+const SUAVE: Partial<Record<keyof typeof PICO, number>> = { whoosh: 0.55, swoosh: 0.55 };
+const en = (k: keyof typeof PICO, cuadro: number, vol: number, nota: string, dur?: number): Sonido => ({ f: aReal(cuadro) - PICO[k] - 1, src: S[k as keyof typeof S], vol: vol * (SUAVE[k] ?? 1), nota, dur });
 
 // llegadas de las tarjetas del inicio (Tomas.tsx → LLEGADAS); las rápidas se juntan en un solo barrido
 const CAOS = [14, 38, 58, 75, 90, 103];
@@ -39,14 +41,11 @@ export const SONIDOS: Sonido[] = [
   // tu equipo
   en('whoosh', bf(20) + 6, 0.28, 'cámara al equipo'),
   // 1 · chat: tecleo, mandar, clic en Aprobar
-  { f: bf(33), src: S.tecleo, vol: 0.32, dur: bf(38.5) - bf(33), nota: 'tecleo' },
+  { f: aReal(bf(33)), src: S.tecleo, vol: 0.28, dur: Math.round((bf(38.5) - bf(33)) * factor('pedir')), nota: 'tecleo' },
   en('pop', bf(40), 0.32, 'manda el pedido'),
   en('whoosh', bf(42) + 4, 0.26, 'al grupo'),
   en('clic', bf(60), 0.7, 'clic en Aprobar'),
-  // subida y golpe 1 (WhatsApp)
-  { f: bf(64) - PICO.subida - 1, src: S.subida, vol: 0.45, nota: 'subida antes de WhatsApp' },
-  en('golpe', bf(64), 0.5, 'golpe 1: WhatsApp'),
-  en('sordo', bf(64), 0.4, 'golpe 1 (cuerpo)'),
+  // WhatsApp
   en('pop', bf(64) + 8, 0.34, 'llega la foto'),
   en('pop', bf(64) + 28, 0.3, 'llega la pregunta'),
   // ve la foto
@@ -79,17 +78,11 @@ export const SONIDOS: Sonido[] = [
   ...[177.5, 178.5, 179.5].map((n, i) => en('pop', bf(n) + 2, 0.26 - i * 0.03, `paso ${i + 1} hecho`)),
   en('whoosh', bf(187), 0.45, 'acercamiento rápido a «Ver en Google Sheets»'),
   en('clic', bf(190), 0.6, 'clic en Ver en Google Sheets'),
-  // subida y golpe 2 (apps)
-  { f: bf(192) - PICO.subida - 1, src: S.subida, vol: 0.4, nota: 'subida antes de apps' },
-  en('golpe', bf(192), 0.45, 'golpe 2: apps'),
+  // apps
   ...[2, 11, 19].map((d, i) => en(i % 2 ? 'whoosh' : 'swoosh', bf(192) + d + 4, 0.28 - i * 0.04, `logo ${i + 1}`)),
   // tú decides, avisos, celular
   en('whoosh', bf(204) + 4, 0.26, 'autonomía'),
   ...[215.5, 218, 220.5].map((n, i) => en('pop', bf(n), 0.34 - i * 0.03, `aviso ${i + 1}`)),
   en('whoosh', bf(224) + 6, 0.28, 'sube el celular'),
   en('swoosh', bf(230) + 9, 0.26, 'cambia de pantalla'),
-  // subida y golpe 3 (cierre)
-  { f: bf(236) - PICO.subida - 1, src: S.subida, vol: 0.42, nota: 'subida antes del cierre' },
-  en('golpe', bf(236), 0.55, 'golpe 3: cierre'),
-  en('sordo', bf(236), 0.4, 'golpe 3 (cuerpo)'),
 ];

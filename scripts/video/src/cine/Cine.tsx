@@ -1,11 +1,11 @@
-// Video «cine» (18 dic): cámara sobre las pantallas reales de Atendel, con la música marcando cada corte.
+// Video «Todo Atendel» (18–19 dic): cámara sobre las pantallas reales de Atendel, con voz y música tranquila.
+// Cada escena dura lo que su frase de voz más un respiro (tiempo.ts); lo de adentro va más despacio (Ritmo).
 import React from 'react';
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
-import { MONO } from '../piezas/base';
-import { CL } from '../piezas/base';
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { CL, MONO, Ritmo } from '../piezas/base';
 import { FuentesCine } from './piezas';
 import * as T from './Tomas';
-import { DURACION, desde, dur, type Toma } from './tiempo';
+import { DURACION, VOZ_ENTRA, desde, dur, factor, type Toma } from './tiempo';
 import { SONIDOS } from './sonidos';
 
 const ESCENAS: [Toma, React.FC][] = [
@@ -32,12 +32,29 @@ const ESCENAS: [Toma, React.FC][] = [
   ['cierre', T.Cierre],
 ];
 
+/** Entrada y salida suaves de cada escena (sin cortes bruscos). */
+const Suave: React.FC<{ d: number; primera: boolean; children: React.ReactNode }> = ({ d, primera, children }) => {
+  const f = useCurrentFrame();
+  const o = Math.min(primera ? 1 : interpolate(f, [0, 12], [0, 1], CL), interpolate(f, [d - 8, d], [1, 0], CL));
+  return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
+};
+
 export const Cine: React.FC<{ bgm: boolean }> = ({ bgm }) => (
   <AbsoluteFill style={{ background: '#0f0f0f' }}>
     <FuentesCine />
-    {ESCENAS.map(([t, E]) => (
+    {ESCENAS.map(([t, E], i) => (
       <Sequence key={t} from={desde(t)} durationInFrames={dur(t)} name={t}>
-        <E />
+        <Ritmo.Provider value={factor(t)}>
+          <Suave d={dur(t)} primera={i === 0}>
+            <E />
+          </Suave>
+        </Ritmo.Provider>
+      </Sequence>
+    ))}
+    {/* la voz: una frase por escena (cine/voz-cine.py) */}
+    {ESCENAS.map(([t]) => (
+      <Sequence key={`voz-${t}`} from={desde(t) + VOZ_ENTRA} durationInFrames={dur(t) - VOZ_ENTRA} name={`voz ${t}`}>
+        <Audio src={staticFile(`cine/voz/${t}.mp3`)} volume={1} />
       </Sequence>
     ))}
     {/* todo lo que se ve son datos de ejemplo: se dice en pantalla, discreto */}
@@ -49,10 +66,11 @@ export const Cine: React.FC<{ bgm: boolean }> = ({ bgm }) => (
         <Audio src={staticFile(`audio/sfx/${s.src}`)} volume={s.vol} />
       </Sequence>
     ))}
+    {/* música tranquila de fondo: «Making Up» (shortiefoeva2, Freesound, CC0), 70 pulsos por minuto */}
     {bgm ? (
       <Audio
-        src={staticFile('audio/cat-walk.mp3')}
-        volume={(f) => 0.32 * interpolate(f, [DURACION - 50, DURACION], [1, 0], CL)}
+        src={staticFile('audio/sfx/fs-412048.mp3')}
+        volume={(f) => 0.55 * interpolate(f, [0, 45], [0.4, 1], CL) * interpolate(f, [DURACION - 75, DURACION], [1, 0], CL)}
       />
     ) : null}
   </AbsoluteFill>

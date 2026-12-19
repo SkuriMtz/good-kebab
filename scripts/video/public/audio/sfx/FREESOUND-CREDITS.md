@@ -103,3 +103,10 @@ https://freesound.org/people/Qvantor/sounds/879790/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: None recorded; update if edited.
 ~~~
+
+~~~text
+fs-412048.mp3 — Making Up (soft Hip Hop) by shortiefoeva2 (música de fondo del video «Todo Atendel»)
+https://freesound.org/people/shortiefoeva2/sounds/412048/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
