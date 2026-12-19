@@ -33,13 +33,14 @@ export const TOMAS = {
   plan: [170, 182],
   hecho: [182, 192],
   apps: [192, 204],
-  autonomia: [204, 214],
+  rutinas: [204, 210],
   avisos: [214, 224],
   celular: [224, 236],
   cierre: [236, 252],
 } as const;
 export type Toma = keyof typeof TOMAS;
-export const ORDEN = Object.keys(TOMAS) as Toma[];
+/** El orden del video (19 dic, «no lo sobrecompliques»): qué es y qué hace, de lo mejor a lo más rutinario. */
+export const ORDEN: Toma[] = ['marca', 'foto', 'vision', 'cotiza', 'seguimiento', 'pase', 'pedir', 'agenda', 'ficha', 'correo', 'aprobar', 'apps', 'hecho', 'avisos', 'rutinas', 'celular', 'cierre'];
 
 // ---- Versión calmada con voz (19 dic, «olvidaste la voz, y hazlo más calmado»): cada escena dura
 // lo que su frase de voz más un respiro, y nunca menos de 1.3 veces su diseño; lo de adentro se
@@ -53,7 +54,7 @@ export const LENTO = 1.3;
 /** La voz entra medio segundo después del corte y le sigue casi un segundo de aire. */
 export const VOZ_ENTRA = 15;
 const AIRE = 30;
-export const dur = (t: Toma) => Math.max(Math.round(durDiseno(t) * LENTO), Math.ceil((VOZ as Record<string, number>)[t] * FPS) + VOZ_ENTRA + AIRE);
+export const dur = (t: Toma) => Math.max(Math.round(durDiseno(t) * LENTO), Math.ceil(((VOZ as Record<string, number>)[t] ?? 0) * FPS) + VOZ_ENTRA + AIRE);
 /** Cuántos cuadros reales dura cada cuadro del diseño en la toma t. */
 export const factor = (t: Toma) => dur(t) / durDiseno(t);
 export const desde = (t: Toma) => {
@@ -65,11 +66,11 @@ export const desde = (t: Toma) => {
   return a;
 };
 export const DURACION = desde('cierre') + dur('cierre');
-/** De un cuadro del diseño (en todo el video) al cuadro real. */
-export const aReal = (f: number) => {
+/** De un cuadro del diseño (en todo el video) al cuadro real; null si esa escena ya no va. */
+export const aReal = (f: number): number | null => {
   for (const t of ORDEN) {
     const a = desdeDiseno(t);
-    if (f < a + durDiseno(t) || t === 'cierre') return Math.round(desde(t) + (f - a) * factor(t));
+    if (f >= a && (f < a + durDiseno(t) || t === 'cierre')) return Math.round(desde(t) + (f - a) * factor(t));
   }
-  return f;
+  return null;
 };

@@ -205,7 +205,7 @@ export const Pedir: React.FC = () => {
         <div style={{ position: 'absolute', left: xr + 1, top: 514, width: 1.5, height: 19, background: C.texto, opacity: parpadeo }} />
         <div style={{ position: 'absolute', left: caja.x - 50, top: caja.y - 12, width: caja.w + 62, height: caja.h + 24, borderRadius: 14, boxShadow: `0 0 0 2px rgba(78,161,255,${0.9 * manda}), 0 0 30px rgba(0,113,227,${0.5 * manda})` }} />
       </Pantalla>
-      <Leyenda etiqueta="1 · El chat" texto="Le pides lo que sea,|como se lo pedirías a alguien." desde={t(0.5)} />
+      <Leyenda etiqueta="1 · El chat" texto="Pídele lo que sea,|como a alguien de tu equipo." desde={t(0.5)} />
     </AbsoluteFill>
   );
 };
@@ -266,7 +266,7 @@ export const Foto: React.FC = () => {
         <Cabeza nombre="Luis Méndez" iniciales="LM" />
         <Platica mensajes={MSJ_LUIS(0)} />
       </Telefono>
-      <Titular etiqueta={`${CAP2} · 11:48 p. m.`} texto="Aura contesta a tus clientes,|aunque sea de noche." desde={8} tam={76} />
+      <Titular etiqueta={`${CAP2} · 11:48 p. m.`} texto="Contesta tu WhatsApp,|a cualquier hora." desde={8} tam={80} />
     </AbsoluteFill>
   );
 };
@@ -335,7 +335,7 @@ export const Vision: React.FC = () => {
           </div>
         </div>
       </div>
-      <Titular etiqueta={`${CAP2} · Ve fotos`} texto="Ve la foto|y entiende qué es." desde={8} x={1040} ancho={760} />
+      <Titular etiqueta={`${CAP2} · Ve fotos`} texto="Entiende las fotos|que te mandan." desde={8} x={1040} ancho={760} />
     </AbsoluteFill>
   );
 };
@@ -359,8 +359,8 @@ export const Cotiza: React.FC = () => (
       <Cabeza nombre="Luis Méndez" iniciales="LM" />
       <Platica mensajes={[...MSJ_LUIS(200), { ...RESPUESTA, f: 4 }]} />
     </Telefono>
-    <Titular etiqueta={`${CAP2} · Tus precios`} texto="Le contesta|con tus precios." desde={10} />
-    <Sub texto="No inventa: si algo no lo sabe, te pregunta a ti." desde={30} y={660} />
+    <Titular etiqueta={`${CAP2} · Tus precios`} texto="Y responde|con tus precios." desde={10} />
+    <Sub texto="Si algo no lo sabe, te pregunta a ti." desde={30} y={660} />
   </AbsoluteFill>
 );
 
@@ -385,8 +385,8 @@ export const Seguimiento: React.FC = () => {
       </Telefono>
       <Titular etiqueta={`${CAP2} · Seguimiento`} texto="¿Te dijo «lo pienso»?" desde={8} sale={t(2) - 2} />
       <Regla desde={t(2)} hasta={t(8) - 6} />
-      <Titular etiqueta={`${CAP2} · Seguimiento`} texto="A los 2 días,|Aura le vuelve a escribir." desde={t(8) + 2} sale={t(13) - 4} />
-      <Titular etiqueta={`${CAP2} · Seguimiento`} texto="Si dice que sí,|agenda la cita ahí mismo." desde={t(13) + 2} />
+      <Titular etiqueta={`${CAP2} · Seguimiento`} texto="A los 2 días,|le vuelve a escribir." desde={t(8) + 2} sale={t(13) - 4} />
+      <Titular etiqueta={`${CAP2} · Seguimiento`} texto="Y agenda la cita." desde={t(13) + 2} />
     </AbsoluteFill>
   );
 };
@@ -487,7 +487,7 @@ export const Pase: React.FC = () => {
           <div style={{ fontFamily: SANS, fontSize: 30, color: C.texto2, marginTop: 28, opacity: rampa(f, t(9.5), 14) }}>Mientras, Aura no le contesta. Lo decides tú.</div>
         </div>
       </div>
-      <Leyenda texto="Te pasa la plática con un resumen,|y tú decides." desde={t(10.5)} fondo />
+      <Leyenda texto="Te lo pasa a ti,|con un resumen." desde={t(10.5)} fondo />
     </AbsoluteFill>
   );
 };
@@ -498,8 +498,8 @@ export const Agenda: React.FC = () => {
   const m = R(L.citas.manana);
   return (
     <AbsoluteFill>
-      <Pantalla n="citas" keys={[{ f: 0, cx: 1104, cy: 330, z: 1.4 }, { f: t(6), cx: 1104, cy: 440, z: 1.65, ease: Easing.bezier(0.3, 0, 0.25, 1) }]} lavados={[{ r: R(L.citas.renata), f: t(1.5) }, { r: { x: m.x, y: m.y + 70, w: m.w, h: 62 }, f: t(2.5) }]} />
-      <Leyenda etiqueta={`${CAP2} · Agenda`} texto="Las citas caen solas en tu agenda." desde={t(0.3)} />
+      <Pantalla n="citas" keys={[{ f: 0, cx: 1104, cy: 330, z: 1.4 }, { f: t(6), cx: 1104, cy: 440, z: 1.65, ease: Easing.bezier(0.3, 0, 0.25, 1) }]} lavados={[{ r: R(L.citas.renata), f: t(1.5) }, { r: { x: 725, y: m.y + 133, w: 758, h: 60 }, f: t(2.5) }]} />
+      <Leyenda etiqueta={`${CAP2} · Agenda`} texto="Agenda, confirma|y recuerda tus citas." desde={t(0.3)} />
     </AbsoluteFill>
   );
 };
@@ -523,8 +523,8 @@ export const Correo: React.FC = () => {
           { r: R(L.correo.segundo), f: t(9) },
         ]}
       />
-      <Leyenda etiqueta="3 · Tu correo" texto="Altair lee tu correo y te dice|solo lo que es del negocio." desde={t(0.5)} sale={t(7)} />
-      <Leyenda etiqueta="3 · Tu correo" texto="Te deja listas las respuestas.|Nada sale sin ti." desde={t(7.5)} />
+      <Leyenda etiqueta="3 · Tu correo" texto="Lee tu correo y te dice|solo lo importante." desde={t(0.5)} sale={t(7)} />
+      <Leyenda etiqueta="3 · Tu correo" texto="Y te deja las respuestas listas." desde={t(7.5)} />
     </AbsoluteFill>
   );
 };
@@ -567,8 +567,8 @@ export const Ficha: React.FC = () => {
         <Lavado r={R(L.clientes.proxima)} desde={t(7)} />
         <Lavado r={R(L.clientes2.sofia)} desde={t(14.5)} />
       </Pagina>
-      <Leyenda etiqueta="4 · Tus clientes" texto="Rigel guarda la ficha de cada cliente:|qué trae, qué pidió y cómo quedó." desde={t(1.5)} tam={60} sale={t(12.5)} />
-      <Leyenda etiqueta="4 · Tus clientes" texto="También te dice a quién|traer de vuelta." desde={t(13)} />
+      <Leyenda etiqueta="4 · Tus clientes" texto="La ficha de cada cliente:|qué trae, qué pidió y cómo quedó." desde={t(1.5)} tam={60} sale={t(12.5)} />
+      <Leyenda etiqueta="4 · Tus clientes" texto="Y te dice a quién|traer de vuelta." desde={t(13)} />
     </AbsoluteFill>
   );
 };
@@ -590,7 +590,7 @@ export const Aprobar: React.FC = () => {
         lavados={[{ r: R(L.aprobar.primero), f: t(1.5) }]}
         cursor={{ ruta: [{ f: t(3), x: 1500, y: 560 }, { f: t(5.5), x: c.x + 6, y: c.y + 6 }], clic: t(6), entra: t(3), sale: t(9) }}
       />
-      <Leyenda etiqueta="5 · Tu Bandeja" texto="Lo pesado espera tu OK: dinero,|mensajes a muchos, algo nuevo." desde={t(0.4)} />
+      <Leyenda etiqueta="5 · Tu Bandeja" texto="Nada importante sale|sin tu visto bueno." desde={t(0.4)} />
     </AbsoluteFill>
   );
 };
@@ -650,7 +650,7 @@ export const Hecho: React.FC = () => {
   return (
     <AbsoluteFill>
       <Pantalla n="hecho" keys={keys} lavados={[{ r: R(L.hecho.fila), f: 6, borde: false }]} cursor={{ ruta: [{ f: llega + 4, x: ver.x + 150, y: ver.y + 60 }, { f: t(7.5), x: c.x, y: c.y + 4 }], clic: t(8), entra: llega + 6, sale: t(10) + 4 }} />
-      <Leyenda etiqueta="5 · Tu Bandeja" texto="Y lo ves hecho,|en la app de verdad." desde={8} />
+      <Leyenda etiqueta="5 · Tu Bandeja" texto="Te arma reportes y tablas|en Excel o Google Sheets." desde={8} />
     </AbsoluteFill>
   );
 };
@@ -685,36 +685,30 @@ export const Apps: React.FC = () => {
           </div>
         );
       })}
-      <Titular etiqueta="6 · Tus apps" texto="Se conecta con|las apps que ya usas." desde={4} x={120} y={330} ancho={780} tam={84} />
-      <Sub texto="Y hace cosas en ellas:|agenda, cobra y llena tus hojas." desde={t(5)} x={120} y={600} />
+      <Titular etiqueta="6 · Tus apps" texto="Trabaja con las apps|que ya usas." desde={4} x={120} y={330} ancho={780} tam={84} />
+      <Sub texto="Llena tus hojas,|cobra y agenda." desde={t(5)} x={120} y={600} />
     </AbsoluteFill>
   );
 };
 
 // ================================================================ 7 · Tú decides (pulsos 204–214)
-export const Autonomia: React.FC = () => {
-  const t = useT('autonomia');
+export const Rutinas: React.FC = () => {
+  const t = useT('rutinas');
   return (
     <AbsoluteFill>
       <Pantalla
         n="autonomia"
         keys={[
-          { f: 0, cx: 960, cy: 520, z: 1.05 },
-          { f: t(1.6), cx: 1070, cy: 640, z: 1.95 },
-          { f: t(4.6), cx: 1072, cy: 642, z: 1.97, ease: Easing.linear },
-          { f: t(6), cx: 1080, cy: 830, z: 2.0 },
-          { f: t(10), cx: 1084, cy: 834, z: 2.04, ease: Easing.linear },
+          { f: 0, cx: 960, cy: 560, z: 1.15 },
+          { f: t(2.5), cx: 1070, cy: 632, z: 1.95 },
+          { f: t(6), cx: 1074, cy: 636, z: 2.0, ease: Easing.linear },
         ]}
         lavados={[
-          { r: { x: 688, y: 598, w: 762, h: 62 }, f: t(1.8), borde: false },
-          { r: { x: 1337, y: 613, w: 113, h: 30 }, f: t(2.8) },
-          { r: { x: 688, y: 790, w: 762, h: 52 }, f: t(6.2), borde: false },
-          { r: { x: 1232, y: 802, w: 218, h: 33 }, f: t(7) },
-          { r: { x: 1232, y: 874, w: 218, h: 33 }, f: t(7.8) },
+          { r: { x: 688, y: 598, w: 762, h: 62 }, f: t(2.4), borde: false },
+          { r: { x: 1337, y: 613, w: 113, h: 30 }, f: t(3.4) },
         ]}
       />
-      <Leyenda etiqueta="7 · Tú decides" texto="Le programas rutinas:|«cada lunes revisa mis ventas»." desde={t(0.4)} sale={t(5.2)} />
-      <Leyenda etiqueta="7 · Tú decides" texto="Y eliges qué hace solo|y qué te pregunta antes." desde={t(5.5)} />
+      <Leyenda texto="Lo que se repite,|lo hace solo." desde={t(0.4)} />
     </AbsoluteFill>
   );
 };
@@ -744,8 +738,7 @@ export const Avisos: React.FC = () => {
         </div>
         <Platica mensajes={mensajes} />
       </Telefono>
-      <Titular etiqueta="8 · Avisos" texto="Lo importante|te llega por WhatsApp." desde={8} />
-      <Sub texto="Aunque no abras el panel." desde={t(4)} y={640} />
+      <Titular etiqueta="8 · Avisos" texto="Te avisa de lo importante|por WhatsApp." desde={8} />
     </AbsoluteFill>
   );
 };
@@ -785,7 +778,6 @@ export const Celular: React.FC = () => {
       </AbsoluteFill>
       <div style={{ opacity: 1 - sale }}>
         <Titular etiqueta="9 · En tu celular" texto="Todo, también|en tu celular." desde={12} x={1090} ancho={720} tam={84} />
-        <Sub texto="Escribes abajo, como en cualquier chat." desde={t(2)} x={1090} y={640} />
       </div>
     </AbsoluteFill>
   );

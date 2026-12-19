@@ -1,5 +1,12 @@
 # Video «Todo Atendel» (cine con el producto) — diseño
 
+> **19 dic, versión simple** (el dueño: «no lo sobrecompliques, no expliques cómo funciona… que una persona sepa qué es y qué hace, desde su mejor función a la más rutinaria; quita lo de datos de ejemplo»).
+>
+> - **Orden:** qué es → WhatsApp (contesta, entiende fotos, tus precios, seguimiento, lo grande a ti) → chat → agenda → clientes → correo → nada sale sin tu OK → apps → reportes → avisos → rutinas → celular → cierre.
+> - **Lo que se quitó:** «Así es tu día», el equipo, el grupo del chat, el plan del día y la autonomía. También las etiquetas de capítulo y el letrero de datos de ejemplo.
+> - **Capturas sin letreros de la demo:** `capturar.mjs` oculta «Datos de ejemplo», «WhatsApp: muy pronto» y «Crear mi cuenta» sin mover nada.
+> - **Duración:** 2:07.
+
 > **19 dic, versión con voz y calmada** (el dueño: «olvidaste la voz, y hazlo más calmado el video»):
 >
 > - **Voz:** una frase de voz por escena (ElevenLabs, voz «Sarah», `cine/voz-cine.py` → `public/cine/voz/`).

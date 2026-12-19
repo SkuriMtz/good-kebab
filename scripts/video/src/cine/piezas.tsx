@@ -80,9 +80,8 @@ export const Leyenda: React.FC<{ texto: string; desde: number; tam?: number; eti
   );
 };
 
-const Etiqueta: React.FC<{ texto: string; p: number }> = ({ texto, p }) => (
-  <div style={{ fontFamily: MONO, fontSize: 30, letterSpacing: '0.12em', textTransform: 'uppercase', color: C.texto2, marginBottom: 20, opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>{texto}</div>
-);
+// 19 dic: sin etiquetas de capítulo (más simple); se deja la pieza por si vuelven
+const Etiqueta: React.FC<{ texto: string; p: number }> = () => null;
 
 /** Varias líneas (cortadas con «|»), cada palabra con blur-slide. */
 export const Lineas: React.FC<{ texto: string; desde: number; style?: React.CSSProperties }> = ({ texto, desde, style }) => {

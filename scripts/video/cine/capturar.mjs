@@ -34,12 +34,26 @@ const ir = async (p, url) => {
   await p.addStyleTag({ content: CSS });
   await p.evaluate(() => document.fonts.ready);
   await espera(900);
+  await limpiar(p);
 };
+// sin los letreros de la demo («Datos de ejemplo», «WhatsApp: muy pronto», «Crear mi cuenta»): se ocultan sin mover nada
+const limpiar = (p) =>
+  p.evaluate(() => {
+    const re = /^(Datos de ejemplo|WhatsApp: muy pronto|Crear mi cuenta)/;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodos = [];
+    while (w.nextNode()) if (re.test((w.currentNode.textContent || '').trim())) nodos.push(w.currentNode);
+    for (const n of nodos) {
+      let el = n.parentElement;
+      while (el && el.parentElement && el.parentElement.textContent.trim() === el.textContent.trim()) el = el.parentElement;
+      if (el) el.style.visibility = 'hidden';
+    }
+  });
 const foto = async (p, nombre, medidas) => {
   await p.mouse.move(-10, -10);
   await espera(300);
   await p.screenshot({ path: OUT + nombre + '.png' });
-  layout[nombre] = medidas;
+  layout[nombre] = { ...(layout[nombre] || {}), ...medidas };
   console.log(nombre, JSON.stringify(medidas));
 };
 const quiero = (n) => !solo.length || solo.includes(n);
@@ -63,6 +77,7 @@ if (quiero('chat')) {
   await area.click();
   await pc.keyboard.type('Confirma por WhatsApp las citas de mañana', { delay: 4 });
   await espera(300);
+  await limpiar(pc);
   await foto(pc, 'chat-escrito', { caja: await caja(area) });
   await pc.keyboard.press('Enter');
   await espera(12000);
@@ -104,6 +119,7 @@ if (quiero('clientes')) {
   });
   await pc.locator('.pc-cli', { hasText: 'Transportes' }).click();
   await espera(600);
+  await limpiar(pc);
   await foto(pc, 'clientes-dueno', {
     ficha: await caja(pc.locator('.pc-ficha')),
     tuyo: await caja(pc.locator('.pc-ficha__bloque', { hasText: 'Lo atiendes tú' })),
@@ -139,6 +155,7 @@ if (quiero('movilcli')) {
   await sinGlobo(cel);
   await cel.locator('.pc-cli', { hasText: 'Luis' }).click();
   await espera(700);
+  await limpiar(cel);
   await foto(cel, 'movil-cliente', { ficha: await caja(cel.locator('.pc-ficha')) });
 }
 if (quiero('movil')) {

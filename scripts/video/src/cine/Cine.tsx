@@ -2,35 +2,32 @@
 // Cada escena dura lo que su frase de voz más un respiro (tiempo.ts); lo de adentro va más despacio (Ritmo).
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
-import { CL, MONO, Ritmo } from '../piezas/base';
+import { CL, Ritmo } from '../piezas/base';
 import { FuentesCine } from './piezas';
 import * as T from './Tomas';
-import { DURACION, VOZ_ENTRA, desde, dur, factor, type Toma } from './tiempo';
+import { DURACION, ORDEN, VOZ_ENTRA, desde, dur, factor, type Toma } from './tiempo';
 import { SONIDOS } from './sonidos';
 
-const ESCENAS: [Toma, React.FC][] = [
-  ['caos', T.Caos],
-  ['marca', T.MarcaToma],
-  ['equipo', T.Equipo],
-  ['pedir', T.Pedir],
-  ['grupo', T.Grupo],
-  ['foto', T.Foto],
-  ['vision', T.Vision],
-  ['cotiza', T.Cotiza],
-  ['seguimiento', T.Seguimiento],
-  ['pase', T.Pase],
-  ['agenda', T.Agenda],
-  ['correo', T.Correo],
-  ['ficha', T.Ficha],
-  ['aprobar', T.Aprobar],
-  ['plan', T.Plan],
-  ['hecho', T.Hecho],
-  ['apps', T.Apps],
-  ['autonomia', T.Autonomia],
-  ['avisos', T.Avisos],
-  ['celular', T.Celular],
-  ['cierre', T.Cierre],
-];
+const COMPONENTE: Partial<Record<Toma, React.FC>> = {
+  marca: T.MarcaToma,
+  foto: T.Foto,
+  vision: T.Vision,
+  cotiza: T.Cotiza,
+  seguimiento: T.Seguimiento,
+  pase: T.Pase,
+  pedir: T.Pedir,
+  agenda: T.Agenda,
+  ficha: T.Ficha,
+  correo: T.Correo,
+  aprobar: T.Aprobar,
+  apps: T.Apps,
+  hecho: T.Hecho,
+  avisos: T.Avisos,
+  rutinas: T.Rutinas,
+  celular: T.Celular,
+  cierre: T.Cierre,
+};
+const ESCENAS = ORDEN.map((t) => [t, COMPONENTE[t] as React.FC] as const);
 
 /** Entrada y salida suaves de cada escena (sin cortes bruscos). */
 const Suave: React.FC<{ d: number; primera: boolean; children: React.ReactNode }> = ({ d, primera, children }) => {
@@ -57,10 +54,6 @@ export const Cine: React.FC<{ bgm: boolean }> = ({ bgm }) => (
         <Audio src={staticFile(`cine/voz/${t}.mp3`)} volume={1} />
       </Sequence>
     ))}
-    {/* todo lo que se ve son datos de ejemplo: se dice en pantalla, discreto */}
-    <Sequence from={desde('equipo')} durationInFrames={desde('cierre') - desde('equipo')} name="datos de ejemplo">
-      <div style={{ position: 'absolute', right: 40, top: 32, fontFamily: MONO, fontSize: 22, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(232,232,232,0.55)' }}>Datos de ejemplo</div>
-    </Sequence>
     {SONIDOS.map((s, i) => (
       <Sequence key={i} from={Math.max(0, s.f)} durationInFrames={s.dur ?? 150} name={`sfx ${s.nota}`}>
         <Audio src={staticFile(`audio/sfx/${s.src}`)} volume={s.vol} />

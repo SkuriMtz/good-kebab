@@ -26,12 +26,12 @@ const S = {
 };
 // versión calmada: el cuadro del diseño se pasa al cuadro real; los barridos van más bajos
 const SUAVE: Partial<Record<keyof typeof PICO, number>> = { whoosh: 0.55, swoosh: 0.55 };
-const en = (k: keyof typeof PICO, cuadro: number, vol: number, nota: string, dur?: number): Sonido => ({ f: aReal(cuadro) - PICO[k] - 1, src: S[k as keyof typeof S], vol: vol * (SUAVE[k] ?? 1), nota, dur });
+const en = (k: keyof typeof PICO, cuadro: number, vol: number, nota: string, dur?: number): Sonido => ({ f: (aReal(cuadro) ?? -9999) - PICO[k] - 1, src: S[k as keyof typeof S], vol: vol * (SUAVE[k] ?? 1), nota, dur });
 
 // llegadas de las tarjetas del inicio (Tomas.tsx → LLEGADAS); las rápidas se juntan en un solo barrido
 const CAOS = [14, 38, 58, 75, 90, 103];
 
-export const SONIDOS: Sonido[] = [
+const TODOS: Sonido[] = [
   // 0 · así es tu día: tarjetas que llegan (alternan dos muestras y bajan de volumen)
   ...CAOS.map((d, i) => en(i % 2 ? 'whoosh' : 'swoosh', d + 4, 0.34 - i * 0.025, `tarjeta ${i + 1}`)),
   en('whoosh', 140, 0.22, 'se amontonan las últimas'),
@@ -41,7 +41,7 @@ export const SONIDOS: Sonido[] = [
   // tu equipo
   en('whoosh', bf(20) + 6, 0.28, 'cámara al equipo'),
   // 1 · chat: tecleo, mandar, clic en Aprobar
-  { f: aReal(bf(33)), src: S.tecleo, vol: 0.28, dur: Math.round((bf(38.5) - bf(33)) * factor('pedir')), nota: 'tecleo' },
+  { f: aReal(bf(33)) ?? -9999, src: S.tecleo, vol: 0.28, dur: Math.round((bf(38.5) - bf(33)) * factor('pedir')), nota: 'tecleo' },
   en('pop', bf(40), 0.32, 'manda el pedido'),
   en('whoosh', bf(42) + 4, 0.26, 'al grupo'),
   en('clic', bf(60), 0.7, 'clic en Aprobar'),
@@ -86,3 +86,6 @@ export const SONIDOS: Sonido[] = [
   en('whoosh', bf(224) + 6, 0.28, 'sube el celular'),
   en('swoosh', bf(230) + 9, 0.26, 'cambia de pantalla'),
 ];
+
+/** Solo los de las escenas que van en el video. */
+export const SONIDOS = TODOS.filter((s) => s.f > -9000);
