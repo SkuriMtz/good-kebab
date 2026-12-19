@@ -19,10 +19,6 @@ export const C = {
   agentes: ['#ff8a6b', '#7fb2ff', '#5fd09f', '#f6c64a'],
 };
 export const SANS = 'Geist, system-ui, sans-serif';
-/** Más lento: cuántos cuadros reales dura cada cuadro del diseño (video «cine»; 1 = igual). */
-export const Ritmo = React.createContext(1);
-/** El cuadro actual en unidades del diseño (con Ritmo > 1, todo se mueve más despacio). */
-export const useCuadro = () => useCurrentFrame() / useContext(Ritmo);
 export const MONO = '"Geist Mono", ui-monospace, monospace';
 
 export const CL = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -169,7 +165,7 @@ export const Palabras: React.FC<{
   style?: React.CSSProperties;
   centrado?: boolean;
 }> = ({ texto, desde, gap = 4, dur = 22, dy = 0.38, blur = 18, style, centrado }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   const palabras = texto.split(' ');
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.28em', justifyContent: centrado ? 'center' : 'flex-start', ...style }}>
@@ -201,7 +197,7 @@ export const Marca: React.FC<{ tam: number; style?: React.CSSProperties }> = ({ 
 
 // ---------------------------------------------------------------- fragmentos discretos al fondo (lecciones 7, 11 y 13)
 export const Fragmentos: React.FC<{ opacidad?: number; semilla?: number }> = ({ opacidad = 1, semilla = 7 }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   const r = mulberry32(semilla);
   const piezas = Array.from({ length: 34 }, () => ({ x: r() * 1920, y: r() * 1080, s: 5 + r() * 9, o: 0.1 + r() * 0.2, rot: r() * 360, v: (r() - 0.5) * 0.5, fase: r() * 6.28 }));
   return (
@@ -232,7 +228,7 @@ export const Fragmentos: React.FC<{ opacidad?: number; semilla?: number }> = ({ 
 export type PuntoCursor = { f: number; x: number; y: number };
 const EASE_MANO = Easing.bezier(0.3, 0, 0.1, 1);
 export const Cursor: React.FC<{ cam: Cam; ruta: PuntoCursor[]; clics: number[]; entra: number; sale: number; tam?: number; marco?: Rect }> = ({ cam, ruta, clics, entra, sale, tam = 34, marco }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   if (f < entra || f > sale + 10) return null;
   let a = ruta[0];
   let b = ruta[ruta.length - 1];
@@ -308,7 +304,7 @@ export const Tecleo: React.FC<{
   hasta: number;
   fin: number; // x donde termina el área de texto
 }> = ({ tex, caja, x0, ws, linea, fondo, desde, hasta, fin }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   if (f < desde) return null;
   const n = Math.floor(interpolate(f, [desde, hasta], [0, ws.length - 1], CL));
   const x = x0 + ws[n];
@@ -324,7 +320,7 @@ export const Tecleo: React.FC<{
 
 // ---------------------------------------------------------------- destello de «revisado» sobre un renglón (lavado con el azul)
 export const Lavado: React.FC<{ r: Rect; desde: number; radio?: number; borde?: boolean }> = ({ r, desde, radio = 10, borde = true }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   if (f < desde || f > desde + 40) return null;
   const barrido = rampa(f, desde, 12, Easing.out(Easing.cubic));
   const fuera = rampa(f, desde + 14, 22, Easing.in(Easing.quad));
@@ -345,7 +341,7 @@ export const Lavado: React.FC<{ r: Rect; desde: number; radio?: number; borde?: 
 // ---------------------------------------------------------------- rótulo de cada escena (uno solo por escena)
 export const TOTAL_ROTULOS = 10;
 export const Rotulo: React.FC<{ n: number; etiqueta: string; titulo: string; color?: string; desde?: number }> = ({ n, etiqueta, titulo, color, desde = 14 }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   const p = rampa(f, desde, 18);
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
@@ -370,7 +366,7 @@ export const Rotulo: React.FC<{ n: number; etiqueta: string; titulo: string; col
 
 // ---------------------------------------------------------------- título de la escena (uno por escena, sin etiquetas), abajo y encima de la pantalla
 export const Leyenda: React.FC<{ texto: string; desde?: number; personaje?: string }> = ({ texto, desde = 14, personaje }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   const p = rampa(f, desde, 18);
   return (
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
@@ -388,7 +384,7 @@ export const Leyenda: React.FC<{ texto: string; desde?: number; personaje?: stri
 // ---------------------------------------------------------------- transición entre pasos: acercamiento y regreso, suave
 export const TRANS = 20;
 export const Escena: React.FC<{ dur: number; children: React.ReactNode; entra?: boolean; sale?: boolean }> = ({ dur, children, entra = true, sale = true }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   const pin = entra ? interpolate(f, [0, TRANS], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) }) : 1;
   const pout = sale ? interpolate(f, [dur - TRANS, dur], [0, 1], { ...CL, easing: Easing.in(Easing.cubic) }) : 0;
   const s = (1 + 0.1 * (1 - pin)) * (1 + 0.14 * pout);
@@ -401,7 +397,7 @@ export const Escena: React.FC<{ dur: number; children: React.ReactNode; entra?: 
 };
 
 export const useResorte = (desde: number, config = { damping: 14, stiffness: 120 }) => {
-  const f = useCuadro();
+  const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   return spring({ frame: f - desde, fps, config });
 };

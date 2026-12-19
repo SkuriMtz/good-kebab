@@ -53,11 +53,3 @@ capturas.
 - Tomas de la skill: palabra que rueda (vertical-word-roll-blur-cycle), título que sale del
   desenfoque (blur-slide) y recorrido con cursor (cursor-flyover).
 - Efectos de sonido: Freesound, licencia CC0 (ver `public/audio/sfx/FREESOUND-CREDITS.md`).
-
-## Video «Todo Atendel» (cine con el producto, 18 dic)
-
-Composición `Cine` (2:52, con voz de ElevenLabs y música tranquila; 19 dic: versión calmada): todo lo que hace Atendel en 9
-capítulos (chat, WhatsApp, correo, clientes, Bandeja, apps, tú decides, avisos y celular). Diseño, escaleta
-y cómo rehacerlo en `cine/DISENO.md`; capturas con `cine/preparar-demo.sh`, `cine/capturar.mjs` y `cine/medir.mjs`;
-tiempos en `src/cine/tiempo.ts` y sonidos en `src/cine/sonidos.ts`.
-Render: `npx remotion render src/index.ts Cine out/atendel-todo.mp4` (sin música: `--props=out/props-nobgm.json`).

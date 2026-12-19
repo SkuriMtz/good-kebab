@@ -1,0 +1,69 @@
+# Pendientes de Atendel
+
+Revisado el 19 dic 2026 contra el sitio en vivo (variables de Vercel), la base de datos, los errores
+de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando algo se termine, se tacha aquí.
+
+**Meta del dueño (19 dic):** mandarlo a negocios para pruebas y feedback **lo antes posible**, pero
+**después de terminar de conectar todo**.
+
+## 1. Conectar todo (antes de la prueba con negocios)
+
+En orden de importancia para la prueba.
+
+| # | Qué | Cómo está hoy | Quién |
+|---|---|---|---|
+| 1 | **Google:** publicar la app (Google Cloud → Público → «Publicar app») y volver a conectar Google en Tu negocio → Apps | La conexión está en **«error»**: el permiso de prueba se vence a los 7 días | Tú (yo te guío) |
+| 2 | **WhatsApp del negocio** (Aura contesta a los clientes): terminar Meta (dirección de regreso en «Facebook Login for Business», revisión de Meta) y probar con tu celular | Las llaves de Meta ya están en Vercel. **0 números conectados** y 0 mensajes | Tú (yo te guío) |
+| 3 | **WhatsApp de Atendel** (los avisos al dueño): número propio de Atendel en Meta, plantillas aprobadas y sus variables en Vercel (`WHATSAPP_ENVIO_TOKEN`, `WHATSAPP_ENVIO_TELEFONO_ID`, `WHATSAPP_PLANTILLA_*`) | **No están:** los avisos por WhatsApp todavía no salen | Tú (yo te guío) |
+| 4 | **Protección contra robots** (Cloudflare Turnstile, 10 min, gratis): dos llaves en Vercel, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` | No están: crear cuenta no tiene esa protección | Tú |
+| 5 | **Microsoft** (Outlook, su calendario, To Do, OneDrive, Excel y Contactos): registrar la app → `MICROSOFT_CLIENT_ID` y `MICROSOFT_CLIENT_SECRET` | No están: se ven como «Muy pronto» | Tú (yo te guío) |
+| 6 | **Mercado Pago y Mercado Libre** (muy usadas en México): registrar sus apps | No están | Tú (yo te guío) |
+| 7 | **Las demás apps que piden registro:** Calendly, Zoom, Dropbox, Slack, HubSpot, Shopify, Tiendanube, Zoho, Pipedrive, Kommo, Typeform, Mailchimp, Square, QuickBooks y Asana | Se ven como «Muy pronto» | Tú, cuando haga falta |
+| 8 | **Dominio propio** (atendel.mx). Después hay que poner sus direcciones de regreso en Google, Meta y Supabase y la variable `NEXT_PUBLIC_SITIO_URL` | Se usa good-kebab.vercel.app. Es necesario para la verificación completa de Google | Tú compras; yo conecto |
+| 9 | **Vercel:** dejar un solo proyecto (hoy hay 3) | Pendiente | Juntos |
+| 10 | **Elegir archivos de Drive** (opcional): `NEXT_PUBLIC_GOOGLE_API_KEY` y `NEXT_PUBLIC_GOOGLE_APP_ID` | No están | Tú |
+
+**Ya hecho:**
+- Correo propio para los códigos de entrada (Gmail de Atendel en Supabase, 16 dic).
+- Tareas programadas en la base: 4 activas y 0 fallas en las últimas 24 h.
+- El único error de producción de la semana (límite de correos del 14 dic) ya no pasa con el correo propio.
+
+## 2. Prueba con negocios (pruebas y feedback) — lo antes posible
+
+Se puede empezar en cuanto estén **1 a 4**. Microsoft y Mercado Pago, si los negocios los usan.
+
+- **Elegir 3 a 5 negocios:** consultorio, clínica, estética o taller.
+  - Que usen WhatsApp todos los días.
+  - Que tengan una persona que responda tus preguntas.
+- **Plan de la prueba:** sin cobro.
+  - El plan lo pones tú desde el servidor; el usuario no puede cambiarlo.
+  - Duración y qué pasa al terminar: decides tú.
+- **Google sin verificación completa** deja hasta 100 usuarios de prueba, que ven una pantalla de advertencia. Alcanza para la prueba.
+- **Lo que puedo preparar yo** (dime si sí):
+  - Un botón «Mándanos tu opinión» en el panel.
+  - Una guía corta de bienvenida para los negocios.
+  - Una lista de alta: perfil, precios, reglas y conectar WhatsApp.
+  - Revisar de punta a punta con una cuenta de prueba que todo funcione.
+- **Feedback:**
+  - Una plática por semana con cada negocio.
+  - Ver su uso en «Cómo va».
+  - Cada falla real que reporten se vuelve una situación nueva en las pruebas de la IA (`evals/`).
+
+## 3. Decisiones tuyas
+
+- **Precios.** Después: cobro con Stripe (checkout y portal alojados, precio por id de plan, el plan solo cambia con el webhook firmado; ver «Cobro sin huecos» en CLAUDE.md).
+- **Video «Todo Atendel»:** se borró el 19 dic y se hace después. El código queda en el historial (commit `0cfe3aa`) por si se quiere retomar.
+
+## 4. Funciones a medias (propuestas, de `docs/revision-nocturna.md`)
+
+- Pedir el anticipo al agendar ciertos servicios (hoy manda el link de pago solo si el cliente quiere pagar).
+- Encuesta de 1 a 5 después de la cita: si contesta 4 o 5, le pide la reseña; si contesta menos, te avisa.
+- Varias sucursales y doctores.
+- Simplificar «Tu negocio», que tiene Perfil, Reglas y Memoria. Primero te enseño una muestra.
+
+## 5. Ofrecidos (solo si los pides)
+
+- Pruebas de situaciones (`evals/`) para lo nuevo de la capa 2: correo «solo lo del negocio», fotos, pase al dueño, seguimiento y ficha del cliente.
+- Revisión pasiva del dominio antes de lanzar (skill web-perimeter-owasp-2025-audit).
+- Aviso de «sin internet» en el panel (hay muestra pendiente).
+- Avisar a las cuentas de los cambios legales del 18 dic, si ya hay usuarios reales (hoy hay 3 cuentas).
