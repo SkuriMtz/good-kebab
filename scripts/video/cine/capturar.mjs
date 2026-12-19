@@ -83,7 +83,7 @@ if (quiero('chat')) {
   await espera(12000);
   await foto(pc, 'chat-resp', { caja: await caja(pc.locator('textarea').first()), main: await caja(pc.locator('main')) });
 }
-const vistas = { equipo: '/pruebalo?vista=equipo', citas: '/pruebalo?vista=citas', correo: '/pruebalo?vista=correo', aprobar: '/pruebalo?vista=pendientes', tareas: '/pruebalo?vista=tareas', apps: '/pruebalo?vista=negocio&tab=apps', perfil: '/pruebalo?vista=negocio', autonomia: '/pruebalo?vista=ajustes&seccion=autonomia', recepcion: '/pruebalo?con=recepcion' };
+const vistas = { ajustes: '/pruebalo?vista=ajustes', negocioPerfil: '/pruebalo?vista=negocio&tab=perfil', negocioReglas: '/pruebalo?vista=negocio&tab=reglas', revisar2: '/pruebalo?vista=pendientes&tab=revisar', equipo: '/pruebalo?vista=equipo', citas: '/pruebalo?vista=citas', correo: '/pruebalo?vista=correo', aprobar: '/pruebalo?vista=pendientes', tareas: '/pruebalo?vista=tareas', apps: '/pruebalo?vista=negocio&tab=apps', perfil: '/pruebalo?vista=negocio', autonomia: '/pruebalo?vista=ajustes&seccion=autonomia', recepcion: '/pruebalo?con=recepcion' };
 for (const [n, url] of Object.entries(vistas)) {
   if (!quiero(n) && !quiero('vistas')) continue;
   await ir(pc, url);

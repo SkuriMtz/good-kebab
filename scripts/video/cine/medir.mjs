@@ -21,6 +21,22 @@ const de = async (sel, texto) => {
   return mejor ? { x: Math.round(mejor.x), y: Math.round(mejor.y), w: Math.round(mejor.width), h: Math.round(mejor.height) } : null;
 };
 const M = {};
+await ir('/pruebalo');
+M.menu = {
+  engrane: await caja(p.locator('aside button[aria-label*="juste"], nav button[aria-label*="juste"], button[aria-label*="Tu negocio"]').last()),
+  cuenta: await de('aside button, aside div', 'Ana'),
+};
+await ir('/pruebalo?vista=pendientes');
+M.bandeja = {
+  porAprobar: await de('main a, main button', 'Por aprobar'),
+  revisar: await de('main a, main button', 'Para revisar'),
+  programadas: await de('main a, main button', 'Programadas'),
+  hecho: await de('main a, main button', 'Hecho'),
+};
+await ir('/pruebalo?vista=ajustes');
+M.ajustes = { perfil: await de('[role="dialog"] a, [role="dialog"] button, a, button', 'Perfil del negocio'), dialogo: await caja(p.locator('.pc-ventana, [role="dialog"]').first()) };
+await ir('/pruebalo?vista=negocio&tab=perfil');
+M.perfil = { servicios: await de('main section, main div', 'Servicios'), main: await caja(p.locator('main')) };
 await ir('/pruebalo?vista=equipo');
 M.equipo = { aura: await de('main article, main section, main li', 'Altair') && await de('main article', 'Aura'), altair: await de('main article', 'Altair'), rigel: await de('main article', 'Rigel'), mira: await de('main article', 'Mira') };
 await ir('/pruebalo?vista=correo');
@@ -37,6 +53,6 @@ await ir('/pruebalo?vista=clientes');
 M.clientes2 = { sofia: await de('.pc-cli', 'Sofía') };
 await ir('/pruebalo?con=recepcion');
 M.recepcion = { espera: await de('main div, main article', 'Espera tu visto bueno'), aprobar: await caja(p.locator('main').getByRole('button', { name: /^Aprobar$/ }).last()), rigel: await de('main div, main li', 'Va, este le mandaría'), cita: await de('main div, main article', 'Primera cita') };
-for (const [k, v] of Object.entries(M)) { layout[k] = { ...(layout[k] || {}), ...v }; console.log(k, JSON.stringify(v)); }
+for (const [k, v] of Object.entries(M)) { layout[k] = { ...(layout[k] || {}), ...Object.fromEntries(Object.entries(v).filter(([, x]) => x)) }; console.log(k, JSON.stringify(v)); }
 fs.writeFileSync(LAYOUT, JSON.stringify(layout, null, 1));
 await b.close();

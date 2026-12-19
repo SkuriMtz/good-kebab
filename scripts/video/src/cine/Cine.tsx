@@ -8,31 +8,31 @@ import * as T from './Tomas';
 import { DURACION, ORDEN, VOZ_ENTRA, desde, dur, factor, type Toma } from './tiempo';
 import { SONIDOS } from './sonidos';
 
-const COMPONENTE: Partial<Record<Toma, React.FC>> = {
+const COMPONENTE: Record<Toma, React.FC> = {
   marca: T.MarcaToma,
-  foto: T.Foto,
-  vision: T.Vision,
   cotiza: T.Cotiza,
   seguimiento: T.Seguimiento,
   pase: T.Pase,
   pedir: T.Pedir,
-  agenda: T.Agenda,
-  ficha: T.Ficha,
-  correo: T.Correo,
-  aprobar: T.Aprobar,
+  r_agenda: T.RAgenda,
+  r_clientes: T.RClientes,
+  r_bandeja: T.RBandeja,
+  r_negocio: T.RNegocio,
   apps: T.Apps,
-  hecho: T.Hecho,
+  correo: T.Correo,
   avisos: T.Avisos,
   rutinas: T.Rutinas,
   celular: T.Celular,
   cierre: T.Cierre,
 };
-const ESCENAS = ORDEN.map((t) => [t, COMPONENTE[t] as React.FC] as const);
+/** El recorrido del panel va seguido, como si navegaras: sin fundido entre estas tomas. */
+const SIGUE = new Set<Toma>(['pedir', 'r_agenda', 'r_clientes', 'r_bandeja']);
+const ESCENAS = ORDEN.map((t) => [t, COMPONENTE[t]] as const);
 
 /** Entrada y salida suaves de cada escena (sin cortes bruscos). */
-const Suave: React.FC<{ d: number; primera: boolean; children: React.ReactNode }> = ({ d, primera, children }) => {
+const Suave: React.FC<{ d: number; entra: boolean; sale: boolean; children: React.ReactNode }> = ({ d, entra, sale, children }) => {
   const f = useCurrentFrame();
-  const o = Math.min(primera ? 1 : interpolate(f, [0, 12], [0, 1], CL), interpolate(f, [d - 8, d], [1, 0], CL));
+  const o = Math.min(entra ? interpolate(f, [0, 6], [0, 1], CL) : 1, sale ? interpolate(f, [d - 4, d], [1, 0], CL) : 1);
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 
@@ -42,7 +42,7 @@ export const Cine: React.FC<{ bgm: boolean }> = ({ bgm }) => (
     {ESCENAS.map(([t, E], i) => (
       <Sequence key={t} from={desde(t)} durationInFrames={dur(t)} name={t}>
         <Ritmo.Provider value={factor(t)}>
-          <Suave d={dur(t)} primera={i === 0}>
+          <Suave d={dur(t)} entra={i > 0 && !SIGUE.has(ORDEN[i - 1])} sale={!SIGUE.has(t)}>
             <E />
           </Suave>
         </Ritmo.Provider>
@@ -59,11 +59,12 @@ export const Cine: React.FC<{ bgm: boolean }> = ({ bgm }) => (
         <Audio src={staticFile(`audio/sfx/${s.src}`)} volume={s.vol} />
       </Sequence>
     ))}
-    {/* música tranquila de fondo: «Making Up» (shortiefoeva2, Freesound, CC0), 70 pulsos por minuto */}
+    {/* música de fondo con algo de ritmo, baja bajo la voz: «House Vibez» (Lily J, Mixkit, licencia libre) */}
     {bgm ? (
       <Audio
-        src={staticFile('audio/sfx/fs-412048.mp3')}
-        volume={(f) => 0.55 * interpolate(f, [0, 45], [0.4, 1], CL) * interpolate(f, [DURACION - 75, DURACION], [1, 0], CL)}
+        src={staticFile('audio/house-vibez.mp3')}
+        loop
+        volume={(f) => 0.1 * interpolate(f, [0, 30], [0.5, 1], CL) * interpolate(f, [DURACION - 60, DURACION], [1, 0], CL)}
       />
     ) : null}
   </AbsoluteFill>

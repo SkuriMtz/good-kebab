@@ -23,7 +23,7 @@ export const FICHAS_VIDEO: FichaCliente[] = [
     diasSinVenir: 97,
     estado: "al_dia",
     extranamosEn: null,
-    queTrae: "Nissan Versa 2019. Se le prendió el testigo de gasolina (mandó foto del tablero).",
+    queTrae: "Nissan Versa 2019. Se le quedó prendido el testigo de la gasolina.",
     casos: [
       { fecha: "2026-12-16", queTrae: "Nissan Versa 2019", pidio: "Revisar el testigo del tablero", quedo: "Le dimos seguimiento a los 2 días y agendó para el viernes a las 10:00.", estado: "agendado", monto: 450 },
       { fecha: "2026-09-10", queTrae: "Nissan Versa 2019", pidio: "Afinación mayor", quedo: "Vino y quedó listo el mismo día.", estado: "cerrado", monto: 1850 },

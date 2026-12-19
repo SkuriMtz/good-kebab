@@ -16,44 +16,38 @@ export const MUSICA_DESDE = 0;
 
 /** La única tabla de tiempos (en pulsos): de aquí salen las escenas, los sonidos y los títulos. */
 export const TOMAS = {
-  caos: [0, 12],
-  marca: [12, 20],
-  equipo: [20, 32],
-  pedir: [32, 42],
-  grupo: [42, 64],
-  foto: [64, 72],
-  vision: [72, 80],
-  cotiza: [80, 88],
-  seguimiento: [88, 106],
-  pase: [106, 122],
-  agenda: [122, 128],
-  correo: [128, 142],
-  ficha: [142, 160],
-  aprobar: [160, 170],
-  plan: [170, 182],
-  hecho: [182, 192],
-  apps: [192, 204],
-  rutinas: [204, 210],
-  avisos: [214, 224],
-  celular: [224, 236],
-  cierre: [236, 252],
+  marca: [0, 22],
+  cotiza: [22, 30],
+  seguimiento: [30, 48],
+  pase: [48, 64],
+  pedir: [64, 75],
+  r_agenda: [75, 81],
+  r_clientes: [81, 87],
+  r_bandeja: [87, 101],
+  r_negocio: [101, 111],
+  apps: [111, 123],
+  correo: [123, 137],
+  avisos: [137, 147],
+  rutinas: [147, 153],
+  celular: [153, 165],
+  cierre: [165, 181],
 } as const;
 export type Toma = keyof typeof TOMAS;
-/** El orden del video (19 dic, «no lo sobrecompliques»): qué es y qué hace, de lo mejor a lo más rutinario. */
-export const ORDEN: Toma[] = ['marca', 'foto', 'vision', 'cotiza', 'seguimiento', 'pase', 'pedir', 'agenda', 'ficha', 'correo', 'aprobar', 'apps', 'hecho', 'avisos', 'rutinas', 'celular', 'cierre'];
+/** El orden del video (19 dic): qué es, WhatsApp, el recorrido del panel y lo de todos los días. */
+export const ORDEN = Object.keys(TOMAS) as Toma[];
 
 // ---- Versión calmada con voz (19 dic, «olvidaste la voz, y hazlo más calmado»): cada escena dura
 // lo que su frase de voz más un respiro, y nunca menos de 1.3 veces su diseño; lo de adentro se
 // estira igual (Ritmo en piezas/base.tsx), así que todo se mueve más despacio y nada se corta.
 /** Inicio y duración de la toma en el diseño original (cuadros, con la música marcando los pulsos). */
-export const desdeDiseno = (t: Toma) => (t === 'caos' ? 0 : bf(TOMAS[t][0]));
+export const desdeDiseno = (t: Toma) => (TOMAS[t][0] === 0 ? 0 : bf(TOMAS[t][0]));
 export const durDiseno = (t: Toma) => bf(TOMAS[t][1]) - desdeDiseno(t);
 /** Pulso k contado desde el inicio de la toma t, en cuadros del diseño (dentro de la toma). */
 export const rel = (t: Toma, k: number) => bf(TOMAS[t][0] + k) - desdeDiseno(t);
-export const LENTO = 1.3;
-/** La voz entra medio segundo después del corte y le sigue casi un segundo de aire. */
-export const VOZ_ENTRA = 15;
-const AIRE = 30;
+export const LENTO = 1.0; // 19 dic: «no lo hagas tan tan calmado»
+/** La voz entra poco después del corte y le sigue medio segundo de aire. */
+export const VOZ_ENTRA = 8;
+const AIRE = 14;
 export const dur = (t: Toma) => Math.max(Math.round(durDiseno(t) * LENTO), Math.ceil(((VOZ as Record<string, number>)[t] ?? 0) * FPS) + VOZ_ENTRA + AIRE);
 /** Cuántos cuadros reales dura cada cuadro del diseño en la toma t. */
 export const factor = (t: Toma) => dur(t) / durDiseno(t);

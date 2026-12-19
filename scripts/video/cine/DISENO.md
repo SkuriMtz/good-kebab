@@ -1,5 +1,13 @@
 # Video «Todo Atendel» (cine con el producto) — diseño
 
+> **19 dic, versión actual** (el dueño: «no uses fotos de IA y no lo hagas tan tan calmado, enseña cómo funciona el dashboard también»).
+>
+> - **Sin la foto del tablero:** el cliente escribe y Aura contesta con tus precios.
+> - **Ritmo normal:** nada se estira de más; la voz va a velocidad normal, con poco aire y fundidos cortos.
+> - **Música:** House Vibez, baja bajo la voz.
+> - **Recorrido del panel:** el cursor va del chat a Agenda, Clientes y Bandeja (Por aprobar → Programadas → Hecho), y por el engrane a Tu negocio (perfil con los precios del taller). Las tomas van seguidas, sin fundido, como si navegaras.
+> - **Orden:** qué es → WhatsApp → panel → apps → correo → avisos → rutinas → celular → cierre. Dura 1:37.
+
 > **19 dic, versión simple** (el dueño: «no lo sobrecompliques, no expliques cómo funciona… que una persona sepa qué es y qué hace, desde su mejor función a la más rutinaria; quita lo de datos de ejemplo»).
 >
 > - **Orden:** qué es → WhatsApp (contesta, entiende fotos, tus precios, seguimiento, lo grande a ti) → chat → agenda → clientes → correo → nada sale sin tu OK → apps → reportes → avisos → rutinas → celular → cierre.

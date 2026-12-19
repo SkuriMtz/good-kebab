@@ -1,91 +1,52 @@
 // Efectos de sonido (Freesound, CC0; ver public/audio/sfx/FREESOUND-CREDITS.md y audio-manifest.json).
-// Cada uno va pegado a un pulso de tiempo.ts. `from` = cuadro del golpe − retraso del pico del archivo
-// − 1 cuadro (el AAC del render atrasa ~1.3 cuadros todo el audio; sound-design §4.6).
-import { aReal, bf, factor } from './tiempo';
+// Cada uno va en su toma, en cuadros del diseño (rel); se pasa al cuadro real con el factor de la toma.
+// `from` = cuadro real − retraso del pico del archivo − 1 cuadro (el AAC atrasa ~1.3 cuadros el audio).
+import { desde, factor, rel, type Toma } from './tiempo';
 
 export type Sonido = { f: number; src: string; vol: number; dur?: number; nota: string };
 
-const PICO = {
-  whoosh: 13, // fs-179779 wipe2: pico a 0.435 s
-  swoosh: 6, // fs-786514: pico a 0.185 s
-  golpe: 1, // fs-736850 stab con reverb
-  sordo: 0, // fs-879272 golpe sordo
-  subida: 69, // fs-859482 riser: pico a 2.285 s
-  clic: 4, // fs-687107 clic de mouse
-  pop: 0, // fs-879790 mensaje que llega
-};
-const S = {
-  whoosh: 'fs-179779.mp3',
-  swoosh: 'fs-786514.mp3',
-  golpe: 'fs-736850.mp3',
-  sordo: 'fs-879272.mp3',
-  subida: 'fs-859482.mp3',
-  clic: 'fs-687107.mp3',
-  pop: 'fs-879790.mp3',
-  tecleo: 'fs-856166.mp3',
-};
-// versión calmada: el cuadro del diseño se pasa al cuadro real; los barridos van más bajos
-const SUAVE: Partial<Record<keyof typeof PICO, number>> = { whoosh: 0.55, swoosh: 0.55 };
-const en = (k: keyof typeof PICO, cuadro: number, vol: number, nota: string, dur?: number): Sonido => ({ f: (aReal(cuadro) ?? -9999) - PICO[k] - 1, src: S[k as keyof typeof S], vol: vol * (SUAVE[k] ?? 1), nota, dur });
+const PICO = { whoosh: 13, swoosh: 6, sordo: 0, clic: 4, pop: 0, tecleo: 0 };
+const S = { whoosh: 'fs-179779.mp3', swoosh: 'fs-786514.mp3', sordo: 'fs-879272.mp3', clic: 'fs-687107.mp3', pop: 'fs-879790.mp3', tecleo: 'fs-856166.mp3' };
+type Tipo = keyof typeof PICO;
+/** k = pulso dentro de la toma (rel) y extra = cuadros del diseño de más. */
+const en = (t: Toma, k: number, extra: number, tipo: Tipo, vol: number, nota: string, durDiseno?: number): Sonido => ({
+  f: desde(t) + Math.round((rel(t, k) + extra) * factor(t)) - PICO[tipo] - 1,
+  src: S[tipo],
+  vol,
+  nota,
+  dur: durDiseno ? Math.round(durDiseno * factor(t)) : undefined,
+});
 
-// llegadas de las tarjetas del inicio (Tomas.tsx → LLEGADAS); las rápidas se juntan en un solo barrido
-const CAOS = [14, 38, 58, 75, 90, 103];
-
-const TODOS: Sonido[] = [
-  // 0 · así es tu día: tarjetas que llegan (alternan dos muestras y bajan de volumen)
-  ...CAOS.map((d, i) => en(i % 2 ? 'whoosh' : 'swoosh', d + 4, 0.34 - i * 0.025, `tarjeta ${i + 1}`)),
-  en('whoosh', 140, 0.22, 'se amontonan las últimas'),
-  // la marca: cada círculo cae en su pulso; el nombre entra
-  ...[13, 14, 15, 16].map((n, i) => en('sordo', bf(n) + 3, 0.2 + i * 0.03, `círculo ${i + 1}`)),
-  en('whoosh', bf(16.5) + 6, 0.24, 'entra «Atendel»'),
-  // tu equipo
-  en('whoosh', bf(20) + 6, 0.28, 'cámara al equipo'),
-  // 1 · chat: tecleo, mandar, clic en Aprobar
-  { f: aReal(bf(33)) ?? -9999, src: S.tecleo, vol: 0.28, dur: Math.round((bf(38.5) - bf(33)) * factor('pedir')), nota: 'tecleo' },
-  en('pop', bf(40), 0.32, 'manda el pedido'),
-  en('whoosh', bf(42) + 4, 0.26, 'al grupo'),
-  en('clic', bf(60), 0.7, 'clic en Aprobar'),
-  // WhatsApp
-  en('pop', bf(64) + 8, 0.34, 'llega la foto'),
-  en('pop', bf(64) + 28, 0.3, 'llega la pregunta'),
-  // ve la foto
-  en('whoosh', bf(72) + 4, 0.28, 'la foto crece'),
-  en('clic', bf(72) + 69, 0.4, 'corchetes sobre la luz'),
-  en('pop', bf(72) + 82, 0.28, 'etiqueta'),
-  // contesta con tus precios
-  en('pop', bf(80) + 6, 0.34, 'respuesta de Aura'),
-  // seguimiento
-  en('pop', bf(88) + 6, 0.3, '«Lo pienso.»'),
-  en('whoosh', bf(90) + 30, 0.32, 'pasan los días'),
-  en('sordo', bf(95) + 6, 0.22, 'frena en «En 2 días»'),
-  en('pop', bf(96) + 6, 0.32, 'Aura le vuelve a escribir'),
-  en('pop', bf(100) + 2, 0.28, '«Sí, ¿mañana a las 10?»'),
-  en('pop', bf(102) + 2, 0.3, 'cita agendada'),
-  // lo grande
-  en('pop', bf(106) + 8, 0.3, 'mensaje de la empresa'),
-  en('whoosh', bf(110) + 4, 0.3, 'el teléfono se hace a un lado'),
-  ...[112.5, 113.5, 114.5].map((n, i) => en('pop', bf(n) + 4, 0.26 - i * 0.03, `píldora ${i + 1}`)),
-  // agenda, correo
-  en('whoosh', bf(122) + 4, 0.24, 'agenda'),
-  en('whoosh', bf(128) + 4, 0.22, 'correo'),
-  // la ficha: la plática cae en su lugar
-  en('sordo', bf(144) + 12, 0.3, 'la plática se incrusta en la ficha'),
-  en('whoosh', bf(156.5), 0.22, 'cámara a la lista'),
-  // Bandeja
-  en('whoosh', bf(160) + 4, 0.26, 'Bandeja'),
-  en('clic', bf(166), 0.7, 'clic en Aprobar'),
-  en('clic', bf(176), 0.7, 'clic en Aprobar el plan'),
-  ...[177.5, 178.5, 179.5].map((n, i) => en('pop', bf(n) + 2, 0.26 - i * 0.03, `paso ${i + 1} hecho`)),
-  en('whoosh', bf(187), 0.45, 'acercamiento rápido a «Ver en Google Sheets»'),
-  en('clic', bf(190), 0.6, 'clic en Ver en Google Sheets'),
-  // apps
-  ...[2, 11, 19].map((d, i) => en(i % 2 ? 'whoosh' : 'swoosh', bf(192) + d + 4, 0.28 - i * 0.04, `logo ${i + 1}`)),
-  // tú decides, avisos, celular
-  en('whoosh', bf(204) + 4, 0.26, 'autonomía'),
-  ...[215.5, 218, 220.5].map((n, i) => en('pop', bf(n), 0.34 - i * 0.03, `aviso ${i + 1}`)),
-  en('whoosh', bf(224) + 6, 0.28, 'sube el celular'),
-  en('swoosh', bf(230) + 9, 0.26, 'cambia de pantalla'),
+export const SONIDOS: Sonido[] = [
+  ...[1, 2, 3, 4].map((k, i) => en('marca', k, 3, 'sordo', 0.2 + i * 0.03, `círculo ${i + 1}`)),
+  en('marca', 4.5, 6, 'whoosh', 0.14, 'entra «Atendel»'),
+  en('cotiza', 0, 4, 'whoosh', 0.16, 'sube el teléfono'),
+  en('cotiza', 0, 7, 'pop', 0.32, 'pregunta del cliente'),
+  en('cotiza', 0, 41, 'pop', 0.32, 'respuesta con tus precios'),
+  en('seguimiento', 0, 5, 'pop', 0.3, '«Lo pienso.»'),
+  en('seguimiento', 2, 30, 'whoosh', 0.2, 'pasan los días'),
+  en('seguimiento', 8, 5, 'pop', 0.32, 'le vuelve a escribir'),
+  en('seguimiento', 12, 1, 'pop', 0.28, '«Sí, ¿mañana a las 10?»'),
+  en('seguimiento', 14, 1, 'pop', 0.3, 'cita agendada'),
+  en('pase', 0, 7, 'pop', 0.3, 'mensaje de la empresa'),
+  en('pase', 4, 4, 'whoosh', 0.18, 'el teléfono a un lado'),
+  ...[6.5, 7.5, 8.5].map((k, i) => en('pase', k, 4, 'pop', 0.26 - i * 0.03, `píldora ${i + 1}`)),
+  { ...en('pedir', 1.4, 0, 'tecleo', 0.28, 'tecleo'), dur: Math.round((rel('pedir', 6) - rel('pedir', 1.4)) * factor('pedir')) },
+  en('pedir', 6.8, 0, 'pop', 0.3, 'manda el pedido'),
+  en('r_agenda', 0, 2, 'clic', 0.6, 'clic en Agenda'),
+  en('r_clientes', 0, 2, 'clic', 0.6, 'clic en Clientes'),
+  en('r_bandeja', 0, 2, 'clic', 0.6, 'clic en Bandeja'),
+  en('r_bandeja', 4, 0, 'clic', 0.6, 'clic en Aprobar'),
+  en('r_bandeja', 5.8, 0, 'clic', 0.6, 'clic en Programadas'),
+  en('r_bandeja', 9.2, 0, 'clic', 0.6, 'clic en Hecho'),
+  en('r_bandeja', 12, 0, 'clic', 0.55, 'clic en Ver en Google Sheets'),
+  en('r_negocio', 1.4, 0, 'clic', 0.6, 'clic en el engrane'),
+  en('r_negocio', 3.8, 0, 'clic', 0.6, 'clic en Perfil del negocio'),
+  ...[2, 11, 19].map((d, i) => en('apps', 0, d + 4, i % 2 ? 'whoosh' : 'swoosh', 0.18 - i * 0.03, `logo ${i + 1}`)),
+  en('correo', 0, 4, 'whoosh', 0.14, 'correo'),
+  ...[1.5, 4, 6.5].map((k, i) => en('avisos', k, 0, 'pop', 0.34 - i * 0.03, `aviso ${i + 1}`)),
+  en('rutinas', 0, 4, 'whoosh', 0.14, 'rutinas'),
+  en('celular', 0, 6, 'whoosh', 0.16, 'sube el celular'),
+  en('celular', 6, 9, 'swoosh', 0.16, 'cambia de pantalla'),
+  en('cierre', 0, 0, 'sordo', 0.3, 'entra la marca'),
 ];
-
-/** Solo los de las escenas que van en el video. */
-export const SONIDOS = TODOS.filter((s) => s.f > -9000);

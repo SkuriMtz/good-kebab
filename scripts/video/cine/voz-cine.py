@@ -8,28 +8,26 @@ VOZ = "EXAVITQu4vr4xnSDxMaL"  # Sarah
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "cine", "voz")
 LINEAS = {
     "marca": "Esto es Atendel, el asistente de tu negocio. Contesta a tus clientes, agenda tus citas y se encarga del trabajo de todos los días.",
-    "foto": "Contesta el WhatsApp de tu negocio por ti, a cualquier hora.",
-    "vision": "Entiende las fotos que te mandan tus clientes.",
-    "cotiza": "Y les responde con tus precios. Si algo no lo sabe, te pregunta a ti.",
+    "cotiza": "Contesta el WhatsApp de tu negocio a cualquier hora, y con tus precios. Si algo no lo sabe, te pregunta a ti.",
     "seguimiento": "Si un cliente te dice «lo pienso», le vuelve a escribir a los dos días, y agenda la cita.",
     "pase": "Y si es algo grande, te lo pasa a ti con un resumen, para que tú decidas.",
-    "pedir": "En el chat le pides lo que sea, como a alguien de tu equipo.",
-    "agenda": "Agenda tus citas, las confirma y les recuerda a tus clientes.",
-    "ficha": "Guarda la ficha de cada cliente, y te dice a quién conviene traer de vuelta.",
+    "pedir": "Todo lo ves en tu panel. En el chat le pides lo que sea, como a alguien de tu equipo.",
+    "r_agenda": "En Agenda están tus citas, ya confirmadas.",
+    "r_clientes": "En Clientes, la ficha de cada uno: qué trae, qué pidió y cómo quedó.",
+    "r_bandeja": "En Bandeja apruebas lo importante, ves lo que tiene programado y todo lo que ya hizo.",
+    "r_negocio": "Y en Tu negocio le enseñas tus precios, tus horarios y tus reglas.",
+    "apps": "Además, trabaja con las apps que ya usas: llena tus hojas, cobra y agenda.",
     "correo": "Lee tu correo, te dice solo lo importante del negocio y te deja las respuestas listas.",
-    "aprobar": "Y nada importante sale sin tu visto bueno.",
-    "apps": "Trabaja con las apps que ya usas: llena tus hojas, cobra y agenda.",
-    "hecho": "Te arma reportes y tablas en Excel o Google Sheets.",
     "avisos": "Te avisa por WhatsApp de lo importante.",
     "rutinas": "Y lo que se repite, como el reporte de cada lunes, lo hace solo.",
     "celular": "Todo, también desde tu celular.",
     "cierre": "Atendel. El asistente que todo negocio necesita.",
 }
-AJUSTES = {"stability": 0.62, "similarity_boost": 0.8, "style": 0.05, "use_speaker_boost": True, "speed": 0.94}
+AJUSTES = {"stability": 0.62, "similarity_boost": 0.8, "style": 0.05, "use_speaker_boost": True, "speed": 1.0}
 
 os.makedirs(OUT, exist_ok=True)
 ruta_dur = os.path.join(OUT, "duraciones.json")
-dur = json.load(open(ruta_dur)) if os.path.exists(ruta_dur) else {}
+dur = {k: v for k, v in (json.load(open(ruta_dur)) if os.path.exists(ruta_dur) else {}).items() if k in LINEAS}
 solo = sys.argv[1:]
 for k, t in LINEAS.items():
     if solo and k not in solo:

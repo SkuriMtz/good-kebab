@@ -6,7 +6,7 @@ set -euo pipefail
 R="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$R"
 if [ "${1:-}" = "quitar" ]; then
-  git checkout -- src/middleware.ts src/components/panel/PanelDemo.tsx src/lib/demo-dashboard.ts src/components/panel/oficina-demo.ts src/lib/hecho.ts
+  git checkout -- src/middleware.ts src/components/panel/PanelDemo.tsx src/lib/demo-dashboard.ts src/components/panel/oficina-demo.ts src/lib/hecho.ts src/components/panel/negocio/demo.ts
   rm -f src/components/panel/fichas-video.ts
   echo "Listo: el sitio quedó como estaba."; exit 0
 fi
@@ -36,7 +36,17 @@ nuevo = '{ id: "e1", en: hace(4), agente: "iris", titulo: "Precios de afinación
 s = re.sub(r'\{ id: "e1",[^\n]*', nuevo, s, count=1)
 open(p, "w").write(s)
 PY
-# 5) el nombre del negocio, si se pide (NEGOCIO_VIDEO="Taller Ruiz")
+# 5) el perfil de Tu negocio con los precios del taller (el mismo de la plática de WhatsApp)
+python3 - <<'PY'
+p = "src/components/panel/negocio/demo.ts"
+s = open(p).read()
+s = s.replace('a_que_se_dedica: "Estudio Luna atiende con cita en Guadalajara. Lo que más nos piden: sesiones de una hora, de seguimiento, asesorías y revisiones."',
+              'a_que_se_dedica: "Taller Ruiz: mecánica general con cita en Guadalajara. Lo que más nos piden: afinaciones, frenos, cambio de aceite y revisar testigos del tablero."')
+s = s.replace('servicios_y_precios: "Sesión de 1 hora: $650\\nSesión de seguimiento (30 min): $400\\nAsesoría (45 min): $500\\nRevisión (20 min): $250"',
+              'servicios_y_precios: "Revisión del tablero: $450\\nCambio de aceite: $850\\nFrenos (por eje): $1,200\\nAfinación mayor: $1,850"')
+open(p, "w").write(s)
+PY
+# 6) el nombre del negocio, si se pide (NEGOCIO_VIDEO="Taller Ruiz")
 if [ -n "${NEGOCIO_VIDEO:-}" ]; then sed -i "s|  nombre: \"Estudio Luna\",|  nombre: \"${NEGOCIO_VIDEO}\",|" src/lib/demo-dashboard.ts; fi
 grep -c "VER_PRUEBALO" src/middleware.ts; grep -c "FICHAS_VIDEO" $F
 echo "Listo. Ahora: VER_PRUEBALO=1 npx next dev -p 3123"
