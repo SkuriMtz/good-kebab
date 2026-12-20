@@ -3,7 +3,7 @@
 Atendel es una suscripción de agentes de IA para microempresas mexicanas
 (clínicas, consultorios, estéticas y negocios de servicios). Cuatro agentes:
 **Aura** (Atención, WhatsApp y citas), **Altair** (Correo), **Rigel** (Clientes)
-e **Mira** (Oficina). Stack: Next.js 14 (App Router), TypeScript, Tailwind v3,
+e **Mira** (Oficina). Stack: Next.js 15 (App Router), TypeScript, Tailwind v3,
 Supabase. El dueño del proyecto no es técnico y habla español: explica todo en
 español sencillo.
 
@@ -23,8 +23,8 @@ español sencillo.
 **Prioridad del dueño: que se vea como el sitio de GitHub.** El estilo se respeta tal cual; lo propio de Atendel es el contenido (agentes, conversaciones, personajes).
 
 **Dirección vigente (8 oct, palabras del dueño: "quiero literalmente GitHub, algo profesional que no se vea genérico… como el GitHub dashboard"):**
-- El **panel** (`/panel/*`) y **`/pruebalo`** son un dashboard con la arquitectura de información del dashboard de GitHub (barra superior fija con buscador, menú lateral, actividad al centro, columna derecha) y el refinamiento visual de Apple (`diseno/apple/DESIGN.md`): aire, bordes suaves, tipografía limpia, esquinas redondeadas, sombras mínimas. `/pruebalo` lo muestra con datos de ejemplo.
-- El **sitio público** se queda con el estilo GitHub de su portada, afinado con Apple.
+- El **panel** (`/panel/*`) es un dashboard con la arquitectura de información del dashboard de GitHub (barra superior fija con buscador, menú lateral, actividad al centro, columna derecha) y el refinamiento visual de Apple (`diseno/apple/DESIGN.md`): aire, bordes suaves, tipografía limpia, esquinas redondeadas, sombras mínimas. `/pruebalo` lleva al inicio (lección 19).
+- El **sitio público**: oscuro = Dala y claro = Vercel, como dice la lección 16 (`src/estilos/landing.css`).
 - **Acento azul** tipo Apple/GitHub, solo donde hace falta; los colores de los 4 agentes viven en sus personajes.
 - **Oscuro primero**, con modo claro elegante como opción.
 - Detalle completo en `diseno/guia.md` ("Actualización: dashboard").
@@ -44,7 +44,7 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 1. El sitio se veía **apretado**, con poco espacio entre elementos. → Respeta la separación de 64–96px entre secciones y 16–24px entre elementos; ante la duda, más aire.
 2. Un botón o cartel que decía **"Menú"** se veía feo y fuera de lugar. → Nunca un botón con la palabra "Menú"; en celular, ícono de hamburguesa con `aria-label`.
 3. El **chat con la IA se veía feo: puros cuadrados y cajas.** → Cada elemento del chat con jerarquía, aire y estados; nada de cajas sin intención.
-4. Una versión se veía claramente **"hecha por IA"** y genérica.
+4. Una versión se veía claramente **"hecha por IA"** y genérica. → Evita los patrones con nombre de «Reglas anti-genéricas» (abajo); si sale otro patrón por defecto que el dueño rechace, se agrega ahí con su nombre.
 5. Un rediseño a partir de un archivo de diseño **se sentía como plantilla.** → El archivo de estilo es materia prima, no un molde: la composición tiene que ser propia de Atendel.
 6. Al replicar un video de referencia, quedó parecido pero **sin precisión en el movimiento.** → Medir tiempos, curvas y posiciones cuadro por cuadro; no aproximar.
 7. **Las partículas brillaban demasiado.** → Brillo bajo, opacidad 0.5–0.8, sin bloom, pocos blancos.
@@ -72,10 +72,11 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 
 22. (17 dic) **Le encanta el estilo de una app de asistente (`diseno/duet/`), pero al ver las muestras: «quita lo de arriba (el perfil y lo de Atendel en círculos)… está muy parecido; inspírate de ese tipo, no igual igual».** → Se toma la idea (abajo: caja de escribir y pestañas con los ajustes en un círculo aparte; el plan con su línea de pasos; la tarjeta que propone conectar una app; la barra de chats al lado), no la copia: nada de la fila de tres círculos arriba, y forma y color propios de Atendel.
 23. (17 dic) **«Recuerda siempre usar los logos de verdad».** → Las apps siempre con su logo real (`public/apps/*`, los mismos de Tu negocio → Apps), nunca cuadros o letras inventadas.
-24. (17 dic) **Pidió la compu igual que el celular; al verlo: «no, déjalo como ya estaba… mantén el cuerpo de Duet en celular y la piel de Atendel… que no parezcan apps diferentes».** → La compu se queda con su barra de hoy (Nuevo chat, Bandeja, Agenda, Correo, Tu negocio, Buscar, tus chats, cuenta y Ajustes). En el celular, el esqueleto es el de Duet (círculo de chats arriba a la izquierda que abre SOLO tus chats; caja de escribir y pestañas abajo con las secciones de Atendel y Ajustes en su círculo; plan con línea; tarjeta que propone una app) y todo lo de encima con los tokens reales del panel (`--pc-*` de `panel.css`: colores, Geist + serif en títulos, tarjetas de borde fino radio 12, botones en píldora con el azul de acción, tu globo gris y Atendel sin globo). Después eligió **la combinación** (su captura de la muestra 3 + lo último): en el celular, los mensajes de Atendel en globo, tu globo en azul, botones de radio 12, el número de la Bandeja en rojo, Ajustes con el ícono de perillas y el cajón con el logo de Atendel, la carita del agente en cada chat y la línea que une un grupo con sus chats (sección 53 de `panel.css`). Pidió «Para empezar» con su línea de pasos y la propuesta de conectar el calendario debajo de la caja del inicio y, al verlas, dijo **«quita esto»**: el inicio no lleva nada debajo de la caja (ni pasos ni propuestas de apps).
+24. (17 dic) **Pidió la compu igual que el celular; al verlo: «no, déjalo como ya estaba… mantén el cuerpo de Duet en celular y la piel de Atendel… que no parezcan apps diferentes».** → La compu se queda con su barra lateral de hoy (sus pestañas, en la lección 25). En el celular, el esqueleto es el de Duet (círculo de chats arriba a la izquierda que abre SOLO tus chats; caja de escribir y pestañas abajo con las secciones de Atendel y Ajustes en su círculo; plan con línea; tarjeta que propone una app) y todo lo de encima con los tokens reales del panel (`--pc-*` de `panel.css`: colores, Geist + serif en títulos, tarjetas de borde fino radio 12, botones en píldora con el azul de acción, tu globo gris y Atendel sin globo). Después eligió **la combinación** (su captura de la muestra 3 + lo último): en el celular, los mensajes de Atendel en globo, tu globo en azul, botones de radio 12, el número de la Bandeja en rojo, Ajustes con el ícono de perillas y el cajón con el logo de Atendel, la carita del agente en cada chat y la línea que une un grupo con sus chats (sección 53 de `panel.css`). Pidió «Para empezar» con su línea de pasos y la propuesta de conectar el calendario debajo de la caja del inicio y, al verlas, dijo **«quita esto»**: el inicio no lleva nada debajo de la caja (ni pasos ni propuestas de apps).
 26. (18 dic) **«En celular se ve el chat en medio, es mejor bajarlo así como lo hace Duet o ChatGPT».** → En el celular, el chat vacío lleva el saludo al centro del espacio libre y la caja de escribir abajo, sobre las pestañas (sección 58 de `panel.css`). En la compu no cambia.
 25. (17 dic) **«Quita todas las pestañas, haz nuevas… las que se necesiten para esta app»; aprobó 4.** → En celular y compu: **Chat · Agenda · Clientes · Bandeja** (se llamó «Tareas» un rato; el dueño pidió «ponlo como bandeja») y el engrane/círculo «**Tu negocio y ajustes**» (Tu negocio arriba: Perfil, Reglas, Cómo va, Tu equipo; luego Ajustes). **Clientes** es la FICHA de cada cliente (`src/lib/clientes.ts`: cada cuánto viene, próxima cita, visitas, traer de vuelta, «Abrir en WhatsApp»), nunca su plática: «ya lo puedes ver desde WhatsApp». **Bandeja**: Por aprobar · Para revisar · Programadas (Rutinas) · Hecho; en Hecho cada cosa trae «Ver en…» la app de verdad (`src/lib/ver-en.ts`: el enlace que regresó la app o el lugar fijo de la app; solo dominios de una lista). Sin Buscar en la barra (⌘K sigue) y sin «Avisos de Atendel» en la lista de chats. A «Por aprobar» solo llega lo pesado (`porQueEspera`), no la rutina ni lo que el dueño pidió claro.
 21. (13 dic) **Pidió preguntas con opciones en el chat (tarjeta con botones, como ChatGPT o Claude); al ver la muestra: «mejor lo de las opciones no… ya mucha complicación».** → Atendel pregunta en texto normal, una frase, solo lo que le falta. Nada de tarjetas de preguntas ni botones de opciones en el chat.
+27. (20 dic) **«No hay una parte de tu negocio… solo si te metes a configuración y eso lo complica».** → Manda sobre la 25 en esto: **Tu negocio** va a la vista en la barra (compu: debajo de Bandeja; celular: quinta pestaña «Negocio»). El engrane/círculo es solo **Ajustes** (arriba queda «Tu equipo», que no tiene otra entrada).
 
 ### Lo que se aprendió del historial (git log)
 - Hubo más de 10 rediseños (editorial "título de cine", "cuarto oscuro" nogal y crema, cuaderno de papel cálido, Dala negro/violeta/ámbar, escena 3D). Los que se rechazaron cambiaban el estilo pero no la composición: se sentían como la misma página con otra piel.
@@ -94,7 +95,7 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 - Cuidar el detalle: `text-wrap: balance` en títulos (sin palabras sueltas), líneas de máximo ~70 caracteres, espaciados de la escala de 4px, alineación a la rejilla.
 - Todo elemento interactivo con estados diseñados: hover, foco visible, activo, deshabilitado y cargando.
 
-- (18 nov) **Nombres de los agentes:** Aura (Atención), Altair (Correo; se trata en masculino), Rigel (Clientes) y Mira (Oficina). Los ids internos siguen siendo `lola`, `clara`, `victor` e `iris` (base de datos y código); solo cambió el nombre que se ve.
+- (18 nov) **Nombres de los agentes** (nombre que se ve → id en la base de datos y el código): Aura → `lola` (Atención), Altair → `clara` (Correo; se trata en masculino), Rigel → `victor` (Clientes), Mira → `iris` (Oficina).
 
 ## Seguridad (prioridad del dueño: "una seguridad increíble")
 
@@ -138,10 +139,10 @@ Cada vez que el dueño rechace algo, agrega aquí la lección.
 
 **Cuidar el límite del dueño (17 nov, palabras del dueño: "intenta no gastarme tanto mi límite de 5 horas"):** por omisión trabaja directo, sin subagentes; nada de equipos en paralelo ni subagentes con Opus salvo que el dueño lo pida; pocas capturas y sin repetir verificaciones; mensajes cortos.
 
-Definidos en `.claude/agents/`. Se reparten así para cuidar el límite:
+Definidos en `.claude/agents/` (cada archivo dice su equipo en la línea «Equipo:»), salvo el Arquitecto. Se reparten así para cuidar el límite:
 - **Portero (Haiku):** buscar, inventariar e investigar dudas.
 - **Obra (Sonnet):** escribir el código.
-- **Arquitecto (Opus):** planear y lo difícil (lógica delicada, seguridad de la IA).
+- **Arquitecto (Opus):** la conversación principal (no tiene archivo en `.claude/agents/`): planear y lo difícil (lógica delicada, seguridad de la IA).
 - **Supervisor:** `security-auditor` y `code-reviewer` revisan antes de subir.
 - **Pruebas:** `test-automator`, `penetration-tester` y Strix.
 - Fable solo si de verdad hace falta.

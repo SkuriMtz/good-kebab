@@ -491,7 +491,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
   );
 
   /** Una pestaña de la barra de abajo del celular. «Chat» es el lugar donde platicas (Hoy y tus conversaciones). */
-  const pestaña = (id: "chat" | "citas" | "clientes" | "pendientes", etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => {
+  const pestaña = (id: "chat" | "citas" | "clientes" | "pendientes" | "negocio", etiqueta: string, icono: NombreIcono, href: string, extra?: ReactNode) => {
     const aqui = id === "chat" ? seccion === "inicio" || seccion === "chat" : id === "pendientes" ? enTareas : seccion === id;
     return (
       <Enlace href={href} className="pc-abajo__tab" aria-current={aqui ? "page" : undefined}>
@@ -585,8 +585,9 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
 
           <nav className="pc-menu__nav" aria-label="Secciones">
             {/* Las secciones (17 dic, las eligió el dueño): Nuevo chat, Agenda, Clientes y Bandeja (Por aprobar,
-                Para revisar, Programadas y Hecho; el número es lo que espera tu aprobación). Tu negocio va en el
-                engrane del pie («Tu negocio y ajustes»); Buscar sigue con ⌘K. Abajo, tus pláticas */}
+                Para revisar, Programadas y Hecho; el número es lo que espera tu aprobación) y, desde el 20 dic,
+                Tu negocio a la vista (antes solo estaba en el engrane). El engrane del pie es Ajustes; Buscar
+                sigue con ⌘K. Abajo, tus pláticas */}
             {item("inicio", "Nuevo chat", "mas", hrefs.inicio, null, enfocarCaja)}
             {item("citas", "Agenda", "calendario", hrefs.citas)}
             {item("clientes", "Clientes", "clientes", hrefs.clientes ?? "/panel?vista=clientes")}
@@ -603,6 +604,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
                 <span className="pc-menu__punto" role="img" aria-label="Hay algo nuevo por revisar" />
               ) : null,
             )}
+            {item("negocio", "Tu negocio", "negocio", hrefs.negocio)}
           </nav>
 
           <div className="pc-menu__listas">
@@ -612,7 +614,7 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
           {aviso ? <div className="pc-aviso-demo">{aviso}</div> : null}
           <div className="pc-menu__pie">
             <MenuCuenta usuario={usuario} elementos={[{ id: "ajustes", etiqueta: "Ajustes", icono: "ajustes", alElegir: () => abrirAjustes(null) }, { id: "ayuda", etiqueta: "Ayuda", icono: "ayuda", alElegir: () => abrirAjustes("ayuda") }, { id: "sitio", etiqueta: "Conoce Atendel", icono: "flecha-arriba-derecha", alElegir: () => routerAjustes.push("/conoce") }, ...cuenta]} />
-            <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Tu negocio y ajustes" title="Tu negocio y ajustes" aria-haspopup="dialog">
+            <button type="button" className="pc-icono" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
               <Icono nombre="ajustes" tam={20} />
             </button>
           </div>
@@ -715,8 +717,9 @@ export function Armazon({ activa, chatActual, hrefs, pendientes, porRevisar, cha
               <span className="pc-abajo__punto" role="img" aria-label="Hay algo nuevo por revisar" />
             ) : null,
           )}
+          {pestaña("negocio", "Negocio", "negocio", hrefs.negocio)}
         </nav>
-        <button type="button" className="pc-abajo__ajustes" onClick={() => abrirAjustes(null)} aria-label="Tu negocio y ajustes" title="Tu negocio y ajustes" aria-haspopup="dialog">
+        <button type="button" className="pc-abajo__ajustes" onClick={() => abrirAjustes(null)} aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog">
           <Icono nombre="controles" tam={22} />
         </button>
       </div>

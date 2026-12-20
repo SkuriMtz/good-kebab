@@ -233,10 +233,8 @@ const ESCONDIDAS = new Set([
 ]);
 const OPCIONES: Opcion[] = TODAS_LAS_OPCIONES.filter((o) => !ESCONDIDAS.has(`${o.parte}:${o.titulo}`)).map((o) => ({ ...o, parte: UNIDAS[o.parte] ?? o.parte }));
 /** Lo de Tu negocio, arriba de Ajustes: llevan a su pestaña (Apps ya está como «Integraciones»). */
+// Tu negocio tiene su lugar en la barra (20 dic); aquí solo queda «Tu equipo», que no tiene otra entrada a la vista
 const NEGOCIO_EN_AJUSTES: { id: string; etiqueta: string; icono: NombreIcono; href: (negocio: string) => string }[] = [
-  { id: "perfil", etiqueta: "Perfil del negocio", icono: "documento", href: (n) => `${n}&tab=perfil` },
-  { id: "reglas", etiqueta: "Reglas", icono: "escudo", href: (n) => `${n}&tab=reglas` },
-  { id: "como-va", etiqueta: "Cómo va", icono: "grafica", href: (n) => `${n}&tab=como-va` },
   { id: "equipo", etiqueta: "Tu equipo", icono: "agentes", href: (n) => n.replace("vista=negocio", "vista=equipo") },
 ];
 const PARTES: Parte[] = [
@@ -2172,7 +2170,7 @@ export function VentanaAjustes({
           <button type="button" className="pc-icono pc-aj__atras" onClick={() => setPantalla("lista")} aria-label="Regresar a Ajustes">
             <Icono nombre="chevron-izquierda" tam={20} />
           </button>
-          <span className="pc-aj__nombre-ajustes">Tu negocio y ajustes</span>
+          <span className="pc-aj__nombre-ajustes">Ajustes</span>
           <span className="pc-aj__nombre-parte">{parte.etiqueta}</span>
           {textoEstado ? (
             <span className="pc-aj__estado" data-error={typeof estado === "object" ? "" : undefined} aria-live="polite">
@@ -2197,10 +2195,9 @@ export function VentanaAjustes({
             <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar" aria-label="Buscar en Ajustes" />
           </label>
           <ul className="pc-aj__lista">
-            {/* Arriba, lo de Tu negocio (17 dic: el engrane es «Tu negocio y ajustes»); al buscar, solo Ajustes */}
+            {/* Arriba, «Tu equipo» (Tu negocio ya está en la barra); al buscar, solo Ajustes */}
             {!busqueda.trim() ? (
               <>
-                <li className="pc-aj__seccion-buscar">Tu negocio</li>
                 {NEGOCIO_EN_AJUSTES.map((n, i) => (
                   <li key={n.id} data-inicio={i === 0 ? "" : undefined} data-fin={i === NEGOCIO_EN_AJUSTES.length - 1 ? "" : undefined}>
                     <Enlace href={n.href(datos.hrefs.negocio)} className="pc-aj__parte">
