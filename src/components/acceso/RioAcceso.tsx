@@ -49,8 +49,7 @@ const K = 3;
 
 /** Una pose: giro (grados, como las manecillas) alrededor de un punto (fracción del ancho y del alto). */
 type Pose = { ang: number; px: number; py: number };
-const POSES: Record<PoseRio | "arranque", Pose> = {
-  arranque: { ang: 100, px: -0.08, py: 1.02 },
+const POSES: Record<PoseRio, Pose> = {
   entrar: { ang: 0, px: -0.08, py: 1.02 },
   crear: { ang: 50, px: 0.57, py: 0.19 },
 };
@@ -81,12 +80,14 @@ function bezier(x1: number, y1: number, x2: number, y2: number) {
     return yDe(t);
   };
 }
-/** La misma curva del barrido de los listones del video (medida cuadro por cuadro). */
-const BARRIDO = bezier(0.55, 0, 0.25, 1);
+/** Curva suave para cuando el río cambia de pose entre entrar y crear cuenta. */
+const SUAVE = bezier(0.4, 0, 0.2, 1);
+/** Curva con la que el río entra fluyendo desde la izquierda al abrir. */
+const LLEGA = bezier(0.3, 0, 0.2, 1);
 
-/** La entrada en el tiempo (s desde el primer cuadro): cuándo empieza a girar cada hebra y cuánto dura. */
-const INTRO = { inicio: 1.8, paso: 0.07, dura: 0.85 };
-const CAMBIO = { paso: 0.04, dura: 0.7 };
+/** La entrada (s desde el primer cuadro): el río no gira, entra fluyendo de izquierda a derecha cuando sube la hoja. */
+const INTRO = { inicio: 2.2, dura: 1.3 };
+const CAMBIO = { paso: 0.05, dura: 1.1 };
 
 type Particula = { s: number; k: number; u: number; jit: number; v: number; tam: number; grupo: number };
 type Linea = { f: number; p: number; a: number; vel: number; color: number; pulso: number; k: number; o: Float32Array };
@@ -130,29 +131,33 @@ export function RioAcceso({
       if (animHoja && typeof animHoja.currentTime === "number") return animHoja.currentTime / 1000;
       return 99;
     };
-    /** Qué tanto se ve cada hebra (en la entrada, nada hasta que empieza a girar: el arranque queda limpio). */
-    const visible = new Float32Array(K).fill(1);
-    /** Las poses de cada hebra en este momento. */
+    /** Hasta dónde ha llegado el río al abrir (fracción del ancho; 2 = todo). */
+    let frente = 2;
     const poseDe = (k: number): Pose => {
       const fin = POSES[pose];
-      visible[k] = 1;
-      if (quieto) return fin;
-      let ini: Pose;
-      let t: number;
-      if (entrada === "intro") {
-        ini = POSES.arranque;
-        t = (tiempoEntrada() - (INTRO.inicio + INTRO.paso * k)) / INTRO.dura;
-        visible[k] = Math.max(0, Math.min(1, t / 0.3));
-      } else if (entrada === "cambio" && desde) {
-        ini = POSES[desde];
-        t = ((performance.now() - montado) / 1000 - CAMBIO.paso * k) / CAMBIO.dura;
-      } else return fin;
-      const e = BARRIDO(Math.max(0, Math.min(1, t)));
+      if (quieto || entrada !== "cambio" || !desde) return fin;
+      const ini = POSES[desde];
+      const t = ((performance.now() - montado) / 1000 - CAMBIO.paso * k) / CAMBIO.dura;
+      const e = SUAVE(Math.max(0, Math.min(1, t)));
       return {
         ang: ini.ang + (fin.ang - ini.ang) * e,
         px: ini.px + (fin.px - ini.px) * e,
         py: ini.py + (fin.py - ini.py) * e,
       };
+    };
+    const avanzaFrente = () => {
+      if (quieto || entrada !== "intro") {
+        frente = 2;
+        return;
+      }
+      const t = (tiempoEntrada() - INTRO.inicio) / INTRO.dura;
+      frente = t <= 0 ? -1 : -0.35 + 1.75 * LLEGA(Math.min(1, t));
+    };
+    /** Lo que aún no llega se apaga con un borde suave (nada de giros). */
+    const llega = (x: number) => {
+      if (frente >= 1.4) return 1;
+      const d = (frente * W - x) / (0.35 * W);
+      return d <= 0 ? 0 : d >= 1 ? 1 : d * d * (3 - 2 * d);
     };
 
     // ---- Lo que se dibuja ----
@@ -375,6 +380,8 @@ export function RioAcceso({
       py += ((GDY[n0] * (1 - ax) + GDY[n0 + 1] * ax) * (1 - ay) + (GDY[n1] * (1 - ax) + GDY[n1 + 1] * ax) * ay) * k;
     };
     const velo = (x: number, y: number) => {
+      const l = llega(x);
+      if (!l) return 0;
       let f = 1;
       for (const c of textos) {
         const dx = Math.max(c.x0 - x, 0, x - c.x1);
@@ -385,7 +392,7 @@ export function RioAcceso({
         const v = VELO_MINIMO + (1 - VELO_MINIMO) * d * d * (3 - 2 * d);
         if (v < f) f = v;
       }
-      return f;
+      return f * l;
     };
     const fuera = () => py < -30 || py > H + 30 || px < -30 || px > W + 30;
 
@@ -400,6 +407,7 @@ export function RioAcceso({
       const dt = quieto ? 0 : paso;
       tiempo += dt;
       cauce(tiempo);
+      avanzaFrente();
       for (let k = 0; k < K; k++) {
         const p = poseDe(k);
         const a = (p.ang * Math.PI) / 180;
@@ -447,11 +455,10 @@ export function RioAcceso({
         const lat = en(OK[p.k]) + p.u * en(SK[p.k]);
         const rel = Math.min(1, Math.abs(lat) / (HW[ii] || 1));
         p.v = 24 * p.jit * (1 - 0.7 * rel * rel);
-        if (!visible[p.k]) continue;
         colocar(lat, p.k);
         if (fuera()) continue;
         remolino(1);
-        ctx.globalAlpha = ALFA[grupo >> 2] * T.fuerza * velo(px, py) * visible[p.k];
+        ctx.globalAlpha = ALFA[grupo >> 2] * T.fuerza * velo(px, py);
         ctx.fillRect(px - p.tam / 2, py - p.tam / 2, p.tam, p.tam);
       }
 
@@ -465,12 +472,11 @@ export function RioAcceso({
           lineaActual = q.l;
           ctx.fillStyle = T.colores[l.color];
         }
-        if (!visible[l.k]) continue;
         indice(q.s);
         colocar(en(l.o) + q.j, l.k);
         if (fuera()) continue;
         remolino(0.5);
-        const f = velo(px, py) * visible[l.k];
+        const f = velo(px, py);
         if (f < 0.2) continue;
         const d = (((q.s * largo - tiempo * l.vel * l.pulso) % 520) + 520) % 520;
         const luz = d < 150 ? 1 - d / 150 : 0;
@@ -487,12 +493,11 @@ export function RioAcceso({
         if (a.s >= 1) a.s -= 1;
         a.a += a.va * dt;
         a.b += a.vb * dt;
-        if (!visible[a.k]) continue;
         indice(a.s);
         colocar(a.lat * HW[ii], a.k);
         if (fuera()) continue;
         remolino(1);
-        const f = velo(px, py) * visible[a.k];
+        const f = velo(px, py);
         if (f < 0.45) continue;
         ctx.globalAlpha = T.fuerza * f;
         dibujarAstilla(ctx, a.forma, px, py, a.tam * 0.6, a.a, a.b, a.a * 0.4, T.colores[a.color], 0.24, 0.9, 1.1);
@@ -504,12 +509,11 @@ export function RioAcceso({
         if (d.s >= 1) d.s -= 1;
         const b = Math.sin(tiempo * d.vel + d.fase);
         if (b <= 0.2) continue;
-        if (!visible[d.k]) continue;
         indice(d.s);
         colocar(en(OK[d.k]) + d.u * en(SK[d.k]), d.k);
         if (fuera()) continue;
         remolino(1);
-        const f = velo(px, py) * visible[d.k];
+        const f = velo(px, py);
         if (f < 0.2) continue;
         ctx.globalAlpha = b * b * b * T.fuerza * f;
         ctx.drawImage(sprites[d.color], px - d.tam / 2, py - d.tam / 2, d.tam, d.tam);

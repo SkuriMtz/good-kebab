@@ -644,9 +644,12 @@
     background: #000;
     overflow: clip;
   }
-  /* En crear cuenta la hoja queda un poco más arriba (como en el video: más campos) */
+  /* En crear cuenta la hoja sube y se queda más arriba, con la ola más marcada (como en el video) */
   .acc[data-cel="crear"] {
-    --accm-cabeza: calc(clamp(300px, 47svh, 97.5vw) - 22px);
+    --accm-cabeza: calc(clamp(300px, 47svh, 97.5vw) - 48px);
+  }
+  .acc[data-cel="crear"] .acc__hoja-borde {
+    transform: scaleY(1.6);
   }
   .acc[data-cel] .acc__fondo {
     display: none;
@@ -951,25 +954,28 @@
 
   /* ---- De entrar a crear cuenta (o al revés), sin recargar ---- */
   .acc[data-entrada="cambio"] .acc__titulo {
-    animation: accTitulo 0.42s cubic-bezier(0.25, 0.8, 0.3, 1) 0.22s both;
+    animation: accTitulo 0.6s cubic-bezier(0.25, 0.8, 0.3, 1) 0.28s both;
   }
   .acc[data-entrada="cambio"] .acc__texto {
-    animation: accAparece 0.32s cubic-bezier(0.25, 0.8, 0.3, 1) 0.34s both;
+    animation: accAparece 0.5s cubic-bezier(0.25, 0.8, 0.3, 1) 0.42s both;
   }
-  /* La hoja blanca se mueve un poquito, como en el video: baja, sube de más y se acomoda */
+  /* La hoja blanca se desliza de donde estaba a su nuevo lugar y se queda ahí */
   .acc[data-desde="entrar"] .acc__hoja,
   .acc[data-desde="entrar"] .acc__pie {
-    animation: accHojaACrear 0.55s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+    animation: accHojaACrear 0.9s cubic-bezier(0.32, 0.72, 0, 1) both;
   }
   .acc[data-desde="crear"] .acc__hoja,
   .acc[data-desde="crear"] .acc__pie {
-    animation: accHojaAEntrar 0.55s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+    animation: accHojaAEntrar 0.9s cubic-bezier(0.32, 0.72, 0, 1) both;
   }
-  .acc[data-entrada="cambio"] .acc__hoja-borde {
-    animation: accBordeOla 0.55s ease-in-out both;
+  .acc[data-desde="entrar"] .acc__hoja-borde {
+    animation: accOlaACrear 0.9s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  .acc[data-desde="crear"] .acc__hoja-borde {
+    animation: accOlaAEntrar 0.9s cubic-bezier(0.32, 0.72, 0, 1) both;
   }
   .acc[data-entrada="cambio"] .acc__hoja > :not(.acc__hoja-borde) {
-    animation: accAparece 0.36s cubic-bezier(0.25, 0.8, 0.3, 1) 0.14s both;
+    animation: accAparece 0.5s cubic-bezier(0.25, 0.8, 0.3, 1) 0.2s both;
   }
 
   .acc[data-congelado] *,
@@ -1043,35 +1049,22 @@
 }
 @keyframes accHojaACrear {
   from {
-    transform: translateY(22px);
-  }
-  30% {
-    transform: translateY(42px);
-  }
-  68% {
-    transform: translateY(-8px);
-  }
-  to {
-    transform: none;
+    transform: translateY(48px);
   }
 }
 @keyframes accHojaAEntrar {
   from {
-    transform: translateY(-22px);
-  }
-  30% {
-    transform: translateY(14px);
-  }
-  68% {
-    transform: translateY(-5px);
-  }
-  to {
-    transform: none;
+    transform: translateY(-48px);
   }
 }
-@keyframes accBordeOla {
-  30% {
-    transform: scaleY(1.9);
+@keyframes accOlaACrear {
+  from {
+    transform: scaleY(1);
+  }
+}
+@keyframes accOlaAEntrar {
+  from {
+    transform: scaleY(1.6);
   }
 }
 @keyframes accTitulo {
