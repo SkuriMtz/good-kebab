@@ -25,6 +25,7 @@ import {
    - La entrada: cada hebra llega girando desde abajo a la izquierda (empieza
      parada, fuera de la pantalla a la derecha) y se acuesta en su lugar; cada
      una un poco después que la otra, así se abre en abanico como en el video.
+     Antes de empezar a girar no se ve nada (aparece en el primer tercio del giro).
      Va al mismo tiempo que las animaciones de acceso.css (las lee de ahí).
    - Crear cuenta: el río gira a la esquina de arriba a la derecha, en diagonal.
      Al pasar de una página a la otra sin recargar, gira de una pose a la otra.
@@ -49,7 +50,7 @@ const K = 3;
 /** Una pose: giro (grados, como las manecillas) alrededor de un punto (fracción del ancho y del alto). */
 type Pose = { ang: number; px: number; py: number };
 const POSES: Record<PoseRio | "arranque", Pose> = {
-  arranque: { ang: 90, px: -0.08, py: 1.02 },
+  arranque: { ang: 100, px: -0.08, py: 1.02 },
   entrar: { ang: 0, px: -0.08, py: 1.02 },
   crear: { ang: 50, px: 0.57, py: 0.19 },
 };
@@ -129,15 +130,19 @@ export function RioAcceso({
       if (animHoja && typeof animHoja.currentTime === "number") return animHoja.currentTime / 1000;
       return 99;
     };
+    /** Qué tanto se ve cada hebra (en la entrada, nada hasta que empieza a girar: el arranque queda limpio). */
+    const visible = new Float32Array(K).fill(1);
     /** Las poses de cada hebra en este momento. */
     const poseDe = (k: number): Pose => {
       const fin = POSES[pose];
+      visible[k] = 1;
       if (quieto) return fin;
       let ini: Pose;
       let t: number;
       if (entrada === "intro") {
         ini = POSES.arranque;
         t = (tiempoEntrada() - (INTRO.inicio + INTRO.paso * k)) / INTRO.dura;
+        visible[k] = Math.max(0, Math.min(1, t / 0.3));
       } else if (entrada === "cambio" && desde) {
         ini = POSES[desde];
         t = ((performance.now() - montado) / 1000 - CAMBIO.paso * k) / CAMBIO.dura;
@@ -442,10 +447,11 @@ export function RioAcceso({
         const lat = en(OK[p.k]) + p.u * en(SK[p.k]);
         const rel = Math.min(1, Math.abs(lat) / (HW[ii] || 1));
         p.v = 24 * p.jit * (1 - 0.7 * rel * rel);
+        if (!visible[p.k]) continue;
         colocar(lat, p.k);
         if (fuera()) continue;
         remolino(1);
-        ctx.globalAlpha = ALFA[grupo >> 2] * T.fuerza * velo(px, py);
+        ctx.globalAlpha = ALFA[grupo >> 2] * T.fuerza * velo(px, py) * visible[p.k];
         ctx.fillRect(px - p.tam / 2, py - p.tam / 2, p.tam, p.tam);
       }
 
@@ -459,11 +465,12 @@ export function RioAcceso({
           lineaActual = q.l;
           ctx.fillStyle = T.colores[l.color];
         }
+        if (!visible[l.k]) continue;
         indice(q.s);
         colocar(en(l.o) + q.j, l.k);
         if (fuera()) continue;
         remolino(0.5);
-        const f = velo(px, py);
+        const f = velo(px, py) * visible[l.k];
         if (f < 0.2) continue;
         const d = (((q.s * largo - tiempo * l.vel * l.pulso) % 520) + 520) % 520;
         const luz = d < 150 ? 1 - d / 150 : 0;
@@ -480,11 +487,12 @@ export function RioAcceso({
         if (a.s >= 1) a.s -= 1;
         a.a += a.va * dt;
         a.b += a.vb * dt;
+        if (!visible[a.k]) continue;
         indice(a.s);
         colocar(a.lat * HW[ii], a.k);
         if (fuera()) continue;
         remolino(1);
-        const f = velo(px, py);
+        const f = velo(px, py) * visible[a.k];
         if (f < 0.45) continue;
         ctx.globalAlpha = T.fuerza * f;
         dibujarAstilla(ctx, a.forma, px, py, a.tam * 0.6, a.a, a.b, a.a * 0.4, T.colores[a.color], 0.24, 0.9, 1.1);
@@ -496,11 +504,12 @@ export function RioAcceso({
         if (d.s >= 1) d.s -= 1;
         const b = Math.sin(tiempo * d.vel + d.fase);
         if (b <= 0.2) continue;
+        if (!visible[d.k]) continue;
         indice(d.s);
         colocar(en(OK[d.k]) + d.u * en(SK[d.k]), d.k);
         if (fuera()) continue;
         remolino(1);
-        const f = velo(px, py);
+        const f = velo(px, py) * visible[d.k];
         if (f < 0.2) continue;
         ctx.globalAlpha = b * b * b * T.fuerza * f;
         ctx.drawImage(sprites[d.color], px - d.tam / 2, py - d.tam / 2, d.tam, d.tam);

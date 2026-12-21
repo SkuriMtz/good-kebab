@@ -644,6 +644,10 @@
     background: #000;
     overflow: clip;
   }
+  /* En crear cuenta la hoja queda un poco más arriba (como en el video: más campos) */
+  .acc[data-cel="crear"] {
+    --accm-cabeza: calc(clamp(300px, 47svh, 97.5vw) - 22px);
+  }
   .acc[data-cel] .acc__fondo {
     display: none;
   }
@@ -952,6 +956,18 @@
   .acc[data-entrada="cambio"] .acc__texto {
     animation: accAparece 0.32s cubic-bezier(0.25, 0.8, 0.3, 1) 0.34s both;
   }
+  /* La hoja blanca se mueve un poquito, como en el video: baja, sube de más y se acomoda */
+  .acc[data-desde="entrar"] .acc__hoja,
+  .acc[data-desde="entrar"] .acc__pie {
+    animation: accHojaACrear 0.55s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+  .acc[data-desde="crear"] .acc__hoja,
+  .acc[data-desde="crear"] .acc__pie {
+    animation: accHojaAEntrar 0.55s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  }
+  .acc[data-entrada="cambio"] .acc__hoja-borde {
+    animation: accBordeOla 0.55s ease-in-out both;
+  }
   .acc[data-entrada="cambio"] .acc__hoja > :not(.acc__hoja-borde) {
     animation: accAparece 0.36s cubic-bezier(0.25, 0.8, 0.3, 1) 0.14s both;
   }
@@ -1023,6 +1039,39 @@
 @keyframes accBorde {
   from {
     transform: scaleY(2.4);
+  }
+}
+@keyframes accHojaACrear {
+  from {
+    transform: translateY(22px);
+  }
+  30% {
+    transform: translateY(42px);
+  }
+  68% {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes accHojaAEntrar {
+  from {
+    transform: translateY(-22px);
+  }
+  30% {
+    transform: translateY(14px);
+  }
+  68% {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes accBordeOla {
+  30% {
+    transform: scaleY(1.9);
   }
 }
 @keyframes accTitulo {
