@@ -282,7 +282,7 @@ describe("las acciones que además avisan por WhatsApp", () => {
 
   it("el resumen dice qué le va a llegar al cliente; al verificador va lo que pidió", () => {
     const h = buscarHerramienta("google_calendar_crear_evento__whatsapp")!;
-    const args = { base: { titulo: "Limpieza — Ana", inicio: "2026-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo, Ana: quedó tu cita.", revisar: "Limpieza" };
+    const args = { base: { titulo: "Limpieza — Ana", inicio: "2099-12-20T10:00" }, telefono: TEL, nombre: "Ana", mensaje: "Listo, Ana: quedó tu cita.", revisar: "Limpieza" };
     expect(h.hace!.resumen(args, "America/Mexico_City")).toMatch(/Google Calendar, y avisarle a Ana por WhatsApp: «Listo, Ana: quedó tu cita\.»/);
     expect(h.hace!.textoQueSale!(args)).toBe("Limpieza");
     expect(() => h.hace!.resumen({ ...args, telefono: "123" }, "America/Mexico_City")).toThrow();
