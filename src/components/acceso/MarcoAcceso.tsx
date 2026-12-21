@@ -29,6 +29,17 @@ function arranque(celular: PoseCelular | undefined, intro: boolean) {
   return intro && !reciente ? "intro" : "quieto";
 }
 
+/** Cambia los cuadros de una animación CSS que ya corre, sin tocar sus tiempos. */
+function cambiarCuadros(el: Element, nombre: string, cuadros: Keyframe[]) {
+  if (typeof el.getAnimations !== "function") return;
+  for (const a of el.getAnimations()) {
+    const efecto = a.effect;
+    if ((a as unknown as { animationName?: string }).animationName === nombre && efecto instanceof KeyframeEffect) {
+      efecto.setKeyframes(cuadros);
+    }
+  }
+}
+
 /**
  * El marco de las páginas de acceso (entrar, crear cuenta, 404 y 500):
  * fondo oscuro a pantalla completa con listones de fragmentos, una tarjeta
@@ -92,7 +103,8 @@ export function MarcoAcceso({
   }, [celular]);
 
   // La marca grande del centro vuela al lugar exacto de la marca de la tarjeta:
-  // se mide dónde queda la tarjeta ya quieta (sin el desplazamiento de su subida).
+  // se mide dónde queda la tarjeta ya quieta (sin el desplazamiento de su subida) contra el
+  // centro real de la marca grande (en iPhone la barra del navegador cambia el alto visible).
   useEffect(() => {
     if (entrada !== "intro") return;
     const salida = salidaRef.current;
@@ -103,13 +115,30 @@ export function MarcoAcceso({
       const tarjeta = marca.closest(".acc__tarjeta");
       const subida = tarjeta ? new DOMMatrixReadOnly(getComputedStyle(tarjeta).transform).m42 : 0;
       const r = marca.getBoundingClientRect();
-      const x = r.left + r.width / 2 - window.innerWidth / 2;
-      const y = r.top - subida + r.height / 2 - window.innerHeight / 2;
-      salida.style.setProperty("--acc-dx", `${x.toFixed(1)}px`);
-      salida.style.setProperty("--acc-dy", `${y.toFixed(1)}px`);
-      if (nombre) salida.style.setProperty("--acc-corre", `${((8 + nombre.offsetWidth) / 2).toFixed(1)}px`);
+      // El centro de la marca grande antes de volar (se le quita lo que ya haya avanzado)
+      const vuelo = new DOMMatrixReadOnly(getComputedStyle(salida).transform);
+      const s = salida.getBoundingClientRect();
+      const x = r.left + r.width / 2 - (s.left + s.width / 2 - vuelo.m41);
+      const y = r.top - subida + r.height / 2 - (s.top + s.height / 2 - vuelo.m42);
+      const corre = nombre ? (8 + nombre.offsetWidth) / 2 : 34;
+      // Safari no vuelve a leer las variables de una animación ya empezada: se le cambian los
+      // cuadros a la animación misma (conserva sus tiempos) con los números ya medidos.
+      cambiarCuadros(salida, "accViaje", [
+        { transform: "translate(0px, 0px)", scale: "1.78" },
+        { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, scale: "1" },
+      ]);
+      const grupo = salida.firstElementChild;
+      if (grupo) cambiarCuadros(grupo, "accCorre", [{ transform: `translateX(${corre.toFixed(1)}px)` }, { transform: "none" }]);
     };
     medir();
+    // Al aterrizar, la marca grande se quita del todo (la de la tarjeta toma su lugar)
+    const alTerminar = (e: AnimationEvent) => {
+      if (e.animationName === "accSeVa") salida.style.display = "none";
+    };
+    salida.addEventListener("animationend", alTerminar);
+    // Por si el navegador no avisa el final: a los 3 s ya aterrizó (salvo si se congeló para revisar)
+    const congeladoAhora = salida.closest("[data-congelado]") !== null;
+    const reloj = congeladoAhora ? 0 : window.setTimeout(() => (salida.style.display = "none"), 3000);
     // La tarjeta cambia de alto después (llega el botón de Google, cargan las letras): se vuelve a medir
     const tarjeta = marca.closest(".acc__tarjeta");
     const observador = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
@@ -119,6 +148,8 @@ export function MarcoAcceso({
     return () => {
       observador?.disconnect();
       window.removeEventListener("resize", medir);
+      salida.removeEventListener("animationend", alTerminar);
+      window.clearTimeout(reloj);
     };
   }, [entrada]);
 
