@@ -51,7 +51,7 @@ type Pose = { ang: number; px: number; py: number };
 const POSES: Record<PoseRio | "arranque", Pose> = {
   arranque: { ang: 90, px: -0.08, py: 1.02 },
   entrar: { ang: 0, px: -0.08, py: 1.02 },
-  crear: { ang: 46, px: 1.04, py: -0.02 },
+  crear: { ang: 50, px: 0.57, py: 0.19 },
 };
 
 /** Curva de tiempo como cubic-bezier de CSS (x1, y1, x2, y2). */
@@ -256,7 +256,7 @@ export function RioAcceso({
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       cabeza = cv.parentElement?.offsetHeight || H * 0.46;
-      medio = cabeza * 0.17;
+      medio = cabeza * 0.23;
       // El cauce de entrar: cruza la cabecera de izquierda a derecha y sube un poco hacia la derecha
       const yc = cabeza * 0.4;
       // Muy largo a los lados: al girar en la entrada, sus puntas nunca se ven (la mayoría de
@@ -305,7 +305,7 @@ export function RioAcceso({
       for (let m = 0; m < M; m++) {
         const s = m / (M - 1);
         const a =
-          cabeza * (0.05 * Math.sin(dos * 0.95 * s + 0.1 + 0.11 * tiempo) + 0.025 * Math.sin(dos * 1.7 * s + 2.1 - 0.07 * tiempo));
+          cabeza * (0.07 * Math.sin(dos * 0.95 * s + 0.1 + 0.11 * tiempo) + 0.025 * Math.sin(dos * 1.7 * s + 2.1 - 0.07 * tiempo));
         LX[m] = BX[m] + BNX[m] * a;
         LY[m] = BY[m] + BNY[m] * a;
         HW[m] = medio * (0.88 + 0.12 * Math.sin(dos * 1.3 * s + 0.8 + 0.06 * tiempo));

@@ -130,7 +130,7 @@ export function MarcoAcceso({
                 aria-hidden="true"
                 focusable="false"
               >
-                <path d="M0 24 C110 12 220 0 312 4 C352 6 376 10 390 13 V41 H0 Z" />
+                <path d="M0 24 C110 12 220 0 312 4 C352 6 376 10 390 13 V60 H0 Z" />
               </svg>
             ) : null}
             {children}
