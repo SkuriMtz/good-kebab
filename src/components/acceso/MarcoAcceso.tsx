@@ -10,18 +10,21 @@ import { FondoTopografico } from "./FondoTopografico";
 export type PoseCelular = "entrar" | "crear";
 
 /**
- * La última página de acceso que se vio y cuándo se cerró. Si la siguiente
- * abre enseguida (de «Entra» a «Crea una» o al revés, sin recargar), no se
- * repite la entrada completa: solo entran el título y el formulario nuevos.
+ * La última página de acceso que se vio: si sigue abierta (Next arma la nueva
+ * antes de cerrar la anterior) o cuándo se cerró. Si la siguiente abre
+ * enseguida (de «Entra» a «Crea una» o al revés, sin recargar), no se repite
+ * la entrada completa: solo entran el título y el formulario nuevos.
  * En el servidor y en la primera carga siempre es null.
  */
-let ultima: { pose: PoseCelular; cuando: number } | null = null;
+let ultima: { pose: PoseCelular; abierta: boolean; cuando: number } | null = null;
 
 /** Cómo arranca la página en celular: la entrada completa, el cambio de página, o quieta. */
 function arranque(celular: PoseCelular | undefined, intro: boolean) {
   if (!celular) return undefined;
   const reciente =
-    ultima && typeof performance !== "undefined" && performance.now() - ultima.cuando < 1500 ? ultima : null;
+    ultima && (ultima.abierta || (typeof performance !== "undefined" && performance.now() - ultima.cuando < 1500))
+      ? ultima
+      : null;
   if (reciente && reciente.pose !== celular) return "cambio";
   return intro && !reciente ? "intro" : "quieto";
 }
@@ -80,8 +83,11 @@ export function MarcoAcceso({
 
   useEffect(() => {
     if (!celular) return;
+    const esta = { pose: celular, abierta: true, cuando: 0 };
+    ultima = esta;
     return () => {
-      ultima = { pose: celular, cuando: performance.now() };
+      esta.abierta = false;
+      esta.cuando = performance.now();
     };
   }, [celular]);
 
