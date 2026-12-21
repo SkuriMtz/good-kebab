@@ -414,3 +414,31 @@ export function respuestaVerificar(r: ResultadoVerificar): { status: number; cue
       return { status: 503, cuerpo: { error: MENSAJES_ACCESO.servicio } };
   }
 }
+
+/* ---------------- Topes para pedir códigos ---------------- */
+
+/**
+ * Cuántos códigos se pueden pedir. Por hora frena ráfagas; por día frena que
+ * alguien llene de códigos el buzón de otra persona (o el tope de correos de
+ * todo el proyecto) poco a poco: con solo 5 por hora serían 120 al día.
+ */
+export const TOPES_CODIGO = {
+  ipHora: 10,
+  ipDia: 30,
+  correoHora: 5,
+  correoDia: 10,
+  altasIpDia: 3,
+} as const;
+
+/** El contador compartido (pasarLimite en el servidor; uno falso en pruebas). */
+export type Pasar = (clave: string, max: number, segundos: number, siFalla: boolean) => Promise<boolean>;
+
+/** ¿Esta conexión (IP en hash) puede pedir otro código? Primero por hora, luego por día. */
+export async function pasaTopeConexion(pasar: Pasar, ipHash: string): Promise<boolean> {
+  return (await pasar(`acceso:ip:${ipHash}`, TOPES_CODIGO.ipHora, 3600, true)) && (await pasar(`acceso:ip-dia:${ipHash}`, TOPES_CODIGO.ipDia, 86_400, true));
+}
+
+/** ¿A este correo (en hash) se le puede mandar otro código? Primero por hora, luego por día. */
+export async function pasaTopeCorreo(pasar: Pasar, correoHash: string): Promise<boolean> {
+  return (await pasar(`acceso:correo:${correoHash}`, TOPES_CODIGO.correoHora, 3600, true)) && (await pasar(`acceso:correo-dia:${correoHash}`, TOPES_CODIGO.correoDia, 86_400, true));
+}

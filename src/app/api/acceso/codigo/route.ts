@@ -2,7 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { hashIp, ipDe, pasarLimite, registrarEvento } from "@/lib/seguridad";
 import { origenPermitido } from "@/lib/conexiones/oauth";
 import { SITIO } from "@/lib/sitio";
-import { hoyEnMexico, LIMITES_ACCESO, MENSAJES_ACCESO, pedirCodigo, validarPeticionCodigo, type RespuestaCodigo } from "@/lib/acceso";
+import { hoyEnMexico, LIMITES_ACCESO, MENSAJES_ACCESO, pasaTopeConexion, pasaTopeCorreo, pedirCodigo, TOPES_CODIGO, validarPeticionCodigo, type RespuestaCodigo } from "@/lib/acceso";
 import {
   clienteDeRuta,
   COOKIE_ALTA,
@@ -27,7 +27,7 @@ import {
  *   200 { ok: true }              ← SIEMPRE la misma, exista o no la cuenta
  *   400 { error, campo }          ← algo del formulario no sirve
  *   413 { error }                 ← cuerpo demasiado grande
- *   429 { error }                 ← demasiados intentos (10/h por conexión, 5/h por correo)
+ *   429 { error }                 ← demasiados intentos (por conexión 10/h y 30/día; por correo 5/h y 10/día)
  *   503 { error }                 ← el servicio no respondió (mensaje genérico)
  *
  * Orden: límite por conexión → campo trampa → validar → Turnstile (si hay
@@ -54,10 +54,10 @@ export async function POST(request: NextRequest) {
   const leido = await leerCuerpoJson(request, LIMITES_ACCESO.cuerpoCodigo);
   if (!leido.ok) return responder({ error: leido.status === 413 ? MENSAJES_ACCESO.grande : MENSAJES_ACCESO.cuerpo }, leido.status);
 
-  // 1. Por conexión: 10 por hora
+  // 1. Por conexión: 10 por hora y 30 al día (TOPES_CODIGO)
   const ip = ipDe(request);
   const ipHash = hashIp(ip);
-  if (!(await pasarLimite(`acceso:ip:${ipHash}`, 10, 3600, true))) {
+  if (!(await pasaTopeConexion(pasarLimite, ipHash))) {
     await registrarEvento("limite_acceso", request, "por conexión");
     return responder({ error: MENSAJES_ACCESO.limiteCodigo }, 429);
   }
@@ -86,8 +86,8 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // 4. Por correo (en hash): 5 por hora
-  if (!(await pasarLimite(`acceso:correo:${hashCorreo(correo)}`, 5, 3600, true))) {
+  // 4. Por correo (en hash): 5 por hora y 10 al día (que nadie llene de códigos el buzón de otra persona)
+  if (!(await pasaTopeCorreo(pasarLimite, hashCorreo(correo)))) {
     await registrarEvento("limite_acceso", request, "por correo");
     return responder({ error: MENSAJES_ACCESO.limiteCodigo }, 429);
   }
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
   //     se revisa al crear la cuenta, cuando ya demostró que el correo es suyo (prepararCuenta): aquí
   //     no, para no dejar adivinar quién tiene cuenta
   if (modo === "crear") {
-    if (!(await pasarLimite(`alta:ip:${ipHash}`, 3, 86_400, true))) {
+    if (!(await pasarLimite(`alta:ip:${ipHash}`, TOPES_CODIGO.altasIpDia, 86_400, true))) {
       await registrarEvento("limite_acceso", request, "altas por conexión");
       return responder({ error: MENSAJES_ACCESO.muchasAltas }, 429);
     }

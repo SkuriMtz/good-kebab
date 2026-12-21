@@ -1,4 +1,6 @@
 import type { ContextoHerramienta, Herramienta, IdApp } from "@/lib/nucleo-tipos";
+import { MENSAJE_TOPE_CORREOS, pasaTopeCorreos } from "@/lib/tope-correos";
+import { pasarLimite } from "@/lib/seguridad";
 import { argCorreos, argNumero, argTexto, enZona, ErrorArgs, ErrorPermiso, ESQUEMA_REPETIR, horaLocal, leerRepeticion, linea, pedirJson, type CadaCuanto } from "../http";
 import { ErrorApi, scopesDeTexto } from "../oauth";
 import { enlaceDarPermiso, puedeEscribir } from "../permisos-google";
@@ -342,6 +344,7 @@ const gmailEnviar: Herramienta = {
     const responde = argTexto(args, "responder_a", { max: 64, patron: ID_GMAIL });
     try {
       await exigirEscritura(ctx, "gmail", "mandar correos desde tu Gmail");
+      if (!(await pasaTopeCorreos(pasarLimite, ctx.dueno, para.length))) throw new ErrorArgs(MENSAJE_TOPE_CORREOS);
       const p = await pedido(ctx);
       let hilo: string | undefined;
       const extra: string[] = [];

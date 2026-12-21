@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hashIp, ipDe, pasarLimite, registrarEvento } from "@/lib/seguridad";
-import { createClient } from "@/lib/supabase/server";
+import { clienteServicio } from "@/lib/supabase/servicio";
 import { LIMITES, normalizarCorreo, revisarSolicitud, type RespuestaLista, type Solicitud } from "@/lib/lista";
 
 /**
  * LISTA DE ESPERA Y CONTACTO
  *
  * Recibe { tipo, correo, nombre?, negocio?, mensaje? } y lo guarda en la
- * tabla `solicitudes` de Supabase con la clave pública (anon) y la sesión del
- * visitante si tiene una. La tabla SOLO permite insertar (RLS): nadie puede
- * leerla desde el sitio. Nunca se usa la service role key.
+ * tabla `solicitudes` de Supabase. Solo el servidor escribe ahí (cliente de
+ * servicio, solo INSERT, sin leer nada): antes la clave pública (anon) también
+ * podía insertar, y quien la sacara del sitio podía llenar la tabla directo en
+ * Supabase saltándose el límite de 5 por hora y el campo trampa de aquí
+ * (migración 0061 le quita ese permiso a anon y authenticated). Nadie puede
+ * leerla desde el sitio.
  *
  * Mientras la migración 0005_solicitudes.sql no se corra en Supabase, responde
  * con un mensaje amable en lugar de un error técnico.
@@ -65,7 +68,11 @@ export async function POST(request: NextRequest) {
 
   // 4. Guardar (solo insertar; sin .select(), porque nadie puede leer la tabla)
   try {
-    const supabase = await createClient();
+    const supabase = clienteServicio();
+    if (!supabase) {
+      console.error("[api/lista] Falta SUPABASE_SERVICE_ROLE_KEY", { code: "sin_servicio" });
+      return responder({ ok: false, error: "No pudimos guardar tus datos. Intenta de nuevo en un momento." }, 503);
+    }
     const { error } = await supabase.from("solicitudes").insert({
       tipo,
       correo,

@@ -1,4 +1,6 @@
 import type { ContextoHerramienta, Herramienta } from "@/lib/nucleo-tipos";
+import { MENSAJE_TOPE_CORREOS, pasaTopeCorreos } from "@/lib/tope-correos";
+import { pasarLimite } from "@/lib/seguridad";
 import { argCorreos, argNumero, argTexto, diaEnZona, enZona, ErrorArgs, ErrorPermiso, ESQUEMA_REPETIR, horaLocal, leerRepeticion, linea, pedirJson, type Repeticion } from "../http";
 import { ErrorApi } from "../oauth";
 
@@ -347,6 +349,7 @@ const outlookEnviar: Herramienta = {
     const responde = argTexto(args, "responder_a", { max: 400, patron: ID_GRAPH });
     const destinatarios = para.map((address) => ({ emailAddress: { address } }));
     try {
+      if (!(await pasaTopeCorreos(pasarLimite, ctx.dueno, para.length))) throw new ErrorArgs(MENSAJE_TOPE_CORREOS);
       if (responde) {
         await pedirJson(`${GRAPH}/me/messages/${encodeURIComponent(responde)}/reply`, {
           ...(await pedido(ctx)),
