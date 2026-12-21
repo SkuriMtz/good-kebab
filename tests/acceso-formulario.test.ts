@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoSeguro, edadDe, leerFecha, soloDigitos } from "../src/lib/acceso-formulario";
+import { destinoSeguro, edadDe, leerCuadro, leerFecha, soloDigitos } from "../src/lib/acceso-formulario";
 
 describe("acceso-formulario", () => {
   it("lee fechas reales y rechaza las inventadas", () => {
@@ -25,5 +25,17 @@ describe("acceso-formulario", () => {
 
   it("deja solo seis dígitos", () => {
     expect(soloDigitos("12a3-4 5678")).toBe("123456");
+  });
+
+  it("solo congela la entrada con un segundo válido (0 a 10)", () => {
+    expect(leerCuadro("1.8")).toBe(1.8);
+    expect(leerCuadro("0")).toBe(0);
+    expect(leerCuadro("10")).toBe(10);
+    expect(leerCuadro("11")).toBeUndefined();
+    expect(leerCuadro("-1")).toBeUndefined();
+    expect(leerCuadro("1e3")).toBeUndefined();
+    expect(leerCuadro("abc")).toBeUndefined();
+    expect(leerCuadro(undefined)).toBeUndefined();
+    expect(leerCuadro(["1"])).toBeUndefined();
   });
 });

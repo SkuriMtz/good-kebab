@@ -33,3 +33,13 @@ export function destinoSeguro(destino: unknown): string {
 
 /** Solo dígitos, hasta 6 (para el campo del código). */
 export const soloDigitos = (v: string) => v.replace(/\D/g, "").slice(0, 6);
+
+/**
+ * `?cuadro=1.8` en /entrar o /crear-cuenta: congela la entrada del celular en ese segundo,
+ * solo para revisar la animación cuadro por cuadro. Cualquier otra cosa se ignora.
+ */
+export function leerCuadro(valor: unknown): number | undefined {
+  if (typeof valor !== "string" || !/^\d{1,2}(\.\d{1,3})?$/.test(valor)) return undefined;
+  const n = Number(valor);
+  return n >= 0 && n <= 10 ? n : undefined;
+}

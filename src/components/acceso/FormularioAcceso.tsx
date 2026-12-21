@@ -77,9 +77,12 @@ export function FormularioAcceso({
   modo,
   errorInicial = false,
   errorAlta,
+  cuadro,
 }: {
   modo: Modo;
   errorInicial?: boolean;
+  /** Solo para revisar la entrada en celular: la congela en este segundo. */
+  cuadro?: number;
   /** No se pudo crear la cuenta: ya había una con el mismo correo (alias) o muchas desde esta conexión. */
   errorAlta?: "alias" | "limite";
 }) {
@@ -469,6 +472,9 @@ export function FormularioAcceso({
       titulo={paso === 1 ? M.titulo : A.paso2.titulo}
       texto={paso === 1 ? M.texto : undefined}
       notaPrivada
+      celular={modo}
+      intro={!errorInicial && !errorAlta}
+      cuadro={cuadro}
       pie={
         paso === 1 ? (
           <p>

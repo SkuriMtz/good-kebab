@@ -86,6 +86,8 @@ export function FormularioCompletar({ falta }: { falta: DatosFaltantes }) {
     <MarcoAcceso
       titulo={A.completarTitulo}
       texto={A.completarTexto}
+      celular="entrar"
+      intro={false}
       pie={
         <p>
           <button type="button" className="acc__enlace-boton" onClick={() => void salir()}>
