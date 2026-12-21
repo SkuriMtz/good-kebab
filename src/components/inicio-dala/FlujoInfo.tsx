@@ -31,7 +31,7 @@ import { crearAstilla, dibujarAstilla, type Astilla } from "@/components/escena/
  */
 type Tema = { colores: string[]; luz: GlobalCompositeOperation; fuerza: number };
 // Los mismos colores de siempre: ámbar, lavanda, gris claro y turquesa
-const OSCURO: Tema = { colores: ["#f1bc5b", "#916ef8", "#d9d5e6", "#3fd6b8"], luz: "lighter", fuerza: 1 };
+export const OSCURO: Tema = { colores: ["#f1bc5b", "#916ef8", "#d9d5e6", "#3fd6b8"], luz: "lighter", fuerza: 1 };
 const CLARO: Tema = { colores: ["#b9810f", "#6b48e0", "#55516a", "#11957c"], luz: "source-over", fuerza: 0.9 };
 
 /** Muestras del cauce (se recalculan en cada cuadro, porque respira). */
@@ -44,10 +44,10 @@ const CEL = 28;
 const VELO_MINIMO = 0.14;
 const PLUMA = { compu: 70, celular: 44 };
 
-type Caja = { x0: number; y0: number; x1: number; y1: number };
+export type Caja = { x0: number; y0: number; x1: number; y1: number };
 
 /** La caja justa de lo que se ve de un elemento (sus letras, sus caras), en la página. */
-function cajaJusta(el: HTMLElement, sy: number): Caja | null {
+export function cajaJusta(el: HTMLElement, sy: number): Caja | null {
   const rango = document.createRange();
   rango.selectNodeContents(el);
   let x0 = Infinity;
@@ -71,7 +71,7 @@ function cajaJusta(el: HTMLElement, sy: number): Caja | null {
 }
 
 type Particula = { s: number; k: number; u: number; jit: number; v: number; tam: number; grupo: number };
-type P = { x: number; y: number };
+export type P = { x: number; y: number };
 /** Una línea hecha de fragmentos: su ondulación a lo ancho del río, su velocidad y su color. */
 type Linea = { f: number; p: number; w: number; a: number; vel: number; color: number; pulso: number; o: Float32Array };
 type PuntoLinea = { l: number; s: number; j: number; tam: number };
@@ -79,7 +79,7 @@ type Asteroide = { s: number; lat: number; v: number; tam: number; color: number
 type Destello = { k: number; s: number; u: number; v: number; fase: number; vel: number; color: number; tam: number };
 
 /** Un puntito con halo, pintado una vez por color (para los destellos). */
-function brillo(color: string) {
+export function brillo(color: string) {
   const c = document.createElement("canvas");
   c.width = c.height = 32;
   const g = c.getContext("2d");
@@ -95,7 +95,7 @@ function brillo(color: string) {
 }
 
 /** Catmull-Rom: pasa por todos los puntos, sin esquinas. */
-function curva(pts: P[], pasos = 64): P[] {
+export function curva(pts: P[], pasos = 64): P[] {
   const out: P[] = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[Math.max(0, i - 1)];
@@ -117,13 +117,13 @@ function curva(pts: P[], pasos = 64): P[] {
 }
 
 /** Azar fijo: el mismo dibujo en cada visita. */
-function azar(semilla: number) {
+export function azar(semilla: number) {
   let s = semilla;
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
 /** Ruido simplex 2D (Gustavson), con permutación fija. Devuelve de -1 a 1. */
-function ruidoSimplex(semilla: number) {
+export function ruidoSimplex(semilla: number) {
   const r = azar(semilla);
   const p = Array.from({ length: 256 }, (_, i) => i);
   for (let i = 255; i > 0; i--) {
@@ -175,7 +175,7 @@ function ruidoSimplex(semilla: number) {
 }
 
 /** Normal casi gaussiana (Box-Muller). */
-function gauss(r: () => number) {
+export function gauss(r: () => number) {
   return Math.sqrt(-2 * Math.log(Math.max(1e-6, r()))) * Math.cos(2 * Math.PI * r());
 }
 
