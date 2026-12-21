@@ -615,7 +615,8 @@
    - 0.78–1.38  la marca se corre a la izquierda y aparece «Atendel» (1.12–1.38)
    - 1.70–2.80  la marca sube a la esquina y se achica (de 1.78 a 1)
    - 1.80–2.85  los listones barren en abanico desde abajo a la izquierda
-                (el color del arranque es la última capa, que se oscurece)
+                (el color del arranque es la última capa, que se oscurece;
+                las de abajo se mueven antes para que se abra el abanico)
    - 2.20–2.85  la hoja con el formulario sube con su borde ondulado
    - 2.40–2.82  el título se descubre de izquierda a derecha; 2.55 el texto
    De entrar a crear cuenta (o al revés) sin recargar: solo giran los
@@ -639,7 +640,7 @@
     --accm-hoja: #0b0a10;
     --accm-arranque: #6e40f0;
     --accm-titulo-fondo: #120a33;
-    --accm-sube: calc(100svh - var(--accm-cabeza) + 48px);
+    --accm-sube: calc(100svh - var(--accm-cabeza) + 100px);
     --c-campo-fondo: var(--accm-hoja);
     background: var(--accm-hoja);
     overflow: clip;
@@ -651,7 +652,8 @@
     display: none;
   }
   .acc[data-cel] .acc__centro {
-    display: block;
+    display: flex;
+    flex-direction: column;
     padding: 0;
   }
   .acc[data-cel] .acc__tarjeta {
@@ -662,6 +664,10 @@
     background: none;
     box-shadow: none;
     text-align: left;
+    /* La hoja llega hasta el pie, sin hueco entre los dos */
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
 
   /* ---- Cabecera: listones, marca arriba a la izquierda, título abajo ---- */
@@ -688,10 +694,10 @@
     transform-origin: -40px 880px;
   }
   .acc[data-cel="crear"] .accl__capa {
-    transform: translate(-443.4px, -475.5px) rotate(36deg);
+    transform: translate(-380px, -392px) rotate(36deg);
   }
   .accl__frag {
-    opacity: 0.16;
+    opacity: 0.13;
   }
   .accl__titulo-fondo {
     fill: var(--accm-titulo-fondo);
@@ -737,6 +743,7 @@
     position: relative;
     z-index: 2;
     display: block;
+    flex: 1;
     padding: 6px var(--accm-x) 4px;
     background: var(--accm-hoja);
   }
@@ -890,14 +897,14 @@
   .acc[data-entrada="intro"] .accl__capa {
     animation: acclEntra 0.8s cubic-bezier(0.55, 0, 0.25, 1) both;
   }
-  .acc[data-entrada="intro"] .accl__capa--0 { animation-delay: calc(1.8s - var(--acc-cuadro, 0s)); }
-  .acc[data-entrada="intro"] .accl__capa--1 { animation-delay: calc(1.85s - var(--acc-cuadro, 0s)); }
-  .acc[data-entrada="intro"] .accl__capa--2 { animation-delay: calc(1.9s - var(--acc-cuadro, 0s)); }
-  .acc[data-entrada="intro"] .accl__capa--3 { animation-delay: calc(1.95s - var(--acc-cuadro, 0s)); }
-  .acc[data-entrada="intro"] .accl__capa--4 { animation-delay: calc(2.0s - var(--acc-cuadro, 0s)); }
-  .acc[data-entrada="intro"] .accl__capa--5 { animation-delay: calc(2.05s - var(--acc-cuadro, 0s)); }
+  .acc[data-entrada="intro"] .accl__capa--0 { animation-delay: calc(2.05s - var(--acc-cuadro, 0s)); }
+  .acc[data-entrada="intro"] .accl__capa--1 { animation-delay: calc(2.0s - var(--acc-cuadro, 0s)); }
+  .acc[data-entrada="intro"] .accl__capa--2 { animation-delay: calc(1.95s - var(--acc-cuadro, 0s)); }
+  .acc[data-entrada="intro"] .accl__capa--3 { animation-delay: calc(1.9s - var(--acc-cuadro, 0s)); }
+  .acc[data-entrada="intro"] .accl__capa--4 { animation-delay: calc(1.85s - var(--acc-cuadro, 0s)); }
+  .acc[data-entrada="intro"] .accl__capa--5 { animation-delay: calc(1.8s - var(--acc-cuadro, 0s)); }
   .acc[data-entrada="intro"] .accl__titulo-fondo {
-    animation: acclArranque 0.6s ease-in-out calc(2.0s - var(--acc-cuadro, 0s)) both;
+    animation: acclArranque 0.6s ease-in-out calc(2.1s - var(--acc-cuadro, 0s)) both;
   }
   .acc[data-entrada="intro"] .acc__hoja,
   .acc[data-entrada="intro"] .acc__pie {
@@ -1008,7 +1015,7 @@
 }
 @keyframes acclEntra {
   from {
-    transform: translate(0px, 0px) rotate(82deg);
+    transform: translate(0px, 0px) rotate(90deg);
   }
 }
 @keyframes acclDesdeEntrar {
@@ -1018,7 +1025,7 @@
 }
 @keyframes acclDesdeCrear {
   from {
-    transform: translate(-443.4px, -475.5px) rotate(36deg);
+    transform: translate(-380px, -392px) rotate(36deg);
   }
 }
 @keyframes acclArranque {

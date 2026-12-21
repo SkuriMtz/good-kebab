@@ -11,7 +11,7 @@
 
    El movimiento vive en acceso.css (solo CSS, empieza con el primer cuadro,
    sin esperar a JavaScript): todas las capas giran alrededor de un punto
-   abajo a la izquierda (-40, 880). Al entrar empiezan giradas 82° (la última
+   abajo a la izquierda (-40, 880). Al entrar empiezan giradas 90° (la última
    capa tapa toda la pantalla: es el color del arranque) y barren como abanico
    hasta quedar horizontales. Al pasar de entrar a crear cuenta giran a la
    esquina de arriba a la derecha.
@@ -22,7 +22,7 @@
 
 /** Una onda: sube un poco hacia la derecha y ondula suave. */
 function ondaY(x: number, y0: number, fase: number) {
-  return y0 - 0.12 * (x - 195) + 16 * Math.sin((2 * Math.PI * (x - fase)) / 520);
+  return y0 - 0.12 * (x - 195) + 24 * Math.sin((2 * Math.PI * (x - fase)) / 540);
 }
 
 /** Los puntos de la onda: finos donde se ve la pantalla, gruesos lejos. */
@@ -43,11 +43,11 @@ function zona(y0: number, fase: number, abajo: 1 | -1) {
 
 /** Las 5 ondas, de arriba hacia abajo (altura en el centro y fase). */
 const ONDAS: Array<[number, number]> = [
-  [120, 40],
-  [150, 70],
-  [175, 95],
-  [198, 120],
-  [226, 150],
+  [104, 30],
+  [140, 62],
+  [170, 92],
+  [199, 120],
+  [234, 152],
 ];
 
 const RUTAS = {
