@@ -633,6 +633,10 @@
 }
 
 @media (max-width: 767px) {
+  /* Lo que entra desde abajo no alarga la página */
+  .acc[data-cel] {
+    overflow: clip;
+  }
   .acc[data-entrada="intro"] .acc__salida {
     position: fixed;
     top: 50%;

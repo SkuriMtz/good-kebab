@@ -104,8 +104,16 @@ export function MarcoAcceso({
       if (nombre) salida.style.setProperty("--acc-corre", `${((8 + nombre.offsetWidth) / 2).toFixed(1)}px`);
     };
     medir();
+    // La tarjeta cambia de alto después (llega el botón de Google, cargan las letras): se vuelve a medir
+    const tarjeta = marca.closest(".acc__tarjeta");
+    const observador = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
+    if (tarjeta && observador) observador.observe(tarjeta);
+    void document.fonts?.ready.then(medir);
     window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
+    return () => {
+      observador?.disconnect();
+      window.removeEventListener("resize", medir);
+    };
   }, [entrada]);
 
   const congelado =
