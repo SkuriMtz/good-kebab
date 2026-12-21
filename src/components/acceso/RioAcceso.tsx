@@ -81,13 +81,13 @@ function bezier(x1: number, y1: number, x2: number, y2: number) {
   };
 }
 /** Curva suave para cuando el río cambia de pose entre entrar y crear cuenta. */
-const SUAVE = bezier(0.4, 0, 0.2, 1);
+const SUAVE = bezier(0.25, 0.7, 0.2, 1);
 /** Curva con la que el río entra fluyendo desde la izquierda al abrir. */
 const LLEGA = bezier(0.3, 0, 0.2, 1);
 
 /** La entrada (s desde el primer cuadro): el río no gira, entra fluyendo de izquierda a derecha cuando sube la hoja. */
 const INTRO = { inicio: 2.2, dura: 1.3 };
-const CAMBIO = { paso: 0.05, dura: 1.1 };
+const CAMBIO = { paso: 0.06, dura: 1.2 };
 
 type Particula = { s: number; k: number; u: number; jit: number; v: number; tam: number; grupo: number };
 type Linea = { f: number; p: number; a: number; vel: number; color: number; pulso: number; k: number; o: Float32Array };
