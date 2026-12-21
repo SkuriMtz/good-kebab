@@ -1,30 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Marca } from "@/components/Logo";
 import { useIdioma } from "@/i18n/Idioma";
 import { FondoTopografico } from "./FondoTopografico";
-import { BordeHoja, ListonesAcceso } from "./ListonesAcceso";
 
-/** Cómo luce la cabecera en celular: la de entrar o la de crear cuenta (los listones giran a la esquina). */
+/** Qué página de acceso es, en celular (para saber si se viene de la otra). */
 export type PoseCelular = "entrar" | "crear";
 
 /**
- * La última página de acceso que se vio en celular y cuándo se cerró. Si la
- * siguiente abre enseguida (de «Entra» a «Crea una» o al revés, sin recargar),
- * no se repite la entrada completa: los listones solo giran de una pose a la
- * otra, como en el video. En el servidor y en la primera carga siempre es null.
+ * La última página de acceso que se vio y cuándo se cerró. Si la siguiente
+ * abre enseguida (de «Entra» a «Crea una» o al revés, sin recargar), no se
+ * repite la entrada completa: solo entran el título y el formulario nuevos.
+ * En el servidor y en la primera carga siempre es null.
  */
 let ultima: { pose: PoseCelular; cuando: number } | null = null;
 
-/** Cómo arranca la página en celular: la entrada completa, el giro de una pose a otra, o quieta. */
+/** Cómo arranca la página en celular: la entrada completa, el cambio de página, o quieta. */
 function arranque(celular: PoseCelular | undefined, intro: boolean) {
-  if (!celular) return { entrada: undefined, desde: undefined };
+  if (!celular) return undefined;
   const reciente =
     ultima && typeof performance !== "undefined" && performance.now() - ultima.cuando < 1500 ? ultima : null;
-  if (reciente && reciente.pose !== celular) return { entrada: "cambio", desde: reciente.pose };
-  return { entrada: intro && !reciente ? "intro" : "quieto", desde: undefined };
+  if (reciente && reciente.pose !== celular) return "cambio";
+  return intro && !reciente ? "intro" : "quieto";
 }
 
 /**
@@ -35,10 +34,11 @@ function arranque(celular: PoseCelular | undefined, intro: boolean) {
  * claro (data-tema="oscuro" vuelve a poner los colores oscuros aquí).
  *
  * Con `celular` (entrar, crear cuenta y completar), en pantallas de hasta
- * 767 px cambia a la entrada del video del dueño (21 dic): color de arranque,
- * la marca se arma al centro, sube a la esquina, los listones barren y la hoja
- * con el formulario sube desde abajo (todo en acceso.css, empieza con el primer
- * cuadro). En compu no cambia.
+ * 767 px se abre con la secuencia del video que mandó el dueño (21 dic), con
+ * el mismo diseño de la compu: la marca se arma al centro, aparece «Atendel»,
+ * la marca vuela a su lugar en la tarjeta mientras el mapa de fragmentos entra
+ * girando desde abajo a la izquierda y la tarjeta sube (todo en acceso.css,
+ * empieza con el primer cuadro). En compu no cambia.
  */
 export function MarcoAcceso({
   titulo,
@@ -62,7 +62,7 @@ export function MarcoAcceso({
   etiqueta?: string;
   /** Muestra la nota de navegación privada al pie de la página. */
   notaPrivada?: boolean;
-  /** En celular: la entrada del video, con la cabecera de esta pose. */
+  /** En celular: la entrada del video. */
   celular?: PoseCelular;
   /** En celular: si se ve la entrada completa (no al volver con un error). */
   intro?: boolean;
@@ -73,7 +73,10 @@ export function MarcoAcceso({
   const A = d.acceso;
 
   // Se decide una sola vez, al abrir (si no, al escribir se volvería a calcular)
-  const [{ entrada, desde }] = useState(() => arranque(celular, intro));
+  const [entrada] = useState(() => arranque(celular, intro));
+  const marcaRef = useRef<HTMLAnchorElement>(null);
+  const salidaRef = useRef<HTMLDivElement>(null);
+  const nombreRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!celular) return;
@@ -81,6 +84,29 @@ export function MarcoAcceso({
       ultima = { pose: celular, cuando: performance.now() };
     };
   }, [celular]);
+
+  // La marca grande del centro vuela al lugar exacto de la marca de la tarjeta:
+  // se mide dónde queda la tarjeta ya quieta (sin el desplazamiento de su subida).
+  useEffect(() => {
+    if (entrada !== "intro") return;
+    const salida = salidaRef.current;
+    const marca = marcaRef.current;
+    const nombre = nombreRef.current;
+    if (!salida || !marca || !window.matchMedia("(max-width: 767px)").matches) return;
+    const medir = () => {
+      const tarjeta = marca.closest(".acc__tarjeta");
+      const subida = tarjeta ? new DOMMatrixReadOnly(getComputedStyle(tarjeta).transform).m42 : 0;
+      const r = marca.getBoundingClientRect();
+      const x = r.left + r.width / 2 - window.innerWidth / 2;
+      const y = r.top - subida + r.height / 2 - window.innerHeight / 2;
+      salida.style.setProperty("--acc-dx", `${x.toFixed(1)}px`);
+      salida.style.setProperty("--acc-dy", `${y.toFixed(1)}px`);
+      if (nombre) salida.style.setProperty("--acc-corre", `${((8 + nombre.offsetWidth) / 2).toFixed(1)}px`);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [entrada]);
 
   const congelado =
     Boolean(celular) && typeof cuadro === "number" && Number.isFinite(cuadro) && cuadro >= 0 && cuadro <= 10;
@@ -92,32 +118,37 @@ export function MarcoAcceso({
       data-tema="oscuro"
       data-cel={celular}
       data-entrada={entrada}
-      data-desde={desde}
       data-congelado={congelado ? "" : undefined}
       style={estilo}
     >
-      <FondoTopografico />
+      <div className="acc__fondo-giro" aria-hidden="true">
+        <FondoTopografico />
+      </div>
+      {entrada === "intro" ? (
+        <div ref={salidaRef} className="acc__salida" aria-hidden="true">
+          <span className="acc__salida-grupo">
+            <Marca className="acc__marca-svg" />
+            <span ref={nombreRef} className="acc__marca-nombre">
+              Atendel
+            </span>
+          </span>
+        </div>
+      ) : null}
       <main id="contenido" tabIndex={-1} className="acc__centro" aria-labelledby={tituloId}>
         <section className="acc__tarjeta">
-          <div className="acc__cabeza">
-            {celular ? <ListonesAcceso /> : null}
-            <Link href="/" className="acc__marca" aria-label={A.inicio}>
-              <Marca className="acc__marca-svg" />
-              <span className="acc__marca-nombre" aria-hidden="true">
-                Atendel
-              </span>
-            </Link>
-            {etiqueta ? <p className="acc__etiqueta">{etiqueta}</p> : null}
-            <h1 id={tituloId} className="acc__titulo" tabIndex={-1}>
-              {titulo}
-            </h1>
-            {texto ? <p className="acc__texto">{texto}</p> : null}
-          </div>
-          <div className="acc__hoja">
-            {celular ? <BordeHoja /> : null}
-            {children}
-            {pie ? <div className="acc__pie-tarjeta">{pie}</div> : null}
-          </div>
+          <Link ref={marcaRef} href="/" className="acc__marca" aria-label={A.inicio}>
+            <Marca className="acc__marca-svg" />
+            <span className="acc__marca-nombre" aria-hidden="true">
+              Atendel
+            </span>
+          </Link>
+          {etiqueta ? <p className="acc__etiqueta">{etiqueta}</p> : null}
+          <h1 id={tituloId} className="acc__titulo" tabIndex={-1}>
+            {titulo}
+          </h1>
+          {texto ? <p className="acc__texto">{texto}</p> : null}
+          {children}
+          {pie ? <div className="acc__pie-tarjeta">{pie}</div> : null}
         </section>
       </main>
       <footer className="acc__pie">
