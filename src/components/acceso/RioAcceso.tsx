@@ -188,6 +188,14 @@ function armarRio() {
   return { ruido, hebras, parts, lineas, puntosLinea, asteroides, destellos, sprites, tiempo: 0 };
 }
 let rioArmado: ReturnType<typeof armarRio> | null = null;
+/**
+ * El lienzo también es uno solo: al pasar de una página a la otra se mueve a la
+ * cabecera nueva con su dibujo puesto (no se crea otro en blanco ni se vuelve a
+ * reservar su memoria, que era lo que frenaba el cambio de página).
+ */
+let lienzo: HTMLCanvasElement | null = null;
+/** En crear cuenta la cabecera mide esto menos (acceso.css): el río se mide como en entrar para no saltar. */
+const CREAR_MENOS = 48;
 
 export function RioAcceso({
   pose,
@@ -203,14 +211,18 @@ export function RioAcceso({
   /** Congelar la entrada en este segundo (solo para revisarla). */
   cuadro?: number;
 }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
-  // Antes de pintar: al llegar de la otra página el río ya está dibujado en el primer cuadro (sin parpadeo)
+  // Antes de pintar: al llegar de la otra página el río ya está en su lugar en el primer cuadro (sin parpadeo)
   useAntesDePintar(() => {
-    const cv = ref.current;
-    const ctx = cv?.getContext("2d");
-    if (!cv || !ctx) return;
+    const lugar = ref.current;
+    if (!lugar) return;
     if (!window.matchMedia("(max-width: 767px)").matches) return;
+    const nuevo = !lienzo;
+    const cv = (lienzo ??= document.createElement("canvas"));
+    if (cv.parentElement !== lugar) lugar.appendChild(cv);
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
     marca("rio-ini");
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const T = OSCURO;
@@ -291,9 +303,13 @@ export function RioAcceso({
       H = cv.clientHeight;
       if (!W || !H) return;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-      cabeza = cv.parentElement?.offsetHeight || H * 0.46;
+      // Solo si cambió el tamaño (cambiarlo borra el dibujo y reserva memoria otra vez)
+      const cw = Math.round(W * dpr);
+      const ch = Math.round(H * dpr);
+      if (cv.width !== cw) cv.width = cw;
+      if (cv.height !== ch) cv.height = ch;
+      const cab = lugar.parentElement;
+      cabeza = cab ? cab.offsetHeight + (pose === "crear" ? CREAR_MENOS : 0) : H * 0.46;
       medio = cabeza * 0.23;
       // El cauce de entrar: cruza la cabecera de izquierda a derecha y sube un poco hacia la derecha
       const yc = cabeza * 0.4;
@@ -331,7 +347,7 @@ export function RioAcceso({
         BNY[m] = tx / l;
       }
       // Detrás del título y del texto, el río casi se apaga
-      const marco = cv.parentElement;
+      const marco = lugar.parentElement;
       const sy = window.scrollY;
       textos = marco
         ? [...marco.querySelectorAll<HTMLElement>(".acc__titulo, .acc__texto")].map((el) => cajaJusta(el, sy)).filter((c): c is Caja => c !== null)
@@ -559,8 +575,8 @@ export function RioAcceso({
       marca("rio-ro");
       medir();
     });
-    ro.observe(cv);
-    if (cv.parentElement) ro.observe(cv.parentElement);
+    ro.observe(lugar);
+    if (lugar.parentElement) ro.observe(lugar.parentElement);
     void document.fonts?.ready.then(medir);
     const alVisibilidad = () => {
       cancelAnimationFrame(raf);
@@ -570,8 +586,10 @@ export function RioAcceso({
       }
     };
     document.addEventListener("visibilitychange", alVisibilidad);
-    // El primer cuadro ya, antes de que se pinte la página
-    dibujar(performance.now());
+    // Si el lienzo es nuevo, el primer cuadro ya, antes de que se pinte la página;
+    // si viene de la otra página, ya trae su dibujo y sigue en el próximo cuadro
+    if (nuevo) dibujar(performance.now());
+    else raf = requestAnimationFrame(dibujar);
     marca("rio-dibujado");
     return () => {
       cancelAnimationFrame(raf);
@@ -580,5 +598,5 @@ export function RioAcceso({
     };
   }, [pose, entrada, desde, cuadro]);
 
-  return <canvas ref={ref} className="acc__rio" aria-hidden="true" />;
+  return <div ref={ref} className="acc__rio" aria-hidden="true" />;
 }
