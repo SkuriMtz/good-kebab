@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { CAMBIO_RIO, guardarRio, rioReciente, salidaReciente } from "./cambioAcceso";
 import { crearAstilla, dibujarAstilla, type Astilla } from "@/components/escena/figuras/astilla";
 import {
   OSCURO,
@@ -87,7 +88,9 @@ const LLEGA = bezier(0.3, 0, 0.2, 1);
 
 /** La entrada (s desde el primer cuadro): el río no gira, entra fluyendo de izquierda a derecha cuando sube la hoja. */
 const INTRO = { inicio: 2.2, dura: 1.3 };
-const CAMBIO = { paso: 0.06, dura: 1.2 };
+const CAMBIO = { paso: 0.06, dura: CAMBIO_RIO };
+/** En el servidor no hay pantalla: ahí basta useEffect (no se usa). */
+const useAntesDePintar = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type Particula = { s: number; k: number; u: number; jit: number; v: number; tam: number; grupo: number };
 type Linea = { f: number; p: number; a: number; vel: number; color: number; pulso: number; k: number; o: Float32Array };
@@ -111,7 +114,8 @@ export function RioAcceso({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
+  // Antes de pintar: al llegar de la otra página el río ya está dibujado en el primer cuadro (sin parpadeo)
+  useAntesDePintar(() => {
     const cv = ref.current;
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
@@ -133,16 +137,25 @@ export function RioAcceso({
     };
     /** Hasta dónde ha llegado el río al abrir (fracción del ancho; 2 = todo). */
     let frente = 2;
+    /** El giro de una pose a otra: empieza al tocar el enlace (en la página que se va) y sigue en la nueva. */
+    const giro = () => {
+      const sal = salidaReciente();
+      if (sal && (sal.de === pose || (entrada === "cambio" && sal.a === pose)))
+        return { de: POSES[sal.de], a: POSES[sal.a], inicio: sal.inicio };
+      if (entrada === "cambio" && desde) return { de: POSES[desde], a: POSES[pose], inicio: montado };
+      return null;
+    };
     const poseDe = (k: number): Pose => {
       const fin = POSES[pose];
-      if (quieto || entrada !== "cambio" || !desde) return fin;
-      const ini = POSES[desde];
-      const t = ((performance.now() - montado) / 1000 - CAMBIO.paso * k) / CAMBIO.dura;
+      if (quieto) return fin;
+      const g = giro();
+      if (!g) return fin;
+      const t = ((performance.now() - g.inicio) / 1000 - CAMBIO.paso * k) / CAMBIO.dura;
       const e = SUAVE(Math.max(0, Math.min(1, t)));
       return {
-        ang: ini.ang + (fin.ang - ini.ang) * e,
-        px: ini.px + (fin.px - ini.px) * e,
-        py: ini.py + (fin.py - ini.py) * e,
+        ang: g.de.ang + (g.a.ang - g.de.ang) * e,
+        px: g.de.px + (g.a.px - g.de.px) * e,
+        py: g.de.py + (g.a.py - g.de.py) * e,
       };
     };
     const avanzaFrente = () => {
@@ -522,6 +535,29 @@ export function RioAcceso({
       ctx.globalAlpha = 1;
     };
 
+    // Si se viene de la otra página, las partículas siguen donde iban (mismo azar, mismas listas)
+    const listas: { s: number }[][] = [parts, puntosLinea, asteroides, destellos];
+    const previo = entrada === "cambio" ? rioReciente() : null;
+    if (previo) {
+      listas.forEach((lista, i) => {
+        const s = previo.s[i];
+        if (s && s.length === lista.length) lista.forEach((x, j) => (x.s = s[j]));
+      });
+      if (previo.ab.length === asteroides.length * 2)
+        asteroides.forEach((a, j) => {
+          a.a = previo.ab[2 * j];
+          a.b = previo.ab[2 * j + 1];
+        });
+      tiempo = previo.tiempo + (performance.now() - previo.cuando) / 1000;
+    }
+    const guardar = () =>
+      guardarRio({
+        tiempo,
+        cuando: performance.now(),
+        s: listas.map((lista) => Float32Array.from(lista, (x) => x.s)),
+        ab: Float32Array.from(asteroides.flatMap((a) => [a.a, a.b])),
+      });
+
     medir();
     const ro = new ResizeObserver(() => medir());
     ro.observe(cv);
@@ -535,8 +571,10 @@ export function RioAcceso({
       }
     };
     document.addEventListener("visibilitychange", alVisibilidad);
-    raf = requestAnimationFrame(dibujar);
+    // El primer cuadro ya, antes de que se pinte la página
+    dibujar(performance.now());
     return () => {
+      guardar();
       cancelAnimationFrame(raf);
       ro.disconnect();
       document.removeEventListener("visibilitychange", alVisibilidad);

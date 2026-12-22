@@ -953,31 +953,57 @@
   }
 
   /* ---- De entrar a crear cuenta (o al revés), sin recargar ----
-     Todo arranca con el toque (sin hueco vacío): la hoja se desliza a su nuevo lugar,
-     se pasa apenas y se acomoda, como en el video; el título y el formulario entran
-     mientras la hoja se mueve. */
-  .acc[data-entrada="cambio"] .acc__titulo {
-    animation: accTitulo 0.7s cubic-bezier(0.22, 0.8, 0.25, 1) 0.06s both;
-  }
-  .acc[data-entrada="cambio"] .acc__texto {
-    animation: accAparece 0.6s cubic-bezier(0.22, 0.8, 0.25, 1) 0.16s both;
-  }
+     Es UN solo movimiento (cambioAcceso.ts): empieza al tocar el enlace en la página
+     que se va (lo de la hoja y el título salen y la hoja empieza a deslizarse) y la
+     página que llega lo sigue desde donde va (--acc-ya), sin volver a empezarlo.
+     La hoja se pasa apenas y se acomoda, como en el video. */
+
+  /* La página que llega: sigue el mismo movimiento desde donde va */
   .acc[data-desde="entrar"] .acc__hoja,
   .acc[data-desde="entrar"] .acc__pie {
-    animation: accHojaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation: accHojaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
   }
   .acc[data-desde="crear"] .acc__hoja,
   .acc[data-desde="crear"] .acc__pie {
-    animation: accHojaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation: accHojaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
   }
   .acc[data-desde="entrar"] .acc__hoja-borde {
-    animation: accOlaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation: accOlaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
   }
   .acc[data-desde="crear"] .acc__hoja-borde {
-    animation: accOlaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation: accOlaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
+  }
+  .acc[data-entrada="cambio"] .acc__titulo {
+    animation: accTitulo 0.6s cubic-bezier(0.22, 0.8, 0.25, 1) var(--acc-espera, 0.2s) both;
+  }
+  .acc[data-entrada="cambio"] .acc__texto {
+    animation: accAparece 0.55s cubic-bezier(0.22, 0.8, 0.25, 1) calc(var(--acc-espera, 0.2s) + 0.1s) both;
   }
   .acc[data-entrada="cambio"] .acc__hoja > :not(.acc__hoja-borde) {
-    animation: accAparece 0.6s cubic-bezier(0.22, 0.8, 0.25, 1) 0.1s both;
+    animation: accAparece 0.55s cubic-bezier(0.22, 0.8, 0.25, 1) calc(var(--acc-espera, 0.2s) + 0.05s) both;
+  }
+
+  /* La página que se va (después, para que gane si esta también llegó con un cambio) */
+  .acc[data-sale] .acc__titulo {
+    animation: accTituloSale 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  .acc[data-sale] .acc__texto,
+  .acc[data-sale] .acc__hoja > :not(.acc__hoja-borde) {
+    animation: accSale 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  .acc[data-cel="entrar"][data-sale="crear"] .acc__hoja,
+  .acc[data-cel="entrar"][data-sale="crear"] .acc__pie {
+    animation: accHojaSubeACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+  }
+  .acc[data-cel="crear"][data-sale="entrar"] .acc__hoja,
+  .acc[data-cel="crear"][data-sale="entrar"] .acc__pie {
+    animation: accHojaBajaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+  }
+  .acc[data-cel="entrar"][data-sale="crear"] .acc__hoja-borde {
+    animation: accOlaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+  }
+  .acc[data-cel="crear"][data-sale="entrar"] .acc__hoja-borde {
+    animation: accOlaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
   }
 
   .acc[data-congelado] *,
@@ -1069,6 +1095,39 @@
   }
   to {
     transform: none;
+  }
+}
+/* La hoja en la página que se va: el mismo recorrido, visto desde su lugar */
+@keyframes accHojaSubeACrear {
+  55% {
+    transform: translateY(-53px);
+  }
+  to {
+    transform: translateY(-48px);
+  }
+}
+@keyframes accHojaBajaAEntrar {
+  55% {
+    transform: translateY(52px);
+  }
+  to {
+    transform: translateY(48px);
+  }
+}
+@keyframes accTituloSale {
+  from {
+    clip-path: inset(-20% -10% -30% 0);
+  }
+  to {
+    clip-path: inset(-20% -10% -30% 100%);
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes accSale {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 @keyframes accOlaACrear {

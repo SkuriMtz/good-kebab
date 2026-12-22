@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Marca } from "@/components/Logo";
 import { useIdioma } from "@/i18n/Idioma";
 import { FondoTopografico } from "./FondoTopografico";
 import { RioAcceso, type PoseRio } from "./RioAcceso";
+import { DURA_CAMBIO, SALE, marcarSalida, salidaReciente } from "./cambioAcceso";
 
 /** Cómo luce la cabecera en celular: la de entrar o la de crear cuenta (el río gira a la esquina). */
 export type PoseCelular = PoseRio;
@@ -19,15 +21,26 @@ export type PoseCelular = PoseRio;
  */
 let ultima: { pose: PoseCelular; abierta: boolean; cuando: number } | null = null;
 
-/** Cómo arranca la página en celular: la entrada completa, el giro de una pose a otra, o quieta. */
+/** Las dos páginas entre las que se pasa con movimiento en celular. */
+const RUTAS: Record<PoseCelular, string> = { entrar: "/entrar", crear: "/crear-cuenta" };
+
+/**
+ * Cómo arranca la página en celular: la entrada completa, el paso desde la otra
+ * página (siguiendo el movimiento que empezó al tocar el enlace) o quieta.
+ * `ya` es cuánto lleva ese movimiento (s) cuando esta página aparece.
+ */
 function arranque(celular: PoseCelular | undefined, intro: boolean) {
-  if (!celular) return { entrada: undefined, desde: undefined };
+  const nada = { entrada: undefined, desde: undefined, ya: 0 };
+  if (!celular) return nada;
+  const sal = salidaReciente();
+  if (sal && sal.a === celular && sal.de !== celular)
+    return { entrada: "cambio", desde: sal.de, ya: Math.max(0, (performance.now() - sal.inicio) / 1000) };
   const reciente =
     ultima && (ultima.abierta || (typeof performance !== "undefined" && performance.now() - ultima.cuando < 1500))
       ? ultima
       : null;
-  if (reciente && reciente.pose !== celular) return { entrada: "cambio", desde: reciente.pose };
-  return { entrada: intro && !reciente ? "intro" : "quieto", desde: undefined };
+  if (reciente && reciente.pose !== celular) return { entrada: "cambio", desde: reciente.pose, ya: 0 };
+  return { entrada: intro && !reciente ? "intro" : "quieto", desde: undefined, ya: 0 };
 }
 
 /**
@@ -76,7 +89,40 @@ export function MarcoAcceso({
   const A = d.acceso;
 
   // Se decide una sola vez, al abrir (si no, al escribir se volvería a calcular)
-  const [{ entrada, desde }] = useState(() => arranque(celular, intro));
+  const [{ entrada, desde, ya }] = useState(() => arranque(celular, intro));
+  const router = useRouter();
+  /** A qué página se va (mientras lo de esta sale con movimiento). */
+  const [sale, setSale] = useState<PoseCelular | null>(null);
+
+  // Tener lista la otra página, para que llegue rápido
+  useEffect(() => {
+    if (!celular) return;
+    router.prefetch(RUTAS[celular === "entrar" ? "crear" : "entrar"]);
+  }, [celular, router]);
+
+  /** Al tocar «Crea una» o «Entra»: en celular, empieza el movimiento aquí y luego cambia de página. */
+  const alTocar = (e: MouseEvent<HTMLDivElement>) => {
+    if (!celular || sale || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as HTMLElement).closest?.("a");
+    if (!a || a.target === "_blank") return;
+    let ruta: string;
+    try {
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      ruta = url.pathname;
+    } catch {
+      return;
+    }
+    const destino = (Object.keys(RUTAS) as PoseCelular[]).find((p) => RUTAS[p] === ruta);
+    if (!destino || destino === celular) return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+    marcarSalida(celular, destino);
+    setSale(destino);
+    router.push(RUTAS[destino]);
+  };
 
   useEffect(() => {
     if (!celular) return;
@@ -90,7 +136,16 @@ export function MarcoAcceso({
 
   const congelado =
     Boolean(celular) && typeof cuadro === "number" && Number.isFinite(cuadro) && cuadro >= 0 && cuadro <= 10;
-  const estilo = congelado ? ({ "--acc-cuadro": `${cuadro}s` } as CSSProperties) : undefined;
+  const estilo = congelado
+    ? ({ "--acc-cuadro": `${cuadro}s` } as CSSProperties)
+    : entrada === "cambio"
+      ? ({
+          // El movimiento sigue desde donde va (si la página tardó, ya va más adelantado)
+          "--acc-ya": `${Math.min(ya, DURA_CAMBIO).toFixed(3)}s`,
+          // Lo nuevo entra cuando lo anterior ya salió
+          "--acc-espera": `${Math.max(0, SALE - ya).toFixed(3)}s`,
+        } as CSSProperties)
+      : undefined;
 
   return (
     <div
@@ -100,7 +155,9 @@ export function MarcoAcceso({
       data-entrada={entrada}
       data-desde={desde}
       data-congelado={congelado ? "" : undefined}
+      data-sale={sale ?? undefined}
       style={estilo}
+      onClickCapture={alTocar}
     >
       <FondoTopografico />
       <main id="contenido" tabIndex={-1} className="acc__centro" aria-labelledby={tituloId}>
