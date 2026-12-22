@@ -138,7 +138,7 @@ export function RioAcceso({
     /** Hasta dónde ha llegado el río al abrir (fracción del ancho; 2 = todo). */
     let frente = 2;
     /** El giro de una pose a otra: empieza al tocar el enlace (en la página que se va) y sigue en la nueva. */
-    const giro = () => {
+    const giroEnCurso = () => {
       const sal = salidaReciente();
       if (sal && (sal.de === pose || (entrada === "cambio" && sal.a === pose)))
         return { de: POSES[sal.de], a: POSES[sal.a], inicio: sal.inicio };
@@ -148,7 +148,7 @@ export function RioAcceso({
     const poseDe = (k: number): Pose => {
       const fin = POSES[pose];
       if (quieto) return fin;
-      const g = giro();
+      const g = giroEnCurso();
       if (!g) return fin;
       const t = ((performance.now() - g.inicio) / 1000 - CAMBIO.paso * k) / CAMBIO.dura;
       const e = SUAVE(Math.max(0, Math.min(1, t)));
