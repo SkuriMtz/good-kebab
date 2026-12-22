@@ -49,7 +49,7 @@ export function quizaMedir() {
     return;
   }
   const t0 = performance.now();
-  const filas: { t: number; y: number; n: number; vt: boolean; op: number }[] = [];
+  const filas: { t: number; y: number; n: number; vt: boolean; op: number; of: number; ruta: string }[] = [];
   const paso = () => {
     const t = performance.now() - t0;
     const hojas = document.querySelectorAll<HTMLElement>(".acc .acc__hoja");
@@ -61,6 +61,11 @@ export function quizaMedir() {
       n: document.querySelectorAll(".acc").length,
       vt: document.documentElement.classList.contains("vt-pagina"),
       op: tit ? Math.round(Number(getComputedStyle(tit).opacity) * 100) / 100 : -1,
+      of: (() => {
+        const f = document.querySelector<HTMLElement>(".acc .acc__hoja > form, .acc .acc__hoja > :not(svg)");
+        return f ? Math.round(Number(getComputedStyle(f).opacity) * 100) / 100 : -1;
+      })(),
+      ruta: window.location.pathname === "/entrar" ? "E" : "C",
     });
     if (t < 1500) requestAnimationFrame(paso);
     else mostrar();
@@ -79,11 +84,11 @@ export function quizaMedir() {
       if (Math.abs(dy) > 9) saltos++;
       if (dir && Math.sign(dy) === -dir && Math.abs(dy) > 0.6 && b.t < 500) atras++;
     }
-    for (const f of filas) lineas.push(`${f.t.toFixed(0)} y${f.y} n${f.n}${f.vt ? " VT" : ""} o${f.op}`);
+    for (const f of filas) lineas.push(`${f.t.toFixed(0)}${f.ruta} y${f.y} n${f.n}${f.vt ? " VT" : ""} f${f.of}`);
     const caja = document.createElement("pre");
     caja.id = "acc-medicion";
     caja.style.cssText =
-      "position:fixed;z-index:99999;left:0;right:0;bottom:0;max-height:60vh;overflow:auto;margin:0;padding:6px;background:#fff;color:#000;font:10px/1.25 monospace;white-space:pre-wrap";
+      "position:fixed;z-index:99999;left:0;right:0;top:0;max-height:45vh;pointer-events:none;opacity:.92;overflow:auto;margin:0;padding:6px;background:#fff;color:#000;font:10px/1.25 monospace;white-space:pre-wrap";
     caja.textContent =
       `cuadros ${filas.length} hueco-max ${huecoMax.toFixed(0)}ms saltos>9px ${saltos} hacia-atras ${atras}\n` +
       lineas.join(" | ");

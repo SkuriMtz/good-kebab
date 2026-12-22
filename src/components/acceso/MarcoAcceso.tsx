@@ -187,7 +187,9 @@ export function MarcoAcceso({
     if (!window.matchMedia("(max-width: 767px)").matches) return;
     if (!empezarSalida(destino)) return;
     e.preventDefault();
-    router.push(RUTAS[destino], { scroll: false });
+    // Se cambia de página cuando lo de esta ya salió (si no, desaparecía de golpe);
+    // mientras, la hoja ya se está deslizando
+    window.setTimeout(() => router.push(RUTAS[destino], { scroll: false }), SALE * 1000 - 20);
   };
 
   useEffect(() => {
