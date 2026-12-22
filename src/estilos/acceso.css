@@ -965,13 +965,13 @@
   }
   .acc[data-desde="crear"] .acc__hoja,
   .acc[data-desde="crear"] .acc__pie {
-    animation: accHojaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
+    animation: accHojaAEntrar 0.8s cubic-bezier(0.22, 0.75, 0.2, 1) calc(0s - var(--acc-ya, 0s)) both;
   }
   .acc[data-desde="entrar"] .acc__hoja-borde {
     animation: accOlaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
   }
   .acc[data-desde="crear"] .acc__hoja-borde {
-    animation: accOlaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) calc(0s - var(--acc-ya, 0s)) both;
+    animation: accOlaAEntrar 0.8s cubic-bezier(0.22, 0.75, 0.2, 1) calc(0s - var(--acc-ya, 0s)) both;
   }
   .acc[data-entrada="cambio"] .acc__titulo {
     animation: accTitulo 0.6s cubic-bezier(0.22, 0.8, 0.25, 1) var(--acc-espera, 0.2s) both;
@@ -997,13 +997,13 @@
   }
   .acc[data-cel="crear"][data-sale="entrar"] .acc__hoja,
   .acc[data-cel="crear"][data-sale="entrar"] .acc__pie {
-    animation: accHojaBajaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation: accHojaBajaAEntrar 0.8s cubic-bezier(0.22, 0.75, 0.2, 1) both;
   }
   .acc[data-cel="entrar"][data-sale="crear"] .acc__hoja-borde {
     animation: accOlaACrear 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
   }
   .acc[data-cel="crear"][data-sale="entrar"] .acc__hoja-borde {
-    animation: accOlaAEntrar 0.95s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    animation: accOlaAEntrar 0.8s cubic-bezier(0.22, 0.75, 0.2, 1) both;
   }
 
   .acc[data-congelado] *,
@@ -1090,9 +1090,6 @@
   from {
     transform: translateY(-48px);
   }
-  55% {
-    transform: translateY(4px);
-  }
   to {
     transform: none;
   }
@@ -1107,9 +1104,6 @@
   }
 }
 @keyframes accHojaBajaAEntrar {
-  55% {
-    transform: translateY(52px);
-  }
   to {
     transform: translateY(48px);
   }
@@ -1144,9 +1138,6 @@
 @keyframes accOlaAEntrar {
   from {
     transform: scaleY(1.6);
-  }
-  55% {
-    transform: scaleY(0.9);
   }
   to {
     transform: scaleY(1);
