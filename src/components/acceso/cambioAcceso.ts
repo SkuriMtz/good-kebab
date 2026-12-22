@@ -14,6 +14,7 @@ let salida: Salida | null = null;
 
 export function marcarSalida(de: PoseAcceso, a: PoseAcceso) {
   salida = { de, a, inicio: performance.now() };
+  quizaMedir();
 }
 
 /** La salida en curso, si fue hace poco (después ya no cuenta). */
@@ -29,18 +30,65 @@ export const CAMBIO_RIO = 1.2;
 /** Cuánto tarda en irse lo de la página anterior antes de que entre lo nuevo (s). */
 export const SALE = 0.2;
 
-/** Dónde quedaron las partículas del río al cambiar de página: la nueva sigue desde ahí. */
-export type EstadoRio = {
-  tiempo: number;
-  cuando: number;
-  s: Float32Array[];
-  ab: Float32Array;
-};
-let rio: EstadoRio | null = null;
-export function guardarRio(e: EstadoRio) {
-  rio = e;
+/** Al volver deslizando (el teléfono ya anima el paso): la página que llega no hace el suyo. */
+let quieta = 0;
+export function llegarQuieta() {
+  quieta = performance.now();
 }
-export function rioReciente(maxMs = 2500): EstadoRio | null {
-  if (!rio || typeof performance === "undefined") return null;
-  return performance.now() - rio.cuando < maxMs ? rio : null;
+export function tocaQuieta() {
+  return typeof performance !== "undefined" && quieta > 0 && performance.now() - quieta < 1500;
+}
+
+/* ---- TEMPORAL: medir el paso cuadro por cuadro (?medir=1). Se quita antes de publicar. ---- */
+export function quizaMedir() {
+  if (typeof window === "undefined") return;
+  try {
+    if (new URL(window.location.href).searchParams.get("medir") === "1") sessionStorage.setItem("acc-medir", "1");
+    if (sessionStorage.getItem("acc-medir") !== "1") return;
+  } catch {
+    return;
+  }
+  const t0 = performance.now();
+  const filas: { t: number; y: number; n: number; vt: boolean; op: number }[] = [];
+  const paso = () => {
+    const t = performance.now() - t0;
+    const hojas = document.querySelectorAll<HTMLElement>(".acc .acc__hoja");
+    const hoja = hojas[hojas.length - 1];
+    const tit = document.querySelector<HTMLElement>(".acc .acc__titulo");
+    filas.push({
+      t,
+      y: hoja ? Math.round(hoja.getBoundingClientRect().top * 10) / 10 : -1,
+      n: document.querySelectorAll(".acc").length,
+      vt: document.documentElement.classList.contains("vt-pagina"),
+      op: tit ? Math.round(Number(getComputedStyle(tit).opacity) * 100) / 100 : -1,
+    });
+    if (t < 1500) requestAnimationFrame(paso);
+    else mostrar();
+  };
+  const mostrar = () => {
+    let huecoMax = 0;
+    let saltos = 0;
+    let atras = 0;
+    const dir = Math.sign((filas[filas.length - 1]?.y ?? 0) - (filas[0]?.y ?? 0));
+    const lineas: string[] = [];
+    for (let i = 1; i < filas.length; i++) {
+      const a = filas[i - 1];
+      const b = filas[i];
+      huecoMax = Math.max(huecoMax, b.t - a.t);
+      const dy = b.y - a.y;
+      if (Math.abs(dy) > 9) saltos++;
+      if (dir && Math.sign(dy) === -dir && Math.abs(dy) > 0.6 && b.t < 500) atras++;
+    }
+    for (const f of filas) lineas.push(`${f.t.toFixed(0)} y${f.y} n${f.n}${f.vt ? " VT" : ""} o${f.op}`);
+    const caja = document.createElement("pre");
+    caja.id = "acc-medicion";
+    caja.style.cssText =
+      "position:fixed;z-index:99999;left:0;right:0;bottom:0;max-height:60vh;overflow:auto;margin:0;padding:6px;background:#fff;color:#000;font:10px/1.25 monospace;white-space:pre-wrap";
+    caja.textContent =
+      `cuadros ${filas.length} hueco-max ${huecoMax.toFixed(0)}ms saltos>9px ${saltos} hacia-atras ${atras}\n` +
+      lineas.join(" | ");
+    document.getElementById("acc-medicion")?.remove();
+    document.body.appendChild(caja);
+  };
+  requestAnimationFrame(paso);
 }

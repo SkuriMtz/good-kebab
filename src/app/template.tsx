@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { enTransicion } from "@/lib/transiciones";
+import { enPasoPropio, enTransicion } from "@/lib/transiciones";
 
 /**
  * Se vuelve a montar en cada cambio de página.
@@ -13,6 +13,7 @@ import { enTransicion } from "@/lib/transiciones";
  * arrancaría tarde.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
-  const [conTransicion] = useState(enTransicion);
+  // Entrar ↔ Crear cuenta en celular traen su propio paso: sin el fundido de respaldo
+  const [conTransicion] = useState(() => enTransicion() || enPasoPropio());
   return <div className={conTransicion ? "overflow-x-clip" : "page-enter overflow-x-clip"}>{children}</div>;
 }

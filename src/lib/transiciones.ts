@@ -43,6 +43,29 @@ const HOJA_ABIERTA = '.hoja-nav[data-abierta="true"]';
  */
 const TOPE_MS = 300;
 
+/**
+ * Entrar ↔ Crear cuenta en celular: esas dos páginas hacen su propio paso
+ * (la hoja blanca se desliza, el título y el formulario salen y entran, el
+ * río gira; src/components/acceso/cambioAcceso.ts). Si además corriera la
+ * transición del navegador, la pantalla se quedaba congelada en una foto
+ * mientras llegaba la página nueva y luego se cruzaba con un fundido: eso
+ * era la «trabada». Entre esas dos, en celular, no se usa.
+ */
+const RUTAS_ACCESO = ["/entrar", "/crear-cuenta"];
+export function esPasoDeAcceso(desde: string, hacia: string) {
+  if (typeof window === "undefined" || desde === hacia) return false;
+  if (!RUTAS_ACCESO.includes(desde) || !RUTAS_ACCESO.includes(hacia)) return false;
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+/** Cuándo empezó un paso propio de acceso (template.tsx no le pone su fundido a la página que llega). */
+let propia = 0;
+export function marcarPasoPropio() {
+  propia = performance.now();
+}
+export function enPasoPropio() {
+  return typeof performance !== "undefined" && propia > 0 && performance.now() - propia < 2500;
+}
+
 let enCurso: Promise<void> | null = null;
 let esperando: { desde: string; soltar: () => void } | null = null;
 
@@ -73,6 +96,11 @@ export function trasLaTransicion(): Promise<void> {
  */
 export function conTransicion(desde: string, navegar: () => void, hacia = "") {
   const doc = document as DocumentoVT;
+  if (esPasoDeAcceso(desde, hacia)) {
+    marcarPasoPropio();
+    navegar();
+    return;
+  }
   if (!puedeTransicion() || enCurso || !doc.startViewTransition) {
     navegar();
     return;

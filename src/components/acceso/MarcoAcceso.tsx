@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Marca } from "@/components/Logo";
 import { useIdioma } from "@/i18n/Idioma";
 import { FondoTopografico } from "./FondoTopografico";
 import { RioAcceso, type PoseRio } from "./RioAcceso";
-import { DURA_CAMBIO, SALE, marcarSalida, salidaReciente } from "./cambioAcceso";
+import { DURA_CAMBIO, SALE, llegarQuieta, marcarSalida, salidaReciente, tocaQuieta } from "./cambioAcceso";
 
 /** Cómo luce la cabecera en celular: la de entrar o la de crear cuenta (el río gira a la esquina). */
 export type PoseCelular = PoseRio;
@@ -24,6 +24,39 @@ let ultima: { pose: PoseCelular; abierta: boolean; cuando: number } | null = nul
 /** Las dos páginas entre las que se pasa con movimiento en celular. */
 const RUTAS: Record<PoseCelular, string> = { entrar: "/entrar", crear: "/crear-cuenta" };
 
+/** Las animaciones del paso entre las dos páginas (las que van con el reloj del toque). */
+const DEL_PASO = new Set([
+  "accHojaACrear",
+  "accHojaAEntrar",
+  "accHojaSubeACrear",
+  "accHojaBajaAEntrar",
+  "accOlaACrear",
+  "accOlaAEntrar",
+]);
+/** En el navegador; en el servidor basta useEffect (no se usa). */
+const useAntesDePintar = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * Amarra la hoja, la ola y el pie al momento exacto del toque: así la página
+ * que llega sigue el movimiento justo donde iba la que se fue, aunque haya
+ * tardado en armarse (sin saltos para atrás ni para adelante).
+ */
+function amarrarAlToque(raiz: HTMLElement | null, inicio: number) {
+  if (!raiz || typeof document === "undefined" || !document.timeline) return;
+  for (const el of raiz.querySelectorAll<HTMLElement>(".acc__hoja, .acc__pie, .acc__hoja-borde")) {
+    for (const a of el.getAnimations?.() ?? []) {
+      const nombre = (a as Animation & { animationName?: string }).animationName;
+      if (!nombre || !DEL_PASO.has(nombre)) continue;
+      const retraso = Number(a.effect?.getTiming().delay) || 0;
+      try {
+        a.startTime = inicio - retraso;
+      } catch {
+        // Si el navegador no deja, se queda con su retraso de CSS (casi igual)
+      }
+    }
+  }
+}
+
 /**
  * Cómo arranca la página en celular: la entrada completa, el paso desde la otra
  * página (siguiendo el movimiento que empezó al tocar el enlace) o quieta.
@@ -32,6 +65,7 @@ const RUTAS: Record<PoseCelular, string> = { entrar: "/entrar", crear: "/crear-c
 function arranque(celular: PoseCelular | undefined, intro: boolean) {
   const nada = { entrada: undefined, desde: undefined, ya: 0 };
   if (!celular) return nada;
+  if (tocaQuieta()) return { entrada: "quieto", desde: undefined, ya: 0 };
   const sal = salidaReciente();
   if (sal && sal.a === celular && sal.de !== celular)
     return { entrada: "cambio", desde: sal.de, ya: Math.max(0, (performance.now() - sal.inicio) / 1000) };
@@ -91,8 +125,42 @@ export function MarcoAcceso({
   // Se decide una sola vez, al abrir (si no, al escribir se volvería a calcular)
   const [{ entrada, desde, ya }] = useState(() => arranque(celular, intro));
   const router = useRouter();
+  const raiz = useRef<HTMLDivElement>(null);
   /** A qué página se va (mientras lo de esta sale con movimiento). */
   const [sale, setSale] = useState<PoseCelular | null>(null);
+
+  // La que llega y la que se va: amarradas al mismo reloj (el del toque)
+  useAntesDePintar(() => {
+    const sal = salidaReciente();
+    if (sal && (entrada === "cambio" || sale)) amarrarAlToque(raiz.current, sal.inicio);
+  }, [entrada, sale]);
+
+  /** Empieza a irse hacia `destino` (al tocar el enlace o con «atrás»). */
+  const empezarSalida = (destino: PoseCelular) => {
+    if (!celular || destino === celular) return false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    marcarSalida(celular, destino);
+    setSale(destino);
+    return true;
+  };
+
+  // «Atrás» del navegador entre las dos páginas: lo mismo que tocar el enlace
+  useEffect(() => {
+    if (!celular) return;
+    const alPaso = (e: Event) => {
+      const { hacia, deslizando } = (e as CustomEvent<{ hacia: string; deslizando: boolean }>).detail ?? {};
+      if (deslizando) {
+        llegarQuieta();
+        return;
+      }
+      const destino = (Object.keys(RUTAS) as PoseCelular[]).find((p) => RUTAS[p] === hacia);
+      if (destino) empezarSalida(destino);
+    };
+    window.addEventListener("acceso-paso", alPaso);
+    return () => window.removeEventListener("acceso-paso", alPaso);
+    // empezarSalida solo usa celular (y setSale, que no cambia)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [celular]);
 
   // Tener lista la otra página, para que llegue rápido
   useEffect(() => {
@@ -117,11 +185,9 @@ export function MarcoAcceso({
     const destino = (Object.keys(RUTAS) as PoseCelular[]).find((p) => RUTAS[p] === ruta);
     if (!destino || destino === celular) return;
     if (!window.matchMedia("(max-width: 767px)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!empezarSalida(destino)) return;
     e.preventDefault();
-    marcarSalida(celular, destino);
-    setSale(destino);
-    router.push(RUTAS[destino]);
+    router.push(RUTAS[destino], { scroll: false });
   };
 
   useEffect(() => {
@@ -149,6 +215,7 @@ export function MarcoAcceso({
 
   return (
     <div
+      ref={raiz}
       className="acc"
       data-tema="oscuro"
       data-cel={celular}

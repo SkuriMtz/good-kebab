@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { CAMBIO_RIO, guardarRio, rioReciente, salidaReciente } from "./cambioAcceso";
+import { CAMBIO_RIO, salidaReciente } from "./cambioAcceso";
 import { crearAstilla, dibujarAstilla, type Astilla } from "@/components/escena/figuras/astilla";
 import {
   OSCURO,
@@ -98,6 +98,97 @@ type PuntoLinea = { l: number; s: number; j: number; tam: number };
 type Asteroide = { s: number; lat: number; v: number; tam: number; color: number; a: number; b: number; va: number; vb: number; k: number; forma: Astilla };
 type Destello = { k: number; s: number; u: number; v: number; fase: number; vel: number; color: number; tam: number };
 
+/**
+ * Las partículas, líneas, astillas y destellos del río. Se arman UNA vez y se
+ * comparten: al pasar de «Entrar» a «Crear cuenta» (o al revés) el río nuevo
+ * sigue con las mismas partículas donde iban y no vuelve a armarlo todo (eso
+ * frenaba el primer cuadro de la página que llega).
+ */
+function armarRio() {
+  const ruido = ruidoSimplex(5);
+  const r = azar(11);
+  const T = OSCURO;
+  const hebras = Array.from({ length: K }, (_, k) => ({
+    f1: 1.1 + r() * 0.9,
+    f2: 2.3 + r() * 1.4,
+    f3: 1.4 + r() * 1.2,
+    p1: (k / K) * Math.PI * 2 + r() * 0.6,
+    p2: r() * Math.PI * 2,
+    p3: r() * Math.PI * 2,
+    w1: 0.09 + r() * 0.08,
+    w2: 0.06 + r() * 0.07,
+  }));
+  const principal = [0, 1, 2];
+  const otro = () => {
+    const c = r();
+    return c < 0.5 ? 0 : c < 0.78 ? 1 : c < 0.93 ? 2 : 3;
+  };
+  const parts: Particula[] = Array.from({ length: 7000 }, () => {
+    const k = Math.floor(r() * K);
+    let u = gauss(r);
+    const q = r();
+    if (q < 0.04) u *= 3.5 + r() * 1.5;
+    else if (q < 0.15) u *= 2.2;
+    const lejos = Math.abs(u);
+    const banda = lejos < 1 ? 0 : lejos < 2 ? 1 : 2;
+    const color = r() < 0.65 ? principal[k] : otro();
+    return {
+      s: r(),
+      k,
+      u,
+      jit: 0.8 + r() * 0.4,
+      v: 0,
+      tam: banda === 0 ? 1.4 + r() * 1 : banda === 1 ? 1.2 + r() * 0.6 : 1 + r() * 0.5,
+      grupo: banda * 4 + color,
+    };
+  });
+  parts.sort((a, b) => a.k - b.k || a.grupo - b.grupo);
+  const lineas: Linea[] = Array.from({ length: 3 }, (_, l) => ({
+    f: 1.3 + r() * 1.9,
+    p: r() * Math.PI * 2,
+    a: 0.3 + r() * 0.5,
+    vel: 34 + r() * 22,
+    color: [0, 1, 3][l],
+    pulso: 1.7 + r() * 0.6,
+    k: l % K,
+    o: new Float32Array(M),
+  }));
+  const puntosLinea: PuntoLinea[] = [];
+  lineas.forEach((_, l) => {
+    for (let n = 0; n < 700; n++) puntosLinea.push({ l, s: r(), j: gauss(r) * 0.7, tam: 1.3 + r() * 0.6 });
+  });
+  puntosLinea.sort((a, b) => a.l - b.l);
+  const asteroides: Asteroide[] = Array.from({ length: 24 }, () => {
+    const z = r();
+    return {
+      s: r(),
+      lat: Math.max(-1.3, Math.min(1.3, gauss(r) * 0.6)),
+      v: 11 + r() * 14,
+      tam: 7 + z * z * 13,
+      color: otro(),
+      a: r() * Math.PI * 2,
+      b: r() * Math.PI * 2,
+      va: (r() - 0.5) * 1.2,
+      vb: (r() - 0.5) * 0.9,
+      k: Math.floor(r() * K),
+      forma: crearAstilla(r),
+    };
+  });
+  const destellos: Destello[] = Array.from({ length: 48 }, () => ({
+    k: Math.floor(r() * K),
+    s: r(),
+    u: gauss(r) * 0.9,
+    v: 16 + r() * 16,
+    fase: r() * Math.PI * 2,
+    vel: 0.8 + r() * 1.6,
+    color: otro(),
+    tam: 12 + r() * 10,
+  }));
+  const sprites = T.colores.map(brillo);
+  return { ruido, hebras, parts, lineas, puntosLinea, asteroides, destellos, sprites, tiempo: 0 };
+}
+let rioArmado: ReturnType<typeof armarRio> | null = null;
+
 export function RioAcceso({
   pose,
   entrada,
@@ -121,8 +212,6 @@ export function RioAcceso({
     if (!cv || !ctx) return;
     if (!window.matchMedia("(max-width: 767px)").matches) return;
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ruido = ruidoSimplex(5);
-    const r = azar(11);
     const T = OSCURO;
 
     // ---- El reloj de la entrada: el mismo de las animaciones de CSS ----
@@ -193,83 +282,8 @@ export function RioAcceso({
     const SK = Array.from({ length: K }, () => new Float32Array(M));
     let textos: Caja[] = [];
 
-    const hebras = Array.from({ length: K }, (_, k) => ({
-      f1: 1.1 + r() * 0.9,
-      f2: 2.3 + r() * 1.4,
-      f3: 1.4 + r() * 1.2,
-      p1: (k / K) * Math.PI * 2 + r() * 0.6,
-      p2: r() * Math.PI * 2,
-      p3: r() * Math.PI * 2,
-      w1: 0.09 + r() * 0.08,
-      w2: 0.06 + r() * 0.07,
-    }));
-    const principal = [0, 1, 2];
-    const otro = () => {
-      const c = r();
-      return c < 0.5 ? 0 : c < 0.78 ? 1 : c < 0.93 ? 2 : 3;
-    };
-    const parts: Particula[] = Array.from({ length: 7000 }, () => {
-      const k = Math.floor(r() * K);
-      let u = gauss(r);
-      const q = r();
-      if (q < 0.04) u *= 3.5 + r() * 1.5;
-      else if (q < 0.15) u *= 2.2;
-      const lejos = Math.abs(u);
-      const banda = lejos < 1 ? 0 : lejos < 2 ? 1 : 2;
-      const color = r() < 0.65 ? principal[k] : otro();
-      return {
-        s: r(),
-        k,
-        u,
-        jit: 0.8 + r() * 0.4,
-        v: 0,
-        tam: banda === 0 ? 1.4 + r() * 1 : banda === 1 ? 1.2 + r() * 0.6 : 1 + r() * 0.5,
-        grupo: banda * 4 + color,
-      };
-    });
-    parts.sort((a, b) => a.k - b.k || a.grupo - b.grupo);
-    const lineas: Linea[] = Array.from({ length: 3 }, (_, l) => ({
-      f: 1.3 + r() * 1.9,
-      p: r() * Math.PI * 2,
-      a: 0.3 + r() * 0.5,
-      vel: 34 + r() * 22,
-      color: [0, 1, 3][l],
-      pulso: 1.7 + r() * 0.6,
-      k: l % K,
-      o: new Float32Array(M),
-    }));
-    const puntosLinea: PuntoLinea[] = [];
-    lineas.forEach((_, l) => {
-      for (let n = 0; n < 700; n++) puntosLinea.push({ l, s: r(), j: gauss(r) * 0.7, tam: 1.3 + r() * 0.6 });
-    });
-    puntosLinea.sort((a, b) => a.l - b.l);
-    const asteroides: Asteroide[] = Array.from({ length: 24 }, () => {
-      const z = r();
-      return {
-        s: r(),
-        lat: Math.max(-1.3, Math.min(1.3, gauss(r) * 0.6)),
-        v: 11 + r() * 14,
-        tam: 7 + z * z * 13,
-        color: otro(),
-        a: r() * Math.PI * 2,
-        b: r() * Math.PI * 2,
-        va: (r() - 0.5) * 1.2,
-        vb: (r() - 0.5) * 0.9,
-        k: Math.floor(r() * K),
-        forma: crearAstilla(r),
-      };
-    });
-    const destellos: Destello[] = Array.from({ length: 48 }, () => ({
-      k: Math.floor(r() * K),
-      s: r(),
-      u: gauss(r) * 0.9,
-      v: 16 + r() * 16,
-      fase: r() * Math.PI * 2,
-      vel: 0.8 + r() * 1.6,
-      color: otro(),
-      tam: 12 + r() * 10,
-    }));
-    const sprites = T.colores.map(brillo);
+    const datos = (rioArmado ??= armarRio());
+    const { ruido, hebras, parts, lineas, puntosLinea, asteroides, destellos, sprites } = datos;
 
     const medir = () => {
       W = cv.clientWidth;
@@ -411,7 +425,8 @@ export function RioAcceso({
 
     let raf = 0;
     let antes = performance.now();
-    let tiempo = 0;
+    // El reloj del río sigue de una página a la otra (las partículas son las mismas)
+    let tiempo = datos.tiempo;
     const dibujar = (ahora: number) => {
       raf = requestAnimationFrame(dibujar);
       if (!W || !H) return;
@@ -419,6 +434,7 @@ export function RioAcceso({
       antes = ahora;
       const dt = quieto ? 0 : paso;
       tiempo += dt;
+      datos.tiempo = tiempo;
       cauce(tiempo);
       avanzaFrente();
       for (let k = 0; k < K; k++) {
@@ -535,29 +551,6 @@ export function RioAcceso({
       ctx.globalAlpha = 1;
     };
 
-    // Si se viene de la otra página, las partículas siguen donde iban (mismo azar, mismas listas)
-    const listas: { s: number }[][] = [parts, puntosLinea, asteroides, destellos];
-    const previo = entrada === "cambio" ? rioReciente() : null;
-    if (previo) {
-      listas.forEach((lista, i) => {
-        const s = previo.s[i];
-        if (s && s.length === lista.length) lista.forEach((x, j) => (x.s = s[j]));
-      });
-      if (previo.ab.length === asteroides.length * 2)
-        asteroides.forEach((a, j) => {
-          a.a = previo.ab[2 * j];
-          a.b = previo.ab[2 * j + 1];
-        });
-      tiempo = previo.tiempo + (performance.now() - previo.cuando) / 1000;
-    }
-    const guardar = () =>
-      guardarRio({
-        tiempo,
-        cuando: performance.now(),
-        s: listas.map((lista) => Float32Array.from(lista, (x) => x.s)),
-        ab: Float32Array.from(asteroides.flatMap((a) => [a.a, a.b])),
-      });
-
     medir();
     const ro = new ResizeObserver(() => medir());
     ro.observe(cv);
@@ -574,7 +567,6 @@ export function RioAcceso({
     // El primer cuadro ya, antes de que se pinte la página
     dibujar(performance.now());
     return () => {
-      guardar();
       cancelAnimationFrame(raf);
       ro.disconnect();
       document.removeEventListener("visibilitychange", alVisibilidad);

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { conTransicion, puedeTransicion, rutaPintada } from "@/lib/transiciones";
+import { conTransicion, esPasoDeAcceso, marcarPasoPropio, puedeTransicion, rutaPintada } from "@/lib/transiciones";
 
 /**
  * Lleva cada cambio de página por la transición (src/lib/transiciones.ts).
@@ -49,6 +49,14 @@ export function TransicionPaginas() {
     let reenviando = false;
     const alVolver = (e: PopStateEvent) => {
       if (reenviando) return;
+      // Entrar ↔ Crear cuenta en celular: lo anima la página misma (sin la foto del navegador).
+      // Si es deslizando para volver, el teléfono ya lo anima: la página llega quieta.
+      if (esPasoDeAcceso(actual.current, window.location.pathname)) {
+        marcarPasoPropio();
+        const deslizando = Boolean((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition);
+        window.dispatchEvent(new CustomEvent("acceso-paso", { detail: { hacia: window.location.pathname, deslizando } }));
+        return;
+      }
       // Deslizar para volver (iPhone, Android) ya trae su propia animación: no se le encima otra
       if ((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) return;
       const estado = e.state as { __NA?: boolean } | null;
