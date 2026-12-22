@@ -7,7 +7,7 @@ import { Marca } from "@/components/Logo";
 import { useIdioma } from "@/i18n/Idioma";
 import { FondoTopografico } from "./FondoTopografico";
 import { RioAcceso, type PoseRio } from "./RioAcceso";
-import { DURA_CAMBIO, SALE, llegarQuieta, marcarSalida, salidaReciente, tocaQuieta } from "./cambioAcceso";
+import { DURA_CAMBIO, SALE, llegarQuieta, marca, marcarSalida, salidaReciente, tocaQuieta } from "./cambioAcceso";
 
 /** Cómo luce la cabecera en celular: la de entrar o la de crear cuenta (el río gira a la esquina). */
 export type PoseCelular = PoseRio;
@@ -123,7 +123,10 @@ export function MarcoAcceso({
   const A = d.acceso;
 
   // Se decide una sola vez, al abrir (si no, al escribir se volvería a calcular)
-  const [{ entrada, desde, ya }] = useState(() => arranque(celular, intro));
+  const [{ entrada, desde, ya }] = useState(() => {
+    marca(`render-${celular}`);
+    return arranque(celular, intro);
+  });
   const router = useRouter();
   const raiz = useRef<HTMLDivElement>(null);
   /** A qué página se va (mientras lo de esta sale con movimiento). */
@@ -132,6 +135,7 @@ export function MarcoAcceso({
   // La que llega y la que se va: amarradas al mismo reloj (el del toque)
   useAntesDePintar(() => {
     const sal = salidaReciente();
+    marca(`layout-${celular}-${sale ?? entrada}`);
     if (sal && (entrada === "cambio" || sale)) amarrarAlToque(raiz.current, sal.inicio);
   }, [entrada, sale]);
 
@@ -189,7 +193,10 @@ export function MarcoAcceso({
     e.preventDefault();
     // Se cambia de página cuando lo de esta ya salió (si no, desaparecía de golpe);
     // mientras, la hoja ya se está deslizando
-    window.setTimeout(() => router.push(RUTAS[destino], { scroll: false }), SALE * 1000 - 20);
+    window.setTimeout(() => {
+      marca("push");
+      router.push(RUTAS[destino], { scroll: false });
+    }, SALE * 1000 - 20);
   };
 
   useEffect(() => {

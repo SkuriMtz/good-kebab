@@ -40,6 +40,10 @@ export function tocaQuieta() {
 }
 
 /* ---- TEMPORAL: medir el paso cuadro por cuadro (?medir=1). Se quita antes de publicar. ---- */
+export const marcas: string[] = [];
+export function marca(que: string) {
+  if (salida) marcas.push(`${que}@${(performance.now() - salida.inicio).toFixed(0)}`);
+}
 export function quizaMedir() {
   if (typeof window === "undefined") return;
   try {
@@ -49,6 +53,7 @@ export function quizaMedir() {
     return;
   }
   const t0 = performance.now();
+  marcas.length = 0;
   const filas: { t: number; y: number; n: number; vt: boolean; op: number; of: number; ruta: string }[] = [];
   const paso = () => {
     const t = performance.now() - t0;
@@ -91,6 +96,7 @@ export function quizaMedir() {
       "position:fixed;z-index:99999;left:0;right:0;top:0;max-height:45vh;pointer-events:none;opacity:.92;overflow:auto;margin:0;padding:6px;background:#fff;color:#000;font:10px/1.25 monospace;white-space:pre-wrap";
     caja.textContent =
       `cuadros ${filas.length} hueco-max ${huecoMax.toFixed(0)}ms saltos>9px ${saltos} hacia-atras ${atras}\n` +
+      `marcas: ${marcas.join(" ")}\n` +
       lineas.join(" | ");
     document.getElementById("acc-medicion")?.remove();
     document.body.appendChild(caja);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { CAMBIO_RIO, salidaReciente } from "./cambioAcceso";
+import { CAMBIO_RIO, marca, salidaReciente } from "./cambioAcceso";
 import { crearAstilla, dibujarAstilla, type Astilla } from "@/components/escena/figuras/astilla";
 import {
   OSCURO,
@@ -211,6 +211,7 @@ export function RioAcceso({
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
     if (!window.matchMedia("(max-width: 767px)").matches) return;
+    marca("rio-ini");
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const T = OSCURO;
 
@@ -551,8 +552,13 @@ export function RioAcceso({
       ctx.globalAlpha = 1;
     };
 
+    marca("rio-armado");
     medir();
-    const ro = new ResizeObserver(() => medir());
+    marca("rio-medido");
+    const ro = new ResizeObserver(() => {
+      marca("rio-ro");
+      medir();
+    });
     ro.observe(cv);
     if (cv.parentElement) ro.observe(cv.parentElement);
     void document.fonts?.ready.then(medir);
@@ -566,6 +572,7 @@ export function RioAcceso({
     document.addEventListener("visibilitychange", alVisibilidad);
     // El primer cuadro ya, antes de que se pinte la página
     dibujar(performance.now());
+    marca("rio-dibujado");
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
