@@ -692,7 +692,8 @@ export const fr: Diccionario = {
         titulo: "Avec votre autorisation",
         texto: "Vous décidez ce qu'Atendel fait tout seul et ce qu'il vous demande d'abord. Si vos Règles ne couvrent pas le cas, il demande toujours ; pour l'argent, il demande par défaut.",
       },
-      { titulo: "Chiffré", texto: "Tout circule chiffré, de votre téléphone ou ordinateur jusqu'à nos serveurs." },
+      { titulo: "Chiffré", texto: "Tout circule chiffré. Et ce qu'écrivent vos clients (leurs messages WhatsApp, leurs fiches et leurs rendez-vous), la mémoire de votre activité et ce qui arrive de vos applications sont stockés chiffrés : qui ouvre la base de données ne voit que du texte illisible." },
+      { titulo: "Personne chez Atendel ne le lit", texto: "Pour vous aider, nous ne voyons que l'état de votre compte, par exemple si une application est connectée. Si un cas doit être examiné, nous vous demandons de le consulter dans votre panneau." },
     ],
   },
 

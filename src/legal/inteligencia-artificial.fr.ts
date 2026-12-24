@@ -4,7 +4,7 @@
 export const TEXTO = `# Politique d'intelligence artificielle
 ## ATENDEL
 
-**Dernière mise à jour : 18 décembre 2026**
+**Dernière mise à jour : 24 décembre 2026**
 
 **Version :** 1.0
 

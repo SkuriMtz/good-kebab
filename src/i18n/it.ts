@@ -692,7 +692,8 @@ export const it: Diccionario = {
         titulo: "Con il tuo permesso",
         texto: "Decidi tu cosa fa Atendel da solo e cosa ti chiede prima. Ciò che le tue Regole non coprono, lo chiede sempre; per i soldi chiede di default.",
       },
-      { titulo: "Cifrato", texto: "Tutto viaggia cifrato, dal tuo telefono o computer ai nostri server." },
+      { titulo: "Cifrato", texto: "Tutto viaggia cifrato. E ciò che scrivono i tuoi clienti (i loro messaggi WhatsApp, le loro schede e i loro appuntamenti), la memoria della tua attività e ciò che arriva dalle tue app è conservato cifrato: chi apre il database vede solo testo illeggibile." },
+      { titulo: "Nessuno di Atendel lo legge", texto: "Per darti assistenza vediamo solo lo stato del tuo account, ad esempio se un'app è collegata. Se bisogna esaminare un caso, ti chiediamo di guardarlo tu nel tuo pannello." },
     ],
   },
 

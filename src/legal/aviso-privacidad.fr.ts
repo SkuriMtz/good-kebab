@@ -4,7 +4,7 @@
 export const TEXTO = `# AVIS DE CONFIDENTIALITÉ INTÉGRAL
 ## ATENDEL
 
-**Dernière mise à jour : 18 décembre 2026**
+**Dernière mise à jour : 24 décembre 2026**
 
 ### 1. Identité et domicile du responsable du traitement
 
@@ -377,6 +377,14 @@ Les informations transmises entre les appareils des utilisateurs et les serveurs
 **Protection des identifiants**
 
 Les autorisations et identifiants d'autorisation des applications externes sont stockés chiffrés au moyen d'AES-256-GCM.
+
+**Chiffrement des données des clients de chaque entreprise**
+
+Les messages que les clients d'une entreprise envoient par WhatsApp, leurs fiches, le résumé de chaque dossier, leurs rendez-vous, la mémoire de l'entreprise et les alertes provenant des applications connectées sont stockés chiffrés au moyen d'AES-256-GCM, avec une clé différente de celle qui protège les identifiants. Cette clé n'est pas conservée dans la base de données : seuls les serveurs d'Atendel l'utilisent, au moment où l'assistant doit lire ces informations pour travailler. Toute personne qui consulte la base de données ou une copie de sauvegarde ne voit que du texte chiffré.
+
+**Accès du personnel d'Atendel**
+
+Le personnel d'Atendel ne consulte pas le contenu des comptes. Pour assurer l'assistance et le fonctionnement du service, il examine uniquement des informations techniques, comme l'état d'une connexion ou le nombre de messages traités. Si un cas précis doit être examiné pour résoudre un problème, il est demandé à l'utilisateur de l'examiner depuis son panneau.
 
 **Séparation des informations**
 

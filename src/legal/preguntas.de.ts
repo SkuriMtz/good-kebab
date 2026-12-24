@@ -4,7 +4,7 @@
 export const TEXTO = `# Fragen zu Datenschutz, Sicherheit und Bedingungen
 ## ATENDEL
 
-**Zuletzt aktualisiert: 18. Dezember 2026**
+**Zuletzt aktualisiert: 24. Dezember 2026**
 
 Kurze Antworten auf die häufigsten Fragen. Sollte etwas unklar bleiben, gilt das jeweilige vollständige Dokument.
 
@@ -144,7 +144,11 @@ Ein kostenloses Konto pro Person. Dieselbe E-Mail-Adresse mit „+etwas“ oder 
 
 **Wie schützt Atendel meine Informationen?**
 
-Sichere Verbindungen (HTTPS), jedes Konto getrennt von den anderen, verschlüsselte App-Berechtigungen, Begrenzungen der Versuche zur Missbrauchsvermeidung und Protokollierung verdächtiger Aktivitäten. Kein System ist zu 100 % unfehlbar, aber wir kümmern uns um jeden Bereich.
+Sichere Verbindungen (HTTPS), jedes Konto getrennt von den anderen, verschlüsselte App-Berechtigungen, verschlüsselt gespeicherte Daten deiner Kunden (ihre WhatsApp-Nachrichten, ihre Kundenkarten und ihre Termine, das Gedächtnis deines Geschäfts und was aus deinen Apps kommt), Begrenzungen der Versuche zur Missbrauchsvermeidung und Protokollierung verdächtiger Aktivitäten. Kein System ist zu 100 % unfehlbar, aber wir kümmern uns um jeden Bereich.
+
+**Kann jemand bei Atendel die Informationen meines Geschäfts sehen?**
+
+Wir sehen sie uns nicht an. Die Daten deiner Kunden werden verschlüsselt gespeichert, und der Schlüssel liegt nicht in der Datenbank: Nur der Server von Atendel verwendet ihn, wenn der Assistent die Daten für seine Arbeit lesen muss. Für den Support sehen wir nur technische Informationen, etwa ob eine App verbunden ist oder wie viele Nachrichten verarbeitet wurden. Muss ein Fall geprüft werden, bitten wir dich, ihn in deinem Panel anzusehen.
 
 **Was passiert bei einem Sicherheitsproblem?**
 

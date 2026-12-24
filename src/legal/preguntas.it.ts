@@ -4,7 +4,7 @@
 export const TEXTO = `# Domande su privacy, sicurezza e condizioni
 ## ATENDEL
 
-**Ultimo aggiornamento: 18 dicembre 2026**
+**Ultimo aggiornamento: 24 dicembre 2026**
 
 Risposte brevi ai dubbi più comuni. Se qualcosa non risulta chiaro, fa fede il documento completo corrispondente.
 
@@ -144,7 +144,11 @@ Un account gratuito per persona. La stessa email con «+qualcosa» o con punti i
 
 **Come protegge Atendel le mie informazioni?**
 
-Connessioni sicure (HTTPS), ogni account separato dagli altri, permessi delle app cifrati, limiti di tentativi per evitare abusi e registrazione delle attività sospette. Nessun sistema è infallibile al 100 %, ma curiamo ogni aspetto.
+Connessioni sicure (HTTPS), ogni account separato dagli altri, permessi delle app cifrati, dati dei tuoi clienti conservati cifrati (i loro messaggi WhatsApp, le loro schede e i loro appuntamenti, la memoria della tua attività e ciò che arriva dalle tue app), limiti di tentativi per evitare abusi e registrazione delle attività sospette. Nessun sistema è infallibile al 100 %, ma curiamo ogni aspetto.
+
+**Qualcuno di Atendel può vedere le informazioni della mia attività?**
+
+Non le consultiamo. I dati dei tuoi clienti sono conservati cifrati e la chiave non si trova nel database: la usa solo il server di Atendel quando l'assistente deve leggerli per lavorare. Per darti assistenza vediamo solo informazioni tecniche, ad esempio se un'app è collegata o quanti messaggi sono stati elaborati. Se bisogna esaminare un caso, ti chiediamo di guardarlo tu nel tuo pannello.
 
 **Che cosa succede se si verifica un problema di sicurezza?**
 

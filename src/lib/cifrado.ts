@@ -1,5 +1,5 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 
 /**
  * CIFRADO DE SECRETOS (solo en el servidor)
@@ -49,6 +49,14 @@ function llave(): Buffer {
     );
   }
   return bytes;
+}
+
+/**
+ * Una llave propia para cada uso, sacada de ATENDEL_LLAVE_CIFRADO con HKDF-SHA256: los datos de los
+ * clientes (`cifrado-datos.ts`) no se cifran con la misma llave que los tokens de las apps.
+ */
+export function llaveDe(uso: string): Buffer {
+  return Buffer.from(hkdfSync("sha256", llave(), "atendel", uso, 32));
 }
 
 /** ¿Está configurada la llave? (para avisar en la interfaz sin lanzar error). */

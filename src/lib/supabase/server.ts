@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { conCifrado } from "../cifrado-datos";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config";
 
 /**
@@ -11,11 +12,12 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config";
  * IMPORTANTE: nunca uses la "service role key" (la clave que se salta
  * RLS) en código que responde a peticiones de usuarios. Esa clave solo
  * se usa en tareas internas de servidor que tú controlas por completo.
+ * Los datos de los clientes se guardan cifrados y se leen descifrados solos (`cifrado-datos.ts`).
  */
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return createServerClient(
+  return conCifrado(createServerClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
     {
@@ -42,5 +44,5 @@ export async function createClient() {
         },
       },
     }
-  );
+  ));
 }

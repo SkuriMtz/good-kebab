@@ -5,7 +5,7 @@
 export const POLITICA_IA = `# Política de Inteligencia Artificial
 ## ATENDEL
 
-**Última actualización: 18 de diciembre de 2026**
+**Última actualización: 24 de diciembre de 2026**
 
 **Versión:** 1.0
 

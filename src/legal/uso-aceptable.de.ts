@@ -4,7 +4,7 @@
 export const TEXTO = `# Richtlinie zur zulässigen Nutzung
 ## ATENDEL
 
-**Zuletzt aktualisiert: 18. Dezember 2026**
+**Zuletzt aktualisiert: 24. Dezember 2026**
 
 ### 1. Zweck
 

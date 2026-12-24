@@ -696,7 +696,8 @@ export const de: Diccionario = {
         titulo: "Mit deiner Erlaubnis",
         texto: "Du bestimmst, was Atendel von allein macht und was es dich vorher fragt. Was deine Regeln nicht abdecken, fragt es immer; bei Geld fragt es standardmäßig.",
       },
-      { titulo: "Verschlüsselt", texto: "Alles wird verschlüsselt übertragen, von deinem Handy oder Computer bis zu unseren Servern." },
+      { titulo: "Verschlüsselt", texto: "Alles wird verschlüsselt übertragen. Und was deine Kunden schreiben (ihre WhatsApp-Nachrichten, ihre Kundenkarten und ihre Termine), das Gedächtnis deines Geschäfts und was aus deinen Apps kommt, wird verschlüsselt gespeichert: Wer die Datenbank öffnet, sieht nur unlesbaren Text." },
+      { titulo: "Niemand bei Atendel liest es", texto: "Für den Support sehen wir nur den Status deines Kontos, etwa ob eine App verbunden ist. Muss ein Fall geprüft werden, bitten wir dich, ihn in deinem Panel anzusehen." },
     ],
   },
 

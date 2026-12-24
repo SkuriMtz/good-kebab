@@ -4,7 +4,7 @@
 export const TEXTO = `# Allgemeine Nutzungsbedingungen
 ## ATENDEL
 
-**Zuletzt aktualisiert: 18. Dezember 2026**
+**Zuletzt aktualisiert: 24. Dezember 2026**
 
 Diese Allgemeinen Nutzungsbedingungen (nachfolgend die «Bedingungen») regeln den Zugang zu, die Registrierung bei, die Nutzung und den Betrieb von Atendel sowie die Rechte und Pflichten, die sowohl dem Verantwortlichen der Plattform als auch den Personen zukommen, die ihre Dienste nutzen.
 

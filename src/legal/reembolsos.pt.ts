@@ -4,7 +4,7 @@
 export const TEXTO = `# Política de Cancelamentos e Reembolsos
 ## ATENDEL
 
-**Última atualização: 18 de dezembro de 2026**
+**Última atualização: 24 de dezembro de 2026**
 
 ### 1. Objetivo e alcance
 

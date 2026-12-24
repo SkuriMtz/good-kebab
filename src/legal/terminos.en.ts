@@ -5,7 +5,7 @@
 export const TERMS = `# Terms and Conditions of Use
 ## ATENDEL
 
-**Last updated: December 18, 2026**
+**Last updated: December 24, 2026**
 
 These Terms and Conditions of Use (hereinafter, the «Terms») govern the access, registration, use and operation of Atendel, as well as the rights and obligations of both the party responsible for the platform and the people who use its services.
 

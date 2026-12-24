@@ -4,7 +4,7 @@
 export const TEXTO = `# Conditions générales d'utilisation
 ## ATENDEL
 
-**Dernière mise à jour : 18 décembre 2026**
+**Dernière mise à jour : 24 décembre 2026**
 
 Les présentes Conditions générales d'utilisation (ci-après, les « Conditions ») régissent l'accès, l'inscription, l'utilisation et le fonctionnement d'Atendel, ainsi que les droits et obligations incombant tant au responsable de la plateforme qu'aux personnes qui utilisent ses services.
 

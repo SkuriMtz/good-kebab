@@ -4,7 +4,7 @@
 export const TEXTO = `# POLÍTICA DE ACESSO A CONTAS E SERVIÇOS DE TERCEIROS
 ## ATENDEL
 
-**Última atualização: 18 de dezembro de 2026**
+**Última atualização: 24 de dezembro de 2026**
 
 ### 1. Objeto e alcance
 

@@ -7,7 +7,7 @@
 export const ACCESO_DATOS = `# POLÍTICA DE ACCESO A CUENTAS Y SERVICIOS DE TERCEROS
 ## ATENDEL
 
-**Última actualización: 18 de diciembre de 2026**
+**Última actualización: 24 de diciembre de 2026**
 
 ### 1. Objeto y alcance
 

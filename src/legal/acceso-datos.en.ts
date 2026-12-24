@@ -4,7 +4,7 @@
 export const TEXTO = `# THIRD-PARTY ACCOUNT AND SERVICE ACCESS POLICY
 ## ATENDEL
 
-**Last updated: December 18, 2026**
+**Last updated: December 24, 2026**
 
 ### 1. Purpose and scope
 

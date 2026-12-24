@@ -5,7 +5,7 @@
 export const PRIVACY_NOTICE = `# COMPREHENSIVE PRIVACY NOTICE
 ## ATENDEL
 
-**Last updated: December 18, 2026**
+**Last updated: December 24, 2026**
 
 ### 1. Identity and address of the data controller
 
@@ -378,6 +378,14 @@ Information sent between users' devices and Atendel's servers uses connections p
 **Protection of credentials**
 
 The permissions and authorization credentials of external apps are stored encrypted with AES-256-GCM.
+
+**Encryption of each business's customer data**
+
+The messages a business's customers send through WhatsApp, their customer records, the summary of each case, their appointments, the business memory and the alerts that arrive from connected apps are stored encrypted with AES-256-GCM, using a key different from the one that protects credentials. That key is not stored in the database: only Atendel's servers use it, at the moment the assistant needs to read the information to do its work. Anyone who looks at the database or a backup copy sees only encrypted text.
+
+**Access by Atendel staff**
+
+Atendel staff do not look at the content of accounts. To provide support and keep the service running, they only review technical information, such as the status of a connection or the number of messages processed. If a specific case needs to be reviewed to solve a problem, the user is asked to review it from their panel.
 
 **Separation of information**
 

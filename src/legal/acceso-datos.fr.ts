@@ -4,7 +4,7 @@
 export const TEXTO = `# POLITIQUE D'ACCÈS AUX COMPTES ET SERVICES TIERS
 ## ATENDEL
 
-**Dernière mise à jour : 18 décembre 2026**
+**Dernière mise à jour : 24 décembre 2026**
 
 ### 1. Objet et champ d'application
 

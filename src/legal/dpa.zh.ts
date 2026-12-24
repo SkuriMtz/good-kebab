@@ -4,7 +4,7 @@
 export const TEXTO = `# 个人数据处理协议
 ## ATENDEL
 
-**最后更新：2026年12月18日**
+**最后更新：2026年12月24日**
 
 *Data Processing Agreement (DPA)*
 

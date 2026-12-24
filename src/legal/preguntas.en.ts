@@ -4,7 +4,7 @@
 export const TEXTO = `# Questions about Privacy, Security and Terms
 ## ATENDEL
 
-**Last updated: December 18, 2026**
+**Last updated: December 24, 2026**
 
 Short answers to the most common questions. If anything is unclear, the corresponding full document governs.
 
@@ -144,7 +144,11 @@ One free account per person. The same email with "+something" or with dots in Gm
 
 **How does Atendel protect my information?**
 
-Secure connections (HTTPS), each account separated from the others, encrypted app permissions, attempt limits to prevent abuse and logging of suspicious activity. No system is 100% infallible, but we take care of every part.
+Secure connections (HTTPS), each account separated from the others, encrypted app permissions, your clients' data stored encrypted (their WhatsApp messages, their records and their appointments, your business memory and what arrives from your apps), attempt limits to prevent abuse and logging of suspicious activity. No system is 100% infallible, but we take care of every part.
+
+**Can anyone at Atendel see my business's information?**
+
+We don't look at it. Your clients' data is stored encrypted and the key is not in the database: only Atendel's server uses it when the assistant needs to read the data to do its work. To support you we only see technical information, such as whether an app is connected or how many messages were processed. If a case needs to be checked, we ask you to look at it in your panel.
 
 **What happens if there is a security problem?**
 

@@ -4,7 +4,7 @@
 export const TEXTO = `# Acordo de Nível de Serviço
 ## ATENDEL
 
-**Última atualização: 18 de dezembro de 2026**
+**Última atualização: 24 de dezembro de 2026**
 
 *Service Level Agreement (SLA)*
 

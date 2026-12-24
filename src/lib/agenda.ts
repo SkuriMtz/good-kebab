@@ -91,11 +91,14 @@ export async function cargarAgenda(admin: SupabaseClient, dueno: string, o: { zo
     const mx = numero ? /^52(?:1)?(\d{10})$/.exec(numero) : null;
     const numeros = mx ? [`52${mx[1]}`, `521${mx[1]}`] : numero ? [numero] : [];
     const consulta = admin.from("citas_whatsapp").select(COLUMNAS).eq("owner_id", dueno);
-    const { data, error } = await (numeros.length ? consulta.in("telefono", numeros) : consulta.eq("nombre", o.de.slice(0, 120)))
+    // El nombre se guarda cifrado (cifrado-datos.ts): no se busca en la base, se filtra ya descifrado
+    const nombre = o.de.slice(0, 120);
+    const { data, error } = await (numeros.length ? consulta.in("telefono", numeros) : consulta)
       .order("inicio", { ascending: false })
-      .limit(50);
+      .limit(numeros.length ? 50 : 1000);
     if (error) return fallo(error);
-    return { hoy, dia: hoy, semana: [], citas: ((data ?? []) as Fila[]).map(citaAgenda) };
+    const filas = ((data ?? []) as Fila[]).filter((f) => numeros.length || f.nombre === nombre).slice(0, 50);
+    return { hoy, dia: hoy, semana: [], citas: filas.map(citaAgenda) };
   }
 
   let dia = o.dia && DIA.test(o.dia) ? o.dia : null;

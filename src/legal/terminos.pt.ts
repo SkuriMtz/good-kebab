@@ -4,7 +4,7 @@
 export const TEXTO = `# Termos e Condições de Uso
 ## ATENDEL
 
-**Última atualização: 18 de dezembro de 2026**
+**Última atualização: 24 de dezembro de 2026**
 
 Estes Termos e Condições de Uso (doravante, os «Termos») regulam o acesso, o cadastro, a utilização e o funcionamento da Atendel, bem como os direitos e obrigações que cabem tanto ao responsável pela plataforma quanto às pessoas que utilizam seus serviços.
 

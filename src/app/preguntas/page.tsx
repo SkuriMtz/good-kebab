@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return metadatosDe(idioma, t(idioma).meta.preguntas);
 }
 
-const ICONOS_GARANTIA: NombreIcono[] = ["candado", "mano", "escudo"];
+const ICONOS_GARANTIA: NombreIcono[] = ["candado", "mano", "escudo", "persona"];
 
 /**
  * /preguntas: dos columnas como la documentación de GitHub. A la izquierda,

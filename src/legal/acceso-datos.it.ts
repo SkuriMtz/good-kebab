@@ -4,7 +4,7 @@
 export const TEXTO = `# INFORMATIVA SULL'ACCESSO AD ACCOUNT E SERVIZI DI TERZI
 ## ATENDEL
 
-**Ultimo aggiornamento: 18 dicembre 2026**
+**Ultimo aggiornamento: 24 dicembre 2026**
 
 ### 1. Oggetto e ambito di applicazione
 

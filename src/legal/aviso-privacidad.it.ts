@@ -4,7 +4,7 @@
 export const TEXTO = `# INFORMATIVA SULLA PRIVACY INTEGRALE
 ## ATENDEL
 
-**Ultimo aggiornamento: 18 dicembre 2026**
+**Ultimo aggiornamento: 24 dicembre 2026**
 
 ### 1. Identità e sede del titolare del trattamento
 
@@ -377,6 +377,14 @@ Le informazioni trasmesse tra i dispositivi degli utenti e i server di Atendel u
 **Protezione delle credenziali**
 
 I permessi e le credenziali di autorizzazione delle applicazioni esterne sono conservati in forma cifrata mediante AES-256-GCM.
+
+**Cifratura dei dati dei clienti di ogni attività**
+
+I messaggi che i clienti di un'attività inviano tramite WhatsApp, le loro schede, il riepilogo di ogni caso, i loro appuntamenti, la memoria dell'attività e gli avvisi che arrivano dalle applicazioni collegate sono conservati in forma cifrata mediante AES-256-GCM, con una chiave diversa da quella che protegge le credenziali. Tale chiave non è conservata nel database: la usano solo i server di Atendel, nel momento in cui l'assistente deve leggere le informazioni per lavorare. Chi consulta il database o una copia di backup vede solo testo cifrato.
+
+**Accesso del personale di Atendel**
+
+Il personale di Atendel non consulta il contenuto degli account. Per l'assistenza e il funzionamento del servizio esamina solo informazioni tecniche, come lo stato di una connessione o il numero di messaggi elaborati. Se per risolvere un problema è necessario esaminare un caso specifico, si chiede all'utente di esaminarlo dal proprio pannello.
 
 **Separazione delle informazioni**
 

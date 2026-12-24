@@ -4,7 +4,7 @@
 export const TEXTO = `# Politica di Uso Accettabile
 ## ATENDEL
 
-**Ultimo aggiornamento: 18 dicembre 2026**
+**Ultimo aggiornamento: 24 dicembre 2026**
 
 ### 1. Finalità
 

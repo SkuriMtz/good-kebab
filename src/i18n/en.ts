@@ -696,7 +696,8 @@ export const en: Diccionario = {
         titulo: "With your permission",
         texto: "You decide what Atendel does on its own and what it asks you first. Anything your Rules don't cover, it always asks; anything involving money, it asks by default.",
       },
-      { titulo: "Encrypted", texto: "Everything travels encrypted, from your phone or computer to our servers." },
+      { titulo: "Encrypted", texto: "Everything travels encrypted. And what your clients write (their WhatsApp messages, their records and their appointments), your business memory and what arrives from your apps is stored encrypted: anyone who opens the database sees only scrambled text." },
+      { titulo: "No one at Atendel reads it", texto: "To support you we only see the status of your account, such as whether an app is connected. If a case needs to be checked, we ask you to look at it in your panel." },
     ],
   },
 

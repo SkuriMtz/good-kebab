@@ -4,7 +4,7 @@
 export const TEXTO = `# Richtlinie zu Kündigungen und Rückerstattungen
 ## ATENDEL
 
-**Zuletzt aktualisiert: 18. Dezember 2026**
+**Zuletzt aktualisiert: 24. Dezember 2026**
 
 ### 1. Ziel und Anwendungsbereich
 

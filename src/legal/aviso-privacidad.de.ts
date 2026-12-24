@@ -4,7 +4,7 @@
 export const TEXTO = `# AUSFÜHRLICHE DATENSCHUTZERKLÄRUNG (AVISO DE PRIVACIDAD INTEGRAL)
 ## ATENDEL
 
-**Zuletzt aktualisiert: 18. Dezember 2026**
+**Zuletzt aktualisiert: 24. Dezember 2026**
 
 ### 1. Identität und Anschrift des Verantwortlichen
 
@@ -377,6 +377,14 @@ Die zwischen den Geräten der Nutzer und den Servern von Atendel übertragenen I
 **Schutz von Zugangsdaten**
 
 Die Berechtigungen und Autorisierungsdaten externer Anwendungen werden mit AES-256-GCM verschlüsselt gespeichert.
+
+**Verschlüsselung der Kundendaten jedes Unternehmens**
+
+Die Nachrichten, die die Kundinnen und Kunden eines Unternehmens per WhatsApp senden, ihre Kundenkarten, die Zusammenfassung jedes Falls, ihre Termine, das Gedächtnis des Unternehmens und die Hinweise aus verbundenen Anwendungen werden mit AES-256-GCM verschlüsselt gespeichert, mit einem anderen Schlüssel als dem, der die Zugangsdaten schützt. Dieser Schlüssel wird nicht in der Datenbank gespeichert: Nur die Server von Atendel verwenden ihn, in dem Moment, in dem der Assistent die Informationen für seine Arbeit lesen muss. Wer die Datenbank oder eine Sicherungskopie einsieht, sieht nur verschlüsselten Text.
+
+**Zugriff durch das Personal von Atendel**
+
+Das Personal von Atendel sieht sich den Inhalt der Konten nicht an. Für Support und Betrieb prüft es nur technische Informationen, etwa den Status einer Verbindung oder die Anzahl verarbeiteter Nachrichten. Muss zur Lösung eines Problems ein bestimmter Fall geprüft werden, wird die nutzende Person gebeten, ihn in ihrem eigenen Panel zu prüfen.
 
 **Trennung von Informationen**
 

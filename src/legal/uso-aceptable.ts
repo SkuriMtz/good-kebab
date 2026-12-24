@@ -5,7 +5,7 @@
 export const USO_ACEPTABLE = `# Política de Uso Aceptable
 ## ATENDEL
 
-**Última actualización: 18 de diciembre de 2026**
+**Última actualización: 24 de diciembre de 2026**
 
 ### 1. Propósito
 

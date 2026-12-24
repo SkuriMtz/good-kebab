@@ -4,7 +4,7 @@
 export const TEXTO = `# Richtlinie zu künstlicher Intelligenz
 ## ATENDEL
 
-**Zuletzt aktualisiert: 18. Dezember 2026**
+**Zuletzt aktualisiert: 24. Dezember 2026**
 
 **Version:** 1.0
 
