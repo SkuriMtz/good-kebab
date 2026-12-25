@@ -33,6 +33,24 @@ const NOMBRE: Record<TipoRegla, string> = { precio: "Precio", politica: "Políti
 
 const formatoDia = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "America/Mexico_City" });
 
+/** La memoria se guarda cifrada: se lee, agrega y borra por el servidor (/api/negocio/memoria), nunca directo. */
+const API_MEMORIA = "/api/negocio/memoria";
+
+async function pedirMemoria<R>(metodo: "GET" | "POST" | "DELETE", o: { id?: string; texto?: string } = {}): Promise<{ ok: true; datos: R } | { ok: false; error: string; status: number }> {
+  try {
+    const r = await fetch(o.id ? `${API_MEMORIA}?id=${encodeURIComponent(o.id)}` : API_MEMORIA, {
+      method: metodo,
+      headers: metodo === "POST" ? { "Content-Type": "application/json" } : undefined,
+      body: metodo === "POST" ? JSON.stringify({ texto: o.texto }) : undefined,
+      cache: "no-store",
+    });
+    const j = (await r.json().catch(() => ({}))) as R & { error?: string };
+    return r.ok ? { ok: true, datos: j } : { ok: false, error: j.error ?? "", status: r.status };
+  } catch {
+    return { ok: false, error: "", status: 0 };
+  }
+}
+
 /** Leer, agregar, cambiar y borrar: en Supabase (cuenta real) o en memoria (demostración). */
 function useLista<T extends { id: string }>(tabla: "reglas" | "procesos" | "memoria", columnas: string, orden: { col: string; asc: boolean }, demo: T[]) {
   const fuente = useFuenteNegocio();
@@ -42,6 +60,16 @@ function useLista<T extends { id: string }>(tabla: "reglas" | "procesos" | "memo
   useEffect(() => {
     if (fuente.demo) return;
     let vivo = true;
+    if (tabla === "memoria") {
+      void pedirMemoria<{ lista: T[] }>("GET").then((r) => {
+        if (!vivo) return;
+        if (!r.ok) setError("No se pudo leer. Recarga la página.");
+        setLista(r.ok ? r.datos.lista : []);
+      });
+      return () => {
+        vivo = false;
+      };
+    }
     createClient()
       .from(tabla)
       .select(columnas)
@@ -61,6 +89,15 @@ function useLista<T extends { id: string }>(tabla: "reglas" | "procesos" | "memo
     setError(null);
     if (fuente.demo) {
       setLista((l) => [{ ...(fila as T), id: `d${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }, ...(l ?? [])]);
+      return true;
+    }
+    if (tabla === "memoria") {
+      const r = await pedirMemoria<{ recuerdo: T }>("POST", { texto: String((fila as { texto?: unknown }).texto ?? "") });
+      if (!r.ok) {
+        setError(r.error || "No se pudo guardar. Intenta de nuevo.");
+        return false;
+      }
+      setLista((l) => [r.datos.recuerdo, ...(l ?? [])]);
       return true;
     }
     const { data, error: e } = await createClient()
@@ -90,8 +127,8 @@ function useLista<T extends { id: string }>(tabla: "reglas" | "procesos" | "memo
     const antes = lista;
     setLista((l) => (l ?? []).filter((x) => x.id !== id));
     if (fuente.demo) return;
-    const { error: e } = await createClient().from(tabla).delete().eq("id", id);
-    if (e) {
+    const fallo = tabla === "memoria" ? !(await pedirMemoria("DELETE", { id })).ok : !!(await createClient().from(tabla).delete().eq("id", id)).error;
+    if (fallo) {
       setLista(antes);
       setError("No se pudo borrar.");
     }
