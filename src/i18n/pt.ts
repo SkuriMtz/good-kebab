@@ -696,7 +696,7 @@ export const pt: Diccionario = {
         titulo: "Com a sua permissão",
         texto: "Você decide o que o Atendel faz sozinho e o que ele pergunta antes. O que as suas Regras não cobrem, ele sempre pergunta; o que envolve dinheiro, por padrão, também.",
       },
-      { titulo: "Criptografado", texto: "Tudo viaja criptografado. E o que seus clientes escrevem (as mensagens de WhatsApp, as fichas e os agendamentos), a memória do seu negócio e o que chega dos seus apps fica armazenado criptografado: quem abrir o banco de dados vê apenas texto embaralhado." },
+      { titulo: "Criptografado", texto: "Tudo viaja criptografado. E os dados dos seus clientes (as mensagens de WhatsApp, as fichas e os agendamentos), suas conversas com a Atendel, os e-mails que ela resume para você, o que ela deixa para sua aprovação, a memória do seu negócio e o que chega dos seus apps ficam armazenados criptografados: quem abrir o banco de dados vê apenas texto embaralhado." },
       { titulo: "Ninguém da Atendel lê", texto: "Para dar suporte vemos apenas o status da sua conta, como se um app está conectado. Se for preciso revisar um caso, pedimos que você o veja no seu painel." },
     ],
   },

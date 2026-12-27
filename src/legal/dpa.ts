@@ -5,7 +5,7 @@
 export const DPA = `# Acuerdo de Tratamiento de Datos Personales
 ## ATENDEL
 
-**Última actualización: 24 de diciembre de 2026**
+**Última actualización: 27 de diciembre de 2026**
 
 *Data Processing Agreement (DPA)*
 

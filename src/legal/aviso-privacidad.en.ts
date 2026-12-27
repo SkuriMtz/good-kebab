@@ -5,7 +5,7 @@
 export const PRIVACY_NOTICE = `# COMPREHENSIVE PRIVACY NOTICE
 ## ATENDEL
 
-**Last updated: December 24, 2026**
+**Last updated: December 27, 2026**
 
 ### 1. Identity and address of the data controller
 
@@ -381,7 +381,7 @@ The permissions and authorization credentials of external apps are stored encryp
 
 **Encryption of each business's customer data**
 
-The messages a business's customers send through WhatsApp, their customer records, the summary of each case, their appointments, the business memory and the alerts that arrive from connected apps are stored encrypted with AES-256-GCM, using a key different from the one that protects credentials. That key is not stored in the database: only Atendel's servers use it, at the moment the assistant needs to read the information to do its work. Anyone who looks at the database or a backup copy sees only encrypted text.
+The messages a business's customers send through WhatsApp, their customer records, the summary of each case and their appointments; the user's conversations with the assistant and their titles; email summaries; the actions the assistant leaves for approval or carries out and the results of its tasks; the business memory; the alerts that arrive from connected apps; and the notices and work the assistant prepares are stored encrypted with AES-256-GCM, using a key different from the one that protects credentials. That key is not stored in the database: only Atendel's servers use it, at the moment the assistant needs to read the information to do its work. Anyone who looks at the database or a backup copy sees only encrypted text. To be able to find information, phone numbers, the email addresses the user marks as personal or business, dates and statuses (for example, whether an action is waiting for approval or an email is waiting for a reply) are stored unencrypted. What the user sets up about their business (profile, rules, processes, routines with their latest result, team contacts and documents) does not carry this additional encryption.
 
 **Access by Atendel staff**
 

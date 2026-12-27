@@ -24,7 +24,7 @@ export const PASOS = [
 export const GARANTIAS = [
   ["Solo tu cuenta", "Tus clientes, tus citas y tus números solo los ve tu negocio. Lo controla la base de datos, no una promesa."],
   ["Con tu permiso", "Tú decides qué hace Atendel de forma automática y qué requiere tu aprobación. Lo que tus Reglas no cubren siempre requiere tu aprobación; lo de dinero también, salvo que tú lo actives."],
-  ["Cifrado", "Todo viaja cifrado. Y lo que escriben tus clientes (sus mensajes de WhatsApp, sus fichas y sus citas), la memoria de tu negocio y lo que llega de tus apps se guarda cifrado: quien abra la base de datos solo ve texto revuelto."],
+  ["Cifrado", "Todo viaja cifrado. Y se guarda cifrado lo de tus clientes (sus mensajes de WhatsApp, sus fichas y sus citas), tus pláticas con Atendel, los correos que te resume, lo que deja por aprobar, la memoria de tu negocio y lo que llega de tus apps: quien abra la base de datos solo ve texto revuelto."],
   ["Nadie de Atendel lo lee", "Para darte soporte solo vemos el estado de tu cuenta, como si una app está conectada. Si hace falta revisar un caso, te pedimos que lo veas tú en tu panel."],
 ];
 

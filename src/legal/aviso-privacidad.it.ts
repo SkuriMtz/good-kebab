@@ -4,7 +4,7 @@
 export const TEXTO = `# INFORMATIVA SULLA PRIVACY INTEGRALE
 ## ATENDEL
 
-**Ultimo aggiornamento: 24 dicembre 2026**
+**Ultimo aggiornamento: 27 dicembre 2026**
 
 ### 1. Identità e sede del titolare del trattamento
 
@@ -380,7 +380,7 @@ I permessi e le credenziali di autorizzazione delle applicazioni esterne sono co
 
 **Cifratura dei dati dei clienti di ogni attività**
 
-I messaggi che i clienti di un'attività inviano tramite WhatsApp, le loro schede, il riepilogo di ogni caso, i loro appuntamenti, la memoria dell'attività e gli avvisi che arrivano dalle applicazioni collegate sono conservati in forma cifrata mediante AES-256-GCM, con una chiave diversa da quella che protegge le credenziali. Tale chiave non è conservata nel database: la usano solo i server di Atendel, nel momento in cui l'assistente deve leggere le informazioni per lavorare. Chi consulta il database o una copia di backup vede solo testo cifrato.
+I messaggi che i clienti di un'attività inviano tramite WhatsApp, le loro schede, il riepilogo di ogni caso e i loro appuntamenti; le conversazioni dell'utente con l'assistente e i loro titoli; i riepiloghi delle email; le azioni che l'assistente lascia da approvare o esegue e i risultati dei suoi incarichi; la memoria dell'attività; gli avvisi che arrivano dalle applicazioni collegate; e gli avvisi e i lavori preparati dall'assistente sono conservati in forma cifrata mediante AES-256-GCM, con una chiave diversa da quella che protegge le credenziali. Tale chiave non è conservata nel database: la usano solo i server di Atendel, nel momento in cui l'assistente deve leggere le informazioni per lavorare. Chi consulta il database o una copia di backup vede solo testo cifrato. Per poter ritrovare le informazioni, i numeri di telefono, gli indirizzi email che l'utente contrassegna come personali o dell'attività, le date e gli stati (ad esempio se un'azione attende approvazione o se un'email attende risposta) sono conservati non cifrati. Ciò che l'utente configura della propria attività (profilo, regole, processi, routine con l'ultimo risultato, contatti del team e documenti) non ha questa cifratura aggiuntiva.
 
 **Accesso del personale di Atendel**
 

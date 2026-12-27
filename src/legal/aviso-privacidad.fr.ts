@@ -4,7 +4,7 @@
 export const TEXTO = `# AVIS DE CONFIDENTIALITÉ INTÉGRAL
 ## ATENDEL
 
-**Dernière mise à jour : 24 décembre 2026**
+**Dernière mise à jour : 27 décembre 2026**
 
 ### 1. Identité et domicile du responsable du traitement
 
@@ -380,7 +380,7 @@ Les autorisations et identifiants d'autorisation des applications externes sont 
 
 **Chiffrement des données des clients de chaque entreprise**
 
-Les messages que les clients d'une entreprise envoient par WhatsApp, leurs fiches, le résumé de chaque dossier, leurs rendez-vous, la mémoire de l'entreprise et les alertes provenant des applications connectées sont stockés chiffrés au moyen d'AES-256-GCM, avec une clé différente de celle qui protège les identifiants. Cette clé n'est pas conservée dans la base de données : seuls les serveurs d'Atendel l'utilisent, au moment où l'assistant doit lire ces informations pour travailler. Toute personne qui consulte la base de données ou une copie de sauvegarde ne voit que du texte chiffré.
+Les messages que les clients d'une entreprise envoient par WhatsApp, leurs fiches, le résumé de chaque dossier et leurs rendez-vous ; les conversations de l'utilisateur avec l'assistant et leurs titres ; les résumés d'e-mails ; les actions que l'assistant soumet à approbation ou réalise et les résultats de ses tâches ; la mémoire de l'entreprise ; les alertes provenant des applications connectées ; ainsi que les avis et travaux préparés par l'assistant sont stockés chiffrés au moyen d'AES-256-GCM, avec une clé différente de celle qui protège les identifiants. Cette clé n'est pas conservée dans la base de données : seuls les serveurs d'Atendel l'utilisent, au moment où l'assistant doit lire ces informations pour travailler. Toute personne qui consulte la base de données ou une copie de sauvegarde ne voit que du texte chiffré. Pour pouvoir retrouver les informations, les numéros de téléphone, les adresses e-mail que l'utilisateur marque comme personnelles ou professionnelles, les dates et les états (par exemple si une action attend une approbation ou si un e-mail attend une réponse) sont conservés non chiffrés. Ce que l'utilisateur configure pour son entreprise (profil, règles, processus, routines avec leur dernier résultat, contacts de son équipe et documents) ne bénéficie pas de ce chiffrement supplémentaire.
 
 **Accès du personnel d'Atendel**
 

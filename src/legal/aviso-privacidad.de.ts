@@ -4,7 +4,7 @@
 export const TEXTO = `# AUSFÜHRLICHE DATENSCHUTZERKLÄRUNG (AVISO DE PRIVACIDAD INTEGRAL)
 ## ATENDEL
 
-**Zuletzt aktualisiert: 24. Dezember 2026**
+**Zuletzt aktualisiert: 27. Dezember 2026**
 
 ### 1. Identität und Anschrift des Verantwortlichen
 
@@ -380,7 +380,7 @@ Die Berechtigungen und Autorisierungsdaten externer Anwendungen werden mit AES-2
 
 **Verschlüsselung der Kundendaten jedes Unternehmens**
 
-Die Nachrichten, die die Kundinnen und Kunden eines Unternehmens per WhatsApp senden, ihre Kundenkarten, die Zusammenfassung jedes Falls, ihre Termine, das Gedächtnis des Unternehmens und die Hinweise aus verbundenen Anwendungen werden mit AES-256-GCM verschlüsselt gespeichert, mit einem anderen Schlüssel als dem, der die Zugangsdaten schützt. Dieser Schlüssel wird nicht in der Datenbank gespeichert: Nur die Server von Atendel verwenden ihn, in dem Moment, in dem der Assistent die Informationen für seine Arbeit lesen muss. Wer die Datenbank oder eine Sicherungskopie einsieht, sieht nur verschlüsselten Text.
+Die Nachrichten, die die Kundinnen und Kunden eines Unternehmens per WhatsApp senden, ihre Kundenkarten, die Zusammenfassung jedes Falls und ihre Termine; die Gespräche der nutzenden Person mit dem Assistenten und deren Titel; die Zusammenfassungen von E-Mails; die Aktionen, die der Assistent zur Freigabe vorlegt oder ausführt, und die Ergebnisse seiner Aufträge; das Gedächtnis des Unternehmens; die Hinweise aus verbundenen Anwendungen sowie die Benachrichtigungen und Arbeiten, die der Assistent vorbereitet, werden mit AES-256-GCM verschlüsselt gespeichert, mit einem anderen Schlüssel als dem, der die Zugangsdaten schützt. Dieser Schlüssel wird nicht in der Datenbank gespeichert: Nur die Server von Atendel verwenden ihn, in dem Moment, in dem der Assistent die Informationen für seine Arbeit lesen muss. Wer die Datenbank oder eine Sicherungskopie einsieht, sieht nur verschlüsselten Text. Damit Informationen auffindbar sind, werden Telefonnummern, E-Mail-Adressen, die die nutzende Person als privat oder geschäftlich markiert, Datumsangaben und Status (etwa ob eine Aktion auf Freigabe wartet oder eine E-Mail auf Antwort) unverschlüsselt gespeichert. Was die nutzende Person zu ihrem Unternehmen einrichtet (Profil, Regeln, Abläufe, Routinen mit ihrem letzten Ergebnis, Teamkontakte und Dokumente), erhält diese zusätzliche Verschlüsselung nicht.
 
 **Zugriff durch das Personal von Atendel**
 

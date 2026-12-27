@@ -4,7 +4,7 @@
 export const TEXTO = `# AVISO DE PRIVACIDADE INTEGRAL
 ## ATENDEL
 
-**Última atualização: 24 de dezembro de 2026**
+**Última atualização: 27 de dezembro de 2026**
 
 ### 1. Identidade e domicílio do responsável
 
@@ -380,7 +380,7 @@ As permissões e credenciais de autorização de aplicativos externos são armaz
 
 **Criptografia dos dados dos clientes de cada negócio**
 
-As mensagens que os clientes de um negócio enviam pelo WhatsApp, suas fichas, o resumo de cada caso, seus agendamentos, a memória do negócio e os avisos que chegam dos aplicativos conectados são armazenados criptografados com AES-256-GCM, com uma chave diferente da que protege as credenciais. Essa chave não fica armazenada no banco de dados: somente os servidores da Atendel a utilizam, no momento em que o assistente precisa ler as informações para trabalhar. Quem consultar o banco de dados ou uma cópia de segurança vê apenas texto criptografado.
+As mensagens que os clientes de um negócio enviam pelo WhatsApp, suas fichas, o resumo de cada caso e seus agendamentos; as conversas do usuário com o assistente e seus títulos; os resumos de e-mails; as ações que o assistente deixa para aprovação ou realiza e os resultados de suas tarefas; a memória do negócio; os avisos que chegam dos aplicativos conectados; e os avisos e trabalhos que o assistente prepara são armazenados criptografados com AES-256-GCM, com uma chave diferente da que protege as credenciais. Essa chave não fica armazenada no banco de dados: somente os servidores da Atendel a utilizam, no momento em que o assistente precisa ler as informações para trabalhar. Quem consultar o banco de dados ou uma cópia de segurança vê apenas texto criptografado. Para que as informações possam ser encontradas, os números de telefone, os endereços de e-mail que o usuário marca como pessoais ou do negócio, as datas e os status (por exemplo, se uma ação aguarda aprovação ou se um e-mail aguarda resposta) são armazenados sem criptografia. O que o usuário configura do seu negócio (perfil, regras, processos, rotinas com o último resultado, contatos da equipe e documentos) não tem essa criptografia adicional.
 
 **Acesso da equipe da Atendel**
 

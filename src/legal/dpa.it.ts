@@ -4,7 +4,7 @@
 export const TEXTO = `# Accordo sul Trattamento dei Dati Personali
 ## ATENDEL
 
-**Ultimo aggiornamento: 24 dicembre 2026**
+**Ultimo aggiornamento: 27 dicembre 2026**
 
 *Data Processing Agreement (DPA)*
 

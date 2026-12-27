@@ -6,7 +6,7 @@
 export const AVISO_PRIVACIDAD = `# AVISO DE PRIVACIDAD INTEGRAL
 ## ATENDEL
 
-**Última actualización: 24 de diciembre de 2026**
+**Última actualización: 27 de diciembre de 2026**
 
 ### 1. Identidad y domicilio del responsable
 
@@ -382,7 +382,7 @@ Los permisos y credenciales de autorización de aplicaciones externas se almacen
 
 **Cifrado de los datos de los clientes de cada negocio**
 
-Los mensajes que los clientes del negocio envían por WhatsApp, sus fichas, el resumen de cada caso, sus citas, la memoria del negocio y los avisos que llegan de las aplicaciones conectadas se almacenan cifrados mediante AES-256-GCM, con una llave distinta de la que protege las credenciales. Esa llave no se guarda en la base de datos: solo la usan los servidores de Atendel, en el momento en que el asistente necesita leer la información para trabajar. Quien consulte la base de datos o una copia de respaldo solo ve texto cifrado.
+Los mensajes que los clientes del negocio envían por WhatsApp, sus fichas, el resumen de cada caso y sus citas; las conversaciones del usuario con el asistente y sus títulos; los resúmenes de correos; las acciones que el asistente deja por aprobar o realiza y los resultados de sus encargos; la memoria del negocio; los avisos que llegan de las aplicaciones conectadas, y los avisos y trabajos que prepara el asistente se almacenan cifrados mediante AES-256-GCM, con una llave distinta de la que protege las credenciales. Esa llave no se guarda en la base de datos: solo la usan los servidores de Atendel, en el momento en que el asistente necesita leer la información para trabajar. Quien consulte la base de datos o una copia de respaldo solo ve texto cifrado. Para poder encontrar la información se guardan sin cifrar los números de teléfono, las direcciones de correo que el usuario marca como personales o del negocio, las fechas y los estados (por ejemplo, si una acción espera aprobación o si un correo espera respuesta). Lo que el usuario configura de su negocio (perfil, reglas, procesos, rutinas con su último resultado, contactos de su equipo y documentos) no lleva este cifrado adicional.
 
 **Acceso del personal de Atendel**
 

@@ -4,7 +4,7 @@
 export const TEXTO = `# Perguntas sobre privacidade, segurança e condições
 ## ATENDEL
 
-**Última atualização: 24 de dezembro de 2026**
+**Última atualização: 27 de dezembro de 2026**
 
 Respostas curtas para as dúvidas mais comuns. Se algo não ficar claro, vale o documento completo correspondente.
 
@@ -144,11 +144,11 @@ Uma conta gratuita por pessoa. O mesmo e-mail com «+algo» ou com pontos no Gma
 
 **Como o Atendel protege minhas informações?**
 
-Conexões seguras (HTTPS), cada conta separada das demais, permissões de apps criptografadas, dados dos seus clientes armazenados criptografados (as mensagens de WhatsApp, as fichas e os agendamentos, a memória do seu negócio e o que chega dos seus apps), limites de tentativas para evitar abusos e registro de atividade suspeita. Nenhum sistema é 100 % infalível, mas cuidamos de cada parte.
+Conexões seguras (HTTPS), cada conta separada das demais, permissões de apps criptografadas, dados dos seus clientes e suas conversas com a Atendel armazenados criptografados (as mensagens de WhatsApp, as fichas e os agendamentos, suas conversas, os e-mails que ela resume para você, o que ela deixa para sua aprovação, a memória do seu negócio e o que chega dos seus apps), limites de tentativas para evitar abusos e registro de atividade suspeita. Nenhum sistema é 100 % infalível, mas cuidamos de cada parte.
 
 **Alguém da Atendel pode ver as informações do meu negócio?**
 
-Nós não as consultamos. Os dados dos seus clientes ficam armazenados criptografados e a chave não está no banco de dados: somente o servidor da Atendel a usa quando o assistente precisa lê-los para trabalhar. Para dar suporte vemos apenas informações técnicas, como se um app está conectado ou quantas mensagens foram processadas. Se for preciso revisar um caso, pedimos que você o veja no seu painel.
+Nós não as consultamos. Os dados dos seus clientes e suas conversas com a Atendel ficam armazenados criptografados e a chave não está no banco de dados: somente o servidor da Atendel a usa quando o assistente precisa lê-los para trabalhar. Para dar suporte vemos apenas informações técnicas, como se um app está conectado ou quantas mensagens foram processadas. Se for preciso revisar um caso, pedimos que você o veja no seu painel.
 
 **O que acontece se houver um problema de segurança?**
 

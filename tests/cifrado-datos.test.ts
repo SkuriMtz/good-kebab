@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { COLUMNAS_CIFRADAS, ILEGIBLE, cifrarDato, conCifrado, descifrarDato, esColumnaJson, esDatoCifrado, esperaRespuesta, idDelPase } from "../src/lib/cifrado-datos";
+import { COLUMNAS_CIFRADAS, ILEGIBLE, cifrarDato, conCifrado, descifrarDato, esDatoCifrado, esperaRespuesta, formaJson, idDelPase } from "../src/lib/cifrado-datos";
 import { cifrarLoViejo, filtroSinCifrar } from "../src/lib/cifrar-viejo";
 import { AUDIO_SIN_TEXTO } from "../src/lib/whatsapp/notas-de-voz";
 
@@ -72,7 +72,7 @@ describe("cifrado de los datos de los clientes", () => {
   it("cabe en lo que acepta la base (migración 0062: 6 veces el largo + 64)", () => {
     for (const [tabla, columnas] of Object.entries(COLUMNAS_CIFRADAS)) {
       for (const [columna, limite] of Object.entries(columnas)) {
-        if (!Number.isFinite(limite) || esColumnaJson(tabla, columna)) continue;
+        if (!Number.isFinite(limite) || formaJson(tabla, columna)) continue;
         const peor = "😀".repeat(limite);
         expect(String(cifrarDato(tabla, columna, ANA, peor)).length).toBeLessThanOrEqual(6 * limite + 64);
       }
@@ -160,7 +160,46 @@ describe("cifrado de los datos de los clientes", () => {
     const cambios = pedidos.filter((p) => p.metodo === "PATCH");
     expect(cambios).toHaveLength(2);
     for (const c of cambios) expect(esDatoCifrado((c.cuerpo as Record<string, unknown>).contenido)).toBe(true);
-    expect(filtroSinCifrar("acciones")).toContain('args->>_c.is.null,args->>_c.not.like."d2.*"');
+    expect(filtroSinCifrar("acciones")).toContain('and(args->>_c.is.null,args.neq."{}")');
+    expect(filtroSinCifrar("trabajos")).toContain("partes->0->>_c.is.null");
+  });
+
+  it("al cifrar lo viejo, lo que no se pudo leer no se guarda encima (se perdería)", async () => {
+    const deOtro = cifrarDato("acciones", "resumen", BETO, "Texto de Beto");
+    const { cliente, pedidos } = clienteReal((p) => (p.metodo === "GET" && p.url.pathname.endsWith("/acciones") ? [{ id: "00000001-0000-4000-8000-000000000000", owner_id: ANA, args: {}, resumen: deOtro, motivo: "Es un cobro", resultado: null }] : []));
+    const r = await cifrarLoViejo(cliente as never);
+    expect(r.cifradas.acciones).toBe(1);
+    const cambio = pedidos.find((p) => p.metodo === "PATCH")!.cuerpo as Record<string, unknown>;
+    expect(Object.keys(cambio)).toEqual(["motivo"]);
+  });
+
+  it("las tablas sin id (correos vistos) se cambian por su llave completa", async () => {
+    const { cliente, pedidos } = clienteReal((p) => (p.metodo === "GET" && p.url.pathname.endsWith("/correos_vistos") ? [{ mensaje_id: "m1", proveedor: "google", owner_id: ANA, de: "Ana <ana@ejemplo.com>", asunto: "Mi cita" }] : []));
+    const r = await cifrarLoViejo(cliente as never);
+    expect(r.cifradas.correos_vistos).toBe(1);
+    const cambio = pedidos.find((p) => p.metodo === "PATCH")!;
+    expect(Object.fromEntries(["owner_id", "proveedor", "mensaje_id"].map((k) => [k, cambio.url.searchParams.get(k)]))).toEqual({ owner_id: `eq.${ANA}`, proveedor: "eq.google", mensaje_id: "eq.m1" });
+    expect(JSON.stringify(cambio.cuerpo)).not.toContain("ana@ejemplo.com");
+  });
+
+  it("el formato anterior, sin dueño, ya no se lee", () => {
+    const c = String(cifrarDato("mensajes", "contenido", ANA, "Hola"));
+    const viejo = c.replace(/^d2/, "d1");
+    expect(esDatoCifrado(viejo)).toBe(false);
+    expect(descifrarDato("mensajes", "contenido", BETO, viejo)).toBe(viejo);
+  });
+
+  it("las listas (pasos de un trabajo, a quién va un envío) se guardan como [{_c}]", () => {
+    const partes = [{ titulo: "Clientes por recuperar", texto: "Ana López" }, { titulo: "Qué sigue", texto: "Escribirle" }];
+    const c = cifrarDato("trabajos", "partes", ANA, partes) as { _c: string }[];
+    expect(c).toHaveLength(1);
+    expect(JSON.stringify(c)).not.toContain("Ana");
+    expect(descifrarDato("trabajos", "partes", ANA, c)).toEqual(partes);
+    expect(descifrarDato("trabajos", "partes", BETO, c)).toEqual([]);
+    // Una lista de más de lo permitido se queda igual: la base la rechaza como siempre
+    const larga = Array.from({ length: 51 }, () => ({ nombre: "x", whatsapp: "5215512345678" }));
+    expect(cifrarDato("envios", "destinatarios", ANA, larga)).toBe(larga);
+    expect(cifrarDato("envios", "destinatarios", ANA, [])).toEqual([]);
   });
 
   it("los datos de una acción (JSON) se guardan como {_c} y se leen completos", () => {

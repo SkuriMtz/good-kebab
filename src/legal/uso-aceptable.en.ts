@@ -4,7 +4,7 @@
 export const TEXTO = `# Acceptable Use Policy
 ## ATENDEL
 
-**Last updated: December 24, 2026**
+**Last updated: December 27, 2026**
 
 ### 1. Purpose
 
