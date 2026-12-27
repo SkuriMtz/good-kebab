@@ -180,14 +180,15 @@ export async function proponerHuecos(admin: SupabaseClient, dueno: string): Prom
   const hoy = hoyEn(zona);
   const manana = sumarDias(hoy, 1);
   const inicioHoy = instanteLocal(hoy, "00:00", zona)?.toISOString() ?? new Date(Date.now() - DIA_MS).toISOString();
-  const { count: yaHoy } = await admin
+  // args va cifrado (cifrado-datos.ts): no se busca en la base, se compara ya descifrado
+  const { data: deHoy } = await admin
     .from("acciones")
-    .select("id", { count: "exact", head: true })
+    .select("args")
     .eq("owner_id", dueno)
     .eq("herramienta", whatsappEscribirAClientes.nombre)
-    .eq("args->>tipo", "huecos")
-    .gte("creado_en", inicioHoy);
-  if ((yaHoy ?? 0) > 0) return false;
+    .gte("creado_en", inicioHoy)
+    .limit(500);
+  if ((deHoy ?? []).some((a) => (a.args as { tipo?: unknown })?.tipo === "huecos")) return false;
 
   // Primero lo que no cuesta: ¿hay a quién ofrecerle?
   const clientes = await aQuienOfrecer(admin, dueno);

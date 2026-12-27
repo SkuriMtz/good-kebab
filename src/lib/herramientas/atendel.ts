@@ -62,9 +62,7 @@ export function herramientaVerAtendel(supabase: SupabaseClient, userId: string, 
             .from("resumenes_correo")
             .select("remitente, asunto, accion_sugerida, creado_en", { count: "exact" })
             .in("negocio_id", ids)
-            .not("accion_sugerida", "is", null)
-            .neq("accion_sugerida", "")
-            .not("accion_sugerida", "ilike", "ninguna%")
+            .eq("con_accion", true)
             .order("creado_en", { ascending: false })
             .limit(5)
         : Promise.resolve({ data: [] as Record<string, unknown>[], count: 0 }),

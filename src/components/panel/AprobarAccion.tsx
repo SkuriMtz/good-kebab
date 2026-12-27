@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { APP_POR_ID } from "@/lib/conexiones/catalogo";
 import { textoCompletoDeAccion } from "@/lib/datos-fuera";
 import type { IdApp } from "@/lib/nucleo-tipos";
-import { createClient } from "@/lib/supabase/client";
 import { Modal, claseBoton } from "./Piezas";
 
 /**
@@ -18,6 +17,19 @@ import { Modal, claseBoton } from "./Piezas";
 
 type Datos = { resumen: string; motivo: string | null; estado: string; app: string; texto: string; resultado: string | null };
 const ESTADO: Record<string, string> = { hecha: "ya se hizo", descartada: "lo descartaste", haciendo: "se está haciendo", error: "no salió" };
+
+type FilaAccion = { resumen: unknown; motivo: unknown; estado: unknown; app: unknown; args: unknown; resultado: unknown };
+
+/** La acción va cifrada: la lee el servidor (GET /api/acciones/[id]). Null si no existe o no se pudo leer. */
+async function leerAccion(id: string): Promise<FilaAccion | null> {
+  try {
+    const r = await fetch(`/api/acciones/${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    return ((await r.json()) as { accion?: FilaAccion }).accion ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Después de un corte: espera a que vuelva la conexión y lee cómo quedó de verdad (hasta ~40 s; si
@@ -32,8 +44,8 @@ async function estadoAlVolver(id: string): Promise<{ estado: string; resultado: 
       continue;
     }
     try {
-      const { data, error } = await createClient().from("acciones").select("estado, resultado").eq("id", id).maybeSingle();
-      if (!error && data) {
+      const data = await leerAccion(id);
+      if (data) {
         ultimo = { estado: String(data.estado), resultado: data.resultado ? String(data.resultado) : null };
         if (ultimo.estado !== "haciendo") return ultimo;
       }
@@ -57,12 +69,7 @@ export function AprobarAccion({ id, alCerrar }: { id: string | null; alCerrar: (
     setDatos(null);
     setAviso(null);
     let vivo = true;
-    createClient()
-      .from("acciones")
-      .select("resumen, motivo, estado, app, args, resultado")
-      .eq("id", id)
-      .maybeSingle()
-      .then(({ data }) => {
+    void leerAccion(id).then((data) => {
         if (vivo)
           setDatos(
             data

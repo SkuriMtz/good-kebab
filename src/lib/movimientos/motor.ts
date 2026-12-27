@@ -102,14 +102,16 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
   /** Queda en «Para aprobar» con un motivo propio (por ejemplo, fuera de tu horario). */
   async function esperar(h: Herramienta, args: Record<string, unknown>, motivo: string): Promise<boolean> {
     // Una sola cosa igual esperando por número: no se repite en tu lista de aprobaciones
-    const { count: igual } = await admin
+    // args va cifrado (cifrado-datos.ts): no se busca en la base, se compara ya descifrado
+    const { data: iguales } = await admin
       .from("acciones")
-      .select("id", { count: "exact", head: true })
+      .select("args")
       .eq("owner_id", c.dueno)
       .eq("estado", "esperando")
       .eq("herramienta", h.nombre)
-      .eq("args->>telefono", c.telefono);
-    if ((igual ?? 0) > 0) return false;
+      .order("creado_en", { ascending: false })
+      .limit(500);
+    if ((iguales ?? []).some((a) => (a.args as { telefono?: unknown })?.telefono === c.telefono)) return false;
     let resumen: string;
     try {
       resumen = h.hace!.resumen(args, c.zona);
@@ -356,15 +358,16 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
     }
     const h = conWhatsapp(herramientaPorNombre(cobro.crear)!);
     // El mismo link al mismo cliente no se repite en 30 minutos (hecho o esperando tu aprobación)
-    const { count: reciente } = await admin
+    // args va cifrado (cifrado-datos.ts): no se busca en la base, se compara ya descifrado
+    const { data: recientes } = await admin
       .from("acciones")
-      .select("id", { count: "exact", head: true })
+      .select("args")
       .eq("owner_id", c.dueno)
       .eq("herramienta", h.nombre)
-      .eq("args->>telefono", c.telefono)
       .in("estado", ["esperando", "haciendo", "hecha"])
-      .gte("creado_en", new Date(Date.now() - 30 * 60_000).toISOString());
-    if ((reciente ?? 0) > 0) return;
+      .gte("creado_en", new Date(Date.now() - 30 * 60_000).toISOString())
+      .limit(500);
+    if ((recientes ?? []).some((a) => (a.args as { telefono?: unknown })?.telefono === c.telefono)) return;
     const d = await hacer(h, { base: { concepto: i.concepto, monto: i.monto }, telefono: c.telefono, nombre, mensaje: textos.linkDePago(i.concepto, monto), revisar: i.concepto });
     if (d.estado === "hecho") {
       hechos.push("pago");

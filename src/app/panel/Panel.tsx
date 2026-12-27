@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Giro, Icono } from "@/components/base/Iconos";
 import { useGoogleDisponible } from "@/components/useGoogleDisponible";
 import { AvatarAgente } from "@/components/panel/Mensajes";
 import { Enlace, Pildoras, Subtitulo, Tarjeta, TituloSeccion, Vacio, claseBoton } from "@/components/panel/Piezas";
 import { ListaCorreos, Seccion } from "@/components/panel/Secciones";
 import { partirRemitente } from "@/components/panel/remitente";
-import { createClient } from "@/lib/supabase/client";
 import { EVENTO_CONECTAR } from "@/components/panel/ConectarApps";
 
 type Resultado = { asunto: string; remitente: string; resumen: string; accion: string };
@@ -63,7 +62,6 @@ const conSugerencia = (accion: string | null) => Boolean(accion && accion.trim()
  * panel nuevo: columna de 768px, título en serif y tarjetas de borde fino).
  */
 export function Panel({ conGmail, de }: { conGmail: boolean; /** ?de=: el historial solo con lo de ese remitente (como en Pendientes y Estadísticas). */ de?: string }) {
-  const supabase = useMemo(() => createClient(), []);
   const googleDisponible = useGoogleDisponible();
 
   const [remitente, setRemitente] = useState("");
@@ -86,18 +84,22 @@ export function Panel({ conGmail, de }: { conGmail: boolean; /** ?de=: el histor
   // RLS se encarga de que solo regresen los resúmenes del negocio de quien inició sesión
   const cargarHistorial = useCallback(
     async (marcarNuevos = false) => {
-      let q = supabase.from("resumenes_correo").select("id, remitente, asunto, resumen, accion_sugerida, creado_en");
-      // Con ?de= se busca a ese remitente en la base (no solo en los 30 más recientes); el filtro exacto va abajo
-      if (de) q = q.ilike("remitente", `%${de.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-      const { data } = await q.order("creado_en", { ascending: false }).limit(30);
-      const lista: Guardado[] = data ?? [];
+      // Los resúmenes van cifrados: los da el servidor. Con ?de= busca a ese remitente (no solo en los
+      // 30 más recientes); el filtro exacto va abajo
+      let lista: Guardado[] = [];
+      try {
+        const r = await fetch(`/api/correos/resumenes${de ? `?de=${encodeURIComponent(de)}` : ""}`, { cache: "no-store" });
+        if (r.ok) lista = ((await r.json()) as { lista?: Guardado[] }).lista ?? [];
+      } catch {
+        /* sin conexión: se queda la lista vacía, como antes cuando la base no contestaba */
+      }
       if (marcarNuevos) {
         setNuevos(new Set(lista.filter((g) => !idsPrevios.current.has(g.id)).map((g) => g.id)));
       }
       idsPrevios.current = new Set(lista.map((g) => g.id));
       setHistorial(lista);
     },
-    [supabase, de],
+    [de],
   );
 
   useEffect(() => {

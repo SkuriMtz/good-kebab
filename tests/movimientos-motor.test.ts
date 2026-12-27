@@ -156,9 +156,16 @@ describe("el motor de los movimientos", () => {
   });
 
   it("no repite en tu lista algo que ya espera tu aprobación", async () => {
-    responder = (l) => (l.tabla === "acciones" && l.op === "select" ? { count: 1 } : normal(l));
+    // args va cifrado: se busca lo que espera de esa herramienta y se compara el teléfono ya descifrado
+    responder = (l) => (l.tabla === "acciones" && l.op === "select" ? { data: [{ args: { telefono: TEL } }] } : normal(l));
     await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "23:00", servicio: "Limpieza", nombre: "", enHorario: false }] }));
     expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert")).toBe(false);
+  });
+
+  it("lo que espera tu aprobación para otro número no frena a este", async () => {
+    responder = (l) => (l.tabla === "acciones" && l.op === "select" ? { data: [{ args: { telefono: "5215500000000" } }] } : normal(l));
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "23:00", servicio: "Limpieza", nombre: "", enHorario: false }] }));
+    expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert")).toBe(true);
   });
 
   it("un número no aparta más de 2 citas", async () => {

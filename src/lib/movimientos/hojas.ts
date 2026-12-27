@@ -75,8 +75,9 @@ export async function anotarEnHojaAtendel(
   if (!hoja) {
     // Si crearla ya espera tu aprobación, no se pide otra vez
     const campo = app === "google_sheets" ? "titulo" : "nombre";
-    const { count: esperando } = await admin.from("acciones").select("id", { count: "exact", head: true }).eq("owner_id", dueno).eq("estado", "esperando").eq("herramienta", crear.nombre).eq(`args->>${campo}`, def.nombre);
-    if ((esperando ?? 0) > 0) return false;
+    // args va cifrado (cifrado-datos.ts): no se busca en la base, se compara ya descifrado
+    const { data: esperando } = await admin.from("acciones").select("args").eq("owner_id", dueno).eq("estado", "esperando").eq("herramienta", crear.nombre).limit(500);
+    if ((esperando ?? []).some((a) => (a.args as Record<string, unknown> | null)?.[campo] === def.nombre)) return false;
     // Una sola creación a la vez por cuenta y tipo (si el cron de pagos y un mensaje coinciden, no salen dos hojas)
     if (!(await pasarLimite(`hoja_crear:${dueno}:${tipo}`, 1, 120, false))) return false;
     const args = app === "google_sheets" ? { titulo: def.nombre, encabezados: [...def.encabezados], pestana: def.pestana } : { nombre: def.nombre, encabezados: [...def.encabezados] };

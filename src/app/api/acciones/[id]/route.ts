@@ -30,6 +30,27 @@ export const maxDuration = 30;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const error = (mensaje: string, status: number) => NextResponse.json({ error: mensaje }, { status });
 
+/**
+ * GET /api/acciones/[id]: lo que se ve en la ventana de aprobar (AprobarAccion.tsx). Va por aquí y no
+ * directo a la base desde el navegador: la acción se guarda cifrada (cifrado-datos.ts).
+ */
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  if (!UUID.test(params.id)) return error("No existe eso.", 404);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return error("Tu sesión terminó. Vuelve a entrar.", 401);
+  const { data, error: e } = await supabase.from("acciones").select("resumen, motivo, estado, app, args, resultado").eq("id", params.id).eq("owner_id", user.id).maybeSingle();
+  if (e) {
+    console.error("[acciones] no se pudo leer", { code: e.code, message: e.message });
+    return error("No se pudo leer.", 500);
+  }
+  if (!data) return error("No existe eso.", 404);
+  return NextResponse.json({ accion: data }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   if (!UUID.test(params.id)) return error("No existe eso.", 404);

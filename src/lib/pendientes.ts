@@ -71,7 +71,7 @@ export const cargarPendientes = cache(async function cargarPendientes(
   // resumenes_correo no tiene owner_id: además de RLS, se filtra por los negocios de la persona
   const ids = await negociosDe(supabase, userId);
 
-  // El mismo filtro para contar y para listar: no nula, no vacía y que no empiece con "ninguna"
+  // El mismo filtro para contar y para listar: `con_accion` (se calcula al guardar: el texto va cifrado)
   // Lo de WhatsApp que espera tu decisión, y lo que Aura no alcanzó a terminar (más de 3 minutos)
   const atorados = new Date(Date.now() - 3 * 60_000).toISOString();
   const [cuenta, correos, conversaciones, grupos, perfil, apps, envios, whatsapp, acciones, reglas] = await Promise.all([
@@ -79,17 +79,13 @@ export const cargarPendientes = cache(async function cargarPendientes(
       .from("resumenes_correo")
       .select("id", { count: "exact", head: true })
       .in("negocio_id", ids)
-      .not("accion_sugerida", "is", null)
-      .neq("accion_sugerida", "")
-      .not("accion_sugerida", "ilike", "ninguna%"),
+      .eq("con_accion", true),
     filas > 0
       ? supabase
           .from("resumenes_correo")
           .select("id, remitente, asunto, accion_sugerida, creado_en")
           .in("negocio_id", ids)
-          .not("accion_sugerida", "is", null)
-          .neq("accion_sugerida", "")
-          .not("accion_sugerida", "ilike", "ninguna%")
+          .eq("con_accion", true)
           .order("creado_en", { ascending: false })
           .limit(filas)
       : Promise.resolve({ data: [] as CorreoPendiente[], error: null }),
@@ -197,9 +193,6 @@ export async function negociosDe(supabase: SupabaseClient, userId: string): Prom
 
 const SIN_NEGOCIO = "00000000-0000-0000-0000-000000000000";
 
-/** Escapa un texto para usarlo dentro de un patrón ilike. */
-const paraIlike = (t: string) => t.replace(/[\\%_]/g, (c) => `\\${c}`);
-
 /**
  * Los correos con acción de un remitente (?de=) o con una acción (?accion=),
  * buscados en la base sobre los últimos 90 días (no solo en los 100 más
@@ -213,14 +206,13 @@ export async function correosFiltrados(userId: string, f: { de?: string; accion?
     .from("resumenes_correo")
     .select("id, remitente, asunto, accion_sugerida, creado_en")
     .in("negocio_id", ids)
-    .not("accion_sugerida", "is", null)
-    .neq("accion_sugerida", "")
-    .not("accion_sugerida", "ilike", "ninguna%")
+    .eq("con_accion", true)
     .gte("creado_en", new Date(Date.now() - 90 * 86_400_000).toISOString());
-  if (f.de) q = q.ilike("remitente", `%${paraIlike(f.de)}%`);
   const { data, error } = await q.order("creado_en", { ascending: false }).limit(1000);
   if (error) return null;
-  return (data ?? []) as CorreoPendiente[];
+  // El remitente se guarda cifrado (cifrado-datos.ts): se filtra ya descifrado, no en la base
+  const de = f.de?.trim().toLowerCase();
+  return ((data ?? []) as CorreoPendiente[]).filter((c) => !de || (c.remitente ?? "").toLowerCase().includes(de));
 }
 
 /** Las opciones de `cargarPendientes` en texto. */

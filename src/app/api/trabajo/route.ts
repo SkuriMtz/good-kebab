@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revisarAfuera } from "@/lib/afuera";
 import { citar } from "@/lib/avisos";
+import { cifrarLoViejo } from "@/lib/cifrar-viejo";
 import { mandarInformes } from "@/lib/informe";
 import { limpiarCorto, notificar, soltarAvisos } from "@/lib/notificar";
 import { clienteServicio } from "@/lib/supabase/servicio";
@@ -57,6 +58,12 @@ export async function POST(req: NextRequest) {
   const que = req.nextUrl.searchParams.get("que");
   const conTareas = !que || que === "tareas";
   const conRevisiones = !que || que === "revisiones";
+
+  // Pasar a cifrado lo que se guardó antes del cifrado (fase 2, 27 dic): se llama a mano hasta que regresa 0
+  if (que === "cifrar") {
+    const r = await cifrarLoViejo(admin);
+    return NextResponse.json(r, { headers: { "Cache-Control": "no-store" } });
+  }
 
   // Los avisos que esperaban su hora (horas de silencio, lo informativo que se junta, recordatorios; 0025)
   // y los informes que tocan (el de la semana y el resumen del día; 0026)

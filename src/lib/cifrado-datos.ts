@@ -34,17 +34,54 @@ const BASE64URL = /^[A-Za-z0-9_-]+$/;
 /** Lo que se muestra si un texto cifrado no se pudo leer (la llave cambió o alguien lo alteró). */
 export const ILEGIBLE = "(no se pudo leer este texto)";
 
-/** Las columnas que se guardan cifradas y su largo máximo en texto normal (el mismo que pide la base). */
+/**
+ * Las columnas que se guardan cifradas y su largo máximo en texto normal (el mismo que pide la base;
+ * `Infinity` donde la base no pone tope). Fase 1 (20 dic): lo de los clientes de WhatsApp, la memoria y
+ * lo que llega de tus apps. Fase 2 (27 dic): el chat, los títulos de las pláticas, los correos
+ * resumidos, las acciones y los encargos del equipo.
+ */
 export const COLUMNAS_CIFRADAS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   whatsapp_mensajes: { texto: 4096, borrador: 4096, nombre: 120, motivo: 300 },
   clientes_casos: { nombre: 80, que_trae: 160, pidio: 300, quedo: 300, resumen_dueno: 1200 },
   citas_whatsapp: { nombre: 80, servicio: 80, titulo: 200 },
   puentes_avisos: { titulo: 200, texto: 4000 },
   memoria: { texto: 400 },
+  mensajes: { contenido: 40000 },
+  conversaciones: { titulo: 120, tema: 120 },
+  resumenes_correo: { remitente: Infinity, asunto: Infinity, resumen: Infinity, accion_sugerida: Infinity },
+  acciones: { args: 40000, resumen: 500, motivo: 300, resultado: 2000 },
+  encargos: { titulo: 120, resultado: 4000 },
 };
 
-/** Marcas fijas, sin datos de nadie, que el código busca con .eq(): se guardan como están. */
-const SIN_CIFRAR = new Set(["[Mandó un audio]"]);
+/**
+ * Columnas JSON (jsonb): se guardan como `{ "_c": "d1.…" }` (la base pide un objeto) y su límite es en
+ * bytes del JSON. Con ellas no se busca en la base (`args->>…`): se filtra ya descifrado.
+ */
+const COLUMNAS_JSON: Readonly<Record<string, ReadonlySet<string>>> = { acciones: new Set(["args"]) };
+
+/** ¿Esa columna se guarda como JSON cifrado? */
+export function esColumnaJson(tabla: string, columna: string): boolean {
+  return !!COLUMNAS_JSON[tabla]?.has(columna);
+}
+
+/**
+ * Lo que la base sí necesita saber sin leer el texto: si un correo resumido espera respuesta
+ * (`con_accion`, migración 0063). Se calcula al guardar, antes de cifrar.
+ */
+export function esperaRespuesta(accion: unknown): boolean {
+  if (typeof accion !== "string") return false;
+  const t = accion.trim().slice(0, 40);
+  return !!t && !/^(ningun[ao]|nada)\b/i.test(t);
+}
+const DERIVADAS: Readonly<Record<string, Readonly<Record<string, { de: string; valor: (v: unknown) => unknown }>>>> = {
+  resumenes_correo: { con_accion: { de: "accion_sugerida", valor: esperaRespuesta } },
+};
+
+/**
+ * Marcas fijas, sin datos de nadie, que el código busca con .eq(): se guardan como están
+ * («[Mandó un audio]» en notas-de-voz.ts; «Avisos de Atendel», el tema de la plática de avisos.ts).
+ */
+const SIN_CIFRAR = new Set(["[Mandó un audio]", "Avisos de Atendel"]);
 
 let avisadoSinLlave = false;
 
@@ -59,30 +96,26 @@ export function esDatoCifrado(valor: unknown): valor is string {
   return partes.length === 4 && partes[0] === PREFIJO && partes.slice(1).every((p) => BASE64URL.test(p));
 }
 
-/** Cifra un valor de una columna de `COLUMNAS_CIFRADAS`; cualquier otro valor regresa igual. */
-export function cifrarDato(tabla: string, columna: string, valor: unknown): unknown {
-  const limite = COLUMNAS_CIFRADAS[tabla]?.[columna];
-  if (!limite || typeof valor !== "string" || !valor || SIN_CIFRAR.has(valor)) return valor;
-  // Más largo de lo permitido: se deja igual para que la base lo rechace como siempre
-  if ([...valor].length > limite) return valor;
-  if (!hayLlaveCifrado()) {
-    // Sin llave no se pierde el mensaje de un cliente: se guarda y se avisa (en producción la llave existe)
-    if (!avisadoSinLlave) console.error("[cifrado-datos] falta ATENDEL_LLAVE_CIFRADO: se guardó sin cifrar");
-    avisadoSinLlave = true;
-    return valor;
-  }
+function hayLlave(): boolean {
+  if (hayLlaveCifrado()) return true;
+  // Sin llave no se pierde lo de un cliente: se guarda y se avisa (en producción la llave existe)
+  if (!avisadoSinLlave) console.error("[cifrado-datos] falta ATENDEL_LLAVE_CIFRADO: se guardó sin cifrar");
+  avisadoSinLlave = true;
+  return false;
+}
+
+function cifrarTexto(tabla: string, columna: string, texto: string): string {
   const iv = randomBytes(LARGO_IV);
   const cifrador = createCipheriv("aes-256-gcm", llaveDe(USO), iv, { authTagLength: LARGO_TAG });
   cifrador.setAAD(contexto(tabla, columna));
-  const datos = Buffer.concat([cifrador.update(valor, "utf8"), cifrador.final()]);
+  const datos = Buffer.concat([cifrador.update(texto, "utf8"), cifrador.final()]);
   return [PREFIJO, iv.toString("base64url"), cifrador.getAuthTag().toString("base64url"), datos.toString("base64url")].join(".");
 }
 
-/** Descifra un valor; lo que no está cifrado (de antes) regresa igual. Si no se puede leer, `ILEGIBLE`. */
-export function descifrarDato(tabla: string, columna: string, valor: unknown): unknown {
-  if (!COLUMNAS_CIFRADAS[tabla]?.[columna] || !esDatoCifrado(valor)) return valor;
+/** Descifra; `null` si tiene la forma pero no se pudo leer (la llave cambió o alguien lo alteró). */
+function descifrarTexto(tabla: string, columna: string, valor: string): string | null {
   const [, iv, tag, datos] = valor.split(".").map((p, i) => (i === 0 ? p : Buffer.from(p, "base64url"))) as [string, Buffer, Buffer, Buffer];
-  if (iv.length !== LARGO_IV || tag.length !== LARGO_TAG) return valor;
+  if (iv.length !== LARGO_IV || tag.length !== LARGO_TAG) return null;
   try {
     const descifrador = createDecipheriv("aes-256-gcm", llaveDe(USO), iv, { authTagLength: LARGO_TAG });
     descifrador.setAAD(contexto(tabla, columna));
@@ -90,8 +123,50 @@ export function descifrarDato(tabla: string, columna: string, valor: unknown): u
     return Buffer.concat([descifrador.update(datos), descifrador.final()]).toString("utf8");
   } catch (e) {
     console.error("[cifrado-datos] no se pudo descifrar", { tabla, columna, message: e instanceof Error ? e.message : "?" });
-    return ILEGIBLE;
+    return null;
   }
+}
+
+/** ¿Es un objeto JSON ya cifrado ({ "_c": "d1.…" })? */
+function esJsonCifrado(valor: unknown): valor is { _c: string } {
+  return !!valor && typeof valor === "object" && !Array.isArray(valor) && Object.keys(valor).length === 1 && esDatoCifrado((valor as { _c?: unknown })._c);
+}
+
+/** Cifra un valor de una columna de `COLUMNAS_CIFRADAS`; cualquier otro valor regresa igual. */
+export function cifrarDato(tabla: string, columna: string, valor: unknown): unknown {
+  const limite = COLUMNAS_CIFRADAS[tabla]?.[columna];
+  if (!limite) return valor;
+  if (COLUMNAS_JSON[tabla]?.has(columna)) {
+    if (!valor || typeof valor !== "object" || Array.isArray(valor) || esJsonCifrado(valor)) return valor;
+    const json = JSON.stringify(valor);
+    // Más grande de lo permitido: se deja igual para que la base lo rechace como siempre
+    if (Buffer.byteLength(json, "utf8") > limite || !hayLlave()) return valor;
+    return { _c: cifrarTexto(tabla, columna, json) };
+  }
+  if (typeof valor !== "string" || !valor || SIN_CIFRAR.has(valor)) return valor;
+  // Más largo de lo permitido: se deja igual para que la base lo rechace como siempre
+  if ([...valor].length > limite || !hayLlave()) return valor;
+  return cifrarTexto(tabla, columna, valor);
+}
+
+/**
+ * Descifra un valor; lo que no está cifrado (de antes) regresa igual. Si no se puede leer: `ILEGIBLE`
+ * (texto) o `{}` (JSON: una acción sin datos no se puede hacer, ni por error).
+ */
+export function descifrarDato(tabla: string, columna: string, valor: unknown): unknown {
+  if (!COLUMNAS_CIFRADAS[tabla]?.[columna]) return valor;
+  if (COLUMNAS_JSON[tabla]?.has(columna)) {
+    if (!esJsonCifrado(valor)) return valor;
+    const json = descifrarTexto(tabla, columna, valor._c);
+    if (json === null) return {};
+    try {
+      return JSON.parse(json) as unknown;
+    } catch {
+      return {};
+    }
+  }
+  if (!esDatoCifrado(valor)) return valor;
+  return descifrarTexto(tabla, columna, valor) ?? ILEGIBLE;
 }
 
 type Fila = Record<string, unknown>;
@@ -108,9 +183,23 @@ function cambiarFila(tabla: string, fila: unknown, cambio: (t: string, c: string
   return copia ?? fila;
 }
 
+/** Agrega lo que la base necesita saber sin leer el texto (`DERIVADAS`), antes de cifrar. */
+function conDerivadas(tabla: string, fila: unknown): unknown {
+  const derivadas = DERIVADAS[tabla];
+  if (!derivadas || !fila || typeof fila !== "object" || Array.isArray(fila)) return fila;
+  let copia: Fila | null = null;
+  for (const [columna, { de, valor }] of Object.entries(derivadas)) {
+    if (!(de in (fila as Fila)) || columna in (fila as Fila)) continue;
+    copia ??= { ...(fila as Fila) };
+    copia[columna] = valor((fila as Fila)[de]);
+  }
+  return copia ?? fila;
+}
+
 /** Cifra lo que se va a guardar (una fila o varias). */
 export function cifrarFilas(tabla: string, carga: unknown): unknown {
-  return Array.isArray(carga) ? carga.map((f) => cambiarFila(tabla, f, cifrarDato)) : cambiarFila(tabla, carga, cifrarDato);
+  const una = (f: unknown) => cambiarFila(tabla, conDerivadas(tabla, f), cifrarDato);
+  return Array.isArray(carga) ? carga.map(una) : una(carga);
 }
 
 /** Descifra lo que regresó la base (una fila, varias o nada). */

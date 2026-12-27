@@ -269,17 +269,21 @@ export function Chat({
     setGrupo(integrantes(c));
     setMensajes([]);
     setCargando(true);
-    const supabase = createClient();
-    const [{ data, error }, { data: filasEncargos }] = await Promise.all([
-      supabase.from("mensajes").select("id, rol, contenido, agente, creado_en").eq("conversacion_id", c.id).order("creado_en", { ascending: true }),
-      // Las tarjetitas de tu equipo (si la tabla aún no existe, la plática se ve igual, sin ellas)
-      supabase.from("encargos").select("id, agente, titulo, estado, resultado, posicion, mensaje_id, creado_en").eq("conversacion_id", c.id).order("creado_en", { ascending: true }).limit(200),
-    ]);
-    setCargando(false);
-    if (error) {
+    // Los mensajes y las tarjetitas de tu equipo van cifrados: los da el servidor (/api/chat/historial)
+    let data: Mensaje[] = [];
+    let filasEncargos: FilaEncargo[] = [];
+    try {
+      const r = await fetch(`/api/chat/historial?c=${encodeURIComponent(c.id)}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = (await r.json()) as { mensajes?: Mensaje[]; encargos?: FilaEncargo[] };
+      data = j.mensajes ?? [];
+      filasEncargos = j.encargos ?? [];
+    } catch {
+      setCargando(false);
       setAviso("No se pudo abrir la conversación.");
       return;
     }
+    setCargando(false);
     const porMensaje = new Map<string, Encargo[]>();
     for (const f of (filasEncargos ?? []) as FilaEncargo[]) {
       if (!f.mensaje_id || !esIdAgente(f.agente)) continue;

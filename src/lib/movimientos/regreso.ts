@@ -86,11 +86,15 @@ export async function quienesDejaronDeVenir(admin: SupabaseClient, dueno: string
     admin.from("citas_whatsapp").select("telefono, nombre, inicio").eq("owner_id", dueno).eq("estado", "activa").gte("inicio", iso(ahora - 365 * DIA_MS)).lte("inicio", iso(ahora)).limit(5000),
     admin.from("citas_whatsapp").select("telefono").eq("owner_id", dueno).eq("estado", "activa").gt("inicio", iso(ahora)).limit(2000),
     admin.from("whatsapp_mensajes").select("telefono").eq("owner_id", dueno).eq("direccion", "saliente").in("plantilla", PLANTILLAS_REGRESO).gte("creado_en", iso(ahora - DIAS_SIN_REPETIR * DIA_MS)).limit(2000),
-    admin.from("acciones").select("args").eq("owner_id", dueno).eq("estado", "esperando").eq("herramienta", whatsappEscribirAClientes.nombre).eq("args->>tipo", "extranamos").limit(50),
+    admin.from("acciones").select("args").eq("owner_id", dueno).eq("estado", "esperando").eq("herramienta", whatsappEscribirAClientes.nombre).limit(500),
     conBaja(admin, dueno),
   ]);
   const fuera = new Set<string>([...(proximas.data ?? []).map((f) => String(f.telefono)), ...(avisados.data ?? []).map((f) => String(f.telefono)), ...bajas]);
-  for (const a of esperando.data ?? []) for (const t of ((a.args as { telefonos?: unknown })?.telefonos as unknown[]) ?? []) fuera.add(String(t));
+  // args va cifrado (cifrado-datos.ts): no se busca en la base, se compara ya descifrado
+  for (const a of esperando.data ?? []) {
+    if ((a.args as { tipo?: unknown })?.tipo !== "extranamos") continue;
+    for (const t of ((a.args as { telefonos?: unknown })?.telefonos as unknown[]) ?? []) fuera.add(String(t));
+  }
   const porCliente = new Map<string, { nombre: string; visitas: number[] }>();
   for (const c of citas.data ?? []) {
     const t = String(c.telefono);

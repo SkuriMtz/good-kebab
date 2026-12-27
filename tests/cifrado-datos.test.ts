@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { COLUMNAS_CIFRADAS, ILEGIBLE, cifrarDato, conCifrado, descifrarDato, esDatoCifrado } from "../src/lib/cifrado-datos";
+import { COLUMNAS_CIFRADAS, ILEGIBLE, cifrarDato, cifrarFilas, conCifrado, descifrarDato, esColumnaJson, esDatoCifrado, esperaRespuesta } from "../src/lib/cifrado-datos";
 import { AUDIO_SIN_TEXTO } from "../src/lib/whatsapp/notas-de-voz";
 
 const LLAVE = randomBytes(32).toString("base64");
@@ -73,6 +73,7 @@ describe("cifrado de los datos de los clientes", () => {
   it("cabe en lo que acepta la base (migración 0062: 6 veces el largo + 64)", () => {
     for (const [tabla, columnas] of Object.entries(COLUMNAS_CIFRADAS)) {
       for (const [columna, limite] of Object.entries(columnas)) {
+        if (!Number.isFinite(limite) || esColumnaJson(tabla, columna)) continue;
         const peor = "😀".repeat(limite);
         expect(String(cifrarDato(tabla, columna, peor)).length).toBeLessThanOrEqual(6 * limite + 64);
       }
@@ -89,6 +90,40 @@ describe("cifrado de los datos de los clientes", () => {
     expect(esDatoCifrado((guardado.carga as { pidio: string }).pidio)).toBe(true);
     const leido = (await envuelto.from("clientes_casos").select().eq().order().limit()) as unknown as { data: { pidio: string }[] };
     expect(leido.data[0].pidio).toBe("Cotización de 3 lentes");
+  });
+
+  it("los datos de una acción (JSON) se guardan como {_c} y se leen completos", () => {
+    const args = { para: "ana@ejemplo.com", asunto: "Tu cita", cuerpo: "Te esperamos el martes", telefono: "5215512345678" };
+    const c = cifrarDato("acciones", "args", args) as { _c: string };
+    expect(Object.keys(c)).toEqual(["_c"]);
+    expect(esDatoCifrado(c._c)).toBe(true);
+    expect(JSON.stringify(c)).not.toContain("ana@ejemplo.com");
+    expect(descifrarDato("acciones", "args", c)).toEqual(args);
+    // Lo de antes (sin cifrar) se lee igual; lo alterado sale vacío: una acción sin datos no se puede hacer
+    expect(descifrarDato("acciones", "args", args)).toEqual(args);
+    expect(descifrarDato("acciones", "args", { _c: c._c.slice(0, -2) + "AA" })).toEqual({});
+  });
+
+  it("un correo resumido guarda si espera respuesta (con_accion) antes de cifrar la acción", () => {
+    expect(esperaRespuesta("Responder confirmando la cita")).toBe(true);
+    expect(esperaRespuesta("Ninguna")).toBe(false);
+    expect(esperaRespuesta("ninguna acción")).toBe(false);
+    expect(esperaRespuesta("Nada urgente")).toBe(false);
+    expect(esperaRespuesta("  ")).toBe(false);
+    expect(esperaRespuesta(null)).toBe(false);
+    const fila = cifrarFilas("resumenes_correo", { negocio_id: "n1", remitente: "Ana", accion_sugerida: "Contestar hoy" }) as Record<string, unknown>;
+    expect(fila.con_accion).toBe(true);
+    expect(esDatoCifrado(fila.accion_sugerida)).toBe(true);
+    expect(esDatoCifrado(fila.remitente)).toBe(true);
+    const sin = cifrarFilas("resumenes_correo", { accion_sugerida: "Ninguna" }) as Record<string, unknown>;
+    expect(sin.con_accion).toBe(false);
+  });
+
+  it("el chat, los títulos y los encargos se cifran; el tema fijo de los avisos no", () => {
+    expect(esDatoCifrado(cifrarDato("mensajes", "contenido", "¿Cuántas citas tengo mañana?"))).toBe(true);
+    expect(esDatoCifrado(cifrarDato("conversaciones", "titulo", "Citas de mañana"))).toBe(true);
+    expect(esDatoCifrado(cifrarDato("encargos", "resultado", "Listo: 3 citas"))).toBe(true);
+    expect(cifrarDato("conversaciones", "tema", "Avisos de Atendel")).toBe("Avisos de Atendel");
   });
 
   it("las tablas sin datos de clientes quedan igual", async () => {

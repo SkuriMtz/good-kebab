@@ -146,10 +146,14 @@ export function ArmazonReal({ datos, children }: { datos: DatosArmazonReal; chil
     organizar: organizarChats,
     renombrar: async (id, titulo) => {
       const chat = chats.find((x) => x.id === id);
-      // Un grupo con nombre lo guarda en "tema" (y se pone también como título)
-      const cambio = chat?.campo === "tema" ? { tema: titulo, titulo } : { titulo };
-      const { error } = await createClient().from("conversaciones").update(cambio).eq("id", id);
-      if (error) return "No se pudo cambiar el nombre. Intenta de nuevo.";
+      // Un grupo con nombre lo guarda en "tema" (y se pone también como título). El título va cifrado:
+      // lo guarda el servidor (/api/chats/renombrar)
+      const r = await fetch("/api/chats/renombrar", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, titulo, grupo: chat?.campo === "tema" }),
+      }).catch(() => null);
+      if (!r?.ok) return "No se pudo cambiar el nombre. Intenta de nuevo.";
       setChats((l) => l.map((x) => (x.id === id ? { ...x, titulo } : x)));
       window.dispatchEvent(new CustomEvent(EVENTO_CHAT_RENOMBRADO, { detail: { id, titulo, campo: chat?.campo ?? "titulo" } }));
       return null;
