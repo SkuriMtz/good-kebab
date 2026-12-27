@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { conCifrado } from "../cifrado-datos";
+import { conCifrado, idDelPase } from "../cifrado-datos";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config";
 
 /**
@@ -17,7 +17,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config";
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return conCifrado(createServerClient(
+  const cliente = createServerClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
     {
@@ -44,5 +44,7 @@ export async function createClient() {
         },
       },
     }
-  ));
+  );
+  // De quién es lo que se guarda sin owner_id (la base pone el de la sesión): el id de su pase
+  return conCifrado(cliente, async () => idDelPase((await cliente.auth.getSession()).data.session?.access_token));
 }
