@@ -24,8 +24,20 @@ describe("Aura siempre le contesta al cliente", () => {
   it("lo de siempre sale solo y no llega a tu Bandeja", () => {
     expect(decidir(base)).toEqual({ que: "contestar", texto: base.respuesta, teToca: null, borrador: null, falta: false });
   });
-  it("«nuevo», seguimiento y recordar pagos también salen: el cliente escribió", () => {
-    for (const tema of ["nuevo", "seguimiento", "pagos"] as const) expect(decidir({ ...base, tema })).toMatchObject({ que: "contestar", texto: base.respuesta, teToca: null });
+  it("«seguimiento» también sale: es de escribir primero, y aquí el cliente ya escribió", () => {
+    expect(decidir({ ...base, tema: "seguimiento" })).toMatchObject({ que: "contestar", texto: base.respuesta, teToca: null });
+  });
+  it("lo reservado (dinero, recordar pagos, casos delicados): texto fijo al cliente, nunca lo de la IA, y te toca", () => {
+    for (const tema of ["dinero", "pagos", "nuevo"] as const) {
+      expect(decidir({ ...base, tema })).toMatchObject({ que: "contestar", texto: CONFIRMO, teToca: expect.stringMatching(/lo decides tú/), borrador: base.respuesta, falta: false });
+      // Si falta tu dato, no hay nada que aprobar
+      expect(decidir({ ...base, tema, cubierto: false })).toMatchObject({ texto: CONFIRMO, borrador: null, falta: true });
+      // Tampoco sale por estar molesto, por pedir a una persona o por querer pagar
+      for (const extra of [{ molesto: true }, { persona: true }, { linkAparte: true }]) {
+        const d = decidir({ ...base, tema, ...extra });
+        expect(d.que === "contestar" && d.texto).not.toBe(base.respuesta);
+      }
+    }
   });
   it("con cualquier combinación y tus ajustes de entrada, nunca se queda sin contestar", () => {
     const si = [true, false];
@@ -57,7 +69,9 @@ describe("Aura siempre le contesta al cliente", () => {
     expect(decidir(d)).toMatchObject({ texto: CONFIRMO, teToca: expect.stringMatching(/dinero/), borrador: "Te regreso tu anticipo." });
     expect(decidir({ ...d, autonomia: { ...base.autonomia, dinero: "solo" } })).toMatchObject({ texto: "Te regreso tu anticipo.", teToca: null });
     // Quiere pagar algo de tu lista: el que espera es el link, no también el mensaje
-    expect(decidir({ ...d, linkAparte: true })).toMatchObject({ teToca: null });
+    expect(decidir({ ...d, linkAparte: true })).toMatchObject({ texto: expect.stringMatching(/tu pago/), teToca: null });
+    // Pero si además pidió algo que no está en tus datos, sí lo ves
+    expect(decidir({ ...d, linkAparte: true, cubierto: false })).toMatchObject({ teToca: expect.stringMatching(/dinero/) });
   });
   it("molesto o pide a una persona: se le contesta y te toca", () => {
     expect(decidir({ ...base, molesto: true })).toMatchObject({ texto: base.respuesta, teToca: expect.stringMatching(/molesto/) });

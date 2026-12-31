@@ -94,6 +94,8 @@ export function herramientaProgramar(supabase: SupabaseClient, userId: string, z
         zona: f.zona,
         proxima,
         activa: !esperaOk,
+        // La escribió la IA con correos o datos de apps a la vista: aunque la actives, no cuenta como tus palabras
+        de_fuera: esperaOk,
         internet: args.buscar_en_internet === true || pareceInvestigacion(`${titulo} ${instruccion}`),
       });
       if (error) return error.code === "23514" ? "No se programó: ya tiene el máximo de 30 rutinas. Que borre alguna en Rutinas." : "No se pudo programar ahora. Que lo intente de nuevo en un momento.";
@@ -127,7 +129,7 @@ export type FilaTarea = {
   /** A quién ya le escribió esta tarea (correos), para no repetir. */
   contactados?: string[] | null;
   /**
-   * Armada con un plan de la Bandeja (migración 0057): el plan lo escribió la IA con datos de fuera, así que
+   * Armada con un plan de la Bandeja (migración 0057) o en un chat con correos o datos de apps: la escribió la IA con datos de fuera, así que
    * arranca «con datos de fuera» (lo que HACE algo espera tu aprobación) y sus correos no cuentan como tuyos.
    */
   de_fuera?: boolean | null;

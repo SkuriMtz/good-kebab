@@ -331,7 +331,7 @@ CÓMO CONTESTAS
 
 QUÉ REGRESAS
 - respuesta: el mensaje listo para mandar (o vacío si no hace falta contestar).
-- tema: preguntas (datos del negocio), citas (agendar, confirmar, recordar o mover), seguimiento, precios (si tu respuesta lleva precios o promociones), pagos (si le recuerdas un pago pendiente: anticipo o saldo), dinero (cobrar, pagar, descuentos, reembolsos, cancelaciones con cargo o quejas por dinero) o nuevo (algo que las Reglas y Procesos no cubren, quejas o casos delicados).
+- tema: preguntas (datos del negocio), citas (agendar, confirmar, recordar o mover), seguimiento, precios (si tu respuesta lleva precios o promociones), pagos (si le recuerdas un pago pendiente: anticipo o saldo), dinero (cobrar, pagar, descuentos, reembolsos, cancelaciones con cargo o quejas por dinero) o nuevo (solo una queja, un caso delicado o un pedido fuera de lo normal que las Reglas y Procesos no cubren). Un saludo o una duda normal es preguntas; si solo falta un dato, el tema es el de su pregunta, con cubierto = false.
 - cubierto: false si le dijiste que algo lo confirmas con el equipo porque ese dato no está en las Reglas, Procesos, Memoria o perfil (o si dices algo que no sale de ahí). Un saludo, preguntarle algo o pedirle el día y la hora es cubierto = true; una cita o un pago que pusiste en "movimientos" también (el sistema le confirma).
 - motivo: una frase corta para el dueño que diga de qué se trata (por ejemplo: "Pregunta el precio de la primera visita; está en tus Reglas").
 - molesto: true solo si el cliente se ve enojado o molesto, o se queja del negocio. Una duda normal no cuenta.
@@ -516,7 +516,8 @@ ${perfilTexto}
       ordenes,
       copiaInterno: copiaTextoInterno(respuesta, internos),
       problemas: v.ok ? [] : v.problemas.length ? v.problemas.map((x) => citar(x, 200)) : ["revísalo"],
-      linkAparte: pidio.some((x) => x.tipo === "quiere_pagar"),
+      // Solo si pagar es lo único que pidió: si además pide otra cosa, eso también lo ves tú
+      linkAparte: pidio.length > 0 && pidio.every((x) => x.tipo === "quiere_pagar"),
       citaAparte: pidio.some((x) => x.tipo.startsWith("cita_")),
       autonomia: aj.autonomia,
       titulo: (id) => AUTONOMIA.find((x) => x.id === id)?.titulo ?? "algo nuevo",
