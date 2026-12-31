@@ -66,7 +66,8 @@ export const Turnstile = forwardRef<ManijaTurnstile, { alToken: (token: string |
         if (!vivo || !caja.current || idWidget.current) return;
         idWidget.current = api.render(caja.current, {
           sitekey: TURNSTILE_CLAVE,
-          theme: "dark",
+          // Del color de su fondo: en la compu el formulario es oscuro; en el celular, claro (acceso.css)
+          theme: getComputedStyle(caja.current).colorScheme.includes("light") ? "light" : "dark",
           callback: (t: string) => alTokenRef.current(t),
           "expired-callback": () => alTokenRef.current(null),
           "error-callback": () => alTokenRef.current(null),
