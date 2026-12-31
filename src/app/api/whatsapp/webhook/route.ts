@@ -1,11 +1,10 @@
 import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { citar } from "@/lib/avisos";
-import { nombreSeguro, notificar } from "@/lib/notificar";
 import { clienteServicio } from "@/lib/supabase/servicio";
 import { idNumeroAtendel } from "@/lib/whatsapp/aviso-plantilla";
 import { falloDelNumeroDeAtendel, mensajeAlNumeroDeAtendel } from "@/lib/whatsapp/avisos-dueno";
 import { firmaValida, leerAviso } from "@/lib/whatsapp/cloud";
+import { noSeEntrego } from "@/lib/whatsapp/entrega";
 import { registrarEvento } from "@/lib/seguridad";
 
 /**
@@ -113,27 +112,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Lo que mandamos y Meta dice que no llegó: se marca y se avisa en el chat
+    // Lo que mandamos y Meta dice que no llegó: se marca, se avisa y vuelve a la Bandeja
     for (const s of a.estados) {
       if (s.estado !== "failed") continue;
-      const motivo = (s.error ?? "WhatsApp no lo pudo entregar.").slice(0, 300);
-      const { data: fallido } = await admin
-        .from("whatsapp_mensajes")
-        .update({ estado: "error", motivo })
-        .eq("wa_id", s.waId)
-        .eq("owner_id", dueno)
-        .eq("direccion", "saliente")
-        .neq("estado", "error")
-        .select("telefono, nombre")
-        .maybeSingle();
-      if (fallido) {
-        await notificar(admin, dueno, {
-          tipo: "mensaje_no_llego",
-          agente: "lola",
-          chat: `No le llegó a ${citar(fallido.nombre, 80) || `+${fallido.telefono}`} el mensaje de WhatsApp que le mandamos. WhatsApp dice: «${citar(motivo, 300)}».`,
-          corto: `A ${nombreSeguro(fallido.nombre, "un cliente")} no le llegó un mensaje de WhatsApp.`,
-        });
-      }
+      await noSeEntrego(admin, dueno, s).catch((e) => console.error("WhatsApp (no se entregó):", e instanceof Error ? e.message : e));
     }
   }
   return fallo ? NextResponse.json({ error: "No se guardó todo; Meta lo vuelve a mandar." }, { status: 500 }) : NextResponse.json({ ok: true });

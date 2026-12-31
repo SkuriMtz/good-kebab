@@ -307,8 +307,27 @@ async function mandarTextoA(o: { token: string; phoneNumberId: string; a: string
   if (codigo === NO_ESTA_EN_LA_LISTA) return { ok: false, error: "Con el número de prueba de Meta solo se le puede escribir a los números que agregaste en la lista de Meta.", codigo };
   if (codigo === 133010) return { ok: false, error: "Tu número todavía no está dado de alta en la API de WhatsApp. Termínalo en el Administrador de WhatsApp de Meta." };
   if ([4, 80007, 130429, 131048, 131056].includes(codigo)) return { ok: false, error: "WhatsApp pidió esperar un poco antes de mandar más mensajes." };
+  if (EXPLICACION[codigo]) return { ok: false, error: explicaFallo(codigo, null) };
   if (codigo === 10 || (codigo >= 200 && codigo < 300)) return { ok: false, error: "Meta no dio permiso para mandar mensajes: falta el permiso de WhatsApp (whatsapp_business_messaging)." };
   return { ok: false, error: `WhatsApp no lo mandó (error ${Number.isFinite(codigo) ? codigo : r.status}).` };
+}
+
+/** Lo que dice Meta cuando no entrega un mensaje (developers.facebook.com, «Error codes»), en palabras para el dueño. */
+const EXPLICACION: Record<number, string> = {
+  130497: "Meta no deja que tu cuenta de WhatsApp le escriba a números de ese país.",
+  131026: "Ese número no usa WhatsApp, no ha aceptado sus términos nuevos o tiene una versión vieja.",
+  131030: "Con el número de prueba de Meta solo se le puede escribir a los números que agregaste en su lista.",
+  131031: "Meta restringió tu cuenta de WhatsApp Business. Revísalo en el Administrador de WhatsApp de Meta.",
+  131037: "A tu número de WhatsApp le falta que Meta apruebe el nombre que se muestra. Se cambia en el Administrador de WhatsApp de Meta.",
+  131042: "A tu cuenta de WhatsApp le falta algo de pagos en Meta: la forma de pago, la moneda o la zona horaria.",
+  131047: "Ya pasaron más de 24 horas desde su último mensaje.",
+};
+
+/** Por qué no llegó: en español si lo conocemos; si no, lo que dijo Meta. Siempre con su código, para poder revisarlo. */
+export function explicaFallo(codigo: number | null, detalle: string | null): string {
+  const conocido = codigo ? EXPLICACION[codigo] : undefined;
+  const texto = conocido ?? (detalle ? `Meta dice: ${detalle.trim().slice(0, 200)}` : "WhatsApp no lo pudo entregar.");
+  return codigo ? `${texto} (Error ${codigo} de Meta.)` : texto;
 }
 
 /** Pide a Meta que mande a Atendel los mensajes de esa cuenta de WhatsApp Business. */

@@ -49,6 +49,9 @@ const sinEnlaces = (t: string) => t.slice(0, 2000).replace(/https?:\/\/[^\s)]{1,
 
 type Envio = { id: string; agente: string | null; destinatarios: unknown; estado: string; creado_en: string; resuelto_en: string | null; archivos?: { nombre?: string } | { nombre?: string }[] | null };
 
+/** Lo que Aura le contestó a tus clientes por WhatsApp (whatsapp_mensajes, salientes que sí salieron). */
+type Contestado = { id: string; telefono: string; nombre: string | null; texto: string; creado_en: string };
+
 /** Una línea legible: sin marcas de formato, sin saltos y recortada. */
 function linea(texto: string, max: number) {
   const limpio = texto
@@ -72,6 +75,8 @@ export function armarHecho(
   envios: Envio[] = [],
   trabajos: Trabajo[] = [],
   acciones: Accion[] = [],
+  contestados: Contestado[] = [],
+  zona = "America/Mexico_City",
 ): ItemHecho[] {
   const usados = new Set<string>();
   /** «Ver en…» de cada acción hecha (las que no llevan a ningún lado, sin botón). */
@@ -158,6 +163,15 @@ export function armarHecho(
       ...(ver ? { externo: ver } : {}),
       ...(a.conversacion_id ? { href: `/panel?c=${encodeURIComponent(a.conversacion_id)}` } : {}),
     });
+  }
+  // Lo que Aura contestó por WhatsApp: un renglón por cliente y día (lo último que le dijo), para no llenar la lista
+  const diaDe = new Intl.DateTimeFormat("en-CA", { timeZone: zona });
+  const vistos = new Set<string>();
+  for (const w of [...contestados].sort((a, b) => b.creado_en.localeCompare(a.creado_en))) {
+    const clave = `${w.telefono}|${diaDe.format(new Date(w.creado_en))}`;
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    items.push({ id: `w-${w.id}`, en: w.creado_en, agente: "lola", titulo: `Le contestó a ${linea(w.nombre ?? "", 60) || `+${w.telefono}`}`, detalle: linea(w.texto, 170), apps: ["whatsapp_business"] });
   }
   return items.sort((a, b) => b.en.localeCompare(a.en)).slice(0, 80);
 }

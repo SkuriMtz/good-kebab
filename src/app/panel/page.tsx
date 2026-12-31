@@ -157,7 +157,7 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
   if (searchParams.vista === "hecho" || (searchParams.vista === "pendientes" && searchParams.tab === "hecho")) {
     // Lo que el equipo ya terminó: cada pedido con respuesta y los correos que Altair resumió
     const ids = await negociosDe(supabase, user.id);
-    const [{ data: msjs }, { data: convs }, { data: res }, { data: archivos }, { data: envios }, { data: trabajos }, { data: acciones }] = await Promise.all([
+    const [{ data: msjs }, { data: convs }, { data: res }, { data: archivos }, { data: envios }, { data: trabajos }, { data: acciones }, { data: contestados }] = await Promise.all([
       supabase.from("mensajes").select("conversacion_id, rol, contenido, agente, creado_en").eq("owner_id", user.id).order("creado_en", { ascending: false }).limit(400),
       supabase.from("conversaciones").select("id, agente").eq("owner_id", user.id).order("actualizado_en", { ascending: false }).limit(200),
       supabase.from("resumenes_correo").select("id, remitente, asunto, creado_en").in("negocio_id", ids).order("creado_en", { ascending: false }).limit(30),
@@ -168,8 +168,10 @@ export default async function PanelPage(props: { searchParams: Promise<Parametro
       supabase.from("trabajos").select("id, agente, titulo, revisado_en, creado_en").eq("owner_id", user.id).eq("revision", "aprobado").order("creado_en", { ascending: false }).limit(30),
       // Lo que hizo en tus apps (con «Ver en…» la app de verdad)
       supabase.from("acciones").select("id, app, args, resumen, resultado, origen, conversacion_id, creado_en, resuelto_en").eq("owner_id", user.id).eq("estado", "hecha").order("creado_en", { ascending: false }).limit(60),
+      // Lo que Aura les contestó a tus clientes por WhatsApp (lo que no llegó está en Para aprobar)
+      supabase.from("whatsapp_mensajes").select("id, telefono, nombre, texto, creado_en").eq("owner_id", user.id).eq("direccion", "saliente").eq("autor", "lola").eq("estado", "enviado").order("creado_en", { ascending: false }).limit(60),
     ]);
-    return <Hecho items={armarHecho(msjs ?? [], convs ?? [], res ?? [], archivos ?? [], envios ?? [], trabajos ?? [], acciones ?? [])} ahora={Date.now()} base="/panel?vista=pendientes" />;
+    return <Hecho items={armarHecho(msjs ?? [], convs ?? [], res ?? [], archivos ?? [], envios ?? [], trabajos ?? [], acciones ?? [], contestados ?? [])} ahora={Date.now()} base="/panel?vista=pendientes" />;
   }
 
   if (searchParams.vista === "actividad") {
