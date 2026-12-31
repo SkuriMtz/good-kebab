@@ -812,7 +812,7 @@ export const it: Diccionario = {
       menor: "Devi avere 18 anni o più per creare un account.",
       telefono: "Controlla il numero di telefono: usa solo cifre, con il prefisso.",
       aceptar: "Spunta la casella per continuare.",
-      verificacion: "Completa il controllo di sicurezza.",
+      verificacion: "Non siamo riusciti a verificare che sei una persona. Riprova.",
       noSeEnvio: "Non siamo riusciti a inviare il codice. Riprova tra un momento.",
       muchos: "Troppi tentativi. Aspetta qualche minuto e riprova.",
       sinCorreo: "Non siamo riusciti a inviarti il codice. Riprova tra qualche minuto o accedi con Google.",

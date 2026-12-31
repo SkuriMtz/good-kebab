@@ -262,6 +262,7 @@ export function FondoTopografico() {
     };
 
     const dibujar = (tiempo: number) => {
+      if (!porNivel.length) return; // en el celular este fondo está oculto y no se arma
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.lineWidth = 1;

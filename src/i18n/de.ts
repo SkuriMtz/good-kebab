@@ -816,7 +816,7 @@ export const de: Diccionario = {
       menor: "Du musst 18 oder älter sein, um ein Konto zu erstellen.",
       telefono: "Prüfe die Telefonnummer: nur Ziffern, mit Vorwahl.",
       aceptar: "Setze das Häkchen, um fortzufahren.",
-      verificacion: "Schließe die Sicherheitsprüfung ab.",
+      verificacion: "Wir konnten nicht bestätigen, dass du ein Mensch bist. Versuch es noch einmal.",
       noSeEnvio: "Wir konnten den Code nicht senden. Versuch es gleich noch einmal.",
       muchos: "Zu viele Versuche. Warte ein paar Minuten und versuch es erneut.",
       sinCorreo: "Wir konnten deinen Code gerade nicht senden. Versuch es in ein paar Minuten erneut oder melde dich mit Google an.",

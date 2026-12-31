@@ -12,10 +12,22 @@ import { CodigoCasillas } from "./CodigoCasillas";
 function LogoGoogle() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
     </svg>
   );
 }
@@ -30,7 +42,7 @@ import {
 import { TIPOS_NEGOCIO } from "@/lib/tipos-negocio";
 import { useIdioma } from "@/i18n/Idioma";
 import { MarcoAcceso } from "./MarcoAcceso";
-import { TURNSTILE_CLAVE, Turnstile, type ManijaTurnstile } from "./Turnstile";
+import { TURNSTILE_CLAVE, Turnstile, precargarTurnstile } from "./Turnstile";
 
 type Modo = "entrar" | "crear";
 const ESPERA = 60;
@@ -104,7 +116,8 @@ export function FormularioAcceso({
   const [resumen, setResumen] = useState("");
   const [acepta, setAcepta] = useState(false);
   const [trampa, setTrampa] = useState("");
-  const [token, setToken] = useState<string | null>(null);
+  // Mientras se comprueba que es una persona, la verificación toma el lugar del campo (correo o código)
+  const [comprobando, setComprobando] = useState(false);
   // Crear cuenta va paso por paso: un dato por pantalla (ETAPAS); con Google no se pide el correo
   const [etapa, setEtapa] = useState(0);
   const [conG, setConG] = useState(false);
@@ -130,7 +143,13 @@ export function FormularioAcceso({
     >
   >({});
   const [aviso, setAviso] = useState<string | null>(
-    errorAlta === "alias" ? A.cuentaAlias : errorAlta === "limite" ? A.muchasAltas : errorInicial ? A.noInicio : null,
+    errorAlta === "alias"
+      ? A.cuentaAlias
+      : errorAlta === "limite"
+        ? A.muchasAltas
+        : errorInicial
+          ? A.noInicio
+          : null,
   );
   const [info, setInfo] = useState<string | null>(null);
 
@@ -142,7 +161,6 @@ export function FormularioAcceso({
   const telRef = useRef<HTMLInputElement>(null);
   const aceptaRef = useRef<HTMLInputElement>(null);
   const codigoRef = useRef<HTMLInputElement>(null);
-  const turnstile = useRef<ManijaTurnstile>(null);
   const vieneDelPaso2 = useRef(false);
 
   // Al cambiar de dato (crear cuenta), el foco va a su campo
@@ -175,6 +193,16 @@ export function FormularioAcceso({
     }
   }, [paso]);
 
+  useEffect(precargarTurnstile, []);
+
+  // Si la verificación se va y el campo regresa (falló o fue un reenvío), el foco regresa con él
+  const comprobaba = useRef(false);
+  useEffect(() => {
+    if (comprobaba.current && !comprobando)
+      (paso === 2 ? codigoRef : crear ? aceptaRef : correoRef).current?.focus();
+    comprobaba.current = comprobando;
+  }, [comprobando, paso, crear]);
+
   // Cuenta regresiva del reenvío
   useEffect(() => {
     if (espera <= 0) return;
@@ -189,7 +217,8 @@ export function FormularioAcceso({
   function mensajeDeEstado(r: Respuesta) {
     if (r.estado === 0) return E.sinConexion;
     // Se acabaron los correos de todo Atendel (no es por esta persona): que entre con Google
-    if (r.estado === 429) return r.datos.motivo === "correo" ? E.sinCorreo : E.muchos;
+    if (r.estado === 429)
+      return r.datos.motivo === "correo" ? E.sinCorreo : E.muchos;
     if (r.estado === 503) return E.servicio;
     return E.noSeEnvio;
   }
@@ -293,8 +322,11 @@ export function FormularioAcceso({
       }).filter(([, v]) => v),
     );
 
-  /** Pide el código. `reenvio` no revisa de nuevo el formulario (ya se revisó). */
-  async function pedirCodigo(reenvio: boolean) {
+  /**
+   * Pide el código. `reenvio` no revisa de nuevo el formulario (ya se revisó).
+   * Sin `token`, primero se comprueba que es una persona; al pasar, se vuelve a llamar con él.
+   */
+  async function pedirCodigo(reenvio: boolean, token?: string) {
     if (enviando) return;
     setAviso(null);
     setInfo(null);
@@ -327,7 +359,7 @@ export function FormularioAcceso({
       setErrores({});
     }
     if (TURNSTILE_CLAVE && !token) {
-      setAviso(E.verificacion);
+      setComprobando(true);
       return;
     }
     setEnviando(true);
@@ -341,7 +373,7 @@ export function FormularioAcceso({
       ...(token ? { turnstile: token } : {}),
     });
     setEnviando(false);
-    turnstile.current?.reiniciar();
+    setComprobando(false);
     if (r.estado === 200 && r.datos.ok === true) {
       setCodigo("");
       setErrores({});
@@ -422,6 +454,7 @@ export function FormularioAcceso({
 
   async function conGoogle() {
     setAviso(null);
+    setComprobando(false);
     if (crear) {
       // Con Google también se piden los datos, paso por paso (van cifrados en una cookie hasta volver)
       if (etapa < ULTIMA) {
@@ -456,6 +489,7 @@ export function FormularioAcceso({
 
   function alEnviar(ev: FormEvent) {
     ev.preventDefault();
+    if (comprobando) return;
     if (paso === 1 && crear && etapa < ULTIMA) avanzar();
     else if (paso === 1 && crear && conG) void conGoogle();
     else if (paso === 1) void pedirCodigo(false);
@@ -467,6 +501,16 @@ export function FormularioAcceso({
   const total = conG ? ULTIMA : ULTIMA + 2;
   const numero = paso === 2 ? total : conG ? etapa : etapa + 1;
   const ve = (k: number) => !crear || etapa === k;
+  const verificacion = comprobando ? (
+    <Turnstile
+      alToken={(t) => void pedirCodigo(paso === 2, t)}
+      alFallar={() => {
+        setComprobando(false);
+        setAviso(E.verificacion);
+      }}
+      etiqueta={A.seguridad}
+    />
+  ) : null;
   return (
     <MarcoAcceso
       titulo={paso === 1 ? M.titulo : A.paso2.titulo}
@@ -510,215 +554,223 @@ export function FormularioAcceso({
       >
         {paso === 1 ? (
           <>
-            {ve(0) ? (
-              <CampoCorreo
-                ref={correoRef}
-                etiqueta={A.correo}
-                name="email"
-                value={correo}
-                alCambiar={(v) => {
-                  setCorreo(v);
-                  limpiar("correo");
-                }}
-                error={errores.correo}
-                readOnly={enviando}
-                required
-                autoFocus={false}
-                enterKeyHint="next"
-              />
-            ) : null}
+            <div
+              className="acc__cambio"
+              data-comprobando={comprobando || undefined}
+            >
+              <div className="acc__cambio-campos" inert={comprobando}>
+                {ve(0) ? (
+                  <CampoCorreo
+                    ref={correoRef}
+                    etiqueta={A.correo}
+                    name="email"
+                    value={correo}
+                    alCambiar={(v) => {
+                      setCorreo(v);
+                      limpiar("correo");
+                    }}
+                    error={errores.correo}
+                    readOnly={enviando}
+                    required
+                    autoFocus={false}
+                    enterKeyHint="next"
+                  />
+                ) : null}
 
-            {crear ? (
-              <div className="acc__campos-alta">
-                {etapa === 1 ? (
-                  <Campo
-                    ref={nombreRef}
-                    etiqueta={A.nombre}
-                    name="nombre"
-                    value={nombre}
-                    alCambiar={(v) => {
-                      setNombre(v);
-                      limpiar("nombre");
-                    }}
-                    autoComplete="name"
-                    maxLength={120}
-                    required
-                    error={errores.nombre}
-                  />
-                ) : null}
-                {etapa === 2 ? (
-                  <Campo
-                    ref={nacRef}
-                    etiqueta={A.nacimiento}
-                    name="nacimiento"
-                    type="date"
-                    placeholder=" "
-                    value={nacimiento}
-                    alCambiar={(v) => {
-                      setNacimiento(v);
-                      limpiar("nacimiento");
-                    }}
-                    max={new Date().toISOString().slice(0, 10)}
-                    autoComplete="bday"
-                    required
-                    error={errores.nacimiento}
-                  />
-                ) : null}
-                {etapa === 3 ? (
-                  <Campo
-                    ref={negocioRef}
-                    etiqueta={A.negocio}
-                    name="negocio"
-                    value={negocio}
-                    alCambiar={(v) => {
-                      setNegocio(v);
-                      limpiar("negocio");
-                    }}
-                    autoComplete="organization"
-                    maxLength={120}
-                    required
-                    error={errores.negocio}
-                  />
-                ) : null}
-                {etapa === 4 ? (
-                  <div
-                    className="entrada entrada--flota"
-                    data-error={errores.tipo ? "true" : undefined}
-                  >
-                    <div className="entrada__caja">
-                      <select
-                        ref={tipoRef}
-                        id="acceso-tipo"
-                        name="tipo"
-                        className="entrada__control acc__select"
-                        value={tipo}
-                        required
-                        aria-invalid={errores.tipo ? true : undefined}
-                        aria-describedby={
-                          errores.tipo ? "acceso-tipo-error" : undefined
-                        }
-                        onChange={(e) => {
-                          setTipo(e.target.value);
-                          limpiar("tipo");
+                {crear ? (
+                  <div className="acc__campos-alta">
+                    {etapa === 1 ? (
+                      <Campo
+                        ref={nombreRef}
+                        etiqueta={A.nombre}
+                        name="nombre"
+                        value={nombre}
+                        alCambiar={(v) => {
+                          setNombre(v);
+                          limpiar("nombre");
                         }}
-                      >
-                        <option value="">{A.tipoVacio}</option>
-                        {TIPOS_NEGOCIO.map((g) => (
-                          <optgroup key={g.grupo} label={g.grupo}>
-                            {g.tipos.map((t) => (
-                              <option key={t.id} value={t.id}>
-                                {t.nombre}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                      <label
-                        htmlFor="acceso-tipo"
-                        className="entrada__etiqueta"
-                      >
-                        {A.tipo}
-                      </label>
-                      <Icono
-                        nombre="chevron"
-                        tam={16}
-                        className="acc__select-flecha"
+                        autoComplete="name"
+                        maxLength={120}
+                        required
+                        error={errores.nombre}
                       />
-                    </div>
-                    {errores.tipo ? (
+                    ) : null}
+                    {etapa === 2 ? (
+                      <Campo
+                        ref={nacRef}
+                        etiqueta={A.nacimiento}
+                        name="nacimiento"
+                        type="date"
+                        placeholder=" "
+                        value={nacimiento}
+                        alCambiar={(v) => {
+                          setNacimiento(v);
+                          limpiar("nacimiento");
+                        }}
+                        max={new Date().toISOString().slice(0, 10)}
+                        autoComplete="bday"
+                        required
+                        error={errores.nacimiento}
+                      />
+                    ) : null}
+                    {etapa === 3 ? (
+                      <Campo
+                        ref={negocioRef}
+                        etiqueta={A.negocio}
+                        name="negocio"
+                        value={negocio}
+                        alCambiar={(v) => {
+                          setNegocio(v);
+                          limpiar("negocio");
+                        }}
+                        autoComplete="organization"
+                        maxLength={120}
+                        required
+                        error={errores.negocio}
+                      />
+                    ) : null}
+                    {etapa === 4 ? (
                       <div
-                        id="acceso-tipo-error"
-                        className="entrada__nota entrada__nota--error"
+                        className="entrada entrada--flota"
+                        data-error={errores.tipo ? "true" : undefined}
                       >
-                        {errores.tipo}
+                        <div className="entrada__caja">
+                          <select
+                            ref={tipoRef}
+                            id="acceso-tipo"
+                            name="tipo"
+                            className="entrada__control acc__select"
+                            value={tipo}
+                            required
+                            aria-invalid={errores.tipo ? true : undefined}
+                            aria-describedby={
+                              errores.tipo ? "acceso-tipo-error" : undefined
+                            }
+                            onChange={(e) => {
+                              setTipo(e.target.value);
+                              limpiar("tipo");
+                            }}
+                          >
+                            <option value="">{A.tipoVacio}</option>
+                            {TIPOS_NEGOCIO.map((g) => (
+                              <optgroup key={g.grupo} label={g.grupo}>
+                                {g.tipos.map((t) => (
+                                  <option key={t.id} value={t.id}>
+                                    {t.nombre}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            ))}
+                          </select>
+                          <label
+                            htmlFor="acceso-tipo"
+                            className="entrada__etiqueta"
+                          >
+                            {A.tipo}
+                          </label>
+                          <Icono
+                            nombre="chevron"
+                            tam={16}
+                            className="acc__select-flecha"
+                          />
+                        </div>
+                        {errores.tipo ? (
+                          <div
+                            id="acceso-tipo-error"
+                            className="entrada__nota entrada__nota--error"
+                          >
+                            {errores.tipo}
+                          </div>
+                        ) : null}
                       </div>
+                    ) : null}
+                    {etapa === 5 ? (
+                      <Campo
+                        ref={telRef}
+                        etiqueta={A.telefono}
+                        name="telefono"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={telefono}
+                        alCambiar={(v) => {
+                          setTelefono(v);
+                          limpiar("telefono");
+                        }}
+                        maxLength={30}
+                        required
+                        error={errores.telefono}
+                      />
+                    ) : null}
+                    {etapa === 6 ? (
+                      <Campo
+                        multilinea
+                        etiqueta={A.resumen}
+                        name="resumen"
+                        value={resumen}
+                        alCambiar={(v) => {
+                          setResumen(v);
+                          limpiar("resumen");
+                        }}
+                        rows={3}
+                        maxLength={500}
+                        error={errores.resumen}
+                      />
                     ) : null}
                   </div>
                 ) : null}
-                {etapa === 5 ? (
-                  <Campo
-                    ref={telRef}
-                    etiqueta={A.telefono}
-                    name="telefono"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    value={telefono}
-                    alCambiar={(v) => {
-                      setTelefono(v);
-                      limpiar("telefono");
-                    }}
-                    maxLength={30}
-                    required
-                    error={errores.telefono}
-                  />
-                ) : null}
-                {etapa === 6 ? (
-                  <Campo
-                    multilinea
-                    etiqueta={A.resumen}
-                    name="resumen"
-                    value={resumen}
-                    alCambiar={(v) => {
-                      setResumen(v);
-                      limpiar("resumen");
-                    }}
-                    rows={3}
-                    maxLength={500}
-                    error={errores.resumen}
-                  />
-                ) : null}
-              </div>
-            ) : null}
 
-            {crear && etapa === ULTIMA ? (
-              <div className="acc__casilla-grupo">
-                <label className="acc__casilla">
-                  <input
-                    ref={aceptaRef}
-                    type="checkbox"
-                    name="acepta"
-                    checked={acepta}
-                    required
-                    aria-invalid={errores.acepta ? true : undefined}
-                    aria-describedby={
-                      errores.acepta ? "acceso-acepta-error" : undefined
-                    }
-                    onChange={(e) => {
-                      setAcepta(e.target.checked);
-                      limpiar("acepta");
-                    }}
-                  />
-                  <span className="acc__casilla-caja" aria-hidden="true">
-                    <Icono nombre="check" tam={14} />
-                  </span>
-                  <span>
-                    {A.aceptoAntes}
-                    <Link
-                      href="/terminos"
-                      className="acc__enlace"
-                      target="_blank"
-                    >
-                      {A.terminos}
-                    </Link>
-                    {A.aceptoY}
-                    <Link
-                      href="/privacidad"
-                      className="acc__enlace"
-                      target="_blank"
-                    >
-                      {A.privacidad}
-                    </Link>
-                  </span>
-                </label>
-                {errores.acepta ? (
-                  <p id="acceso-acepta-error" className="acc__error-campo">
-                    <Icono nombre="alerta" tam={16} />
-                    <span role="alert">{errores.acepta}</span>
-                  </p>
+                {crear && etapa === ULTIMA ? (
+                  <div className="acc__casilla-grupo">
+                    <label className="acc__casilla">
+                      <input
+                        ref={aceptaRef}
+                        type="checkbox"
+                        name="acepta"
+                        checked={acepta}
+                        required
+                        aria-invalid={errores.acepta ? true : undefined}
+                        aria-describedby={
+                          errores.acepta ? "acceso-acepta-error" : undefined
+                        }
+                        onChange={(e) => {
+                          setAcepta(e.target.checked);
+                          limpiar("acepta");
+                        }}
+                      />
+                      <span className="acc__casilla-caja" aria-hidden="true">
+                        <Icono nombre="check" tam={14} />
+                      </span>
+                      <span>
+                        {A.aceptoAntes}
+                        <Link
+                          href="/terminos"
+                          className="acc__enlace"
+                          target="_blank"
+                        >
+                          {A.terminos}
+                        </Link>
+                        {A.aceptoY}
+                        <Link
+                          href="/privacidad"
+                          className="acc__enlace"
+                          target="_blank"
+                        >
+                          {A.privacidad}
+                        </Link>
+                      </span>
+                    </label>
+                    {errores.acepta ? (
+                      <p id="acceso-acepta-error" className="acc__error-campo">
+                        <Icono nombre="alerta" tam={16} />
+                        <span role="alert">{errores.acepta}</span>
+                      </p>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
-            ) : null}
+              {verificacion}
+            </div>
 
             {/* Campo trampa: las personas y los lectores de pantalla no lo ven; un robot lo llena */}
             <div className="acc__trampa" aria-hidden="true">
@@ -732,20 +784,12 @@ export function FormularioAcceso({
               />
             </div>
 
-            {ve(ULTIMA) ? (
-              <Turnstile
-                ref={turnstile}
-                alToken={setToken}
-                etiqueta={A.seguridad}
-              />
-            ) : null}
-
             <Boton
               type="submit"
               variante="principal"
               tam="grande"
               bloque
-              cargando={enviando}
+              cargando={enviando || comprobando}
             >
               {enviando
                 ? A.enviando
@@ -761,6 +805,7 @@ export function FormularioAcceso({
                 onClick={() => {
                   setErrores({});
                   setAviso(null);
+                  setComprobando(false);
                   if (conG && etapa === 1) setConG(false);
                   setEtapa(conG && etapa === 1 ? 0 : etapa - 1);
                 }}
@@ -791,18 +836,26 @@ export function FormularioAcceso({
               {A.paso2.mandamos}
               <strong className="acc__correo">{correo.trim()}</strong>
             </p>
-            <CodigoCasillas
-              ref={codigoRef}
-              etiqueta={A.paso2.codigo}
-              valor={codigo}
-              alCambiar={(limpio) => {
-                setCodigo(limpio);
-                limpiar("codigo");
-                if (limpio.length === 6) void verificar(limpio);
-              }}
-              deshabilitado={verificando}
-              error={errores.codigo}
-            />
+            <div
+              className="acc__cambio acc__cambio--codigo"
+              data-comprobando={comprobando || undefined}
+            >
+              <div className="acc__cambio-campos" inert={comprobando}>
+                <CodigoCasillas
+                  ref={codigoRef}
+                  etiqueta={A.paso2.codigo}
+                  valor={codigo}
+                  alCambiar={(limpio) => {
+                    setCodigo(limpio);
+                    limpiar("codigo");
+                    if (limpio.length === 6) void verificar(limpio);
+                  }}
+                  deshabilitado={verificando}
+                  error={errores.codigo}
+                />
+              </div>
+              {verificacion}
+            </div>
             {info && !errores.codigo ? (
               <p role="status" className="acc__info">
                 {info}
@@ -813,20 +866,15 @@ export function FormularioAcceso({
               variante="principal"
               tam="grande"
               bloque
-              cargando={verificando}
+              cargando={verificando || comprobando}
             >
               {verificando ? A.paso2.verificando : A.siguiente}
             </Boton>
-            <Turnstile
-              ref={turnstile}
-              alToken={setToken}
-              etiqueta={A.seguridad}
-            />
             <div className="acc__acciones">
               <button
                 type="button"
                 className="acc__enlace-boton"
-                disabled={espera > 0 || enviando || verificando}
+                disabled={espera > 0 || enviando || verificando || comprobando}
                 onClick={() => void pedirCodigo(true)}
               >
                 {espera > 0 ? A.paso2.reenviarEn(espera) : A.paso2.reenviar}
@@ -835,6 +883,7 @@ export function FormularioAcceso({
                 type="button"
                 className="acc__enlace-boton"
                 onClick={() => {
+                  setComprobando(false);
                   setPaso(1);
                   setEtapa(0);
                   setCodigo("");

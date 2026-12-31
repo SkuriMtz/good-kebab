@@ -816,7 +816,7 @@ export const en: Diccionario = {
       menor: "You must be 18 or older to create an account.",
       telefono: "Check the phone number: use digits only, with the area code.",
       aceptar: "Check the box to continue.",
-      verificacion: "Complete the security check.",
+      verificacion: "We couldn't confirm you're a person. Try again.",
       noSeEnvio: "We couldn't send the code. Please try again in a moment.",
       muchos: "Too many attempts. Wait a few minutes and try again.",
       sinCorreo: "We couldn't send your code right now. Try again in a few minutes or continue with Google.",

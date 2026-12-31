@@ -812,7 +812,7 @@ export const zh: Diccionario = {
       menor: "你必须年满 18 岁才能创建账户。",
       telefono: "请检查电话号码：只填数字，并带上区号。",
       aceptar: "请勾选后再继续。",
-      verificacion: "请完成安全验证。",
+      verificacion: "无法确认你是真人，请重试。",
       noSeEnvio: "我们没能发送验证码。请稍后再试。",
       muchos: "尝试次数过多。请等几分钟再试。",
       sinCorreo: "暂时无法发送验证码。请几分钟后再试，或使用 Google 登录。",

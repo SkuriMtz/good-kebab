@@ -559,7 +559,7 @@ export const es = {
       menor: "Debes ser mayor de 18 años para crear una cuenta.",
       telefono: "Revisa el teléfono: escribe solo números, con la lada.",
       aceptar: "Marca la casilla para continuar.",
-      verificacion: "Completa la verificación de seguridad.",
+      verificacion: "No pudimos comprobar que eres una persona. Intenta de nuevo.",
       noSeEnvio: "No se pudo enviar el código. Intenta de nuevo en un momento.",
       muchos: "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
       sinCorreo: "Ahorita no pudimos mandarte el código. Intenta en unos minutos o entra con Google.",

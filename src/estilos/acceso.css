@@ -480,18 +480,74 @@
   height: 1px;
   overflow: hidden;
 }
+/* El campo y la verificación comparten el mismo lugar: al tocar «Siguiente» el
+   correo se va hacia la izquierda y ahí mismo entra la verificación; al pasar,
+   sigue sola al código. */
+.acc__cambio,
+.acc__cambio-campos {
+  gap: inherit;
+}
+.acc__cambio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.acc__cambio > * {
+  grid-area: 1 / 1;
+}
+.acc__cambio-campos {
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
+    transform 240ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+.acc__cambio[data-comprobando] > .acc__cambio-campos {
+  opacity: 0;
+  transform: translateX(-20px);
+  visibility: hidden;
+  transition:
+    opacity 160ms cubic-bezier(0.4, 0, 1, 1),
+    transform 160ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s 160ms;
+}
 /* La caja de Cloudflare mide 300 × 65 y no se puede pedir más chica: aquí se
    ve al 80 % (240 × 52) y centrada */
 .acc__turnstile {
   display: grid;
   justify-content: center;
+  align-self: center;
   height: 52px;
+  outline: none;
+  animation: accCambioEntra 280ms cubic-bezier(0.22, 0.8, 0.25, 1) 120ms backwards;
 }
 .acc__turnstile > * {
   width: 300px;
   height: 65px;
   transform: scale(0.8);
   transform-origin: top center;
+}
+.acc__cambio--codigo > .acc__cambio-campos {
+  animation: accCambioEntra 280ms cubic-bezier(0.22, 0.8, 0.25, 1) backwards;
+}
+@keyframes accCambioEntra {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc__cambio[data-comprobando] > .acc__cambio-campos {
+    transform: none;
+  }
+  .acc__turnstile,
+  .acc__cambio--codigo > .acc__cambio-campos {
+    animation-name: accCambioAparece;
+  }
+}
+@keyframes accCambioAparece {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Atajos de la 404 */
@@ -904,6 +960,11 @@
   .acc[data-cel] .acc__hoja .acc__digito,
   .acc[data-cel] .acc__hoja .acc__select optgroup {
     color: var(--primer-texto);
+  }
+  /* «Te mandamos un código a…» va en la hoja clara: letra oscura y sin esperar la entrada de la página */
+  .acc[data-cel] .acc__hoja .acc__texto--paso {
+    color: var(--acc-texto-2);
+    animation: none;
   }
   .acc[data-cel] .acc__hoja .acc__digito {
     border-color: var(--primer-borde);

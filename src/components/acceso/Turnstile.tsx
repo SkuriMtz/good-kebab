@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Verificación de Cloudflare Turnstile. Solo se pinta si existe
@@ -40,47 +40,64 @@ function cargar(): Promise<Api> {
   return promesa;
 }
 
-export type ManijaTurnstile = { reiniciar: () => void };
+/** Se pide desde que abre la pantalla, para que al tocar «Siguiente» la verificación salga luego luego. */
+export function precargarTurnstile() {
+  if (TURNSTILE_CLAVE) cargar().catch(() => {});
+}
 
-export const Turnstile = forwardRef<ManijaTurnstile, { alToken: (token: string | null) => void; etiqueta: string }>(function Turnstile(
-  { alToken, etiqueta },
-  ref,
-) {
+/** Si en este tiempo no contesta (y no le está pidiendo nada a la persona), se da por fallida. */
+const TOPE_MS = 20_000;
+
+/**
+ * La caja de verificación. Se monta solo mientras se comprueba (en el lugar del
+ * campo, ver FormularioAcceso) y avisa una vez: con el token o con que falló.
+ */
+export function Turnstile({ alToken, alFallar, etiqueta }: { alToken: (token: string) => void; alFallar: () => void; etiqueta: string }) {
   const caja = useRef<HTMLDivElement>(null);
-  const idWidget = useRef<string | null>(null);
-  const alTokenRef = useRef(alToken);
-  alTokenRef.current = alToken;
-
-  useImperativeHandle(ref, () => ({
-    reiniciar: () => {
-      alTokenRef.current(null);
-      if (idWidget.current && window.turnstile) window.turnstile.reset(idWidget.current);
-    },
-  }));
+  const avisos = useRef({ alToken, alFallar });
+  avisos.current = { alToken, alFallar };
 
   useEffect(() => {
-    if (!TURNSTILE_CLAVE || !caja.current) return;
+    const el = caja.current;
+    if (!TURNSTILE_CLAVE || !el) return;
     let vivo = true;
+    let id: string | null = null;
+    // El campo que tenía el foco ya no está: el foco se queda en su lugar
+    el.focus({ preventScroll: true });
+    const fallar = () => {
+      if (vivo) avisos.current.alFallar();
+    };
+    let tope = window.setTimeout(fallar, TOPE_MS);
     cargar()
       .then((api) => {
-        if (!vivo || !caja.current || idWidget.current) return;
-        idWidget.current = api.render(caja.current, {
+        if (!vivo) return;
+        id = api.render(el, {
           sitekey: TURNSTILE_CLAVE,
           // Del color de su fondo: en la compu el formulario es oscuro; en el celular, claro (acceso.css)
-          theme: getComputedStyle(caja.current).colorScheme.includes("light") ? "light" : "dark",
-          callback: (t: string) => alTokenRef.current(t),
-          "expired-callback": () => alTokenRef.current(null),
-          "error-callback": () => alTokenRef.current(null),
+          theme: getComputedStyle(el).colorScheme.includes("light") ? "light" : "dark",
+          callback: (t: string) => {
+            window.clearTimeout(tope);
+            if (vivo) avisos.current.alToken(t);
+          },
+          // Le pide tocar la casilla: que se tome su tiempo
+          "before-interactive-callback": () => window.clearTimeout(tope),
+          "after-interactive-callback": () => {
+            window.clearTimeout(tope);
+            tope = window.setTimeout(fallar, TOPE_MS);
+          },
+          "error-callback": () => {
+            fallar();
+            return true;
+          },
         });
       })
-      .catch(() => {});
+      .catch(fallar);
     return () => {
       vivo = false;
-      if (idWidget.current && window.turnstile) window.turnstile.remove(idWidget.current);
-      idWidget.current = null;
+      window.clearTimeout(tope);
+      if (id && window.turnstile) window.turnstile.remove(id);
     };
   }, []);
 
-  if (!TURNSTILE_CLAVE) return null;
-  return <div ref={caja} className="acc__turnstile" role="group" aria-label={etiqueta} />;
-});
+  return <div ref={caja} className="acc__turnstile" role="group" aria-label={etiqueta} tabIndex={-1} />;
+}
