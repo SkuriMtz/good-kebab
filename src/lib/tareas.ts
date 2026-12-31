@@ -154,6 +154,7 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
   // Las apps (solo lectura) y las acciones de Atendel; los documentos no (dependen de la sesión)
   // Lo que lee marca la corrida como "con datos de fuera": desde ahí, lo que HACE algo requiere tu aprobación
   const corrida = { externo: Boolean(t.de_fuera) };
+  const gasto = new Gasto();
   const leer = <T extends { ejecutar: (a: Record<string, unknown>, s: AbortSignal) => Promise<string> }>(h: T): T => ({
     ...h,
     ejecutar: (args: Record<string, unknown>, senal: AbortSignal) => {
@@ -167,7 +168,16 @@ export async function ejecutarTarea(admin: SupabaseClient, t: FilaTarea): Promis
     participantes: IDS_AGENTES,
     conexiones,
     zona: aj.zonaHoraria,
-    acciones: { autonomia: aj.autonomia, origen: "tarea", externo: () => corrida.externo, zona: aj.zonaHoraria, reglas: cerebro.reglas },
+    acciones: {
+      autonomia: aj.autonomia,
+      origen: "tarea",
+      externo: () => corrida.externo,
+      zona: aj.zonaHoraria,
+      reglas: cerebro.reglas,
+      gasto,
+      // Lo que tú pediste en tu Rutina se hace aunque antes lea tus correos o apps (mismo revisor que en el chat)
+      pedidoDelDueno: t.de_fuera ? undefined : [t.instruccion],
+    },
   })
     .filter((h) => h.nombre !== "buscar_en_documentos")
     .map((h) => (h.hace ? h : leer(h)));
@@ -227,7 +237,6 @@ ${instruccionesHerramientas(IDS_AGENTES, deApps, conexiones)}${instruccionesAcci
       cache_control: { type: "ephemeral" as const },
     },
   ];
-  const gasto = new Gasto();
   // Investigar en internet va con el modelo Avanzado (sus herramientas de internet son las completas) y con más
   // tiempo; lo demás, con el modelo que hace (Sonnet si el plan trae Avanzado)
   const modelo = conInternet ? MODELOS.avanzado : modeloQueHace({ mensaje: t.instruccion, plan: cuenta.plan, uso: null });

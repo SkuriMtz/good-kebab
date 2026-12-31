@@ -41,6 +41,15 @@ describe("con datos de fuera en la plática: lo que pediste claramente se hace",
   it("lo pesado (dinero) siempre espera, aunque lo pidas", async () => {
     expect(await porQueEspera(cobro, {}, { ...chat, pedidoDelDueno: ["Agéndame a Ana y mándale su link de pago"] })).not.toBeNull();
   });
+  it("en tus Rutinas, igual: lo que pediste se hace aunque antes lea tus correos; lo pesado y lo que no pediste, espera", async () => {
+    const rutina = { ...chat, origen: "tarea" as const };
+    expect(await porQueEspera(cita, {}, { ...rutina, pedidoDelDueno: ["Cada mañana lee mis correos y agéndame las citas que pidan"] })).toBeNull();
+    expect(await porQueEspera(cita, {}, { ...rutina, pedidoDelDueno: ["Cada mañana resume mis correos"] })).toMatch(/cosas de fuera/);
+    expect(await porQueEspera(cita, { invitados: ["otro@malo.example"] }, { ...rutina, pedidoDelDueno: ["agéndame las citas que pidan"] })).toMatch(/cosas de fuera/);
+    expect(await porQueEspera(cobro, {}, { ...rutina, pedidoDelDueno: ["agéndame y cóbrale"] })).not.toBeNull();
+    // Armada con un plan de datos de fuera: no son palabras del dueño
+    expect(await porQueEspera(cita, {}, { ...rutina, pedidoDelDueno: undefined })).toMatch(/cosas de fuera/);
+  });
   it("fuera del chat (trabajo por su cuenta) el revisor no cuenta", async () => {
     expect(await porQueEspera(cita, {}, { ...chat, origen: "trabajo", autonomia: { ...chat.autonomia, citas: "solo" }, pedidoDelDueno: ["Agéndame a Ana"] })).toMatch(/cosas de fuera/);
   });

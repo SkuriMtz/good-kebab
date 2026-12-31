@@ -32,8 +32,8 @@ import { diaLargo, instanteLocal } from "./leer";
  *    quien pidió su baja, uno por cliente cada 7 días y a varios a la vez siempre con tu aprobación.
  * 3. HORARIOS QUE LE ACOMODEN: si contesta («ahora salgo tarde del trabajo»), Aura ve los horarios
  *    libres REALES de los próximos 7 días (tu horario y tu calendario) y le ofrece los que le
- *    queden (bloqueParaAura). Su respuesta pasa por lo de siempre: si no está en tus datos, te pide
- *    el OK antes de salir. Si escoge uno, Aura lo agenda como siempre.
+ *    queden (bloqueParaAura). Su respuesta pasa por lo de siempre: si no está en tus datos, le
+ *    dice que lo confirma. Si escoge uno, Aura lo agenda como siempre.
  * 4. AVISO PARA LLAMAR: si a los 3 días no contestó, te avisa para que le llames.
  * 5. REPORTE DE LOS LUNES: a cuántos les escribió, cuántos contestaron y cuántos volvieron.
  * Se apaga en Ajustes → Notificaciones («Traer de vuelta a quien dejó de venir»).

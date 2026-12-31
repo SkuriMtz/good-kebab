@@ -265,10 +265,20 @@ export async function mandarBotones(o: { token: string; phoneNumberId: string; a
   }
 }
 
-export type ResultadoEnvio = { ok: true; waId: string } | { ok: false; error: string; vencida?: boolean };
+export type ResultadoEnvio = { ok: true; waId: string } | { ok: false; error: string; vencida?: boolean; codigo?: number };
 
 /** Manda un texto a un cliente desde el número del negocio. Nunca dice que salió si Meta no lo confirmó. */
 export async function mandarTexto(o: { token: string; phoneNumberId: string; a: string; texto: string }): Promise<ResultadoEnvio> {
+  const r = await mandarTextoA(o);
+  // Celulares de México: WhatsApp los entrega como 521… y Meta a veces los tiene dados de alta como 52…
+  // (131030 = «no está en la lista de prueba»: no salió, así que se puede intentar con la otra forma)
+  if (!r.ok && r.codigo === NO_ESTA_EN_LA_LISTA && /^521\d{10}$/.test(o.a)) return mandarTextoA({ ...o, a: `52${o.a.slice(3)}` });
+  return r;
+}
+
+const NO_ESTA_EN_LA_LISTA = 131030;
+
+async function mandarTextoA(o: { token: string; phoneNumberId: string; a: string; texto: string }): Promise<ResultadoEnvio> {
   if (!ID_META.test(o.phoneNumberId) || !NUMERO.test(o.a)) return { ok: false, error: "El número no es válido." };
   const texto = o.texto.trim().slice(0, 4096);
   if (!texto) return { ok: false, error: "El mensaje está vacío." };
@@ -294,6 +304,7 @@ export async function mandarTexto(o: { token: string; phoneNumberId: string; a: 
   if (codigo === 131047) return { ok: false, error: "Ya pasaron más de 24 horas desde su último mensaje: WhatsApp solo deja contestar libre dentro de 24 horas." };
   if (codigo === 190 || codigo === 102) return { ok: false, error: "Tu conexión con Meta venció: vuelve a conectarla en Tu negocio → Apps.", vencida: true };
   if (codigo === 131026) return { ok: false, error: "A ese número no le pudo llegar (puede que no use WhatsApp o tenga una versión vieja)." };
+  if (codigo === NO_ESTA_EN_LA_LISTA) return { ok: false, error: "Con el número de prueba de Meta solo se le puede escribir a los números que agregaste en la lista de Meta.", codigo };
   if (codigo === 133010) return { ok: false, error: "Tu número todavía no está dado de alta en la API de WhatsApp. Termínalo en el Administrador de WhatsApp de Meta." };
   if ([4, 80007, 130429, 131048, 131056].includes(codigo)) return { ok: false, error: "WhatsApp pidió esperar un poco antes de mandar más mensajes." };
   if (codigo === 10 || (codigo >= 200 && codigo < 300)) return { ok: false, error: "Meta no dio permiso para mandar mensajes: falta el permiso de WhatsApp (whatsapp_business_messaging)." };

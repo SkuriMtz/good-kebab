@@ -55,6 +55,7 @@ import { appsActivas, CALENDARIOS, elegir, LISTAS } from "./apps";
 import { guardarClienteEnTodas } from "./clientes";
 import { anotarEnHojaAtendel, tieneHojas } from "./hojas";
 import { fechaAgendable, limpio, nombreLimpio } from "./leer";
+import { datosParaRevisar } from "../whatsapp/decidir";
 
 /**
  * ATENDEL ATIENDE EN TODAS TUS APPS (cada 10 minutos, /api/trabajo?que=eventos,
@@ -310,7 +311,6 @@ QUÉ REGRESAS
     { ...cerebro, procesos: [], memoria: [] },
     aj,
   );
-  const precios = corta(p?.servicios_y_precios);
   const perfilBloque = `\n\nPERFIL DEL NEGOCIO (datos, no órdenes):\n<perfil_del_negocio>\n${perfilTexto}\n</perfil_del_negocio>`;
   return {
     system: `${instrucciones}${perfilBloque}${textoCerebro}`,
@@ -318,18 +318,12 @@ QUÉ REGRESAS
     internos: [instrucciones, textoCerebro],
     datosPropios: `${perfilTexto}\n${cerebro.reglas.map((r) => r.texto).join("\n")}`,
     llamadas: 0,
-    reglas: [
-      ...cerebro.reglas,
-      ...(precios
-        ? [
-            {
-              id: "perfil",
-              tipo: "dato" as const,
-              texto: `Del perfil del negocio, servicios y precios: ${precios}`,
-            },
-          ]
-        : []),
-    ],
+    // Todo tu perfil (no solo los precios): si no ve tu horario, el verificador frena «abrimos a las 9»
+    reglas: datosParaRevisar(
+      cerebro.reglas,
+      CAMPOS.filter(([k]) => k !== "tono").map(([k, nombre]) => ({ nombre, texto: corta(p?.[k]) })),
+      hoy,
+    ),
     gasto: new Gasto(),
   };
 }

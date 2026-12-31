@@ -43,7 +43,7 @@ let resultadoApp: (h: Herramienta, args: Record<string, unknown>) => Promise<str
 const avisos: { tipo: string; chat?: string; corto: string }[] = [];
 const alCliente: { telefono: string; texto: string }[] = [];
 let conexiones: { proveedor: string; apps: string[]; estado: string }[] = [];
-let enHorario = true;
+let enHorario: "dentro" | "fuera" | "no_se" = "dentro";
 let pasa = true;
 vi.mock("../src/lib/movimientos/horario", () => ({ dentroDeHorario: async () => enHorario }));
 vi.mock("../src/lib/seguridad", async (orig) => ({ ...(await orig<object>()), pasarLimite: async () => pasa }));
@@ -110,7 +110,7 @@ beforeEach(() => {
   conexiones = [{ proveedor: "google", apps: ["google_calendar", "google_contacts", "google_tasks"], estado: "activa" }];
   resultadoApp = async () => "Listo.";
   responder = normal;
-  enHorario = true;
+  enHorario = "dentro";
   pasa = true;
   delete process.env.ANTHROPIC_API_KEY;
 });
@@ -141,18 +141,24 @@ describe("el motor de los movimientos", () => {
     expect(avisos.some((a) => a.tipo === "movio_cita" && /ocupado/.test(a.corto))).toBe(true);
   });
 
-  it("fuera de tu horario no agenda solo: te pide aprobación", async () => {
-    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "23:00", servicio: "Limpieza", nombre: "", enHorario: false }] }));
+  it("fuera de tu horario: no agenda, le pide otra hora al cliente y nada llega a tu Bandeja", async () => {
+    enHorario = "fuera";
+    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "23:00", servicio: "Limpieza", nombre: "", enHorario: true }] }));
     expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
-    expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert" && (l.datos as { herramienta: string }).herramienta === "google_calendar_crear_evento__whatsapp")).toBe(true);
-    expect(avisos.some((a) => a.tipo === "accion_espera_ok")).toBe(true);
+    expect(alCliente.some((m) => /no tenemos citas\. ¿Qué otro día u hora/.test(m.texto))).toBe(true);
+    expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert")).toBe(false);
+    expect(avisos.some((a) => a.tipo === "movio_cita" && /le pedí otra hora/.test(a.corto))).toBe(true);
   });
 
-  it("si la IA del horario dice que no, tampoco agenda sola", async () => {
-    enHorario = false;
-    await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "11:00", servicio: "Limpieza", nombre: "", enHorario: true }] }));
-    expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
-    expect(avisos.some((a) => a.tipo === "accion_espera_ok")).toBe(true);
+  it("si no está claro tu horario, no agenda sola: te pide aprobación", async () => {
+    for (const [h, segunAura] of [["no_se", true], ["dentro", false]] as const) {
+      llamadas.length = corridas.length = avisos.length = 0;
+      enHorario = h;
+      await moverseTrasWhatsapp(admin as never, ctx({ intenciones: [{ tipo: "cita_nueva", dia: enUnosDias(), hora: "11:00", servicio: "Limpieza", nombre: "", enHorario: segunAura }] }));
+      expect(corridas.some((c) => c.nombre.includes("crear_evento"))).toBe(false);
+      expect(llamadas.some((l) => l.tabla === "acciones" && l.op === "insert" && (l.datos as { herramienta: string }).herramienta === "google_calendar_crear_evento__whatsapp")).toBe(true);
+      expect(avisos.some((a) => a.tipo === "accion_espera_ok")).toBe(true);
+    }
   });
 
   it("no repite en tu lista algo que ya espera tu aprobación", async () => {

@@ -49,8 +49,8 @@ export type OpcionesAcciones = {
   /** A dónde va lo que gasta el verificador de Reglas (para que cuente en el límite del trabajo por su cuenta). */
   gasto?: Gasto;
   /**
-   * En el chat: lo que escribió el dueño (sus últimos mensajes). Con datos de fuera en la plática, el
-   * revisor de intención (src/lib/intencion.ts) compara la acción SOLO contra esto.
+   * Lo que escribió el dueño: en el chat, sus últimos mensajes; en una Rutina, lo que pidió (nunca si la
+   * armó un plan con datos de fuera). Con datos de fuera en la plática, el revisor de intención (src/lib/intencion.ts) compara la acción SOLO contra esto.
    */
   pedidoDelDueno?: readonly string[];
 };
@@ -89,9 +89,9 @@ export async function porQueEspera(h: Pick<Herramienta, "hace">, args: Record<st
   const loPidesTu = (o.origen === "chat" || o.origen === "tarea") && !PESADAS.has(categoria);
   if (!loPidesTu && o.autonomia[categoria as IdAutonomia] !== "solo") return `es de «${TITULO[categoria] ?? "algo nuevo"}», y está configurado para requerir tu aprobación`;
   // Seguridad: si en la plática hay algo de fuera (un correo, un mensaje), una orden escondida ahí nunca se hace sola.
-  // Pero si TÚ la pediste claramente (lo revisa otra IA que solo ve lo que escribiste), en el chat se hace directo
+  // Pero si TÚ la pediste claramente (lo revisa otra IA que solo ve lo que escribiste), en el chat o en tu Rutina se hace directo
   if (!o.receta && o.externo()) {
-    if (loPidesTu && o.origen === "chat" && o.pedidoDelDueno?.length) {
+    if (loPidesTu && o.pedidoDelDueno?.length) {
       let resumen = "";
       try {
         resumen = h.hace?.resumen(args, o.zona) ?? "";

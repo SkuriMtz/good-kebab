@@ -125,7 +125,8 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     .in("estado", ESPERAN)
     .lt("creado_en", msj.creado_en);
   // Cambiaste lo que Aura iba a contestar: que aprenda de tu cambio (después de contestarte)
-  const borrador = estado === "esperando_ok" && typeof msj.borrador === "string" ? msj.borrador : "";
+  // (o le faltaba un dato y tú lo pusiste: que la próxima vez ya lo sepa)
+  const borrador = estado !== "esperando_ok" ? "" : typeof msj.borrador === "string" ? msj.borrador : "Ese dato no lo tengo: lo confirmo con el equipo.";
   if (borrador && borrador.trim() !== texto) after(() => aprenderDeCorreccion(admin, user.id, borrador, texto).then(() => undefined));
   return NextResponse.json({ estado: "respondido", mensaje: `Listo: se le mandó a ${quien}.` });
 }

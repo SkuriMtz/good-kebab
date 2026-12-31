@@ -242,8 +242,10 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
       cita,
     };
     const h = conWhatsapp(base);
-    // Fuera de tu horario (o sin saberlo): siempre te pregunta. Lo revisa también una IA aparte que solo ve tu horario
-    if (!i.enHorario || !(await dentroDeHorario(admin, c.dueno, { horario: c.horario, dia: i.dia, hora: i.hora }))) {
+    // Lo revisa también una IA aparte que solo ve tu horario. Fuera de él: se le pide otra hora. Sin saberlo: te pregunta
+    const horario = await dentroDeHorario(admin, c.dueno, { horario: c.horario, dia: i.dia, hora: i.hora });
+    if (horario === "fuera") return pedirOtraHora(i.dia, i.hora, "pidió cita");
+    if (!i.enHorario || horario !== "dentro") {
       if (await esperar(h, args, "no está claro que esa hora esté dentro de tu horario (agrégalo a tu perfil o a tus Reglas para que agende solo)")) hechos.push("cita_espera");
       return;
     }
@@ -272,6 +274,17 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
         await avisar("movio_no_pudo", `${citar(quien, 80)} pidió cita el ${cuando} y no la pude agendar: ${citar(d.error, 300)} Agéndala tú.`, `No pude agendar la cita de ${quien} del ${cuando}. Agéndala tú.`);
       }
     }
+  }
+
+  /** Tu horario dice claro que a esa hora no atiendes: se le pide otra al cliente (nada va a tu Bandeja). */
+  async function pedirOtraHora(dia: string, hora: string, que: string) {
+    const cuando = `${diaLargo(dia)} a las ${hora}`;
+    const envio = await mandarAlCliente(admin, c.dueno, { telefono: c.telefono, nombre: c.nombrePerfil, texto: textos.citaFuera(dia, hora) });
+    await avisar(
+      envio.ok ? "movio_cita" : "movio_no_pudo",
+      `${citar(quien, 80)} ${que} el ${cuando}, fuera de tu horario. ${envio.ok ? "Le pedí otro día u hora por WhatsApp." : "No le pude pedir otra hora por WhatsApp: contéstale tú."}`,
+      `${quien} ${que} el ${cuando}, fuera de tu horario; ${envio.ok ? "le pedí otra hora" : "contéstale tú"}.`,
+    );
   }
 
   async function citaCambia(i: Extract<Intencion, { tipo: "cita_mover" | "cita_cancelar" }>) {
@@ -331,7 +344,9 @@ export async function moverseTrasWhatsapp(admin: SupabaseClient, c: ContextoMovi
     const despues = `${diaLargo(i.dia)} a las ${i.hora}`;
     const h = conWhatsapp(herramientaPorNombre(cal.mover)!);
     const args = { base: { ...cual, nuevo_inicio: `${i.dia}T${i.hora}` }, telefono: c.telefono, nombre, mensaje: textos.citaMovida(i.dia, i.hora), cita: { accion: "mover", id: String(fila.id), dia: i.dia, hora: i.hora } };
-    if (!i.enHorario || !(await dentroDeHorario(admin, c.dueno, { horario: c.horario, dia: i.dia, hora: i.hora }))) {
+    const horario = await dentroDeHorario(admin, c.dueno, { horario: c.horario, dia: i.dia, hora: i.hora });
+    if (horario === "fuera") return pedirOtraHora(i.dia, i.hora, "quería mover su cita");
+    if (!i.enHorario || horario !== "dentro") {
       await esperar(h, args, "no está claro que la nueva hora esté dentro de tu horario");
       return;
     }

@@ -1400,14 +1400,14 @@ export function VentanaAjustes({
           </Fila>
           <Fila
             titulo="En WhatsApp y tus apps"
-            texto="Aura contesta sola lo que marcaste como «Automático» en Autonomía, siempre con tus Reglas. Lo demás te lo deja en tu Bandeja para aprobar. Nunca dice que algo salió si no salió."
+            texto="Aura siempre le contesta a tus clientes, con tu Perfil y tus Reglas. A tu Bandeja solo llega lo que te toca: dinero, alguien molesto o un dato que no tiene."
           >
             <button type="button" className={claseBoton("borde", true)} onClick={() => alElegir("autonomia")}>
               Autonomía
             </button>
           </Fila>
         </Grupo>
-        <Grupo titulo="Lo que sabe de tu negocio" texto="Con tu horario y tus precios puede agendar y dar precios solo. Si faltan, te pregunta antes.">
+        <Grupo titulo="Lo que sabe de tu negocio" texto="Con tu horario y tus precios puede agendar y dar precios solo. Si falta un dato, le dice al cliente que lo confirma y te lo pide.">
           <Fila titulo="Perfil del negocio" texto="A qué te dedicas, horario, servicios con su precio (uno por renglón, con $), ubicación y formas de pago.">
             <Enlace href={`${datos.hrefs.negocio}&tab=perfil`} className={claseBoton("borde", true)}>
               Editar

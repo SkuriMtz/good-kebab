@@ -57,7 +57,8 @@ MOVIMIENTOS (lo que Atendel hace en las apps del negocio después de tu respuest
 - quiere_pagar: si quiere pagar algo o pide cómo pagar. concepto = qué paga; monto = el precio EXACTO que aparece en el perfil o tus Reglas para eso (si no aparece, 0).
 - pendiente: algo que el dueño tiene que hacer y tú no puedes (mandarle una factura, una cotización, llamarle, revisar un caso). que = una frase corta de qué hay que hacer.
 - Los campos que no apliquen van vacíos ("" o 0). Nunca inventes días, horas ni precios.
-- Si hay una cita_nueva, cita_mover o cita_cancelar, en tu respuesta di que lo revisas y se lo confirmas en un momento (el sistema le confirma). Nunca digas que ya quedó.`;
+- Si hay una cita_nueva, cita_mover o cita_cancelar, en tu respuesta di que lo revisas y se lo confirmas en un momento (el sistema le confirma). Nunca digas que ya quedó.
+- Si pide una cita en un día u hora en que el negocio claramente no atiende, NO la pongas en "movimientos": dile que a esa hora no atienden y ofrécele otro día u hora dentro del horario.`;
 
 const DIA = /^(\d{4})-(\d{2})-(\d{2})$/;
 const HORA = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -319,6 +320,7 @@ export const textos = {
   citaLista: (nombre: string, servicio: string, dia: string, hora: string, indicacion = "") =>
     `Listo${nombre ? `, ${nombre}` : ""}: quedó tu cita${servicio && servicio !== "Cita" ? ` de ${servicio}` : ""} el ${diaLargo(dia)} a las ${hora}.${indicacion ? ` Toma en cuenta: ${indicacion}` : ""} Si necesitas cambiarla o cancelarla, escríbenos por aquí.`,
   citaOcupada: (dia: string, hora: string) => `El ${diaLargo(dia)} a las ${hora} ya está ocupado. ¿Te acomoda otro día u hora?`,
+  citaFuera: (dia: string, hora: string) => `El ${diaLargo(dia)} a las ${hora} no tenemos citas. ¿Qué otro día u hora te acomoda?`,
   citaMovida: (dia: string, hora: string) => `Listo: cambié tu cita al ${diaLargo(dia)} a las ${hora}. Te esperamos.`,
   citaCancelada: (dia: string, hora: string) => `Listo: cancelé tu cita del ${diaLargo(dia)} a las ${hora}. Cuando quieras, agendamos otra.`,
   linkDePago: (concepto: string, monto: string) => `Aquí está tu link para pagar ${monto} de ${concepto}: {link}`,
