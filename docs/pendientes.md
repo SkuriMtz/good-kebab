@@ -1,6 +1,6 @@
 # Pendientes de Atendel
 
-Revisado el 19 dic 2026 contra el sitio en vivo (variables de Vercel), la base de datos, los errores
+Revisado el 19 dic 2026 (WhatsApp y Google, el 31 dic) contra el sitio en vivo (variables de Vercel), la base de datos, los errores
 de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando algo se termine, se tacha aquí.
 
 **Meta del dueño (19 dic):** mandarlo a negocios para pruebas y feedback **lo antes posible**, pero
@@ -12,8 +12,9 @@ En orden de importancia para la prueba.
 
 | # | Qué | Cómo está hoy | Quién |
 |---|---|---|---|
-| 1 | **Google:** publicar la app (Google Cloud → Público → «Publicar app») y volver a conectar Google en Tu negocio → Apps | La conexión está en **«error»**: el permiso de prueba se vence a los 7 días | Tú (yo te guío) |
-| 2 | **WhatsApp del negocio** (Aura contesta a los clientes): terminar Meta (dirección de regreso en «Facebook Login for Business», revisión de Meta) y probar con tu celular | Las llaves de Meta ya están en Vercel. **0 números conectados** y 0 mensajes | Tú (yo te guío) |
+| 1 | ~~**Google:** publicar la app y volver a conectar Google~~ | **Hecho (dic 2026):** la app está «En producción» y la conexión está activa | — |
+| 2a | **WhatsApp del negocio, prueba** (Aura contesta desde el número de prueba gratis de Meta): 1) poner la dirección de regreso `https://good-kebab.vercel.app/api/conexiones/meta/callback` en Facebook Login for Business; 2) agregar tu celular como destinatario en API Setup; 3) conectar WhatsApp Business en Tu negocio → Apps eligiendo la cuenta de prueba; 4) escribirle desde tu celular. Si el mensaje no llega, publicar la app en Meta | Las llaves de Meta y la clave del webhook ya están en Vercel y el webhook contesta. **0 números conectados** | Tú (yo te guío) |
+| 2b | **WhatsApp del negocio, número real sin salir de tu celular** («Coexistence» de Meta): verificar el negocio en Meta, pasar la revisión de la app para ser «Tech Provider» y cambiar en Atendel la forma de conectar (Embedded Signup con `whatsapp_business_app_onboarding`; hoy es el permiso normal de Facebook, que no sirve para esto) | No empezado. **No conectar el número real con el alta normal de Meta:** esa lo pasa a la API y deja de funcionar en la app del celular | Tú: verificación y revisión. Yo: el código |
 | 3 | **WhatsApp de Atendel** (los avisos al dueño): número propio de Atendel en Meta, plantillas aprobadas y sus variables en Vercel (`WHATSAPP_ENVIO_TOKEN`, `WHATSAPP_ENVIO_TELEFONO_ID`, `WHATSAPP_PLANTILLA_*`) | **No están:** los avisos por WhatsApp todavía no salen | Tú (yo te guío) |
 | 4 | **Protección contra robots** (Cloudflare Turnstile, 10 min, gratis): dos llaves en Vercel, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` | No están: crear cuenta no tiene esa protección | Tú |
 | 5 | **Microsoft** (Outlook, su calendario, To Do, OneDrive, Excel y Contactos): registrar la app → `MICROSOFT_CLIENT_ID` y `MICROSOFT_CLIENT_SECRET` | No están: se ven como «Muy pronto» | Tú (yo te guío) |
@@ -30,7 +31,7 @@ En orden de importancia para la prueba.
 
 ## 2. Prueba con negocios (pruebas y feedback) — lo antes posible
 
-Se puede empezar en cuanto estén **1 a 4**. Microsoft y Mercado Pago, si los negocios los usan.
+Se puede empezar en cuanto estén **1 a 4** (del WhatsApp, también el 2b: es lo que deja que cada negocio conecte el suyo). Microsoft y Mercado Pago, si los negocios los usan.
 
 - **Elegir 3 a 5 negocios:** consultorio, clínica, estética o taller.
   - Que usen WhatsApp todos los días.
