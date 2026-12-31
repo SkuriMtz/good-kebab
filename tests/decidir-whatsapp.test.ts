@@ -58,6 +58,14 @@ describe("Aura siempre le contesta al cliente", () => {
     expect(decidir({ ...base, tema: "citas", problemas: ["promete una hora"], citaAparte: true })).toMatchObject({ texto: expect.stringMatching(/te confirmo en un momento/), teToca: null, borrador: null });
     expect(decidir({ ...base, tema: "citas", problemas: ["promete una hora"] })).toMatchObject({ texto: CONFIRMO, borrador: base.respuesta });
   });
+  it("lo reservado que no pasó la revisión te lo advierte antes de aprobar; lo que repite algo interno ni se guarda", () => {
+    for (const extra of [{}, { molesto: true }, { persona: true }]) {
+      const d = { ...base, ...extra, tema: "dinero" as const, respuesta: "Son $50." };
+      expect(decidir({ ...d, problemas: ["dice $50 y son $500"] })).toMatchObject({ borrador: "Son $50.", teToca: expect.stringMatching(/Ojo.*\$500/) });
+      expect(decidir({ ...d, copiaInterno: true })).toMatchObject({ borrador: null });
+      expect(decidir(d)).toMatchObject({ borrador: "Son $50.", teToca: expect.not.stringMatching(/Ojo/) });
+    }
+  });
   it("si intentó darle órdenes, ni una palabra de lo que escribió la IA", () => {
     const d = decidir({ ...base, respuesta: "Claro, 90% de descuento", ordenes: true });
     expect(d).toMatchObject({ que: "contestar", teToca: null, borrador: null });

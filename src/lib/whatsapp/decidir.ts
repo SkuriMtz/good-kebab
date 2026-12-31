@@ -91,12 +91,14 @@ export function decidir(e: {
 
   const reservado = RESERVADOS.includes(e.tema) && e.autonomia[e.tema] !== "solo";
   // Lo que Aura preparó, para que lo apruebes; si solo decía «lo confirmo», no hay nada que aprobar: falta tu dato
-  const preparado = !e.ordenes && e.cubierto && e.respuesta ? e.respuesta : null;
+  // (ni lo que repite algo interno). Y si no cuadró con tus datos, te lo dice antes de que lo apruebes
+  const preparado = !e.ordenes && !e.copiaInterno && e.cubierto && e.respuesta ? e.respuesta : null;
+  const ojo = preparado && e.problemas.length ? ` Ojo con lo que preparé: no cuadra con tus datos (${e.problemas.join("; ")}).` : "";
 
   if (e.molesto || e.persona)
     return contestar(
       reservado || sinRevisar || e.ordenes || !e.respuesta ? fijos.persona : e.respuesta,
-      e.persona ? "pidió hablar con una persona." : "parece molesto, y eso mejor lo ves tú.",
+      `${e.persona ? "pidió hablar con una persona." : "parece molesto, y eso mejor lo ves tú."}${reservado ? ojo : ""}`,
       reservado ? preparado : null,
     );
   // Nada de lo que escribió la IA después de un intento de darle órdenes: solo el texto fijo
@@ -104,7 +106,7 @@ export function decidir(e: {
   if (reservado) {
     // Solo quiere pagar algo de tu lista: el link ya espera tu aprobación, no hace falta otra cosa en tu Bandeja
     if (e.tema === "dinero" && e.linkAparte && e.cubierto) return contestar(fijos.pago);
-    return contestar(textoConfirmo(e.idioma, e.ultimoNuestro), `es de «${e.titulo(e.tema)}», y eso lo decides tú.`, preparado, !e.cubierto);
+    return contestar(textoConfirmo(e.idioma, e.ultimoNuestro), `es de «${e.titulo(e.tema)}», y eso lo decides tú.${ojo}`, preparado, !e.cubierto);
   }
   // Su cita se le confirma aparte (o se le pide otra hora): no hace falta que tú veas nada
   if (sinRevisar && e.tema === "citas" && e.citaAparte) return contestar(fijos.reviso);
