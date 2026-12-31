@@ -22,7 +22,7 @@ const CONFIRMO = "Déjame confirmarlo con el equipo y te aviso por aquí.";
 
 describe("Aura siempre le contesta al cliente", () => {
   it("lo de siempre sale solo y no llega a tu Bandeja", () => {
-    expect(decidir(base)).toEqual({ que: "contestar", texto: base.respuesta, teToca: null, borrador: null, falta: false });
+    expect(decidir(base)).toEqual({ que: "contestar", texto: base.respuesta, teToca: null, borrador: null, ojo: null, falta: false });
   });
   it("«seguimiento» también sale: es de escribir primero, y aquí el cliente ya escribió", () => {
     expect(decidir({ ...base, tema: "seguimiento" })).toMatchObject({ que: "contestar", texto: base.respuesta, teToca: null });
@@ -51,7 +51,7 @@ describe("Aura siempre le contesta al cliente", () => {
   it("lo que no pasó la revisión nunca le llega: sale el texto fijo y tú ves lo que iba a decir", () => {
     for (const malo of [{ problemas: ["dice $50 y son $500"] }, { copiaInterno: true }]) {
       const d = decidir({ ...base, ...malo });
-      expect(d).toMatchObject({ que: "contestar", texto: CONFIRMO, borrador: base.respuesta });
+      expect(d).toMatchObject({ que: "contestar", texto: CONFIRMO, borrador: base.respuesta, ojo: expect.stringMatching(/^Ojo: lo que preparé/) });
     }
   });
   it("una cita que pidió bien no llega a tu Bandeja: se le confirma aparte", () => {
@@ -61,9 +61,9 @@ describe("Aura siempre le contesta al cliente", () => {
   it("lo reservado que no pasó la revisión te lo advierte antes de aprobar; lo que repite algo interno ni se guarda", () => {
     for (const extra of [{}, { molesto: true }, { persona: true }]) {
       const d = { ...base, ...extra, tema: "dinero" as const, respuesta: "Son $50." };
-      expect(decidir({ ...d, problemas: ["dice $50 y son $500"] })).toMatchObject({ borrador: "Son $50.", teToca: expect.stringMatching(/Ojo.*\$500/) });
+      expect(decidir({ ...d, problemas: ["dice $50 y son $500"] })).toMatchObject({ borrador: "Son $50.", ojo: expect.stringMatching(/^Ojo.*\$500/) });
       expect(decidir({ ...d, copiaInterno: true })).toMatchObject({ borrador: null });
-      expect(decidir(d)).toMatchObject({ borrador: "Son $50.", teToca: expect.not.stringMatching(/Ojo/) });
+      expect(decidir(d)).toMatchObject({ borrador: "Son $50.", ojo: null });
     }
   });
   it("si intentó darle órdenes, ni una palabra de lo que escribió la IA", () => {

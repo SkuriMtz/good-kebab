@@ -54,6 +54,8 @@ export type Decision =
       teToca: string | null;
       /** La respuesta que Aura preparó y NO salió, para que la mandes o la cambies. */
       borrador: string | null;
+      /** Ese borrador no pasó la revisión: va al PRINCIPIO de lo que ves (la nota se recorta por el final). */
+      ojo: string | null;
       /** Falta un dato que solo tú sabes. */
       falta: boolean;
     }
@@ -87,18 +89,24 @@ export function decidir(e: {
 
   const fijos = FIJOS[e.idioma];
   const sinRevisar = e.copiaInterno || e.problemas.length > 0;
-  const contestar = (texto: string, teToca: string | null = null, borrador: string | null = null, falta = false): Decision => ({ que: "contestar", texto, teToca, borrador, falta });
+  const contestar = (texto: string, teToca: string | null = null, borrador: string | null = null, falta = false): Decision => ({
+    que: "contestar",
+    texto,
+    teToca,
+    borrador,
+    ojo: !borrador || !sinRevisar ? null : e.copiaInterno ? "Ojo: lo que preparé repite algo interno (instrucciones o Procesos)." : `Ojo: lo que preparé no cuadra con tus datos (${e.problemas.join("; ")}).`,
+    falta,
+  });
 
   const reservado = RESERVADOS.includes(e.tema) && e.autonomia[e.tema] !== "solo";
   // Lo que Aura preparó, para que lo apruebes; si solo decía «lo confirmo», no hay nada que aprobar: falta tu dato
-  // (ni lo que repite algo interno). Y si no cuadró con tus datos, te lo dice antes de que lo apruebes
+  // (ni lo que repite algo interno)
   const preparado = !e.ordenes && !e.copiaInterno && e.cubierto && e.respuesta ? e.respuesta : null;
-  const ojo = preparado && e.problemas.length ? ` Ojo con lo que preparé: no cuadra con tus datos (${e.problemas.join("; ")}).` : "";
 
   if (e.molesto || e.persona)
     return contestar(
       reservado || sinRevisar || e.ordenes || !e.respuesta ? fijos.persona : e.respuesta,
-      `${e.persona ? "pidió hablar con una persona." : "parece molesto, y eso mejor lo ves tú."}${reservado ? ojo : ""}`,
+      e.persona ? "pidió hablar con una persona." : "parece molesto, y eso mejor lo ves tú.",
       reservado ? preparado : null,
     );
   // Nada de lo que escribió la IA después de un intento de darle órdenes: solo el texto fijo
@@ -106,14 +114,14 @@ export function decidir(e: {
   if (reservado) {
     // Solo quiere pagar algo de tu lista: el link ya espera tu aprobación, no hace falta otra cosa en tu Bandeja
     if (e.tema === "dinero" && e.linkAparte && e.cubierto) return contestar(fijos.pago);
-    return contestar(textoConfirmo(e.idioma, e.ultimoNuestro), `es de «${e.titulo(e.tema)}», y eso lo decides tú.${ojo}`, preparado, !e.cubierto);
+    return contestar(textoConfirmo(e.idioma, e.ultimoNuestro), `es de «${e.titulo(e.tema)}», y eso lo decides tú.`, preparado, !e.cubierto);
   }
   // Su cita se le confirma aparte (o se le pide otra hora): no hace falta que tú veas nada
   if (sinRevisar && e.tema === "citas" && e.citaAparte) return contestar(fijos.reviso);
   if (sinRevisar)
     return contestar(
       textoConfirmo(e.idioma, e.ultimoNuestro),
-      e.copiaInterno ? "mi respuesta repetía algo interno (instrucciones o Procesos), así que no la mandé." : `mi respuesta no cuadraba con tus datos (${e.problemas.join("; ")}), así que no la mandé.`,
+      "mi respuesta no pasó la revisión, así que no la mandé.",
       e.respuesta,
     );
   if (!e.cubierto) return contestar(e.respuesta, "falta un dato que no está en tu Perfil ni en tus Reglas.", null, true);

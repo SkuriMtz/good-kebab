@@ -544,7 +544,8 @@ ${perfilTexto}
     const leDije = citar(d.texto, 1500);
     const envio = await mandarTexto({ token, phoneNumberId, a: m.telefono, texto: d.texto });
     if (!envio.ok) {
-      await marcar("error", { borrador: d.borrador ?? d.texto, motivo: `No salió: ${envio.error}` });
+      // Se reintenta lo mismo que iba a salir, nunca un borrador que no pasó la revisión
+      await marcar("error", { borrador: d.texto, motivo: `No salió: ${envio.error}` });
       await notificar(admin, dueno, {
         tipo: "mensaje_no_llego",
         agente: "lola",
@@ -559,11 +560,11 @@ ${perfilTexto}
 
     // Ya le contestó, pero algo te toca a ti: queda en la Bandeja
     if (d.teToca) {
-      await marcar("esperando_ok", { borrador: d.borrador, motivo: `${deQue}Ya le contesté: «${citar(d.texto, 80)}». Te toca a ti: ${d.teToca}` });
+      await marcar("esperando_ok", { borrador: d.borrador, motivo: `${d.ojo ? `${d.ojo} ` : ""}${deQue}Ya le contesté: «${citar(d.texto, 80)}». Te toca a ti: ${d.teToca}` });
       await notificar(admin, dueno, {
         tipo: molesto || persona ? "cliente_molesto" : "cliente_espera_ok",
         agente: "lola",
-        chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nLe contesté: «${leDije}»\n\nTe toca a ti: ${d.teToca} Escríbele desde [Bandeja › Para aprobar](/panel?vista=pendientes).${
+        chat: `${quien} te escribió por WhatsApp: «${escribio}»\n\nLe contesté: «${leDije}»\n\nTe toca a ti: ${d.teToca}${d.ojo ? ` ${d.ojo}` : ""} Escríbele desde [Bandeja › Para aprobar](/panel?vista=pendientes).${
           d.falta ? " Si agregas ese dato a tu [Perfil](/panel?vista=negocio&tab=perfil), la próxima vez lo contesto yo sola." : ""
         }`,
         corto: molesto || persona ? `${cliente || "Un cliente"} ${comoEsta} por WhatsApp. Ya le contesté; te toca atenderlo.` : `Le contesté a ${cliente || "un cliente"} que lo confirmamos. Me falta tu respuesta.`,
