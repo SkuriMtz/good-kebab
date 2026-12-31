@@ -68,6 +68,8 @@ export const Turnstile = forwardRef<ManijaTurnstile, { alToken: (token: string |
           sitekey: TURNSTILE_CLAVE,
           // Del color de su fondo: en la compu el formulario es oscuro; en el celular, claro (acceso.css)
           theme: getComputedStyle(caja.current).colorScheme.includes("light") ? "light" : "dark",
+          // Tan ancha como el botón cuando cabe (Cloudflare pide 300px o más); si no, la normal
+          size: caja.current.offsetWidth >= 300 ? "flexible" : "normal",
           callback: (t: string) => alTokenRef.current(t),
           "expired-callback": () => alTokenRef.current(null),
           "error-callback": () => alTokenRef.current(null),
