@@ -8,12 +8,21 @@ de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando alg
 
 ## 1. Conectar todo (antes de la prueba con negocios)
 
-En orden de importancia para la prueba.
+**Orden propuesto para hacerlo paso a paso (31 dic).** Los números de la tabla son los de siempre; este es el orden:
+
+1. Constancia de Situación Fiscal (RFC con actividad empresarial; el SAT pide 18 años para eso). Falta saber si el dueño ya la tiene.
+2. Dominio propio (8), antes de registrar más apps: Meta pide una página web y así las direcciones se ponen una sola vez.
+3. Verificar el negocio en Meta (sirve para 2a y 2b).
+4. Probar otra vez que la respuesta de Aura llegue al celular (2a).
+5. Revisión de la app en Meta y número real sin salir del celular (2b).
+6. Número de Atendel para los avisos (3).
+7. Mientras Meta revisa, lo que no depende de Meta: robots (4), Microsoft (5), Mercado Pago y Mercado Libre (6), Vercel (9).
+8. Prueba con 3 a 5 negocios (sección 2) y, después, precios y cobro (sección 3).
 
 | # | Qué | Cómo está hoy | Quién |
 |---|---|---|---|
 | 1 | ~~**Google:** publicar la app y volver a conectar Google~~ | **Hecho (dic 2026):** la app está «En producción» y la conexión está activa | — |
-| 2a | **WhatsApp del negocio, prueba** (Aura contesta desde el número de prueba gratis de Meta): falta escribirle otra vez desde tu celular y ver que Aura conteste en WhatsApp | Número de prueba conectado y tus mensajes llegan (31 dic). El primero esperó tu aprobación; ya se cambió para que Aura siempre conteste. **Falta comprobar que su respuesta llegue a tu celular** | Tú (yo te guío) |
+| 2a | **WhatsApp del negocio, prueba** (Aura contesta desde el número de prueba gratis de Meta): falta verificar el negocio en Meta y escribirle otra vez desde tu celular | Tus mensajes llegan y Aura contesta bien (31 dic), pero **Meta no entrega la respuesta: cuenta restringida hasta verificar el negocio** (error 131031; franja roja en el Administrador de WhatsApp) | Tú (yo te guío) |
 | 2b | **WhatsApp del negocio, número real sin salir de tu celular** («Coexistence» de Meta): verificar el negocio en Meta, pasar la revisión de la app para ser «Tech Provider» y cambiar en Atendel la forma de conectar (Embedded Signup con `whatsapp_business_app_onboarding`; hoy es el permiso normal de Facebook, que no sirve para esto) | No empezado. **No conectar el número real con el alta normal de Meta:** esa lo pasa a la API y deja de funcionar en la app del celular | Tú: verificación y revisión. Yo: el código |
 | 3 | **WhatsApp de Atendel** (los avisos al dueño): número propio de Atendel en Meta, plantillas aprobadas y sus variables en Vercel (`WHATSAPP_ENVIO_TOKEN`, `WHATSAPP_ENVIO_TELEFONO_ID`, `WHATSAPP_PLANTILLA_*`) | **No están:** los avisos por WhatsApp todavía no salen | Tú (yo te guío) |
 | 4 | **Protección contra robots** (Cloudflare Turnstile, 10 min, gratis): dos llaves en Vercel, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` | No están: crear cuenta no tiene esa protección | Tú |
