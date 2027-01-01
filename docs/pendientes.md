@@ -16,7 +16,7 @@ de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando alg
 4. Probar otra vez que la respuesta de Aura llegue al celular (2a).
 5. Revisión de la app en Meta y número real sin salir del celular (2b).
 6. Número de Atendel para los avisos (3).
-7. Mientras Meta revisa, lo que no depende de Meta: robots (4), Microsoft (5), Mercado Pago y Mercado Libre (6), Vercel (9).
+7. Mientras Meta revisa, lo que no depende de Meta: ~~robots (4)~~, Microsoft (5), Mercado Pago y Mercado Libre (6), Vercel (9).
 8. Prueba con 3 a 5 negocios (sección 2) y, después, precios y cobro (sección 3).
 
 | # | Qué | Cómo está hoy | Quién |
@@ -25,7 +25,7 @@ de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando alg
 | 2a | **WhatsApp del negocio, prueba** (Aura contesta desde el número de prueba gratis de Meta): falta que Meta quite la restricción y escribirle otra vez desde tu celular | Tus mensajes llegan y Aura contesta bien (31 dic), pero **Meta no entrega la respuesta: cuenta restringida** (error 131031; franja roja en el Administrador de WhatsApp). El 31 dic se agregó la página web que faltaba en Meta; está en revisión | Tú (yo te guío) |
 | 2b | **WhatsApp del negocio, número real sin salir de tu celular** («Coexistence» de Meta): verificar el negocio en Meta, pasar la revisión de la app para ser «Tech Provider» y cambiar en Atendel la forma de conectar (Embedded Signup con `whatsapp_business_app_onboarding`; hoy es el permiso normal de Facebook, que no sirve para esto) | No empezado. **No conectar el número real con el alta normal de Meta:** esa lo pasa a la API y deja de funcionar en la app del celular | Tú: verificación y revisión. Yo: el código |
 | 3 | **WhatsApp de Atendel** (los avisos al dueño): número propio de Atendel en Meta, plantillas aprobadas y sus variables en Vercel (`WHATSAPP_ENVIO_TOKEN`, `WHATSAPP_ENVIO_TELEFONO_ID`, `WHATSAPP_PLANTILLA_*`) | **No están:** los avisos por WhatsApp todavía no salen | Tú (yo te guío) |
-| 4 | **Protección contra robots** (Cloudflare Turnstile): `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET` en Vercel | **Puesta y activa (31 dic).** Falta que el dueño entre una vez con su correo para confirmar que a una persona sí la deja pasar. Al cambiar de dominio, agregarlo también en Cloudflare | Tú: probar |
+| 4 | ~~**Protección contra robots** (Cloudflare Turnstile)~~ | **Hecho (31 dic):** activa en entrar y crear cuenta; el dueño ya entró con su correo. Al cambiar de dominio (8), agregarlo también en Cloudflare | — |
 | 5 | **Microsoft** (Outlook, su calendario, To Do, OneDrive, Excel y Contactos): registrar la app → `MICROSOFT_CLIENT_ID` y `MICROSOFT_CLIENT_SECRET` | No están: se ven como «Muy pronto» | Tú (yo te guío) |
 | 6 | **Mercado Pago y Mercado Libre** (muy usadas en México): registrar sus apps | No están | Tú (yo te guío) |
 | 7 | **Las demás apps que piden registro:** Calendly, Zoom, Dropbox, Slack, HubSpot, Shopify, Tiendanube, Zoho, Pipedrive, Kommo, Typeform, Mailchimp, Square, QuickBooks y Asana | Se ven como «Muy pronto» | Tú, cuando haga falta |
