@@ -49,7 +49,7 @@
 }
 .acc__tarjeta {
   width: 100%;
-  max-width: 340px;
+  max-width: 354px; /* por dentro, 300: lo que mide la caja de Cloudflare */
   padding: 26px 26px 22px;
   text-align: center;
   border: 1px solid var(--acc-borde);
@@ -490,6 +490,8 @@
 .acc__cambio {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: 65px; /* lo que mide la verificación: al entrar no empuja el botón */
 }
 .acc__cambio > * {
   grid-area: 1 / 1;
@@ -510,21 +512,19 @@
     transform 160ms cubic-bezier(0.4, 0, 1, 1),
     visibility 0s 160ms;
 }
-/* La caja de Cloudflare mide 300 × 65 y no se puede pedir más chica: aquí se
-   ve al 80 % (240 × 52) y centrada */
+/* La caja de Cloudflare mide 300 × 65 y NO se achica con CSS (scale, zoom): por
+   dentro el clic ya no cuadra con la pantalla y puede tomar a la persona por un
+   robot. Va centrada en el lugar del campo. */
 .acc__turnstile {
   display: grid;
   justify-content: center;
-  align-self: center;
-  height: 52px;
+  height: 65px;
   outline: none;
   animation: accCambioEntra 280ms cubic-bezier(0.22, 0.8, 0.25, 1) 120ms backwards;
 }
 .acc__turnstile > * {
   width: 300px;
   height: 65px;
-  transform: scale(0.8);
-  transform-origin: top center;
 }
 .acc__cambio--codigo > .acc__cambio-campos {
   animation: accCambioEntra 280ms cubic-bezier(0.22, 0.8, 0.25, 1) backwards;

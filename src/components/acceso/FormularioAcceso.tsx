@@ -504,9 +504,9 @@ export function FormularioAcceso({
   const verificacion = comprobando ? (
     <Turnstile
       alToken={(t) => void pedirCodigo(paso === 2, t)}
-      alFallar={() => {
+      alFallar={(motivo) => {
         setComprobando(false);
-        setAviso(E.verificacion);
+        setAviso(motivo ? `${E.verificacion} (${motivo})` : E.verificacion);
       }}
       etiqueta={A.seguridad}
     />
