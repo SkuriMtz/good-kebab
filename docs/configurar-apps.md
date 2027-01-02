@@ -296,6 +296,9 @@ Fuentes: [verificación de permisos restringidos](https://developers.google.com/
 
 ### 4.2 Microsoft (Outlook, Calendario de Outlook, OneDrive, Excel y Contactos)
 
+> **Ojo (ene 2027):** Microsoft ya no deja registrar apps con una cuenta personal suelta. Primero hay
+> que crear una cuenta gratis de Azure (pide teléfono y una tarjeta que no sea prepagada).
+
 1. Entra a https://portal.azure.com (con cualquier cuenta de Microsoft) →
    busca **Microsoft Entra ID** → **Registros de aplicaciones → Nuevo
    registro**.

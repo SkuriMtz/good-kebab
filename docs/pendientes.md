@@ -16,7 +16,7 @@ de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando alg
 4. Probar otra vez que la respuesta de Aura llegue al celular (2a).
 5. Revisión de la app en Meta y número real sin salir del celular (2b).
 6. Número de Atendel para los avisos (3).
-7. Mientras Meta revisa, lo que no depende de Meta: ~~robots (4)~~, Microsoft (5), Mercado Pago y Mercado Libre (6), Vercel (9).
+7. Mientras Meta revisa, lo que no depende de Meta: ~~robots (4)~~, Mercado Pago y Mercado Libre (6), Vercel (9). Microsoft (5), cuando un negocio lo pida.
 8. Prueba con 3 a 5 negocios (sección 2) y, después, precios y cobro (sección 3).
 
 | # | Qué | Cómo está hoy | Quién |
@@ -26,12 +26,14 @@ de producción de los últimos 7 días y `docs/revision-nocturna.md`. Cuando alg
 | 2b | **WhatsApp del negocio, número real sin salir de tu celular** («Coexistence» de Meta): verificar el negocio en Meta, pasar la revisión de la app para ser «Tech Provider» y cambiar en Atendel la forma de conectar (Embedded Signup con `whatsapp_business_app_onboarding`; hoy es el permiso normal de Facebook, que no sirve para esto) | No empezado. **No conectar el número real con el alta normal de Meta:** esa lo pasa a la API y deja de funcionar en la app del celular | Tú: verificación y revisión. Yo: el código |
 | 3 | **WhatsApp de Atendel** (los avisos al dueño): número propio de Atendel en Meta, plantillas aprobadas y sus variables en Vercel (`WHATSAPP_ENVIO_TOKEN`, `WHATSAPP_ENVIO_TELEFONO_ID`, `WHATSAPP_PLANTILLA_*`) | **No están:** los avisos por WhatsApp todavía no salen | Tú (yo te guío) |
 | 4 | ~~**Protección contra robots** (Cloudflare Turnstile)~~ | **Hecho (31 dic):** activa en entrar y crear cuenta; el dueño ya entró con su correo. Al cambiar de dominio (8), agregarlo también en Cloudflare | — |
-| 5 | **Microsoft** (Outlook, su calendario, To Do, OneDrive, Excel y Contactos): registrar la app → `MICROSOFT_CLIENT_ID` y `MICROSOFT_CLIENT_SECRET` | No están: se ven como «Muy pronto» | Tú (yo te guío) |
-| 6 | **Mercado Pago y Mercado Libre** (muy usadas en México): registrar sus apps | No están | Tú (yo te guío) |
+| 5 | **Microsoft** (Outlook, su calendario, To Do, OneDrive, Excel y Contactos): registrar la app → `MICROSOFT_CLIENT_ID` y `MICROSOFT_CLIENT_SECRET` | **Para después (2 ene, decisión del dueño).** Microsoft ya pide una cuenta de Azure (gratis, con teléfono y tarjeta no prepagada) para registrar apps. Se hace si un negocio de la prueba usa Outlook; mientras, se ven como «Muy pronto» | Tú, cuando haga falta |
+| 6 | **Mercado Pago y Mercado Libre** (muy usadas en México): registrar sus apps (pasos en `docs/apps/proveedores-2.md`) | **Sigue Mercado Pago (2 ene).** Mercado Libre, después | Tú (yo te guío) |
 | 7 | **Las demás apps que piden registro:** Calendly, Zoom, Dropbox, Slack, HubSpot, Shopify, Tiendanube, Zoho, Pipedrive, Kommo, Typeform, Mailchimp, Square, QuickBooks y Asana | Se ven como «Muy pronto» | Tú, cuando haga falta |
 | 8 | **Dominio propio** (atendel.mx). Después hay que poner sus direcciones de regreso en Google, Meta y Supabase y la variable `NEXT_PUBLIC_SITIO_URL` | Se usa good-kebab.vercel.app. Es necesario para la verificación completa de Google | Tú compras; yo conecto |
 | 9 | **Vercel:** dejar un solo proyecto (hoy hay 3) | Pendiente | Juntos |
 | 10 | **Elegir archivos de Drive** (opcional): `NEXT_PUBLIC_GOOGLE_API_KEY` y `NEXT_PUBLIC_GOOGLE_APP_ID` | No están | Tú |
+
+**Cuenta de apps (2 ene, con el catálogo del código y los nombres de variables de Vercel):** 220 se pueden conectar hoy (sin probar una por una), 25 esperan un registro del dueño (filas 5, 6, 7 y 10) y 6 no tienen forma pública de conectarse (Setmore, AgendaPro, Fresha, Booksy, Doctoralia y Clip).
 
 **Ya hecho:**
 - Correo propio para los códigos de entrada (Gmail de Atendel en Supabase, 16 dic).
